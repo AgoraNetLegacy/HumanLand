@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - name: Install pinned SDK dependencies
         run: npm ci --prefix midnight-demo
+      - name: Check Preview RPC before creating a test wallet
+        run: node midnight-demo/network/check-preview-rpc.mjs
       - name: Create an ephemeral test wallet
         id: wallet
         run: |
