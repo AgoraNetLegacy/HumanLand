@@ -86,8 +86,24 @@ try {
  await page.getByLabel("Fictional contribution").fill("A fictional response.");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
  await page.getByText("Fictional contribution recorded.").waitFor();
+ await page.getByLabel("Proposed finding").fill("A fictional finding.");
+ await page.getByLabel("Disagreement or uncertainty").fill("An unresolved question.");
+ await page.getByRole("button",{name:"Propose finding for review"}).click();
+ await page.getByRole("heading",{name:"Review: Define the problem"}).waitFor();
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText("A fictional response.").waitFor();
+ await page.getByLabel("Raise an objection").fill("A fictional objection.");
+ await page.getByRole("button",{name:"Record objection"}).click();
+ await page.getByText("A fictional objection.",{exact:true}).waitFor();
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByLabel("Response or reason to preserve").fill("The objection is preserved.");
+ await page.getByRole("button",{name:"Preserve and address"}).click();
+ await page.getByText("Response: The objection is preserved.").waitFor();
+ await page.getByRole("button",{name:"End challenge period for demo"}).click();
+ await page.getByText("Ended early for the demo.",{exact:false}).waitFor();
+ await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByRole("button",{name:"Approve and continue"}).click();
+ await page.getByText("Establish evidence · current",{exact:true}).waitFor();
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
  await page.getByRole("button",{name:"Use demo turn"}).click();
@@ -123,5 +139,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: two passkey accounts, invitations, account-backed workshop privacy and responses, one-turn rule, revocation, reconciliation and recovery.");
+ console.log("Browser check passed: two passkey accounts, invitations, workshop privacy and responses, objection and review, phase progression, one-turn rule, revocation, reconciliation and recovery.");
 } finally {await browser.close()}

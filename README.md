@@ -10,7 +10,7 @@ Open http://localhost:3000/passkeys while running the local demo. Create a ficti
 
 ## Account-backed workshop experiment
 
-From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. This experiment covers only the first contribution and response rounds; it does not yet include phase reviews or publication. Demo invitations are self-issued, so this is not human verification, a real pilot, or the main workshop. No KYC is collected.
+From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Demo invitations are self-issued, so this is not human verification, a real pilot, or the main workshop. No KYC is collected.
 
 ## Humanity Lab: fictional admission simulation
 

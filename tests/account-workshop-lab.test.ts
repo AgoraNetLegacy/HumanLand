@@ -3,7 +3,8 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops } from "../lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction } from "../lib/account-workshop-lab";
+import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43)];
 let accounts:string[]=[];
 const frame={title:"Local test",question:"What should change?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable step"};
@@ -63,6 +64,50 @@ describe("account-backed fictional workshop",()=>{
   await expect(submitAccountWorkshopContribution(db,sessions[1],{...submit,requestId:"account-race-2"})).rejects.toThrow("active demo membership");
   const account=await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId:accounts[1]}});expect(account.revokedAt).not.toBeNull();
   expect(await db.contribution.count({where:{workshopId:w.id}})).toBeLessThanOrEqual(1);
+ });
+ it("runs all phases with independent review, objections, consent, publication and reopening",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const other=await createAccountWorkshop(db,sessions[0],frame);
+  const act=(who:number,action:string,input:Record<string,unknown>={})=>accountWorkshopPhaseAction(db,sessions[who],w.id,action,input);
+  for(const [index,phase] of PHASES.entries()){
+   let view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.round?.phase).toBe(phase);if(!view.round)throw Error("Missing primary round");
+   await submitAccountWorkshopContribution(db,sessions[0],{workshopId:w.id,roundId:view.round.id,body:`Initial thought ${index}`,requestId:`phase-initial-${index}`});
+   await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);
+   view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing response round");
+   await act(0,"propose",{roundId:view.round.id,summary:`Finding ${index}`,dissent:"None raised"});
+   view=await getAccountWorkshop(db,sessions[0],w.id);const review=view.reviews.find(r=>r.status==="PENDING");if(!review)throw Error("Missing review");
+   await expect(act(0,"approve",{reviewId:review.id})).rejects.toThrow("different participant");
+   await expect(act(1,"approve",{reviewId:review.id})).rejects.toThrow("challenge period");
+   if(index===0){
+    await expect(accountWorkshopPhaseAction(db,sessions[0],other.id,"finish-demo",{reviewId:review.id})).rejects.toThrow("Lab workshop not found");
+    await expect(act(2,"challenge",{reviewId:review.id,body:"Outsider objection"})).rejects.toThrow("Join this workshop");
+    await act(1,"challenge",{reviewId:review.id,body:"Important uncertainty"});
+    const challenged=await getAccountWorkshop(db,sessions[0],w.id);const challenge=challenged.reviews.find(r=>r.id===review.id)?.challenges[0];if(!challenge)throw Error("Missing challenge");
+    await act(0,"finish-demo",{reviewId:review.id});
+    await expect(act(1,"approve",{reviewId:review.id})).rejects.toThrow("open objections");
+    await act(0,"resolve",{challengeId:challenge.id,resolution:"Uncertainty preserved",preserve:true});
+   }else await act(0,"finish-demo",{reviewId:review.id});
+   await act(1,"approve",{reviewId:review.id});
+  }
+  let view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.reviews.filter(r=>r.status==="APPROVED")).toHaveLength(7);expect(view.round).toBeNull();
+  await act(0,"prepare",{summary:"Public conclusion",dissent:"Uncertainty",nextStep:"Review later"});
+  view=await getAccountWorkshop(db,sessions[0],w.id);const draft=view.publication;if(!draft)throw Error("Missing publication draft");
+  await act(0,"consent",{draftId:draft.id,agree:true});await expect(act(0,"publish",{draftId:draft.id})).rejects.toThrow("All members");
+  await act(1,"consent",{draftId:draft.id,agree:true});await act(0,"publish",{draftId:draft.id});
+  view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.findings[0]).toMatchObject({summary:"Public conclusion",invalidatedAt:null});
+  await act(0,"reopen",{phase:PHASES[0],reason:"New evidence"});view=await getAccountWorkshop(db,sessions[0],w.id);
+  expect(view.round?.phase).toBe(PHASES[0]);expect(view.reviews.filter(r=>r.status==="APPROVED")).toHaveLength(0);expect(view.findings[0].invalidatedAt).not.toBeNull();
+ });
+ it("rejects phase actions after membership revocation",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  let view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");
+  await submitAccountWorkshopContribution(db,sessions[0],{workshopId:w.id,roundId:view.round.id,body:"Initial idea",requestId:"revoked-review-turn"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");
+  await accountWorkshopPhaseAction(db,sessions[0],w.id,"propose",{roundId:view.round.id,summary:"Finding",dissent:"None"});
+  view=await getAccountWorkshop(db,sessions[0],w.id);const review=view.reviews.find(r=>r.status==="PENDING");if(!review)throw Error("Missing review");
+  await revokeLabMembership(db,sessions[1]);
+  await expect(accountWorkshopPhaseAction(db,sessions[1],w.id,"challenge",{reviewId:review.id,body:"Revoked"})).rejects.toThrow("active demo membership");
+  expect(await db.phaseChallenge.count({where:{reviewId:review.id}})).toBe(0);
  });
  it("is disabled in production",async()=>{
   vi.stubEnv("NODE_ENV","production");
