@@ -79,9 +79,9 @@ try {
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
  await page.getByText("Fictional contribution recorded.").waitFor();
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
- assert.equal(await page.getByText("A private fictional workshop contribution.").count(),0,"Initial contribution must stay hidden before reveal");
+ assert.equal(await page.getByText("A private fictional workshop contribution.",{exact:true}).count(),0,"Initial contribution must stay hidden before reveal");
  await page.getByRole("button",{name:"Open responses"}).click();
- await page.getByText("A private fictional workshop contribution.").waitFor();
+ await page.getByText("A private fictional workshop contribution.",{exact:true}).waitFor();
  await page.getByLabel("Respond to").selectOption({index:1});
  await page.getByLabel("Fictional contribution").fill("A fictional response.");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
