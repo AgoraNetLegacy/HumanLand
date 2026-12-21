@@ -1,0 +1,13 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { networkConfig } from '../network/config.mjs';
+test('network configuration refuses mainnet, missing settings and ambiguous wallet secrets',()=>{
+ for(const n of [undefined,'mainnet','preview',''])assert.throws(()=>networkConfig({HUMANLAND_MIDNIGHT_NETWORK:n}));
+ assert.throws(()=>networkConfig({HUMANLAND_MIDNIGHT_NETWORK:'preprod'}));
+ assert.throws(()=>networkConfig({HUMANLAND_MIDNIGHT_NETWORK:'preprod',BLOCKFROST_PROJECT_ID:'example',MIDNIGHT_PREPROD_ALICE_SEED:'a'.repeat(64),MIDNIGHT_PREPROD_ALICE_MNEMONIC:'words'}));
+});
+test('local and preprod configurations use a loopback proof server and the expected network',()=>{
+ const local=networkConfig({HUMANLAND_MIDNIGHT_NETWORK:'local'});assert.equal(local.networkId,'undeployed');assert.equal(local.proofServer,'http://127.0.0.1:6300');
+ const preprod=networkConfig({HUMANLAND_MIDNIGHT_NETWORK:'preprod',BLOCKFROST_PROJECT_ID:'test-project',MIDNIGHT_PREPROD_ALICE_SEED:'a'.repeat(64)});
+ assert.equal(preprod.networkId,'preprod');assert.equal(preprod.proofServer,'http://127.0.0.1:6300');assert.ok(preprod.indexer.startsWith('https://midnight-preprod.blockfrost.io/'));
+});

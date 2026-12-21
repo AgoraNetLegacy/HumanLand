@@ -5,7 +5,7 @@ import { dirname,join } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
 
 // This checks configuration presence only. It never prints credentials, contacts a
-// public network, verifies funding, or claims that a testnet harness exists.
+// public network, verifies funding, or claims that the experimental harness has passed a network test.
 export function summarizePreflight({nodeVersion,compilerVersion,manifest,hasProverKey,hasVerifierKey,proofPortListening,hasWalletConfig,hasBlockfrostProject}) {
  const [major=0,minor=0]=nodeVersion.replace(/^v/,'').split('.').map(Number);
  return {
@@ -16,7 +16,8 @@ export function summarizePreflight({nodeVersion,compilerVersion,manifest,hasProv
   walletConfigurationPresent:hasWalletConfig,
   blockfrostProjectPresent:hasBlockfrostProject,
   walletFunded:'not checked',networkReachability:'not checked',proofServerProtocol:'not checked',
-  deployAndExerciseHarnessImplemented:false,
+  experimentalNetworkHarnessPresent:true,
+  networkExecutionVerified:false,
   readyForTestnetDemonstration:false
  };
 }

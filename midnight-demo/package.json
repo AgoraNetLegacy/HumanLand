@@ -6,9 +6,23 @@
   "scripts": {
     "compile": "compact compile +0.37.0 contracts/fictional-turn.compact managed/fictional-turn && node scripts/copy-compiled.mjs",
     "test": "node --test tests/*.test.mjs",
-    "preflight": "node scripts/preflight.mjs"
+    "preflight": "node scripts/preflight.mjs",
+    "network:check-artifacts": "node network/run.mjs --check-artifacts",
+    "network:exercise": "node network/run.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0"
+  },
+  "devDependencies": {
+    "@midnightntwrk/midnight-js-contracts": "6.0.0",
+    "@midnightntwrk/midnight-js-http-client-proof-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-level-private-state-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-node-zk-config-provider": "6.0.0",
+    "@midnightntwrk/midnight-js-protocol": "6.0.0",
+    "@midnightntwrk/testkit-js": "6.0.0",
+    "@midnightntwrk/wallet-sdk": "2.0.1",
+    "pino": "9.14.0",
+    "ws": "8.23.4"
   }
 }
