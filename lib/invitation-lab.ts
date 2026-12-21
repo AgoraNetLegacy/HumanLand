@@ -1,0 +1,100 @@
+import { randomBytes } from "node:crypto";
+import { Prisma, PrismaClient } from "@prisma/client";
+import { passkeyLabConfig,tokenHash } from "./passkey-lab";
+import { WorkshopError } from "./workshop";
+
+// An intentionally fictional local fixture. Anyone with a lab session can issue codes;
+// this is not an organizer role, proof of humanity, or real enrollment.
+async function lockSession(tx:Prisma.TransactionClient,secret:unknown){
+ if(typeof secret!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(secret)) throw new WorkshopError("Sign in to the local lab first.",401);
+ const id=tokenHash(secret);
+ const sessions=await tx.$queryRaw<Array<{accountId:string}>>`SELECT "accountId" FROM "PasskeyLabSession" WHERE "id"=${id} AND "expiresAt">NOW() FOR UPDATE`;
+ if(!sessions.length)throw new WorkshopError("Your local lab session expired. Sign in again.",401);
+ const accountId=sessions[0].accountId;
+ const accounts=await tx.$queryRaw<Array<{id:string}>>`SELECT "id" FROM "PasskeyLabAccount" WHERE "id"=${accountId} FOR UPDATE`;
+ if(!accounts.length)throw new WorkshopError("Lab account not found.",401);
+ return accountId;
+}
+export async function issueLabInvite(db:PrismaClient,session:unknown){
+ passkeyLabConfig();
+ const code=`demo_${randomBytes(24).toString("base64url")}`;
+ await db.$transaction(async tx=>{
+  const accountId=await lockSession(tx,session);
+  await tx.passkeyLabInvite.create({data:{id:tokenHash(code),issuedById:accountId,expiresAt:new Date(Date.now()+86400000)}});
+ });
+ return code;
+}
+export async function redeemLabInvite(db:PrismaClient,session:unknown,code:unknown){
+ passkeyLabConfig();
+ if(typeof code!=="string" || !/^demo_[A-Za-z0-9_-]{32}$/.test(code))throw new WorkshopError("Enter a valid demo invitation.");
+ const id=tokenHash(code);
+ return db.$transaction(async tx=>{
+  const accountId=await lockSession(tx,session);
+  const invites=await tx.$queryRaw<Array<{id:string;membershipId:string|null;usedAt:Date|null;revokedAt:Date|null;expiresAt:Date}>>`SELECT "id", "membershipId", "usedAt", "revokedAt", "expiresAt" FROM "PasskeyLabInvite" WHERE "id"=${id} FOR UPDATE`;
+  const invite=invites[0];
+  if(!invite)throw new WorkshopError("This demo invitation is invalid or expired.",409);
+  const existing=await tx.passkeyLabMembership.findUnique({where:{accountId}});
+  if(invite.usedAt){
+   if(existing && invite.membershipId===existing.id)return {id:existing.id,replayed:true};
+   throw new WorkshopError("This demo invitation has already been used.",409);
+  }
+  if(invite.revokedAt || invite.expiresAt<=new Date())throw new WorkshopError("This demo invitation is invalid or expired.",409);
+  if(existing)throw new WorkshopError("This lab account already has a demo membership.",409);
+  const membership=await tx.passkeyLabMembership.create({data:{accountId}});
+  await tx.passkeyLabInvite.update({where:{id},data:{membershipId:membership.id,usedAt:new Date()}});
+  return {id:membership.id,replayed:false};
+ });
+}
+
+export async function revokeLabInvite(db:PrismaClient,session:unknown,code:unknown){
+ passkeyLabConfig();
+ if(typeof code!=="string" || !/^demo_[A-Za-z0-9_-]{32}$/.test(code))throw new WorkshopError("Enter a valid demo invitation.");
+ const id=tokenHash(code);
+ return db.$transaction(async tx=>{
+  const accountId=await lockSession(tx,session);
+  const rows=await tx.$queryRaw<Array<{id:string;issuedById:string;usedAt:Date|null;revokedAt:Date|null}>>`SELECT "id", "issuedById", "usedAt", "revokedAt" FROM "PasskeyLabInvite" WHERE "id"=${id} FOR UPDATE`;
+  const invite=rows[0];
+  if(!invite || invite.issuedById!==accountId)throw new WorkshopError("Demo invitation not found.",404);
+  if(invite.usedAt)throw new WorkshopError("An already redeemed demo invitation cannot be revoked.",409);
+  if(invite.revokedAt)return {replayed:true};
+  await tx.passkeyLabInvite.update({where:{id},data:{revokedAt:new Date()}});
+  return {replayed:false};
+ });
+}
+
+/** A demo revocation retains the same record to prevent automatic re-enrollment. */
+export async function revokeLabMembership(db:PrismaClient,session:unknown){
+ passkeyLabConfig();
+ return db.$transaction(async tx=>{
+  const accountId=await lockSession(tx,session);
+  const membership=await tx.passkeyLabMembership.findUnique({where:{accountId}});
+  if(!membership)throw new WorkshopError("No demo membership exists for this account.",404);
+  if(membership.revokedAt)return {replayed:true};
+  await tx.passkeyLabMembership.update({where:{id:membership.id},data:{revokedAt:new Date()}});
+  return {replayed:false};
+ });
+}
+
+/** Aggregate demo counts from one consistent snapshot; no invitation codes are returned. */
+export async function reconcileLabInvitations(db:PrismaClient,session:unknown){
+ passkeyLabConfig();
+ return db.$transaction(async tx=>{
+  await lockSession(tx,session);
+  const now=new Date();
+  const [invites,memberships]=await Promise.all([
+   tx.passkeyLabInvite.findMany({select:{membershipId:true,usedAt:true,revokedAt:true,expiresAt:true}}),
+   tx.passkeyLabMembership.findMany({select:{id:true,revokedAt:true}})
+  ]);
+  let redeemed=0,revoked=0,expired=0,available=0,discrepancies=0;
+  const linked=new Set<string>();
+  for(const i of invites){
+   if(i.usedAt){redeemed++;if(i.membershipId)linked.add(i.membershipId)}
+   else if(i.revokedAt)revoked++;
+   else if(i.expiresAt<=now)expired++;
+   else available++;
+   if((i.usedAt && i.revokedAt) || (!!i.usedAt!==!!i.membershipId))discrepancies++;
+  }
+  for(const m of memberships)if(!linked.has(m.id))discrepancies++;
+  return {issued:invites.length,redeemed,revoked,expired,available,memberships:memberships.length,revokedMemberships:memberships.filter(m=>m.revokedAt).length,discrepancies};
+ },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
+}

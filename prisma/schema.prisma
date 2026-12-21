@@ -231,6 +231,8 @@ model PasskeyLabAccount {
   counter      BigInt @default(0)
   transports   String[] @default([])
   sessions     PasskeyLabSession[]
+  membership   PasskeyLabMembership?
+  issuedInvites PasskeyLabInvite[] @relation("PilotIssuer")
 }
 model PasskeyLabChallenge {
   id        String @id
@@ -245,5 +247,26 @@ model PasskeyLabSession {
   accountId String
   expiresAt DateTime
   account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  @@index([expiresAt])
+}
+
+// Fictional invitation admission test; not evidence of human uniqueness.
+model PasskeyLabMembership {
+  id        String @id @default(cuid())
+  accountId String @unique
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  invite    PasskeyLabInvite?
+}
+model PasskeyLabInvite {
+  id               String @id
+  issuedById       String
+  membershipId     String? @unique
+  expiresAt        DateTime
+  usedAt           DateTime?
+  revokedAt        DateTime?
+  issuedBy         PasskeyLabAccount @relation("PilotIssuer", fields:[issuedById], references:[id], onDelete:Cascade)
+  membership       PasskeyLabMembership? @relation(fields:[membershipId], references:[id], onDelete:SetNull)
   @@index([expiresAt])
 }

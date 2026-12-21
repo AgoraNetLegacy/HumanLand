@@ -16,7 +16,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed.ts",
     "db:local": "node scripts/local-db.mjs",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "test:passkey-browser": "node scripts/test-passkey-browser.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.2",
@@ -31,6 +32,7 @@
     "@types/react": "19.1.17",
     "@types/react-dom": "19.1.11",
     "embedded-postgres": "18.1.0-beta.16",
+    "playwright-core": "1.62.1",
     "prisma": "6.19.2",
     "tsx": "4.21.0",
     "typescript": "5.9.3",
