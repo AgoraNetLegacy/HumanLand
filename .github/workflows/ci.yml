@@ -3,6 +3,23 @@ on:
   push:
   pull_request:
 jobs:
+  container-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated fictional demonstration
+        run: |
+          set -eu
+          docker compose -f compose.demo.yml up --build -d
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker compose -f compose.demo.yml logs
+          exit 1
+      - name: Stop demo and erase its fictional data
+        if: always()
+        run: docker compose -f compose.demo.yml down -v
   test:
     runs-on: ubuntu-latest
     services:

@@ -1,0 +1,14 @@
+.git
+.github
+.data
+.env
+.env.*
+!.env.example
+.next
+.midnight-state
+node_modules
+midnight-demo/node_modules
+midnight-demo/managed
+logs
+coverage
+*.tsbuildinfo

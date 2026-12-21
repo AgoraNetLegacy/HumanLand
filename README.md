@@ -48,6 +48,16 @@ To stop, press Ctrl+C in each terminal. The embedded database stores fictional d
 
 If using your own PostgreSQL server, set `DATABASE_URL` in `.env` and omit `npm run db:local`. The default credentials and port in `.env.example` are exclusively for a local demonstration.
 
+### Alternative: run the fictional demo with Docker
+
+With Docker and Docker Compose installed, start from this directory:
+
+```sh
+docker compose -f compose.demo.yml up --build
+```
+
+Open http://localhost:3000. The database and development app run in separate containers; the app port is bound to localhost. This is still the fictional, unauthenticated development demo, not a production deployment. Never expose it to an untrusted network or enter real personal information. To stop it, press Ctrl+C and run `docker compose -f compose.demo.yml down`. Fictional data remains in a Docker volume. To erase the demo database as well, use `docker compose -f compose.demo.yml down -v`; that permanently removes its data.
+
 ## Tests
 
 Create a separate empty PostgreSQL database named `humanland_test` on the same local server. Then run:
