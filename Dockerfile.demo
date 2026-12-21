@@ -6,7 +6,7 @@ WORKDIR /home/node/humanland
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci
 COPY --chown=node:node . .
-RUN npm run db:generate
+RUN npm run db:generate && chown -R node:node /home/node/humanland
 USER node
 ENV NEXT_TELEMETRY_DISABLED=1
 EXPOSE 3000
