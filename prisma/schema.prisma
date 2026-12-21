@@ -36,6 +36,7 @@ model Workshop {
   reopenings PhaseReopening[]
   passkeyLabWorkshop PasskeyLabWorkshop?
   labPolls LabPoll[]
+  labModerationCases LabModerationCase[]
 }
 model WorkshopMember {
   workshopId String
@@ -97,6 +98,7 @@ model Contribution {
   replyTo     Contribution? @relation("Replies", fields: [replyToId], references: [id], onDelete: Restrict)
   replies     Contribution[] @relation("Replies")
   revisions   ContributionRevision[]
+  labModerationCases LabModerationCase[]
 }
 model ContributionRevision {
   id             String @id @default(cuid())
@@ -341,4 +343,28 @@ model LabPollVoter {
   poll      LabPoll @relation(fields:[pollId], references:[id], onDelete:Cascade)
   member    Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
   @@id([pollId,memberId])
+}
+
+// A local fictional report; no automatic classification or real safety service.
+model LabModerationCase {
+ id String @id @default(cuid())
+ workshopId String
+ contributionId String
+ reporterId String
+ authorId String
+ rule String
+ status String @default("OPEN")
+ disposition String?
+ reviewerId String?
+ reviewReason String?
+ resolvedAt DateTime?
+ appealById String?
+ appealStatus String?
+ appealReviewerId String?
+ appealReason String?
+ createdAt DateTime @default(now())
+ workshop Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+ contribution Contribution @relation(fields:[contributionId], references:[id], onDelete:Cascade)
+ @@unique([contributionId,reporterId])
+ @@index([workshopId,status])
 }

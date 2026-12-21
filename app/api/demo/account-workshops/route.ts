@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,accountWorkshopPollAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { enforceLabBudgets } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
@@ -17,6 +17,7 @@ export async function POST(request:Request){
   if(typeof body.workshopId!=="string")throw new WorkshopError("Workshop is required.");
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
   if(body.action==="submit" && (typeof body.body!=="string" || typeof body.requestId!=="string"))throw new WorkshopError("Contribution and request ID are required.");
+  if(body.action==="submit" && ((body.sourceUrl!=null&&typeof body.sourceUrl!=="string")||(body.replyToId!=null&&typeof body.replyToId!=="string")))throw new WorkshopError("Invalid source or response reference.");
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
   else if(body.action==="submit")await submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,replyToId:body.replyToId,requestId:body.requestId});
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
@@ -29,6 +30,7 @@ export async function POST(request:Request){
    await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,body:body.body});
   }
   else if(typeof body.action==="string"&&body.action.startsWith("poll-"))await accountWorkshopPollAction(db,secret,body.workshopId,body.action,body);
+  else if(typeof body.action==="string"&&body.action.startsWith("moderation-"))await accountWorkshopModerationAction(db,secret,body.workshopId,body.action,body);
   else if(typeof body.action==="string")await accountWorkshopPhaseAction(db,secret,body.workshopId,body.action,body);
   else throw new WorkshopError("Unknown account workshop action.");
   return Response.json({ok:true});

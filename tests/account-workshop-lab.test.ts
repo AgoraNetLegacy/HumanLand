@@ -3,9 +3,9 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
-const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43)];
+const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43),"s".repeat(43)];
 let accounts:string[]=[];
 const frame={title:"Local test",question:"What should change?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable step"};
 beforeAll(()=>{
@@ -14,7 +14,7 @@ beforeAll(()=>{
 });
 beforeEach(async()=>{
  await db.contribution.deleteMany();await db.turnUse.deleteMany();await db.workshop.deleteMany();await db.passkeyLabAccount.deleteMany();await db.member.deleteMany();accounts=[];
- for(let i=0;i<3;i++){
+ for(let i=0;i<4;i++){
   const a=await db.passkeyLabAccount.create({data:{handle:`labfixture${i}`,credentialId:`labcredential${i}`,publicKey:Buffer.from([i+1])}});
   await db.passkeyLabMembership.create({data:{accountId:a.id}});
   await db.passkeyLabSession.create({data:{id:tokenHash(sessions[i]),accountId:a.id,expiresAt:new Date(Date.now()+60000)}});accounts.push(a.id);
@@ -138,6 +138,22 @@ describe("account-backed fictional workshop",()=>{
   await act(0,"reopen",{phase:PHASES[0],reason:"New evidence"});view=await getAccountWorkshop(db,sessions[0],w.id);
   expect(view.round?.phase).toBe(PHASES[0]);expect(view.reviews.filter(r=>r.status==="APPROVED")).toHaveLength(0);expect(view.findings[0].invalidatedAt).not.toBeNull();
  });
+ it("keeps unrevealed contributions private if a later phase is superseded",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  let view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing primary round");
+  await submitAccountWorkshopContribution(db,sessions[0],{workshopId:w.id,roundId:view.round.id,body:"Earlier visible thought",requestId:"privacy-earlier-turn"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing response round");
+  await accountWorkshopPhaseAction(db,sessions[0],w.id,"propose",{roundId:view.round.id,summary:"Finding",dissent:"None"});
+  view=await getAccountWorkshop(db,sessions[0],w.id);const review=view.reviews.find(r=>r.status==="PENDING");if(!review)throw Error("Missing review");
+  await accountWorkshopPhaseAction(db,sessions[0],w.id,"finish-demo",{reviewId:review.id});await accountWorkshopPhaseAction(db,sessions[1],w.id,"approve",{reviewId:review.id});
+  view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing next phase");
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:view.round.id,body:"Never revealed thought",requestId:"privacy-later-turn"});
+  const own=await getAccountWorkshop(db,sessions[1],w.id);const privateId=own.contributions.find(c=>c.body==="Never revealed thought")?.id;if(!privateId)throw Error("Missing private thought");
+  await accountWorkshopPhaseAction(db,sessions[0],w.id,"reopen",{phase:PHASES[0],reason:"Revisit earlier evidence"});
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).contributions.some(c=>c.body==="Never revealed thought")).toBe(false);
+  expect((await getAccountWorkshop(db,sessions[1],w.id)).contributions.some(c=>c.body==="Never revealed thought")).toBe(true);
+  await expect(accountWorkshopModerationAction(db,sessions[0],w.id,"moderation-report",{contributionId:privateId,rule:"SPAM"})).rejects.toThrow("before reveal");
+ });
  it("rejects phase actions after membership revocation",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
   let view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");
@@ -158,7 +174,7 @@ describe("account-backed fictional workshop",()=>{
   let view=await getAccountWorkshop(db,sessions[0],w.id);const id=view.polls[0].id;expect(view.polls[0].results).toBeNull();
   await expect(poll(2,"poll-vote",{pollId:id,choice:0,requestId:"outside-vote"})).rejects.toThrow("Join this workshop");
   await expect(poll(1,"poll-vote",{pollId:id,choice:9,requestId:"invalid-vote"})).rejects.toThrow("Choose a poll option");
-  const extra="s".repeat(43);await db.passkeyLabSession.create({data:{id:tokenHash(extra),accountId:accounts[1],expiresAt:new Date(Date.now()+60000)}});
+  const extra="t".repeat(43);await db.passkeyLabSession.create({data:{id:tokenHash(extra),accountId:accounts[1],expiresAt:new Date(Date.now()+60000)}});
   const results=await Promise.allSettled([poll(1,"poll-vote",{pollId:id,choice:0,requestId:"ben-first-vote"}),accountWorkshopPollAction(db,extra,w.id,"poll-vote",{pollId:id,choice:1,requestId:"ben-second-vote"})]);
   expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
   view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.polls[0].results).toBeNull();expect(view.polls[0].voted).toBe(false);
@@ -186,6 +202,55 @@ describe("account-backed fictional workshop",()=>{
   await expect(accountWorkshopPollAction(db,sessions[1],w.id,"poll-vote",{pollId:id,choice:0,requestId:"late-member-vote"})).rejects.toThrow("frozen poll electorate");
   await revokeLabMembership(db,sessions[0]);
   await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",{pollId:id,choice:0,requestId:"revoked-vote"})).rejects.toThrow("active demo membership");
+ });
+ it("requires independent moderation and a separate reviewer for an appeal",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);
+  for(const handle of ["labfixture1","labfixture2","labfixture3"])await addAccountWorkshopMember(db,sessions[0],w.id,handle);
+  let view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing round");
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:view.round.id,body:"Fictional report target",requestId:"reported-turn"});
+  view=await getAccountWorkshop(db,sessions[1],w.id);const id=view.contributions[0].id;
+  const action=(who:number,name:string,input:Record<string,unknown>)=>accountWorkshopModerationAction(db,sessions[who],w.id,name,input);
+  await expect(action(0,"moderation-report",{contributionId:id,rule:"SPAM"})).rejects.toThrow("before reveal");
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round!.id);
+  await expect(action(1,"moderation-report",{contributionId:id,rule:"SPAM"})).rejects.toThrow("own contribution");
+  expect(await action(0,"moderation-report",{contributionId:id,rule:"SPAM"})).toEqual({replayed:false});
+  expect(await action(0,"moderation-report",{contributionId:id,rule:"SPAM"})).toEqual({replayed:true});
+  view=await getAccountWorkshop(db,sessions[0],w.id);const caseId=view.contributions[0].moderation[0].id;
+  for(const who of [0,1])await expect(action(who,"moderation-review",{caseId,disposition:"RESTRICT",reason:"RULE_APPLIES"})).rejects.toThrow("independent participant");
+  await expect(action(2,"moderation-review",{caseId,disposition:"RESTRICT",reason:"NOT_VIOLATION"})).rejects.toThrow("consistent with the review outcome");
+  await action(2,"moderation-review",{caseId,disposition:"RESTRICT",reason:"RULE_APPLIES"});
+  const ordinary=await getAccountWorkshop(db,sessions[3],w.id);expect(ordinary.contributions[0].canView).toBe(false);expect(ordinary.contributions[0].body).not.toContain("Fictional report target");
+  expect((await getAccountWorkshop(db,sessions[1],w.id)).contributions[0].canView).toBe(true);
+  if(!ordinary.round)throw Error("Missing response round");
+  await expect(submitAccountWorkshopContribution(db,sessions[3],{workshopId:w.id,roundId:ordinary.round.id,replyToId:id,body:"A response",requestId:"restricted-reply"})).rejects.toThrow("restricted");
+  await expect(action(0,"moderation-appeal",{caseId})).rejects.toThrow("affected participant");
+  await action(1,"moderation-appeal",{caseId});
+  for(const who of [0,1,2])await expect(action(who,"moderation-appeal-decision",{caseId,decision:"OVERTURNED",reason:"RULE_MISAPPLIED"})).rejects.toThrow("uninvolved participant");
+  expect((await getAccountWorkshop(db,sessions[3],w.id)).contributions[0].canView).toBe(true);
+  await action(3,"moderation-appeal-decision",{caseId,decision:"OVERTURNED",reason:"RULE_MISAPPLIED"});
+  view=await getAccountWorkshop(db,sessions[3],w.id);expect(view.contributions[0].restricted).toBe(false);expect(view.contributions[0].body).toBe("Fictional report target");
+ });
+ it("leaves an appeal pending when the reviewer is revoked",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);for(const handle of ["labfixture1","labfixture2","labfixture3"])await addAccountWorkshopMember(db,sessions[0],w.id,handle);
+  let view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing round");
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:view.round.id,body:"Fictional target",requestId:"moderation-turn-two"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);view=await getAccountWorkshop(db,sessions[0],w.id);const id=view.contributions[0].id;
+  const action=(who:number,name:string,input:Record<string,unknown>)=>accountWorkshopModerationAction(db,sessions[who],w.id,name,input);
+  await action(0,"moderation-report",{contributionId:id,rule:"THREAT"});view=await getAccountWorkshop(db,sessions[0],w.id);const caseId=view.contributions[0].moderation[0].id;
+  await action(2,"moderation-review",{caseId,disposition:"KEEP",reason:"INSUFFICIENT_EVIDENCE"});await action(0,"moderation-appeal",{caseId});await revokeLabMembership(db,sessions[3]);
+  await expect(action(3,"moderation-appeal-decision",{caseId,decision:"OVERTURNED",reason:"RULE_MISAPPLIED"})).rejects.toThrow("active demo membership");
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).contributions[0].moderation[0].appealStatus).toBe("PENDING");
+ });
+ it("can overturn a keep-visible decision and restrict the contribution",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);for(const handle of ["labfixture1","labfixture2","labfixture3"])await addAccountWorkshopMember(db,sessions[0],w.id,handle);
+  let view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing round");
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:view.round.id,body:"Fictional target",requestId:"moderation-turn-three"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);view=await getAccountWorkshop(db,sessions[0],w.id);const id=view.contributions[0].id;
+  const action=(who:number,name:string,input:Record<string,unknown>)=>accountWorkshopModerationAction(db,sessions[who],w.id,name,input);
+  await action(0,"moderation-report",{contributionId:id,rule:"SPAM"});view=await getAccountWorkshop(db,sessions[0],w.id);const caseId=view.contributions[0].moderation[0].id;
+  await action(2,"moderation-review",{caseId,disposition:"KEEP",reason:"NOT_VIOLATION"});await action(0,"moderation-appeal",{caseId});
+  await action(3,"moderation-appeal-decision",{caseId,decision:"OVERTURNED",reason:"NEW_INFORMATION"});
+  view=await getAccountWorkshop(db,sessions[3],w.id);expect(view.contributions[0].restricted).toBe(true);expect(view.contributions[0].moderation[0].appealReason).toBe("NEW_INFORMATION");
  });
  it("is disabled in production",async()=>{
   vi.stubEnv("NODE_ENV","production");

@@ -3,6 +3,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import { lockLabSession } from "./invitation-lab";
 import { passkeyLabConfig } from "./passkey-lab";
 import { lockWorkshop } from "./locking";
+import { canSeeContribution } from "./visibility";
 import { advanceRound,passRound,reviseContribution,submitContribution,validateFrame,WorkshopError } from "./workshop";
 import { addChallenge,approveReview,decidePublication,finishChallengeDemo,preparePublication,proposeReview,publishFinding,reopenPhase,resolveChallenge,reviseReview } from "./phases";
 
@@ -21,6 +22,9 @@ async function ensureMember(tx:Prisma.TransactionClient,accountId:string){
 async function actor(tx:Prisma.TransactionClient,secret:unknown){return ensureMember(tx,await lockLabSession(tx,secret))}
 async function requireLabWorkshop(tx:Prisma.TransactionClient,id:string){
  if(!await tx.passkeyLabWorkshop.findUnique({where:{workshopId:id}}))throw new WorkshopError("Lab workshop not found.",404);
+}
+function restrictedCase(c:{disposition:string|null;appealStatus:string|null}){
+ return c.disposition==="RESTRICT"?c.appealStatus!=="OVERTURNED":c.disposition==="KEEP"&&c.appealStatus==="OVERTURNED";
 }
 export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
  passkeyLabConfig();
@@ -57,7 +61,7 @@ export async function addAccountWorkshopMember(db:PrismaClient,secret:unknown,wo
 async function identify(db:PrismaClient,secret:unknown){return db.$transaction(tx=>actor(tx,secret))}
 export async function submitAccountWorkshopContribution(db:PrismaClient,secret:unknown,input:{workshopId:string;roundId:string;body:string;sourceUrl?:string|null;replyToId?:string|null;requestId:string}){
  passkeyLabConfig();const memberId=await identify(db,secret);
- return submitContribution(db,{...input,memberId},async tx=>{await requireLabWorkshop(tx,input.workshopId);if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403)});
+ return submitContribution(db,{...input,memberId},async tx=>{await requireLabWorkshop(tx,input.workshopId);if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403);if(input.replyToId&&(await tx.labModerationCase.findMany({where:{contributionId:input.replyToId},select:{disposition:true,appealStatus:true}})).some(restrictedCase))throw new WorkshopError("This contribution is restricted and cannot receive a response.",409)});
 }
 export async function advanceAccountWorkshop(db:PrismaClient,secret:unknown,workshopId:string,roundId:string){
  passkeyLabConfig();const memberId=await identify(db,secret);
@@ -128,16 +132,59 @@ export async function accountWorkshopPollAction(db:PrismaClient,secret:unknown,w
   return {replayed:false};
  });
 }
+/** Fictional human review and appeals; deliberately no automated content decisions. */
+export async function accountWorkshopModerationAction(db:PrismaClient,secret:unknown,workshopId:string,action:string,input:Record<string,unknown>){
+ passkeyLabConfig();return db.$transaction(async tx=>{
+  await lockWorkshop(tx,workshopId);await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
+  if(!await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}}))throw new WorkshopError("Join this workshop first.",403);
+  if(action==="moderation-report"){
+   if(typeof input.contributionId!=="string")throw new WorkshopError("Contribution is required.");
+   if(typeof input.rule!=="string"||!["HARASSMENT","THREAT","PRIVATE_INFO","SPAM"].includes(input.rule))throw new WorkshopError("Choose a published demo rule.");
+   const c=await tx.contribution.findUnique({where:{id:input.contributionId},include:{round:true,labModerationCases:true}});
+   if(!c||c.workshopId!==workshopId)throw new WorkshopError("Contribution not found.",404);
+   if(c.memberId===memberId)throw new WorkshopError("An author cannot report their own contribution.",403);
+   if(c.kind==="PRIMARY"&&(c.round.state==="OPEN"||c.round.state==="SUPERSEDED"))throw new WorkshopError("Initial contributions cannot be reported before reveal.",403);
+   if(c.labModerationCases.some(restrictedCase))throw new WorkshopError("This contribution is already restricted.",409);
+   const existing=c.labModerationCases.find(x=>x.reporterId===memberId);
+   if(existing){if(existing.rule===input.rule)return {replayed:true};throw new WorkshopError("This account already reported the contribution.",409)}
+   await tx.labModerationCase.create({data:{workshopId,contributionId:c.id,reporterId:memberId,authorId:c.memberId,rule:input.rule}});return {replayed:false};
+  }
+  if(typeof input.caseId!=="string")throw new WorkshopError("Report is required.");
+  const c=await tx.labModerationCase.findUnique({where:{id:input.caseId}});
+  if(!c||c.workshopId!==workshopId)throw new WorkshopError("Report not found.",404);
+  if(action==="moderation-review"){
+   if(c.status!=="OPEN")throw new WorkshopError("This report has already been reviewed.",409);
+   if(memberId===c.reporterId||memberId===c.authorId)throw new WorkshopError("An independent participant must review this report.",403);
+   if(input.disposition!=="KEEP"&&input.disposition!=="RESTRICT")throw new WorkshopError("Choose a review outcome.");
+   if(input.disposition==="RESTRICT"?input.reason!=="RULE_APPLIES":input.reason!=="INSUFFICIENT_EVIDENCE"&&input.reason!=="NOT_VIOLATION")throw new WorkshopError("Choose a reason consistent with the review outcome.");
+   return tx.labModerationCase.update({where:{id:c.id},data:{status:"RESOLVED",disposition:input.disposition,reviewReason:String(input.reason),reviewerId:memberId,resolvedAt:new Date()},select:{id:true}});
+  }
+  if(action==="moderation-appeal"){
+   if(c.status!=="RESOLVED"||c.appealStatus)throw new WorkshopError("This report cannot be appealed now.",409);
+   const eligible=c.disposition==="RESTRICT"?c.authorId:c.reporterId;
+   if(memberId!==eligible)throw new WorkshopError("Only the affected participant can appeal this decision.",403);
+   return tx.labModerationCase.update({where:{id:c.id},data:{appealById:memberId,appealStatus:"PENDING"},select:{id:true}});
+  }
+  if(action==="moderation-appeal-decision"){
+   if(c.appealStatus!=="PENDING")throw new WorkshopError("This appeal is not pending.",409);
+   if([c.authorId,c.reporterId,c.reviewerId].includes(memberId))throw new WorkshopError("An uninvolved participant must review the appeal.",403);
+   if(input.decision!=="UPHELD"&&input.decision!=="OVERTURNED")throw new WorkshopError("Choose an appeal outcome.");
+   if(input.decision==="UPHELD"?input.reason!=="RULE_CONFIRMED":input.reason!=="RULE_MISAPPLIED"&&input.reason!=="NEW_INFORMATION")throw new WorkshopError("Choose a reason consistent with the appeal outcome.");
+   return tx.labModerationCase.update({where:{id:c.id},data:{appealStatus:input.decision,appealReason:String(input.reason),appealReviewerId:memberId},select:{id:true}});
+  }
+  throw new WorkshopError("Unknown moderation action.");
+ });
+}
 export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshopId:string){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
   await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
   const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
   if(!membership)throw new WorkshopError("This lab account is not a workshop participant.",403);
-  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"}},contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}}},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}},labPolls:{include:{voters:true},orderBy:{createdAt:"desc"}}}});
+  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"}},contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}},labModerationCases:true},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}},labPolls:{include:{voters:true},orderBy:{createdAt:"desc"}}}});
   const round=w.rounds[0]||null;
-  const contributions=w.contributions.filter(c=>!(round?.kind==="PRIMARY" && c.roundId===round.id && c.memberId!==memberId));
+  const contributions=w.contributions.filter(c=>canSeeContribution(c,memberId));
   const used=round?!!await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId,kind:round.kind}}}):false;
-  return {id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey}:null,used,contributions:contributions.map(c=>({id:c.id,author:c.author.displayName,authorId:c.memberId,body:c.body,sourceUrl:c.sourceUrl,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,canEdit:c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body}))})),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,status:r.status,summary:r.summary,dissent:r.dissent,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:w.labPolls.map(p=>{const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];const closed=!!p.closedAt||p.closesAt<=new Date(),mine=p.voters.find(v=>v.memberId===memberId);return {id:p.id,question:p.question,options,closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,results:closed?{eligible:p.voters.length,votes:p.voters.filter(v=>v.votedAt).length,counts:options.map((_,i)=>p.voters.filter(v=>v.choice===i).length)}:null}})};
+  return {id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||(m.appealStatus==="PENDING"&&![m.authorId,m.reporterId,m.reviewerId].includes(memberId)));return {id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,appealStatus:m.appealStatus,appealReason:m.appealReason,canReview:m.status==="OPEN"&&memberId!==m.authorId&&memberId!==m.reporterId,canAppeal:m.status==="RESOLVED"&&!m.appealStatus&&(m.disposition==="RESTRICT"?m.authorId:m.reporterId)===memberId,canDecideAppeal:m.appealStatus==="PENDING"&&![m.authorId,m.reporterId,m.reviewerId].includes(memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,status:r.status,summary:r.summary,dissent:r.dissent,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:w.labPolls.map(p=>{const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];const closed=!!p.closedAt||p.closesAt<=new Date(),mine=p.voters.find(v=>v.memberId===memberId);return {id:p.id,question:p.question,options,closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,results:closed?{eligible:p.voters.length,votes:p.voters.filter(v=>v.votedAt).length,counts:options.map((_,i)=>p.voters.filter(v=>v.choice===i).length)}:null}})};
  });
 }
