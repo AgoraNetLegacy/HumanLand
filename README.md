@@ -1,0 +1,91 @@
+# HumanLand
+
+A local demonstration of structured civic discussion. Three fictional participants can frame a question, contribute once per round, review findings through seven phases and create a public record. This project is based on the HumanLand implementation plan and builds on ideas from AgoraNet v3.
+
+**This is an early development prototype.** The participant selector is a demo fixture, not authentication or proof of humanity. It is disabled whenever `NODE_ENV=production` or `DEMO_MODE` is not `true`. Run it locally with fictional data. A separate Midnight contract experiment is included, but the app is not connected to Midnight. Verification, public deployment, actual governance and complete privacy protections are future work.
+
+## Humanity Lab: fictional admission simulation
+
+From the local workshop, open **Humanity Lab**. Choose Alice, start a fictional application, then switch to Ben and Casey to record independent demo approvals. An objection puts an application on hold. The fictional applicant can appeal, and a participant who was not involved in the original reviews can decide the appeal. If no independent participant is available, the appeal stays pending. A participant cannot review their own application or review twice. This prototype accepts only the three fictional demo members and is disabled in production. It is a workflow experiment: it does not verify a person, issue a credential, grant workshop access, implement real-world appeals, protect privacy against users of the local machine, or connect to Midnight. Do not enter real personal information.
+
+## Midnight experiment
+
+A separate fictional-cohort Compact contract compiles and has local circuit tests. It has not been deployed to a testnet and does not verify that participants are human. See [midnight-demo/README.md](midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
+
+## Requirements
+
+Node.js 22.9 or later, or Node.js 24, and npm. A PostgreSQL server is required. For local development, the included `embedded-postgres` package supplies a PostgreSQL server without Docker on supported platforms. It must run as a non-root user. Alternatively, use a PostgreSQL instance of your choice.
+
+## Start the local demonstration
+
+From this directory in a terminal, run:
+
+```sh
+npm ci
+cp .env.example .env
+npm run db:local
+```
+
+Leave that terminal open. In a second terminal in the same environment, run:
+
+```sh
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Open http://127.0.0.1:3000. Select Ben to share an initial contribution. Select Alice to open responses and propose a phase finding. Switch to Casey to raise an objection. Alice can address it. Every finding has a 24-hour challenge period, with an explicitly labeled local-demo control to end it early. Once the period ends and objections are addressed, Ben or Casey can approve the phase. Repeat through seven phases. Alice can then prepare a public preview, and Alice, Ben and Casey must each consent to that exact version before Alice publishes it. The editor keeps unsent drafts in that browser's local storage. Alice can also edit the framing or create a separate workshop. New workshops initially include only their creator. Before the first contribution, the creator can add the other fictional demo participants using the Workshop participants panel. Use My workshops to return to a workshop where the selected participant is a member.
+
+To stop, press Ctrl+C in each terminal. The embedded database stores fictional development data in `.data/postgres`. To reset that data, stop both processes and remove that directory. Seed data is created again by the commands above.
+
+If using your own PostgreSQL server, set `DATABASE_URL` in `.env` and omit `npm run db:local`. The default credentials and port in `.env.example` are exclusively for a local demonstration.
+
+## Tests
+
+Create a separate empty PostgreSQL database named `humanland_test` on the same local server. Then run:
+
+```sh
+DATABASE_URL="postgresql://humanland:humanland@127.0.0.1:55432/humanland_test?schema=public" npx prisma migrate deploy
+DATABASE_URL="postgresql://humanland:humanland@127.0.0.1:55432/humanland_test?schema=public" npm test
+npm run typecheck
+npm run build
+```
+
+The integration tests clear data from the database named `humanland_test`. They refuse to run unless that name appears in `DATABASE_URL`. Never use a database containing real data. The tests check concurrent turns, transaction rollback, authorization, retries, source validation, all seven phases, timed review, reopening, version-specific consent, publication and public-record verification.
+
+## Check a public record
+
+After publishing a finding, use **Download public record (JSON)**. The export contains public fields only and includes a SHA-256 checksum. From the project directory, check a downloaded file:
+
+```sh
+node scripts/verify-record.mjs /path/to/humanland-public-record.json
+```
+
+That command checks whether the file agrees with its included checksum. Anyone able to replace the file can also replace the checksum. To compare against a checksum independently saved by another participant, pass it separately:
+
+```sh
+node scripts/verify-record.mjs /path/to/humanland-public-record.json --expected 64-character-lowercase-checksum
+```
+
+Keep the checksum somewhere separate from the downloaded file. A successful comparison establishes that the contents match that reference. It does not establish who created the record or whether its claims are true. Reopening a phase marks a previous finding as under review, which changes the current export and its checksum. A newly downloaded export should be compared against a newly witnessed reference.
+
+## Current boundaries
+
+- Public visitors see the workshop question and framing. Only demo members see working contributions.
+- Contributions in the initial round appear only to their author until the facilitator opens responses.
+- Before the primary round is revealed, an author can revise their contribution and earlier wording is retained. After reveal, the author can append a correction without changing the displayed contribution. Revisions and corrections do not consume a second turn. Each contribution has a combined limit of 20 revisions and corrections.
+- A member receives one contribution per round. A unique database constraint and a locked round row enforce the allowance alongside the contribution write.
+- The facilitator opens responses and proposes a finding. A different participant approves after a 24-hour challenge period and after open objections are addressed. The facilitator can end the period early in the local demo, and the record marks that it was shortened. Revising the proposed finding starts a new period.
+- The facilitator can revise a pending finding, with earlier wording preserved. A facilitator can reopen an approved phase with a reason. Later findings become superseded, the group starts a new round and published findings are marked under review.
+- After seven reviews, the facilitator can prepare a separate public preview. In this demonstration all workshop members must explicitly consent to the exact version before it can be published. Preparing a revision resets those decisions. Visitors can download a JSON record including previous public versions. Private contributions are not copied automatically. This is a demonstration consent rule, not a verified real-world identity system.
+- Drafts are stored in the browser, not synced across devices. A failed submission leaves the draft in place.
+- JSON write requests have a 128 KiB body limit. This limits individual payload size; it is not a rate limit, DDoS protection, bot detection, or proof of humanity.
+- No ballot, verified human identities, private credential, blockchain connection, notification delivery or automatic moderation is implemented.
+- A facilitator can add fictional demo participants before the first contribution. This is not an invitation, authentication, or human-admission system.
+- The app has no real authentication. Never expose the development server to untrusted networks.
+
+The ZIP contains source files and excludes the local Git metadata. To start your own repository after extracting it, run `git init -b main` in the project directory.
+
+## Project records
+
+See [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PROVENANCE.md](docs/PROVENANCE.md). The project is licensed under AGPL-3.0-only. See [LICENSE](LICENSE).
