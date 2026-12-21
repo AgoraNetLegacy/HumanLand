@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43),"s".repeat(43)];
 let accounts:string[]=[];
@@ -22,6 +22,24 @@ beforeEach(async()=>{
 });
 afterAll(async()=>{await db.$disconnect()});
 describe("account-backed fictional workshop",()=>{
+ it("records an expired-round extension without resetting used turns",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");
+  const roundId=view.round.id;
+  await passAccountWorkshopRound(db,sessions[0],{workshopId:w.id,roundId,requestId:"extension-pass"});
+  await expect(extendAccountWorkshopRound(db,sessions[0],w.id,roundId,"Too early")).rejects.toThrow("Only an expired round");
+  await db.round.update({where:{id:roundId},data:{closesAt:new Date(Date.now()-1000)}});
+  await expect(extendAccountWorkshopRound(db,sessions[1],w.id,roundId,"Not facilitator")).rejects.toThrow("Only the facilitator");
+  await expect(extendAccountWorkshopRound(db,sessions[0],w.id,roundId," ")).rejects.toThrow("reason");
+  const attempts=await Promise.allSettled([extendAccountWorkshopRound(db,sessions[0],w.id,roundId,"Give people time"),extendAccountWorkshopRound(db,sessions[0],w.id,roundId,"Give people time")]);
+  expect(attempts.filter(x=>x.status==="fulfilled")).toHaveLength(1);
+  const reopened=await getAccountWorkshop(db,sessions[0],w.id);
+  expect(reopened.round?.expired).toBe(false);expect(reopened.round?.extensions.map(e=>e.reason)).toEqual(["Give people time"]);expect(reopened.used).toBe(true);
+  await expect(submitAccountWorkshopContribution(db,sessions[0],{workshopId:w.id,roundId,body:"Second turn",requestId:"extension-submit"})).rejects.toThrow("already used");
+  await passAccountWorkshopRound(db,sessions[1],{workshopId:w.id,roundId,requestId:"extension-peer"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,roundId);
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).round?.kind).toBe("RESPONSE");
+ });
  it("requires active membership and restricts workshop creation to the lab",async()=>{
   await expect(createAccountWorkshop(db,"no-session",frame)).rejects.toThrow("Sign in");
   await revokeLabMembership(db,sessions[2]);

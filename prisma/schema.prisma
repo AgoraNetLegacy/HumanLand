@@ -66,7 +66,19 @@ model Round {
   workshop      Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
   turns         TurnUse[]
   contributions Contribution[]
+  extensions    RoundExtension[]
   @@index([workshopId, state])
+}
+model RoundExtension {
+  id         String @id @default(cuid())
+  roundId    String
+  memberId   String
+  reason     String
+  previousClosesAt DateTime
+  closesAt   DateTime
+  createdAt  DateTime @default(now())
+  round      Round @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  @@index([roundId, createdAt])
 }
 model TurnUse {
   id             String @id @default(cuid())
