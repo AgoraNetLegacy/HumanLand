@@ -10,3 +10,5 @@ The root `package.json` records two targeted overrides:
 The project requires Node 22.12 or later (or Node 24).
 
 Vitest was upgraded to 4.1.12 and the unused direct `tsx` dependency removed. The separate Midnight experiment has its own lockfile and must be audited separately. Before enabling real-user access, update and review dependencies again, verify supported version combinations, and obtain independent security and operational review.
+
+The experimental Midnight SDK harness brings in additional development-only packages. On 21 December 2026, an audit of its npm 10 lockfile reported 16 moderate findings in dependency paths involving `testcontainers`, `glob`, `minimatch`, and `uuid`; npm did not offer an automatic compatible fix. Some originate from optional testing peers of the wallet SDK. We have not forced incompatible major-version overrides: their effect on the SDK and local devnet needs investigation. These findings are separate from the main application lockfile and must be re-evaluated before using the harness beyond fictional local or testnet experiments.

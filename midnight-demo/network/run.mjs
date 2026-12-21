@@ -39,7 +39,7 @@ async function run(){
  const built=await (secret.kind==='seed'?builder.withSeed(secret.value):builder.withMnemonic(secret.value)).buildWithoutStarting();
  const wallet=await testkit.MidnightWalletProvider.withWallet(logger,environment,built.wallet,built.seeds,built.keystore);
  try{
-  await wallet.start(false);let state=await testkit.syncWallet(wallet.wallet,1000,environment.networkId==='preprod'?3600000:600000);
+  await wallet.start(false);let state=await testkit.syncWallet(wallet.wallet,1000,environment.networkId==='undeployed'?600000:3600000);
   if(state.dust.balance(new Date())===0n){
    await testkit.waitForFunds(wallet.wallet,environment,false,wallet.unshieldedKeystore);
    const deadline=Date.now()+180000;

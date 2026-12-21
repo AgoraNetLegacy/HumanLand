@@ -3,7 +3,7 @@
 export async function exerciseFictionalTurns(adapter){
  const events=[];
  async function rejected(label,fn,expected){
-  try{await fn()}catch(error){let current=error,details='';for(let i=0;i<5&&current;i++){details+=' '+String(current.message||current);current=current.cause}if(expected.test(details)){events.push({step:label,outcome:'rejected-before-confirmation'});return}throw Error(`Unexpected failure during ${label}.`)}
+  try{await fn()}catch(error){let current=error,details='';for(let i=0;i<5&&current;i++){details+=' '+String(current.message||current);current=current.cause}if(expected.test(details)){events.push({step:label,outcome:'rejected-before-confirmation'});return}throw new Error(`Unexpected failure during ${label}.`,{cause:error})}
   throw Error(`${label} unexpectedly succeeded.`);
  }
  const first=await adapter.deploy(1);events.push({step:'deploy-round-1',...first.public});
