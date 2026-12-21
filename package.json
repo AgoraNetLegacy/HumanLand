@@ -16,8 +16,10 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=.env --experimental-strip-types prisma/seed.ts",
     "db:local": "node scripts/local-db.mjs",
+    "cohort:lab": "node --env-file-if-exists=.env scripts/cohort-lab.mjs",
     "check": "npm run typecheck && npm test && npm run build",
-    "test:passkey-browser": "node scripts/test-passkey-browser.mjs"
+    "test:passkey-browser": "node scripts/test-passkey-browser.mjs",
+    "test:cohort-browser": "node scripts/test-cohort-browser.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

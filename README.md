@@ -6,11 +6,24 @@ A local demonstration of structured civic discussion. Three fictional participan
 
 ## Passkey Lab: local account-access experiment
 
-Open http://localhost:3000/passkeys while running the local demo. Create a fictional handle and a passkey, then sign in and out. A signed-in fictional lab account can also create, redeem, or revoke a single-use demo invitation, use one fictional speaking turn per demo membership, and revoke its own demo membership without deleting that record. A fictional account can create a one-use recovery code and replace its passkey while retaining its demo membership record. The experiment is restricted to an explicitly configured `http://localhost` origin and is disabled in production. It authenticates members only in the separate local account-backed workshop; it does not prove humanity or uniqueness, provide production-ready credential recovery, or protect against mass account creation. Any signed-in lab account can issue demo invitations; this is not a real admission process. Do not use it for real users.
+Open http://localhost:3000/passkeys while running the local demo. Create a fictional handle and a passkey, then sign in and out. A signed-in fictional lab account can also create, redeem, or revoke a single-use demo invitation, use one fictional speaking turn per demo membership, and revoke its own demo membership without deleting that record. A fictional account can create a one-use recovery code and replace its passkey while retaining its demo membership record. The experiment is restricted to an explicitly configured `http://localhost` origin and is disabled in production. It authenticates members only in the separate local account-backed workshop; it does not prove humanity or uniqueness, provide production-ready credential recovery, or protect against mass account creation. By default any signed-in lab account can issue fictional invitations; the optional bounded mode below disables that control. Neither mode is real human admission. Do not use it for real users.
+
+### Bounded fictional admission (optional)
+
+Use a **fresh local fictional database** with no previous passkey-lab invitations or memberships. After migrations, run:
+
+```sh
+npm run cohort:lab -- create 3
+npm run cohort:lab -- status
+npm run cohort:lab -- cancel 2
+npm run cohort:lab -- close
+```
+
+The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. Sign in at the Passkey Lab to redeem a code. Self-issued invitations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](docs/PASSKEY-LAB.md).
 
 ## Account-backed workshop experiment
 
-From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. The workshop list shows the signed-in participant's turn status; it does not send notifications. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Optional fictional polls fix the electorate and hide interim totals; the operator can see individual votes, so they are not secret ballots. A fictional reporting and appeal workflow requires independent participants and can restrict a contribution in the lab; it is not a real-world safety service. Demo invitations are self-issued, so this is not human verification, a real pilot, or the main workshop. No KYC is collected.
+From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. The workshop list shows the signed-in participant's turn status; it does not send notifications. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Optional fictional polls fix the electorate and hide interim totals; the operator can see individual votes, so they are not secret ballots. A fictional reporting and appeal workflow requires independent participants and can restrict a contribution in the lab; it is not a real-world safety service. Neither self-issued nor bounded fixture invitations establish human verification, a real pilot, or production admission. No KYC is collected.
 
 ## Humanity Lab: fictional admission simulation
 

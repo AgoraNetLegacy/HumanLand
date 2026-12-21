@@ -62,11 +62,32 @@ jobs:
         run: |
           set -eu
           export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
-          npm run dev -- --hostname 127.0.0.1 --port 3001 > /tmp/humanland-browser-ci.log 2>&1 &
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3001 > /tmp/humanland-browser-ci.log 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 120); do
             if curl --silent --fail http://127.0.0.1:3001/passkeys > /dev/null; then break; fi
             sleep 1
           done
           npm run test:passkey-browser
+
+      - name: Test the sealed fictional cohort in Chrome
+        env:
+          DATABASE_URL: postgresql://humanland:humanland@127.0.0.1:55432/humanland_cohort_browser?schema=public
+          HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3002
+          HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3002
+          HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          docker exec "${{ job.services.postgres.id }}" createdb -U humanland humanland_cohort_browser
+          npm run db:migrate
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3002 > /tmp/humanland-cohort-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3002/passkeys > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:cohort-browser

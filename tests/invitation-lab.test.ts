@@ -1,6 +1,7 @@
-import { afterAll,beforeAll,beforeEach,describe,expect,it,vi } from "vitest";
+import { afterAll,afterEach,beforeAll,beforeEach,describe,expect,it,vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { issueLabInvite,redeemLabInvite,revokeLabInvite,revokeLabMembership,reconcileLabInvitations,submitLabTurn,getLabTurn } from "../lib/invitation-lab";
+import { createCohort,closeCohort,cancelCohortSlot } from "../lib/cohort-lab.mjs";
 import { tokenHash } from "../lib/passkey-lab";
 const db=new PrismaClient();
 const sessions=["a".repeat(43),"b".repeat(43),"c".repeat(43)];
@@ -10,7 +11,7 @@ beforeAll(()=>{
  process.env.DEMO_MODE="true";
 });
 beforeEach(async()=>{
- await db.passkeyLabInvite.deleteMany();await db.passkeyLabSession.deleteMany();await db.passkeyLabMembership.deleteMany();await db.passkeyLabAccount.deleteMany();
+ await db.passkeyLabInvite.deleteMany();await db.labAdmissionCohort.deleteMany();await db.passkeyLabSession.deleteMany();await db.passkeyLabMembership.deleteMany();await db.passkeyLabAccount.deleteMany();
  accounts=[];
  for(let i=0;i<3;i++){
   const account=await db.passkeyLabAccount.create({data:{handle:`fixture${i}`,credentialId:`credential${i}`,publicKey:Buffer.from([i+1])}});
@@ -18,6 +19,7 @@ beforeEach(async()=>{
   accounts.push(account.id);
  }
 });
+afterEach(async()=>{if(await db.labAdmissionCohort.count()){await db.passkeyLabInvite.deleteMany();await db.passkeyLabMembership.deleteMany();await db.labAdmissionCohort.deleteMany()}});
 afterAll(async()=>{await db.$disconnect()});
 describe("fictional invitation redemption",()=>{
  it("creates one membership and returns the same outcome on retry",async()=>{
@@ -113,5 +115,74 @@ describe("fictional invitation redemption",()=>{
  it("refuses invitation actions in production",async()=>{
   vi.stubEnv("NODE_ENV","production");
   try {await expect(issueLabInvite(db,sessions[0])).rejects.toThrow("local demo mode")} finally {vi.unstubAllEnvs()}
+ });
+});
+
+describe("bounded fictional cohort",()=>{
+ it("seals exactly the declared slots, stores only hashes and blocks self-issuance and resealing",async()=>{
+  await expect(createCohort(db,0)).rejects.toThrow("capacity");
+  await expect(createCohort(db,101)).rejects.toThrow("capacity");
+  const codes=await createCohort(db,2);
+  expect(codes.map(c=>c.slot)).toEqual([1,2]);
+  const rows=await db.passkeyLabInvite.findMany();
+  expect(rows).toHaveLength(2);
+  for(const {code,slot} of codes){
+   expect(rows).toContainEqual(expect.objectContaining({id:tokenHash(code),slot,issuedById:null}));
+   expect(JSON.stringify(rows)).not.toContain(code);
+  }
+  await expect(createCohort(db,1)).rejects.toThrow("already been sealed");
+  await expect(issueLabInvite(db,sessions[0])).rejects.toThrow("self-issued");
+  expect(await reconcileLabInvitations(db,sessions[0])).toMatchObject({issued:2,available:2,cohort:{capacity:2,closed:false},discrepancies:0});
+ });
+ it("refuses sealing after legacy issuance or redemption",async()=>{
+  const code=await issueLabInvite(db,sessions[0]);
+  await expect(createCohort(db,1)).rejects.toThrow("fresh fictional database");
+  await redeemLabInvite(db,sessions[1],code);
+  await expect(createCohort(db,1)).rejects.toThrow("fresh fictional database");
+ });
+ it("cannot race sealing with legacy issuance",async()=>{
+  const results=await Promise.allSettled([createCohort(db,2),issueLabInvite(db,sessions[0])]);
+  expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const cohort=await db.labAdmissionCohort.findFirst();
+  expect(await db.passkeyLabInvite.count()).toBe(cohort?2:1);
+ });
+ it("permits just one account per numbered code and gates turns on membership",async()=>{
+  const [{code}]=await createCohort(db,1);
+  const results=await Promise.allSettled([redeemLabInvite(db,sessions[0],code),redeemLabInvite(db,sessions[1],code)]);
+  expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const winner=results[0].status==="fulfilled"?sessions[0]:sessions[1];
+  expect(await db.passkeyLabMembership.count()).toBe(1);
+  await expect(submitLabTurn(db,sessions[2],"Not admitted","request-1")).rejects.toThrow("active demo membership");
+  expect(await submitLabTurn(db,winner,"Admitted fictional turn","request-2")).toEqual({replayed:false});
+  await expect(cancelCohortSlot(db,1)).rejects.toThrow("redeemed");
+  await expect(revokeLabInvite(db,winner,code)).rejects.toThrow("not found");
+ });
+ it("cancels slots without replacement and closes all remaining enrollment",async()=>{
+  const [a,b,c]=await createCohort(db,3);
+  await redeemLabInvite(db,sessions[0],a.code);
+  await cancelCohortSlot(db,b.slot);
+  await expect(redeemLabInvite(db,sessions[1],b.code)).rejects.toThrow("invalid or expired");
+  await closeCohort(db);await closeCohort(db);
+  await expect(redeemLabInvite(db,sessions[1],c.code)).rejects.toThrow("enrollment is closed");
+  expect((await redeemLabInvite(db,sessions[0],a.code)).replayed).toBe(true);
+  await expect(createCohort(db,1)).rejects.toThrow("already been sealed");
+  expect(await reconcileLabInvitations(db,sessions[2])).toMatchObject({issued:3,redeemed:1,revoked:1,available:0,closed:1,cohort:{capacity:3,closed:true},discrepancies:0});
+ });
+ it("serializes cancellation with redemption",async()=>{
+  const [a]=await createCohort(db,1);
+  const results=await Promise.allSettled([cancelCohortSlot(db,a.slot),redeemLabInvite(db,sessions[0],a.code)]);
+  expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const invite=await db.passkeyLabInvite.findUniqueOrThrow({where:{id:tokenHash(a.code)}});
+  expect(Boolean(invite.usedAt)).not.toBe(Boolean(invite.revokedAt));
+ });
+ it("does not allow revoked membership to occupy another slot",async()=>{
+  const [a,b]=await createCohort(db,2);
+  await redeemLabInvite(db,sessions[0],a.code);await revokeLabMembership(db,sessions[0]);
+  await expect(redeemLabInvite(db,sessions[0],b.code)).rejects.toThrow("already has");
+  expect((await db.passkeyLabInvite.findUniqueOrThrow({where:{id:tokenHash(b.code)}})).usedAt).toBeNull();
+ });
+ it("refuses local organizer actions in production",async()=>{
+  vi.stubEnv("NODE_ENV","production");
+  try{await expect(createCohort(db,1)).rejects.toThrow("local demo mode")}finally{vi.unstubAllEnvs()}
  });
 });

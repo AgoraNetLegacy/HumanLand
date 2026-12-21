@@ -284,14 +284,27 @@ model PasskeyLabMembership {
 }
 model PasskeyLabInvite {
   id               String @id
-  issuedById       String
+  issuedById       String?
+  cohortId         String?
+  slot             Int?
   membershipId     String? @unique
   expiresAt        DateTime
   usedAt           DateTime?
   revokedAt        DateTime?
-  issuedBy         PasskeyLabAccount @relation("PilotIssuer", fields:[issuedById], references:[id], onDelete:Cascade)
+  issuedBy         PasskeyLabAccount? @relation("PilotIssuer", fields:[issuedById], references:[id], onDelete:Cascade)
+  cohort           LabAdmissionCohort? @relation(fields:[cohortId], references:[id], onDelete:Restrict)
   membership       PasskeyLabMembership? @relation(fields:[membershipId], references:[id], onDelete:SetNull)
   @@index([expiresAt])
+  @@unique([cohortId,slot])
+}
+
+// An optional, sealed fictional cohort. The operator issues a finite batch once.
+model LabAdmissionCohort {
+  id        String @id
+  capacity  Int
+  createdAt DateTime @default(now())
+  closedAt  DateTime?
+  invites   PasskeyLabInvite[]
 }
 
 model PasskeyLabRecoveryCode {

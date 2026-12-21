@@ -1,5 +1,10 @@
 # Development history
 
+## Unreleased
+
+- Added an optional sealed fictional cohort: fixed numbered slots, one-time organizer issuance, cancellation, closure, aggregate reconciliation and server-side enforcement. Self-issued codes remain only in the default fixture mode.
+- Added database concurrency checks and a separate bounded browser exercise. A finite cohort is not proof of unique humanity.
+
 ## 0.4.0
 
 - Added a versioned public export with a deterministic SHA-256 checksum and a standalone offline verification command.
