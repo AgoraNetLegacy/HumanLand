@@ -18,7 +18,7 @@ A separate fictional-cohort Compact contract compiles and has local circuit test
 
 ## Requirements
 
-Node.js 22.9 or later, or Node.js 24, and npm. A PostgreSQL server is required. For local development, the included `embedded-postgres` package supplies a PostgreSQL server without Docker on supported platforms. It must run as a non-root user. Alternatively, use a PostgreSQL instance of your choice.
+Node.js 22.12 or later, or Node.js 24, and npm. A PostgreSQL server is required. For local development, the included `embedded-postgres` package supplies a PostgreSQL server without Docker on supported platforms. It must run as a non-root user. Alternatively, use a PostgreSQL instance of your choice.
 
 ## Start the local demonstration
 

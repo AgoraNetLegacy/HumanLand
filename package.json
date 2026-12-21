@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "engines": {
-    "node": ">=22.9.0 <25"
+    "node": ">=22.12.0 <25"
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
@@ -20,7 +20,7 @@
     "test:passkey-browser": "node scripts/test-passkey-browser.mjs"
   },
   "dependencies": {
-    "@prisma/client": "6.19.2",
+    "@prisma/client": "6.19.3",
     "@simplewebauthn/browser": "14.2.0",
     "@simplewebauthn/server": "14.2.1",
     "next": "15.5.31",
@@ -33,9 +33,17 @@
     "@types/react-dom": "19.1.11",
     "embedded-postgres": "18.1.0-beta.16",
     "playwright-core": "1.62.1",
-    "prisma": "6.19.2",
-    "tsx": "4.21.0",
+    "prisma": "6.19.3",
     "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    },
+    "next": {
+      "postcss": "8.5.35"
+    }
   }
 }
