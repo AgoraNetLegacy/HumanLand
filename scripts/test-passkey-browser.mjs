@@ -52,6 +52,7 @@ try {
  for(const [name,value] of Object.entries({title:"Fictional account workshop",question:"What should we improve?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable next step"})) await form.locator(`[name="${name}"]`).fill(value);
  await form.getByRole("button",{name:"Create lab workshop"}).click();
  await page.waitForURL(/\?w=/);
+ await page.getByText("Turn open; see available actions",{exact:false}).waitFor();
  const workshopUrl=page.url();
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Generate demo invitation"}).click();
@@ -144,7 +145,9 @@ try {
  await page.getByRole("button",{name:"Pass this round"}).click();
  await page.getByText("Your demo turn was passed.").waitFor();
  await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
+ await page.getByText("Your turn is used",{exact:false}).waitFor();
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByText("Turn open; see available actions",{exact:false}).waitFor();
  await page.getByText("Create a demo poll").click();
  await page.getByLabel("Poll question").fill("Which fictional next step?");
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");
