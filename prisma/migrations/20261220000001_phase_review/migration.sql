@@ -1,0 +1,10 @@
+CREATE TABLE "PhaseReview" ("id" TEXT NOT NULL, "workshopId" TEXT NOT NULL, "phase" TEXT NOT NULL, "roundId" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'PENDING', "summary" TEXT NOT NULL, "dissent" TEXT NOT NULL, "proposerId" TEXT NOT NULL, "reviewerId" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "reviewedAt" TIMESTAMP(3), CONSTRAINT "PhaseReview_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "PhaseReview_roundId_key" ON "PhaseReview"("roundId");
+CREATE INDEX "PhaseReview_workshopId_status_idx" ON "PhaseReview"("workshopId", "status");
+ALTER TABLE "PhaseReview" ADD CONSTRAINT "PhaseReview_workshopId_fkey" FOREIGN KEY ("workshopId") REFERENCES "Workshop"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "PhaseChallenge" ("id" TEXT NOT NULL, "reviewId" TEXT NOT NULL, "memberId" TEXT NOT NULL, "body" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'OPEN', "resolution" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "PhaseChallenge_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "PhaseChallenge_reviewId_status_idx" ON "PhaseChallenge"("reviewId", "status");
+ALTER TABLE "PhaseChallenge" ADD CONSTRAINT "PhaseChallenge_reviewId_fkey" FOREIGN KEY ("reviewId") REFERENCES "PhaseReview"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "Finding" ("id" TEXT NOT NULL, "workshopId" TEXT NOT NULL, "version" INTEGER NOT NULL, "summary" TEXT NOT NULL, "dissent" TEXT NOT NULL, "nextStep" TEXT NOT NULL, "publishedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Finding_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "Finding_workshopId_version_key" ON "Finding"("workshopId", "version");
+ALTER TABLE "Finding" ADD CONSTRAINT "Finding_workshopId_fkey" FOREIGN KEY ("workshopId") REFERENCES "Workshop"("id") ON DELETE CASCADE ON UPDATE CASCADE;

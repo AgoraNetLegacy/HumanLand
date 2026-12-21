@@ -1,0 +1,14 @@
+ALTER TABLE "Round" ADD COLUMN "cycleKey" TEXT NOT NULL DEFAULT 'legacy';
+ALTER TABLE "PhaseReview" ADD COLUMN "challengeUntil" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE "PhaseReview" ADD COLUMN "windowShortened" BOOLEAN NOT NULL DEFAULT false;
+UPDATE "PhaseReview" SET "challengeUntil" = "createdAt" + INTERVAL '24 hours';
+ALTER TABLE "Finding" ADD COLUMN "invalidatedAt" TIMESTAMP(3);
+CREATE TABLE "PublicationDraft" ("id" TEXT NOT NULL, "workshopId" TEXT NOT NULL, "authorId" TEXT NOT NULL, "summary" TEXT NOT NULL, "dissent" TEXT NOT NULL, "nextStep" TEXT NOT NULL, "status" TEXT NOT NULL DEFAULT 'PENDING', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "PublicationDraft_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "PublicationDraft_workshopId_status_idx" ON "PublicationDraft"("workshopId", "status");
+ALTER TABLE "PublicationDraft" ADD CONSTRAINT "PublicationDraft_workshopId_fkey" FOREIGN KEY ("workshopId") REFERENCES "Workshop"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "PublicationConsent" ("id" TEXT NOT NULL, "draftId" TEXT NOT NULL, "memberId" TEXT NOT NULL, "decision" TEXT NOT NULL DEFAULT 'PENDING', "consentedAt" TIMESTAMP(3), CONSTRAINT "PublicationConsent_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "PublicationConsent_draftId_memberId_key" ON "PublicationConsent"("draftId", "memberId");
+ALTER TABLE "PublicationConsent" ADD CONSTRAINT "PublicationConsent_draftId_fkey" FOREIGN KEY ("draftId") REFERENCES "PublicationDraft"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "PhaseReopening" ("id" TEXT NOT NULL, "workshopId" TEXT NOT NULL, "phase" TEXT NOT NULL, "memberId" TEXT NOT NULL, "reason" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "PhaseReopening_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "PhaseReopening_workshopId_createdAt_idx" ON "PhaseReopening"("workshopId", "createdAt");
+ALTER TABLE "PhaseReopening" ADD CONSTRAINT "PhaseReopening_workshopId_fkey" FOREIGN KEY ("workshopId") REFERENCES "Workshop"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,0 +1,34 @@
+name: Checks
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: humanland
+          POSTGRES_PASSWORD: humanland
+          POSTGRES_DB: humanland_test
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U humanland -d humanland_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://humanland:humanland@127.0.0.1:55432/humanland_test?schema=public
+      DEMO_MODE: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:migrate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

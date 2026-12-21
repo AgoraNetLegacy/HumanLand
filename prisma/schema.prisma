@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Member {
+  id            String @id @default(cuid())
+  handle        String @unique
+  displayName   String
+  memberships   WorkshopMember[]
+  contributions Contribution[]
+  turns         TurnUse[]
+  humanityApplications DemoHumanityApplication[] @relation("Applicant")
+  humanityReviews DemoHumanityReview[] @relation("Reviewer")
+  humanityAppealReviews DemoHumanityAppeal[] @relation("AppealReviewer")
+}
+model Workshop {
+  id            String @id @default(cuid())
+  title         String
+  question      String
+  solving       String
+  needToKnow    String
+  success       String
+  createdAt     DateTime @default(now())
+  members       WorkshopMember[]
+  frames        FrameRevision[]
+  rounds        Round[]
+  contributions Contribution[]
+  reviews       PhaseReview[]
+  findings      Finding[]
+  publicationDrafts PublicationDraft[]
+  reopenings PhaseReopening[]
+}
+model WorkshopMember {
+  workshopId String
+  memberId   String
+  role       String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  member     Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  @@id([workshopId, memberId])
+}
+model FrameRevision {
+  id         String @id @default(cuid())
+  workshopId String
+  solving    String
+  needToKnow String
+  success    String
+  createdAt  DateTime @default(now())
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+}
+model Round {
+  id            String @id @default(cuid())
+  workshopId    String
+  phase         String
+  cycleKey      String @default("legacy")
+  kind          String
+  state         String @default("OPEN")
+  closesAt      DateTime
+  workshop      Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  turns         TurnUse[]
+  contributions Contribution[]
+  @@index([workshopId, state])
+}
+model TurnUse {
+  id             String @id @default(cuid())
+  roundId        String
+  memberId       String
+  kind           String
+  requestId      String
+  round          Round @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  member         Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  contribution   Contribution?
+  @@unique([roundId, memberId, kind])
+  @@unique([memberId, requestId])
+}
+model Contribution {
+  id          String @id @default(cuid())
+  workshopId  String
+  roundId     String
+  memberId    String
+  turnId      String @unique
+  kind        String
+  body        String
+  sourceUrl   String?
+  replyToId   String?
+  createdAt   DateTime @default(now())
+  workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  round       Round @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  author      Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  turn        TurnUse @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  replyTo     Contribution? @relation("Replies", fields: [replyToId], references: [id], onDelete: Restrict)
+  replies     Contribution[] @relation("Replies")
+  revisions   ContributionRevision[]
+}
+model ContributionRevision {
+  id             String @id @default(cuid())
+  contributionId String
+  body           String
+  kind           String @default("EDIT")
+  createdAt      DateTime @default(now())
+  contribution   Contribution @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+}
+model PhaseReview {
+  id          String @id @default(cuid())
+  workshopId  String
+  phase       String
+  roundId     String @unique
+  status      String @default("PENDING")
+  summary     String
+  dissent     String
+  proposerId  String
+  reviewerId  String?
+  challengeUntil DateTime @default(now())
+  windowShortened Boolean @default(false)
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+  workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  challenges  PhaseChallenge[]
+  revisions   ReviewRevision[]
+  @@index([workshopId, status])
+}
+model PhaseChallenge {
+  id          String @id @default(cuid())
+  reviewId    String
+  memberId    String
+  body        String
+  status      String @default("OPEN")
+  resolution  String?
+  createdAt   DateTime @default(now())
+  review      PhaseReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  @@index([reviewId, status])
+}
+model Finding {
+  id          String @id @default(cuid())
+  workshopId  String
+  version     Int
+  summary     String
+  dissent     String
+  nextStep    String
+  invalidatedAt DateTime?
+  publishedAt DateTime @default(now())
+  workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  @@unique([workshopId, version])
+}
+
+model ReviewRevision {
+  id        String @id @default(cuid())
+  reviewId  String
+  summary   String
+  dissent   String
+  changedBy String
+  createdAt DateTime @default(now())
+  review    PhaseReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  @@index([reviewId])
+}
+
+model PublicationDraft {
+  id          String @id @default(cuid())
+  workshopId  String
+  authorId    String
+  summary     String
+  dissent     String
+  nextStep    String
+  status      String @default("PENDING")
+  createdAt   DateTime @default(now())
+  workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  consents    PublicationConsent[]
+  @@index([workshopId, status])
+}
+model PublicationConsent {
+  id          String @id @default(cuid())
+  draftId     String
+  memberId    String
+  decision    String @default("PENDING")
+  consentedAt DateTime?
+  draft       PublicationDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  @@unique([draftId, memberId])
+}
+
+model PhaseReopening {
+  id         String @id @default(cuid())
+  workshopId String
+  phase      String
+  memberId   String
+  reason     String
+  createdAt  DateTime @default(now())
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  @@index([workshopId, createdAt])
+}
+
+// Fictional, local-only admission simulation. Not an identity credential.
+model DemoHumanityApplication {
+  id          String @id @default(cuid())
+  applicantId String @unique
+  status      String @default("PENDING")
+  createdAt   DateTime @default(now())
+  applicant   Member @relation("Applicant", fields:[applicantId], references:[id], onDelete:Cascade)
+  reviews     DemoHumanityReview[]
+  appeal      DemoHumanityAppeal?
+}
+model DemoHumanityReview {
+  id            String @id @default(cuid())
+  applicationId String
+  reviewerId    String
+  decision      String
+  createdAt     DateTime @default(now())
+  application   DemoHumanityApplication @relation(fields:[applicationId], references:[id], onDelete:Cascade)
+  reviewer      Member @relation("Reviewer", fields:[reviewerId], references:[id], onDelete:Cascade)
+  @@unique([applicationId,reviewerId])
+}
+
+model DemoHumanityAppeal {
+  id            String @id @default(cuid())
+  applicationId String @unique
+  reviewerId    String?
+  decision      String?
+  createdAt     DateTime @default(now())
+  decidedAt     DateTime?
+  application   DemoHumanityApplication @relation(fields:[applicationId], references:[id], onDelete:Cascade)
+  reviewer      Member? @relation("AppealReviewer", fields:[reviewerId], references:[id], onDelete:SetNull)
+}

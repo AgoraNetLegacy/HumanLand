@@ -1,0 +1,11 @@
+# Initial implementation decisions
+
+- A new local repository preserves AgoraNet independently. There is one fictional membership and one handle per participant.
+- PostgreSQL is used for local development and integration tests. Embedded PostgreSQL is a local convenience, not a production deployment mechanism.
+- Each of the seven phases has a primary round, a response round and a finding reviewed by another demo participant. Open objections must be addressed. A 24-hour challenge window and reopening of approved phases are included in the local demo. A clearly marked demo control may end the window early. Full governance remains a later milestone.
+- The demo uses a clearly labeled participant selector. It is unavailable in production and makes no claim about human uniqueness.
+- One membership may use one turn per round. Changing a reply target does not create another allowance. The application locks the round, reserves the turn and writes the contribution in one transaction.
+- Drafts remain in browser local storage after a rejected request. They are not confidential against someone with access to that browser.
+- The seeded round has a distant demo deadline so the example stays usable. Real workshops require an explicit and understandable schedule.
+- A public record contains only text manually entered and approved for publication. Earlier public versions remain available. All workshop members consent to the exact preview before publication in the demo. The participant selector is not authenticated, so the demo does not establish real-world consent. Independent record verification remains future work.
+- Midnight is planned for a separate testnet milestone. It is not connected in the local prototype.

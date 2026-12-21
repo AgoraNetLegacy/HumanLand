@@ -1,0 +1,44 @@
+# HumanLand: Midnight fictional-turn experiment
+
+**Status: local Compact circuit tests pass; no testnet deployment or application integration exists yet.** This directory is an isolated experiment, not proof of humanity and not a security-audited system. Do not use it for real people or production decisions.
+
+## What this tests
+
+The Compact contract constructs a fixed tree of three fictional credential commitments and a single, fixed scope when deployed. Each call checks that a private key corresponds to a leaf of that tree, and uses a scope-specific marker to reject reuse. The included tests execute the actual compiled Compact contract in Midnight's JavaScript runtime and check first use, a duplicate, a nonmember, an attempted unrelated membership path, a second member and a fresh round in a separate scoped contract. These are local state-transition tests: they do not generate a network proof, publish a transaction, verify finality, exercise multiple concurrent transactions, or demonstrate privacy against observers.
+
+The constructor commitments and scope, contract state and markers are public ledger data. The three test secrets are public in the tests, intentionally predictable, and only for imaginary participants. Never reuse them. Do not put personal details, discussion text, or real credentials in this experiment. A private proof server can see witness inputs: follow Midnight's recommendation to run it locally.
+
+The contract accepts the fixed cohort selected by its deployer, and neither checks nor claims that an admitted credential belongs to a unique human. It cannot prevent the operator from admitting the same individual more than once. A separate human admission method, transparent governance, accessibility, recovery, revocation, and privacy review remain open. The app does not use this contract and still has no real authentication.
+
+Each scope currently requires a separate contract deployment. A deployment alone cannot establish that it is the one authorized for a particular workshop and round. Reviewers would need an agreed, versioned mapping of workshop, phase, round and turn type to the correct contract address and scope, and independently check that mapping. Two contracts for the same scope could each accept a turn. Neither canonical scope encoding nor the mapping is implemented yet.
+
+## Run the local contract tests
+
+Requires Node 22.12 or later. The compiled JavaScript is included so the test can run without installing the compiler. To rebuild from source, install the official Midnight Compact toolchain **0.37.0** (language 0.29, Compact runtime 0.22.0) as described at https://docs.midnight.network/getting-started/installation, then install that version with `compact update 0.37.0 --no-set-default`.
+
+From this directory:
+
+```sh
+npm ci
+npm test
+# To rebuild from the source after installing the compiler:
+npm run compile
+npm test
+```
+
+Compilation creates `managed/fictional-turn`, including generated keys and code, and refreshes `generated/contract`. The larger managed directory is intentionally not included. Test code is designed for the matching runtime in `package-lock.json`. The local test executes `useTurn` through the generated JavaScript implementation; passing is not equivalent to generating or verifying a zero-knowledge proof.
+
+## Path to the planned testnet showcase
+
+HL-13 and HL-14 are **not complete**. A deploy-and-exercise harness using compatible Midnight.js 6, wallet, local proof server, testnet indexer and funded testnet wallet must still be implemented and run. The public Preprod network is a candidate; use only fictional data and test tokens. Record the exact network, contract source revision, compiler and SDK versions, scope definition, deployment address, transaction IDs, outcomes and confirmation policy. Test duplicate use across independent sessions and verify the results against the network.
+
+Then implement the separate application-to-ledger transaction flow: durable pending submissions and stable request IDs, explicit unknown/confirmed/rejected states, idempotent reconciliation, receipt-to-contribution binding and an independent checker. Interrupt after confirmation and demonstrate recovery without a second charge or contribution. A database write and a ledger transaction cannot be treated as atomic. Pause the affected round on discrepancies, never silently fall back to local-only enforcement, and verify that private inputs and discussion text are not leaked. Privacy and external review are prerequisites to any public claim.
+
+In this workspace the compiler and local runtime were available; Docker and a local proof server were not. No Preprod wallet, faucet funding, node/indexer configuration, or deployment harness was set up, and no testnet transaction was submitted. This is a concrete blocker for completing the testnet demonstration in this environment, not evidence that Midnight itself is unavailable.
+
+## Sources and provenance
+
+- The idea of a scope-specific one-use marker was examined in AgoraNet v3's `infra/midnight/contract/nullifier.compact`, revision `a724100ebd9da3d43f14b5986538f5b0b37426ba`. That earlier contract does not verify admitted-group membership. AgoraNet was not modified.
+- This contract follows Midnight's documented membership-path and nullifier pattern: https://docs.midnight.network/concepts/how-midnight-works/keeping-data-private
+- Network deployment prerequisites: https://docs.midnight.network/guides/deploy-and-operate
+- Proof-server privacy: https://docs.midnight.network/guides/run-proof-server

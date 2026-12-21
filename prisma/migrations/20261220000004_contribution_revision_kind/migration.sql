@@ -1,0 +1,1 @@
+ALTER TABLE "ContributionRevision" ADD COLUMN "kind" TEXT NOT NULL DEFAULT 'EDIT';
