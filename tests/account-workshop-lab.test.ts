@@ -22,6 +22,17 @@ beforeEach(async()=>{
 });
 afterAll(async()=>{await db.$disconnect()});
 describe("account-backed fictional workshop",()=>{
+ it("shows each signed-in participant their own turn status",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const alice=await getAccountWorkshop(db,sessions[0],w.id);if(!alice.round)throw Error("Missing round");
+  expect((await listAccountWorkshops(db,sessions[0]))[0].turn).toBe("available");
+  await passAccountWorkshopRound(db,sessions[0],{workshopId:w.id,roundId:alice.round.id,requestId:"overview-pass"});
+  expect((await listAccountWorkshops(db,sessions[0]))[0].turn).toBe("used");
+  expect((await listAccountWorkshops(db,sessions[1]))[0].turn).toBe("available");
+  expect(await listAccountWorkshops(db,sessions[2])).toEqual([]);
+  await db.round.update({where:{id:alice.round.id},data:{closesAt:new Date(Date.now()-1000)}});
+  expect((await listAccountWorkshops(db,sessions[1]))[0].turn).toBe("expired");
+ });
  it("records an expired-round extension without resetting used turns",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
   const view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");

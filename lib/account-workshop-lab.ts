@@ -30,7 +30,9 @@ export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
   const memberId=await actor(tx,secret);
-  return tx.workshop.findMany({where:{passkeyLabWorkshop:{isNot:null},members:{some:{memberId}}},select:{id:true,title:true},orderBy:{createdAt:"desc"}});
+  const workshops=await tx.workshop.findMany({where:{passkeyLabWorkshop:{isNot:null},members:{some:{memberId}}},select:{id:true,title:true,rounds:{where:{state:"OPEN"},select:{closesAt:true,turns:{where:{memberId},select:{id:true}}}}},orderBy:{createdAt:"desc"}});
+  const now=new Date();
+  return workshops.map(({id,title,rounds})=>{const round=rounds[0];return {id,title,turn:!round?"review":round.closesAt<=now?"expired":round.turns.length?"used":"available"}});
  });
 }
 export async function createAccountWorkshop(db:PrismaClient,secret:unknown,input:Parameters<typeof validateFrame>[0]){
