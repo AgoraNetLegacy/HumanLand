@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { checkOrigin, errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
-import { passkeyLabConfig, startLabRegistration, finishLabRegistration, startLabAuthentication, finishLabAuthentication, endLabSession } from "@/lib/passkey-lab";
+import { passkeyLabConfig, startLabRegistration, finishLabRegistration, startLabAuthentication, finishLabAuthentication, endLabSession, issueLabRecoveryCode, startLabRecovery, finishLabRecovery } from "@/lib/passkey-lab";
 import { issueLabInvite, redeemLabInvite, revokeLabInvite, revokeLabMembership } from "@/lib/invitation-lab";
 import { WorkshopError } from "@/lib/workshop";
 const challengeCookie="humanland-passkey-lab-challenge",sessionCookie="humanland-passkey-lab-session";
@@ -17,6 +17,15 @@ export async function POST(request:Request) {
    const result=body.action==="register-start"?await startLabRegistration(db,body.handle):await startLabAuthentication(db,body.handle);
    jar.set(challengeCookie,result.secret,{...cookieOptions,maxAge:300});
    return Response.json({ok:true,options:result.options});
+  }
+  if(body.action==="recovery-start") {
+   const result=await startLabRecovery(db,body.handle,body.code);jar.set(challengeCookie,result.secret,{...cookieOptions,maxAge:300});return Response.json({ok:true,options:result.options});
+  }
+  if(body.action==="recovery-finish") {
+   await finishLabRecovery(db,jar.get(challengeCookie)?.value,body.response);jar.delete(challengeCookie);jar.delete(sessionCookie);return Response.json({ok:true});
+  }
+  if(body.action==="issue-recovery") {
+   const code=await issueLabRecoveryCode(db,jar.get(sessionCookie)?.value);return Response.json({ok:true,code});
   }
   if(body.action==="register-finish") {
    await finishLabRegistration(db,jar.get(challengeCookie)?.value,body.response);

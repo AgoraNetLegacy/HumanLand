@@ -21,9 +21,9 @@ export function validateLabHandle(value:unknown) {
 }
 export function tokenHash(token:string){return createHash("sha256").update(token).digest("hex")}
 function token(){return randomBytes(32).toString("base64url")}
-async function saveChallenge(db:PrismaClient,purpose:string,handle:string,challenge:string) {
+async function saveChallenge(db:PrismaClient,purpose:string,handle:string,challenge:string,recoveryHash:string|null=null) {
  const secret=token();
- await db.passkeyLabChallenge.create({data:{id:tokenHash(secret),purpose,handle,challenge,expiresAt:new Date(Date.now()+ttl)}});
+ await db.passkeyLabChallenge.create({data:{id:tokenHash(secret),purpose,handle,challenge,recoveryHash,expiresAt:new Date(Date.now()+ttl)}});
  return secret;
 }
 async function consumeChallenge(db:PrismaClient,secret:unknown,purpose:string){
@@ -70,7 +70,7 @@ export async function finishLabAuthentication(db:PrismaClient,secret:unknown,res
  if(!verification.verified) throw new WorkshopError("Passkey sign-in could not be verified.");
  const session=token();
  await db.$transaction(async tx=>{
-  const updated=await tx.passkeyLabAccount.updateMany({where:{id:account.id,counter:account.counter},data:{counter:BigInt(verification.authenticationInfo.newCounter)}});
+  const updated=await tx.passkeyLabAccount.updateMany({where:{id:account.id,credentialId:account.credentialId,counter:account.counter},data:{counter:BigInt(verification.authenticationInfo.newCounter)}});
   if(updated.count!==1) throw new WorkshopError("The passkey changed while signing in. Try again.",409);
   await tx.passkeyLabSession.create({data:{id:tokenHash(session),accountId:account.id,expiresAt:new Date(Date.now()+3600000)}});
  });
@@ -85,4 +85,57 @@ export async function getLabSession(db:PrismaClient,secret:unknown){
 export async function endLabSession(db:PrismaClient,secret:unknown){
  passkeyLabConfig();
  if(typeof secret==="string" && /^[A-Za-z0-9_-]{43}$/.test(secret)) await db.passkeyLabSession.deleteMany({where:{id:tokenHash(secret)}});
+}
+
+/** One local recovery code per account; it is unrelated to human verification. */
+export async function issueLabRecoveryCode(db:PrismaClient,session:unknown){
+ passkeyLabConfig();
+ if(typeof session!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(session))throw new WorkshopError("Sign in to the local lab first.",401);
+ const sessionId=tokenHash(session), code=`recovery_${randomBytes(24).toString("base64url")}`;
+ await db.$transaction(async tx=>{
+  const rows=await tx.$queryRaw<Array<{accountId:string}>>`SELECT "accountId" FROM "PasskeyLabSession" WHERE "id"=${sessionId} AND "expiresAt">NOW() FOR UPDATE`;
+  if(!rows.length)throw new WorkshopError("Your local lab session expired. Sign in again.",401);
+  const accountId=rows[0].accountId;
+  const accounts=await tx.$queryRaw<Array<{id:string}>>`SELECT "id" FROM "PasskeyLabAccount" WHERE "id"=${accountId} FOR UPDATE`;
+  if(!accounts.length)throw new WorkshopError("Lab account not found.",401);
+  await tx.passkeyLabRecoveryCode.upsert({where:{accountId},create:{id:tokenHash(code),accountId,expiresAt:new Date(Date.now()+30*86400000)},update:{id:tokenHash(code),expiresAt:new Date(Date.now()+30*86400000)}});
+ });
+ return code;
+}
+export async function startLabRecovery(db:PrismaClient,rawHandle:unknown,rawCode:unknown){
+ const {rpID}=passkeyLabConfig(),handle=validateLabHandle(rawHandle);
+ if(typeof rawCode!=="string" || !/^recovery_[A-Za-z0-9_-]{32}$/.test(rawCode))throw new WorkshopError("Invalid demo handle or recovery code.",400);
+ const hash=tokenHash(rawCode);
+ const record=await db.passkeyLabRecoveryCode.findUnique({where:{id:hash},include:{account:true}});
+ if(!record || record.account.handle!==handle || record.expiresAt<=new Date())throw new WorkshopError("Invalid demo handle or recovery code.",400);
+ const options=await generateRegistrationOptions({rpName:"HumanLand local passkey lab",rpID,userName:handle,userID:new TextEncoder().encode(record.accountId),attestationType:"none",authenticatorSelection:{residentKey:"preferred",userVerification:"required"}});
+ return {options,secret:await saveChallenge(db,"RECOVER",handle,options.challenge,hash)};
+}
+export async function finishLabRecovery(db:PrismaClient,secret:unknown,response:RegistrationResponseJSON){
+ const {origin,rpID}=passkeyLabConfig();
+ const challenge=await consumeChallenge(db,secret,"RECOVER");
+ if(!challenge.recoveryHash)throw new WorkshopError("Recovery request is invalid. Start again.",400);
+ let verification;
+ try {verification=await verifyRegistrationResponse({response,expectedChallenge:challenge.challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true})}catch{throw new WorkshopError("Replacement passkey could not be verified. Start again.",400)}
+ if(!verification.verified || !verification.registrationInfo)throw new WorkshopError("Replacement passkey could not be verified.");
+ const c=verification.registrationInfo.credential;
+ try {
+  await db.$transaction(async tx=>{
+   const current=await tx.passkeyLabAccount.findUnique({where:{handle:challenge.handle},select:{id:true}});
+   if(!current)throw new WorkshopError("Recovery is no longer available.",409);
+   // Other lab mutations lock their session before the account. Lock all existing
+   // sessions in a stable order first so recovery follows the same order.
+   await tx.$queryRaw`SELECT "id" FROM "PasskeyLabSession" WHERE "accountId"=${current.id} ORDER BY "id" FOR UPDATE`;
+   const accounts=await tx.$queryRaw<Array<{id:string;credentialId:string}>>`SELECT "id", "credentialId" FROM "PasskeyLabAccount" WHERE "id"=${current.id} FOR UPDATE`;
+   const account=accounts[0];
+   if(!account)throw new WorkshopError("Recovery is no longer available.",409);
+   if(account.credentialId===c.id)throw new WorkshopError("A replacement must use a new passkey.",409);
+   const recovery=await tx.passkeyLabRecoveryCode.findUnique({where:{id:challenge.recoveryHash!}});
+   if(!recovery || recovery.accountId!==account.id || recovery.expiresAt<=new Date())throw new WorkshopError("Recovery code was used, replaced or expired.",409);
+   await tx.passkeyLabAccount.update({where:{id:account.id},data:{credentialId:c.id,publicKey:Buffer.from(c.publicKey),counter:BigInt(c.counter),transports:c.transports||[]}});
+   await tx.passkeyLabRecoveryCode.delete({where:{id:recovery.id}});
+   await tx.passkeyLabSession.deleteMany({where:{accountId:account.id}});
+   await tx.passkeyLabChallenge.deleteMany({where:{handle:challenge.handle,purpose:{in:["AUTHENTICATE","RECOVER"]}}});
+  });
+ }catch(e){if(e instanceof Prisma.PrismaClientKnownRequestError && e.code==="P2002")throw new WorkshopError("That replacement passkey is already registered.",409);throw e}
 }

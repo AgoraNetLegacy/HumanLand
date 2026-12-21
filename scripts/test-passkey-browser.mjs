@@ -52,7 +52,24 @@ try {
  const match=counts.match(/Demo memberships: (\d+) \((\d+) revoked\)/);
  assert.ok(match && Number(match[1])>=1 && Number(match[2])>=1,"Expected a retained revoked demo membership");
  await page.getByText("No database discrepancies detected in these demo counts.").waitFor();
+ await page.getByRole("button",{name:"Create demo recovery code"}).click();
+ const recovery=await page.locator("[data-recovery-code]").innerText();
+ assert.match(recovery,/^recovery_[A-Za-z0-9_-]{32}$/);
  await page.getByRole("button",{name:"Sign out"}).click();
  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
- console.log("Browser check passed: two fictional passkeys, invitation revocation and redemption, membership revocation, reconciliation and sign-out.");
+ await page.getByLabel("Fictional handle").fill(ben);
+ await page.getByText("Replace a lost demo passkey").click();
+ await page.getByLabel("Demo recovery code").fill(recovery);
+ await page.getByRole("button",{name:"Replace demo passkey"}).click();
+ await page.getByText("Demo passkey replaced.",{exact:false}).waitFor();
+ await page.getByRole("button",{name:"Sign in with demo passkey"}).click();
+ await page.getByText("Demo membership revoked",{exact:true}).waitFor();
+ await page.getByRole("button",{name:"Sign out"}).click();
+ await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
+ await page.getByLabel("Fictional handle").fill(ben);
+ await page.getByText("Replace a lost demo passkey").click();
+ await page.getByLabel("Demo recovery code").fill(recovery);
+ await page.getByRole("button",{name:"Replace demo passkey"}).click();
+ await page.getByText("Invalid demo handle or recovery code.").waitFor();
+ console.log("Browser check passed: passkeys, invitation lifecycle, membership revocation, reconciliation, one-use recovery and sign-out.");
 } finally {await browser.close()}

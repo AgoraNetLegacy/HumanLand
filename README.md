@@ -6,7 +6,7 @@ A local demonstration of structured civic discussion. Three fictional participan
 
 ## Passkey Lab: local account-access experiment
 
-Open http://localhost:3000/passkeys while running the local demo. Create a fictional handle and a passkey, then sign in and out. A signed-in fictional lab account can also create, redeem, or revoke a single-use demo invitation, and revoke its own demo membership without deleting that record. The experiment is restricted to an explicitly configured `http://localhost` origin and is disabled in production. It uses a separate database table and does not authenticate workshop members, prove humanity or uniqueness, provide credential recovery, or protect against mass account creation. Any signed-in lab account can issue demo invitations; this is not a real admission process. Do not use it for real users.
+Open http://localhost:3000/passkeys while running the local demo. Create a fictional handle and a passkey, then sign in and out. A signed-in fictional lab account can also create, redeem, or revoke a single-use demo invitation, and revoke its own demo membership without deleting that record. A fictional account can create a one-use recovery code and replace its passkey while retaining its demo membership record. The experiment is restricted to an explicitly configured `http://localhost` origin and is disabled in production. It uses a separate database table and does not authenticate workshop members, prove humanity or uniqueness, provide production-ready credential recovery, or protect against mass account creation. Any signed-in lab account can issue demo invitations; this is not a real admission process. Do not use it for real users.
 
 ## Humanity Lab: fictional admission simulation
 

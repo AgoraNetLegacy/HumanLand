@@ -233,12 +233,14 @@ model PasskeyLabAccount {
   sessions     PasskeyLabSession[]
   membership   PasskeyLabMembership?
   issuedInvites PasskeyLabInvite[] @relation("PilotIssuer")
+  recoveryCode PasskeyLabRecoveryCode?
 }
 model PasskeyLabChallenge {
   id        String @id
   purpose   String
   handle    String
   challenge String
+  recoveryHash String?
   expiresAt DateTime
   @@index([expiresAt])
 }
@@ -269,4 +271,11 @@ model PasskeyLabInvite {
   issuedBy         PasskeyLabAccount @relation("PilotIssuer", fields:[issuedById], references:[id], onDelete:Cascade)
   membership       PasskeyLabMembership? @relation(fields:[membershipId], references:[id], onDelete:SetNull)
   @@index([expiresAt])
+}
+
+model PasskeyLabRecoveryCode {
+  id        String @id
+  accountId String @unique
+  expiresAt DateTime
+  account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
 }
