@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,accountWorkshopPollAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { enforceLabBudgets } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
@@ -28,6 +28,7 @@ export async function POST(request:Request){
    if(typeof body.contributionId!=="string" || typeof body.body!=="string")throw new WorkshopError("Contribution and revision are required.");
    await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,body:body.body});
   }
+  else if(typeof body.action==="string"&&body.action.startsWith("poll-"))await accountWorkshopPollAction(db,secret,body.workshopId,body.action,body);
   else if(typeof body.action==="string")await accountWorkshopPhaseAction(db,secret,body.workshopId,body.action,body);
   else throw new WorkshopError("Unknown account workshop action.");
   return Response.json({ok:true});

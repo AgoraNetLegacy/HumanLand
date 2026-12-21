@@ -16,6 +16,7 @@ model Member {
   humanityReviews DemoHumanityReview[] @relation("Reviewer")
   humanityAppealReviews DemoHumanityAppeal[] @relation("AppealReviewer")
   passkeyLabMembership PasskeyLabMembership? @relation("LabDiscussionMember")
+  labPollVoters LabPollVoter[]
 }
 model Workshop {
   id            String @id @default(cuid())
@@ -34,6 +35,7 @@ model Workshop {
   publicationDrafts PublicationDraft[]
   reopenings PhaseReopening[]
   passkeyLabWorkshop PasskeyLabWorkshop?
+  labPolls LabPoll[]
 }
 model WorkshopMember {
   workshopId String
@@ -315,4 +317,28 @@ model LabRequestBudget {
   count     Int
   expiresAt DateTime
   @@index([expiresAt])
+}
+
+// Fictional account-workshop poll. Votes are not secret from the operator.
+model LabPoll {
+  id         String @id @default(cuid())
+  workshopId String
+  question   String
+  options    Json
+  closesAt   DateTime
+  closedAt   DateTime?
+  createdAt  DateTime @default(now())
+  workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+  voters     LabPollVoter[]
+  @@index([workshopId])
+}
+model LabPollVoter {
+  pollId    String
+  memberId  String
+  choice    Int?
+  requestId String?
+  votedAt   DateTime?
+  poll      LabPoll @relation(fields:[pollId], references:[id], onDelete:Cascade)
+  member    Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  @@id([pollId,memberId])
 }

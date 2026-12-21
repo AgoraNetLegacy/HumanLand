@@ -121,6 +121,22 @@ try {
  await page.getByRole("button",{name:"Pass this round"}).click();
  await page.getByText("Your demo turn was passed.").waitFor();
  await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByText("Create a demo poll").click();
+ await page.getByLabel("Poll question").fill("Which fictional next step?");
+ await page.getByLabel("Options, one per line").fill("First option\nSecond option");
+ await page.getByRole("button",{name:"Open demo poll"}).click();
+ await page.getByRole("heading",{name:"Which fictional next step?"}).waitFor();
+ await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByLabel("First option").check();
+ await page.getByRole("button",{name:"Cast demo vote"}).click();
+ await page.getByText("Your demo vote was recorded.",{exact:false}).waitFor();
+ assert.equal(await page.getByText("Votes cast:",{exact:false}).count(),0,"Interim totals must be hidden");
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByRole("button",{name:"Close demo poll early"}).click();
+ await page.getByText("Eligible demo memberships: 2. Votes cast: 1.").waitFor();
+ await page.getByText("First option: 1",{exact:true}).waitFor();
+ await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
  await page.getByRole("button",{name:"Use demo turn"}).click();
@@ -156,5 +172,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: two passkey accounts, invitations, workshop privacy and responses, objection and review, phase progression, one-turn rule, revocation, reconciliation and recovery.");
+ console.log("Browser check passed: two passkey accounts, invitations, workshop privacy and responses, objection and review, phase progression, one-turn rule, a fictional poll, revocation, reconciliation and recovery.");
 } catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents());throw error} finally {await browser.close()}

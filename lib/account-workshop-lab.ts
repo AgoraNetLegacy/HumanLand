@@ -93,16 +93,51 @@ export async function accountWorkshopPhaseAction(db:PrismaClient,secret:unknown,
   default:throw new WorkshopError("Unknown account workshop action.");
  }
 }
+/** Optional fictional poll: frozen lab membership, not a secret ballot or proof of humanity. */
+export async function accountWorkshopPollAction(db:PrismaClient,secret:unknown,workshopId:string,action:string,input:Record<string,unknown>){
+ passkeyLabConfig();
+ return db.$transaction(async tx=>{
+  await lockWorkshop(tx,workshopId);await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
+  const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
+  if(!membership)throw new WorkshopError("Join this workshop first.",403);
+  if(action==="poll-create"){
+   if(membership.role!=="facilitator")throw new WorkshopError("Only the facilitator can create a poll.",403);
+   if(typeof input.question!=="string"||!input.question.trim()||input.question.length>400)throw new WorkshopError("Add a poll question of up to 400 characters.");
+   if(!Array.isArray(input.options)||input.options.length<2||input.options.length>6||input.options.some(v=>typeof v!=="string"||!v.trim()||v.trim().length>200))throw new WorkshopError("Add two to six poll options, each up to 200 characters.");
+   const options=(input.options as string[]).map(v=>v.trim());if(new Set(options.map(v=>v.toLowerCase())).size!==options.length)throw new WorkshopError("Poll options must be distinct.");
+   if(await tx.labPoll.count({where:{workshopId,closedAt:null,closesAt:{gt:new Date()}}}))throw new WorkshopError("Close the current poll before opening another.",409);
+   const members=await tx.workshopMember.findMany({where:{workshopId},select:{memberId:true}});
+   return tx.labPoll.create({data:{workshopId,question:input.question.trim(),options,closesAt:new Date(Date.now()+24*3600000),voters:{create:members.map(m=>({memberId:m.memberId}))}},select:{id:true}});
+  }
+  if(typeof input.pollId!=="string")throw new WorkshopError("Poll is required.");
+  const poll=await tx.labPoll.findUnique({where:{id:input.pollId}});
+  if(!poll||poll.workshopId!==workshopId)throw new WorkshopError("Poll not found.",404);
+  if(action==="poll-close"){
+   if(membership.role!=="facilitator")throw new WorkshopError("Only the facilitator can close the demo poll.",403);
+   if(poll.closedAt||poll.closesAt<=new Date())throw new WorkshopError("This poll is already closed.",409);
+   return tx.labPoll.update({where:{id:poll.id},data:{closedAt:new Date()},select:{id:true}});
+  }
+  if(action!=="poll-vote")throw new WorkshopError("Unknown poll action.");
+  if(!Number.isSafeInteger(input.choice)||!Array.isArray(poll.options)||Number(input.choice)<0||Number(input.choice)>=poll.options.length)throw new WorkshopError("Choose a poll option.");
+  if(typeof input.requestId!=="string"||!/^[a-zA-Z0-9-]{8,100}$/.test(input.requestId))throw new WorkshopError("Invalid poll request.");
+  const voter=await tx.labPollVoter.findUnique({where:{pollId_memberId:{pollId:poll.id,memberId}}});
+  if(!voter)throw new WorkshopError("This account was not in the frozen poll electorate.",403);
+  if(voter.votedAt){if(voter.requestId===input.requestId&&voter.choice===input.choice)return {replayed:true};throw new WorkshopError("This membership already voted in the poll.",409)}
+  if(poll.closedAt||poll.closesAt<=new Date())throw new WorkshopError("This poll is closed.",409);
+  await tx.labPollVoter.update({where:{pollId_memberId:{pollId:poll.id,memberId}},data:{choice:Number(input.choice),requestId:input.requestId,votedAt:new Date()}});
+  return {replayed:false};
+ });
+}
 export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshopId:string){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
   await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
   const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
   if(!membership)throw new WorkshopError("This lab account is not a workshop participant.",403);
-  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"}},contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}}},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}}}});
+  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"}},contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}}},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}},labPolls:{include:{voters:true},orderBy:{createdAt:"desc"}}}});
   const round=w.rounds[0]||null;
   const contributions=w.contributions.filter(c=>!(round?.kind==="PRIMARY" && c.roundId===round.id && c.memberId!==memberId));
   const used=round?!!await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId,kind:round.kind}}}):false;
-  return {id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey}:null,used,contributions:contributions.map(c=>({id:c.id,author:c.author.displayName,authorId:c.memberId,body:c.body,sourceUrl:c.sourceUrl,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,canEdit:c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body}))})),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,status:r.status,summary:r.summary,dissent:r.dissent,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason}))};
+  return {id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey}:null,used,contributions:contributions.map(c=>({id:c.id,author:c.author.displayName,authorId:c.memberId,body:c.body,sourceUrl:c.sourceUrl,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,canEdit:c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body}))})),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,status:r.status,summary:r.summary,dissent:r.dissent,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:w.labPolls.map(p=>{const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];const closed=!!p.closedAt||p.closesAt<=new Date(),mine=p.voters.find(v=>v.memberId===memberId);return {id:p.id,question:p.question,options,closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,results:closed?{eligible:p.voters.length,votes:p.voters.filter(v=>v.votedAt).length,counts:options.map((_,i)=>p.voters.filter(v=>v.choice===i).length)}:null}})};
  });
 }

@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43)];
 let accounts:string[]=[];
@@ -148,6 +148,44 @@ describe("account-backed fictional workshop",()=>{
   await revokeLabMembership(db,sessions[1]);
   await expect(accountWorkshopPhaseAction(db,sessions[1],w.id,"challenge",{reviewId:review.id,body:"Revoked"})).rejects.toThrow("active demo membership");
   expect(await db.phaseChallenge.count({where:{reviewId:review.id}})).toBe(0);
+ });
+ it("freezes poll eligibility, hides interim totals and prevents concurrent duplicate votes",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const poll=(who:number,action:string,input:Record<string,unknown>)=>accountWorkshopPollAction(db,sessions[who],w.id,action,input);
+  await expect(poll(1,"poll-create",{question:"Question?",options:["One","Two"]})).rejects.toThrow("facilitator");
+  await expect(poll(0,"poll-create",{question:"Question?",options:["One","one"]})).rejects.toThrow("distinct");
+  await poll(0,"poll-create",{question:"What next?",options:["One","Two"]});
+  let view=await getAccountWorkshop(db,sessions[0],w.id);const id=view.polls[0].id;expect(view.polls[0].results).toBeNull();
+  await expect(poll(2,"poll-vote",{pollId:id,choice:0,requestId:"outside-vote"})).rejects.toThrow("Join this workshop");
+  await expect(poll(1,"poll-vote",{pollId:id,choice:9,requestId:"invalid-vote"})).rejects.toThrow("Choose a poll option");
+  const extra="s".repeat(43);await db.passkeyLabSession.create({data:{id:tokenHash(extra),accountId:accounts[1],expiresAt:new Date(Date.now()+60000)}});
+  const results=await Promise.allSettled([poll(1,"poll-vote",{pollId:id,choice:0,requestId:"ben-first-vote"}),accountWorkshopPollAction(db,extra,w.id,"poll-vote",{pollId:id,choice:1,requestId:"ben-second-vote"})]);
+  expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.polls[0].results).toBeNull();expect(view.polls[0].voted).toBe(false);
+  expect(await poll(0,"poll-vote",{pollId:id,choice:1,requestId:"alice-vote"})).toEqual({replayed:false});
+  expect(await poll(0,"poll-vote",{pollId:id,choice:1,requestId:"alice-vote"})).toEqual({replayed:true});
+  await poll(0,"poll-close",{pollId:id});
+  view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.polls[0].results?.eligible).toBe(2);expect(view.polls[0].results?.votes).toBe(2);expect(view.polls[0].results?.counts.reduce((a,b)=>a+b,0)).toBe(2);
+  await expect(poll(1,"poll-vote",{pollId:id,choice:0,requestId:"late-vote"})).rejects.toThrow("already voted");
+ });
+ it("rejects late votes and references to another lab workshop's poll",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame),other=await createAccountWorkshop(db,sessions[0],frame);
+  await accountWorkshopPollAction(db,sessions[0],w.id,"poll-create",{question:"Question?",options:["Yes","No"]});
+  const id=(await getAccountWorkshop(db,sessions[0],w.id)).polls[0].id;
+  await expect(accountWorkshopPollAction(db,sessions[0],other.id,"poll-vote",{pollId:id,choice:0,requestId:"wrong-poll"})).rejects.toThrow("Poll not found");
+  await db.labPoll.update({where:{id},data:{closesAt:new Date(0)}});
+  await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",{pollId:id,choice:0,requestId:"expired-poll"})).rejects.toThrow("poll is closed");
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).polls[0].results?.votes).toBe(0);
+ });
+ it("does not add later participants to an existing poll electorate",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);
+  await accountWorkshopPollAction(db,sessions[0],w.id,"poll-create",{question:"Question?",options:["Yes","No"]});
+  const id=(await getAccountWorkshop(db,sessions[0],w.id)).polls[0].id;
+  await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  expect((await getAccountWorkshop(db,sessions[1],w.id)).polls[0].eligible).toBe(false);
+  await expect(accountWorkshopPollAction(db,sessions[1],w.id,"poll-vote",{pollId:id,choice:0,requestId:"late-member-vote"})).rejects.toThrow("frozen poll electorate");
+  await revokeLabMembership(db,sessions[0]);
+  await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",{pollId:id,choice:0,requestId:"revoked-vote"})).rejects.toThrow("active demo membership");
  });
  it("is disabled in production",async()=>{
   vi.stubEnv("NODE_ENV","production");

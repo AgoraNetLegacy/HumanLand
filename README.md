@@ -10,7 +10,7 @@ Open http://localhost:3000/passkeys while running the local demo. Create a ficti
 
 ## Account-backed workshop experiment
 
-From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Demo invitations are self-issued, so this is not human verification, a real pilot, or the main workshop. No KYC is collected.
+From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Optional fictional polls fix the electorate and hide interim totals; the operator can see individual votes, so they are not secret ballots. Demo invitations are self-issued, so this is not human verification, a real pilot, or the main workshop. No KYC is collected.
 
 ## Humanity Lab: fictional admission simulation
 
@@ -88,7 +88,7 @@ Keep the checksum somewhere separate from the downloaded file. A successful comp
 - After seven reviews, the facilitator can prepare a separate public preview. In this demonstration all workshop members must explicitly consent to the exact version before it can be published. Preparing a revision resets those decisions. Visitors can download a JSON record including previous public versions. Private contributions are not copied automatically. This is a demonstration consent rule, not a verified real-world identity system.
 - Drafts are stored in the browser, not synced across devices. A failed submission leaves the draft in place.
 - JSON write requests have a 128 KiB body limit. The local passkey and account-workshop write routes also enforce separate admission and workshop fixed-window request budgets, including per-account limits. These limits can be exhausted by an attacker, can be sidestepped with multiple accounts, and are not DDoS protection, bot detection, or proof of humanity.
-- No ballot, verified human identities, private credential, blockchain connection, notification delivery or automatic moderation is implemented.
+- There is no real-user ballot, verified human identity, private credential, blockchain connection, notification delivery or automatic moderation. The account-backed lab has an optional fictional poll; it is not a secret ballot.
 - A facilitator can add fictional demo participants before the first contribution. This is not an invitation, authentication, or human-admission system.
 - The app has no real authentication. Never expose the development server to untrusted networks.
 
