@@ -76,12 +76,18 @@ try {
  // The second account contributes; the facilitator cannot see it until reveal.
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
+ await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
  await page.getByText("Fictional contribution recorded.").waitFor();
+ await page.getByText("Edit before reveal").click();
+ await page.getByLabel("Revised contribution").fill("A revised private workshop contribution.");
+ await page.getByRole("button",{name:"Save revision"}).click();
+ await page.getByText("A revised private workshop contribution.",{exact:true}).waitFor();
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
- assert.equal(await page.getByText("A private fictional workshop contribution.",{exact:true}).count(),0,"Initial contribution must stay hidden before reveal");
+ assert.equal(await page.getByText("A revised private workshop contribution.",{exact:true}).count(),0,"Initial contribution must stay hidden before reveal");
  await page.getByRole("button",{name:"Open responses"}).click();
- await page.getByText("A private fictional workshop contribution.",{exact:true}).waitFor();
+ await page.getByText("A revised private workshop contribution.",{exact:true}).waitFor();
+ assert.equal(await page.getByRole("link",{name:"View source"}).getAttribute("href"),"https://example.org/evidence");
  await page.getByLabel("Respond to").selectOption({index:1});
  await page.getByLabel("Fictional contribution").fill("A fictional response.");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
@@ -92,6 +98,10 @@ try {
  await page.getByRole("heading",{name:"Review: Define the problem"}).waitFor();
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText("A fictional response.").waitFor();
+ await page.getByText("Add a correction").click();
+ await page.getByLabel("Correction",{exact:true}).fill("A fictional correction.");
+ await page.getByRole("button",{name:"Add correction"}).click();
+ await page.getByText("Author correction:",{exact:false}).waitFor();
  await page.getByLabel("Raise an objection").fill("A fictional objection.");
  await page.getByRole("button",{name:"Record objection"}).click();
  await page.getByText("A fictional objection.",{exact:true}).waitFor();

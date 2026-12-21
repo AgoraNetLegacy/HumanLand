@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import { lockLabSession } from "./invitation-lab";
 import { passkeyLabConfig } from "./passkey-lab";
 import { lockWorkshop } from "./locking";
-import { advanceRound,submitContribution,validateFrame,WorkshopError } from "./workshop";
+import { advanceRound,reviseContribution,submitContribution,validateFrame,WorkshopError } from "./workshop";
 import { addChallenge,approveReview,decidePublication,finishChallengeDemo,preparePublication,proposeReview,publishFinding,reopenPhase,resolveChallenge,reviseReview } from "./phases";
 
 // All account-backed workshops are local fictional experiments, never a real admission system.
@@ -63,6 +63,10 @@ export async function advanceAccountWorkshop(db:PrismaClient,secret:unknown,work
  passkeyLabConfig();const memberId=await identify(db,secret);
  return advanceRound(db,workshopId,memberId,roundId,async tx=>{await requireLabWorkshop(tx,workshopId);if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403)});
 }
+export async function reviseAccountWorkshopContribution(db:PrismaClient,secret:unknown,input:{workshopId:string;contributionId:string;body:string}){
+ passkeyLabConfig();const memberId=await identify(db,secret);
+ return reviseContribution(db,{...input,memberId},async tx=>{await requireLabWorkshop(tx,input.workshopId);if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403)});
+}
 export async function accountWorkshopPhaseAction(db:PrismaClient,secret:unknown,workshopId:string,action:string,input:Record<string,unknown>){
  passkeyLabConfig();const memberId=await identify(db,secret);
  const guard=async(tx:Prisma.TransactionClient,actualWorkshopId:string)=>{
@@ -91,10 +95,10 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
   await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
   const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
   if(!membership)throw new WorkshopError("This lab account is not a workshop participant.",403);
-  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"}},contributions:{include:{author:true,round:true},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}}}});
+  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"}},contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}}},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}}}});
   const round=w.rounds[0]||null;
   const contributions=w.contributions.filter(c=>!(round?.kind==="PRIMARY" && c.roundId===round.id && c.memberId!==memberId));
   const used=round?!!await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId,kind:round.kind}}}):false;
-  return {id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey}:null,used,contributions:contributions.map(c=>({id:c.id,author:c.author.displayName,body:c.body,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId})),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,status:r.status,summary:r.summary,dissent:r.dissent,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason}))};
+  return {id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey}:null,used,contributions:contributions.map(c=>({id:c.id,author:c.author.displayName,authorId:c.memberId,body:c.body,sourceUrl:c.sourceUrl,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,canEdit:c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body}))})),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,status:r.status,summary:r.summary,dissent:r.dissent,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason}))};
  });
 }

@@ -121,11 +121,12 @@ export async function addDemoParticipant(db: PrismaClient, workshopId: string, a
 }
 
 /** Preserve earlier wording before reveal, or append a correction after reveal. */
-export async function reviseContribution(db:PrismaClient, input:{workshopId:string;contributionId:string;memberId:string;body:string}) {
+export async function reviseContribution(db:PrismaClient, input:{workshopId:string;contributionId:string;memberId:string;body:string},guard?:WorkshopGuard) {
   if (typeof input.body !== "string" || !input.body.trim() || input.body.trim().length > 4000) throw new WorkshopError("Write up to 4,000 characters.");
   const body=input.body.trim();
   return db.$transaction(async tx=>{
     await lockWorkshop(tx,input.workshopId);
+    if(guard) await guard(tx);
     const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId:input.workshopId,memberId:input.memberId}}});
     if(!membership) throw new WorkshopError("Join this workshop first.",403);
     const contribution=await tx.contribution.findUnique({where:{id:input.contributionId},include:{round:true}});

@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction } from "../lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,reviseAccountWorkshopContribution } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43)];
 let accounts:string[]=[];
@@ -54,6 +54,22 @@ describe("account-backed fictional workshop",()=>{
   const ordinary=await createWorkshop(db,member.memberId,frame);
   const round=await db.round.findFirstOrThrow({where:{workshopId:ordinary.id}});
   await expect(submitAccountWorkshopContribution(db,sessions[0],{workshopId:ordinary.id,roundId:round.id,body:"Wrong workshop",requestId:"account-req-4"})).rejects.toThrow("Lab workshop not found");
+ });
+ it("lets only the author revise before reveal and add a correction afterwards",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  let view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing round");
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:view.round.id,body:"Original idea",sourceUrl:"https://example.org/evidence",requestId:"editable-turn"});
+  view=await getAccountWorkshop(db,sessions[1],w.id);const contribution=view.contributions[0];
+  await expect(reviseAccountWorkshopContribution(db,sessions[0],{workshopId:w.id,contributionId:contribution.id,body:"Not my idea"})).rejects.toThrow("Only the author");
+  await reviseAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,contributionId:contribution.id,body:"Revised idea"});
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).contributions).toHaveLength(0);
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round!.id);
+  await reviseAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,contributionId:contribution.id,body:"A later correction"});
+  const revealed=(await getAccountWorkshop(db,sessions[0],w.id)).contributions[0];
+  expect(revealed.body).toBe("Revised idea");expect(revealed.sourceUrl).toBe("https://example.org/evidence");
+  expect(revealed.revisions.map(r=>({kind:r.kind,body:r.body}))).toEqual([{kind:"EDIT",body:"Original idea"},{kind:"CORRECTION",body:"A later correction"}]);
+  await revokeLabMembership(db,sessions[1]);
+  await expect(reviseAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,contributionId:contribution.id,body:"Revoked edit"})).rejects.toThrow("active demo membership");
  });
  it("does not permit a revoked account to submit, even when revocation races a request",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
