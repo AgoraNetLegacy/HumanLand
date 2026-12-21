@@ -24,8 +24,14 @@ export async function spendLabBudget(db:PrismaClient,key:string,limit:number,sec
 export async function enforceLabBudgets(db:PrismaClient,secret:unknown,scope:"admission"|"workshop"){
  passkeyLabConfig();
  const globalCount=await spendLabBudget(db,`lab:global:${scope}`,300,60);
- // Prune idle account buckets without retaining an ever-growing set of old handles.
- if(globalCount===1)await db.labRequestBudget.deleteMany({where:{id:{startsWith:"lab:account:"},expiresAt:{lt:new Date(Date.now()-3600000)}}});
+ // Best-effort cleanup of stale ephemeral records, with an hour's grace. Do not
+ // delete invitations or memberships: those are needed for reconciliation.
+ if(globalCount===1){const cutoff=new Date(Date.now()-3600000);await Promise.all([
+  db.labRequestBudget.deleteMany({where:{id:{startsWith:"lab:account:"},expiresAt:{lt:cutoff}}}),
+  db.passkeyLabChallenge.deleteMany({where:{expiresAt:{lt:cutoff}}}),
+  db.passkeyLabSession.deleteMany({where:{expiresAt:{lt:cutoff}}}),
+  db.passkeyLabRecoveryCode.deleteMany({where:{expiresAt:{lt:cutoff}}})
+ ]).catch(()=>undefined)}
  if(typeof secret!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(secret))return;
  const session=await db.passkeyLabSession.findUnique({where:{id:tokenHash(secret)},select:{accountId:true,expiresAt:true}});
  if(session && session.expiresAt>new Date())await spendLabBudget(db,`lab:account:${scope}:${session.accountId}`,60,60);

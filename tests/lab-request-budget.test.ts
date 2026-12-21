@@ -8,8 +8,8 @@ beforeAll(()=>{
  if(process.env.NODE_ENV==="production" || !process.env.DATABASE_URL || new URL(process.env.DATABASE_URL).pathname!=="/humanland_test")throw Error("Tests require an isolated humanland_test database.");
  process.env.DEMO_MODE="true";
 });
-beforeEach(async()=>{await db.labRequestBudget.deleteMany();await db.passkeyLabAccount.deleteMany()});
-afterAll(async()=>{await db.labRequestBudget.deleteMany();await db.$disconnect()});
+beforeEach(async()=>{await db.labRequestBudget.deleteMany();await db.passkeyLabChallenge.deleteMany();await db.passkeyLabAccount.deleteMany()});
+afterAll(async()=>{await db.labRequestBudget.deleteMany();await db.passkeyLabChallenge.deleteMany();await db.passkeyLabAccount.deleteMany();await db.$disconnect()});
 describe("local lab traffic budgets",()=>{
  it("enforces a shared limit atomically under concurrent requests and resets an expired window",async()=>{
   const results=await Promise.allSettled(Array.from({length:12},()=>spendLabBudget(db,"test:shared",5,60)));
@@ -35,5 +35,18 @@ describe("local lab traffic budgets",()=>{
   await expect(enforceLabBudgets(db,fake,"admission")).rejects.toBeInstanceOf(LabBudgetError);
   await enforceLabBudgets(db,first,"workshop");
   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:account:workshop:${account.id}`}})).count).toBe(1);
+ });
+ it("prunes stale ephemeral records without removing active records or invitations",async()=>{
+  const old=new Date(Date.now()-2*3600000),live=new Date(Date.now()+60000);
+  const account=await db.passkeyLabAccount.create({data:{handle:"cleanupdemo",credentialId:"cleanup-credential",publicKey:Buffer.from([1])}});
+  await db.passkeyLabChallenge.createMany({data:[{id:"old-challenge",purpose:"REGISTER",handle:"x",challenge:"old",expiresAt:old},{id:"live-challenge",purpose:"REGISTER",handle:"x",challenge:"live",expiresAt:live}]});
+  await db.passkeyLabSession.createMany({data:[{id:"old-session",accountId:account.id,expiresAt:old},{id:"live-session",accountId:account.id,expiresAt:live}]});
+  await db.passkeyLabRecoveryCode.create({data:{id:"old-recovery",accountId:account.id,expiresAt:old}});
+  await db.passkeyLabInvite.create({data:{id:"expired-invite",issuedById:account.id,expiresAt:old}});
+  await db.labRequestBudget.create({data:{id:"lab:account:admission:old",count:1,expiresAt:old}});
+  await enforceLabBudgets(db,undefined,"admission");
+  expect(await db.passkeyLabChallenge.count()).toBe(1);expect(await db.passkeyLabSession.count()).toBe(1);
+  expect(await db.passkeyLabRecoveryCode.count()).toBe(0);expect(await db.passkeyLabInvite.count()).toBe(1);
+  expect(await db.labRequestBudget.findUnique({where:{id:"lab:account:admission:old"}})).toBeNull();
  });
 });

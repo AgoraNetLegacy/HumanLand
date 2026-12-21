@@ -2,13 +2,22 @@
 import type { Workshop } from "./panel";
 
 const phases=["Define the problem","Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"];
+const prompts:Record<string,string>={
+ "Define the problem":"Who is affected, what is happening, and what would success look like?",
+ "Establish evidence":"What is known, how do we know it, and what remains uncertain? Add sources or identify gaps.",
+ "Trace causes":"What might cause the problem? Consider an alternative explanation and what evidence would distinguish them.",
+ "Challenge assumptions":"Which assumptions or constraints may be mistaken, and whose perspective is missing?",
+ "Propose changes":"What could address a cause? Name who could act, dependencies, and possible side effects.",
+ "Evaluate":"Compare the options using the same criteria. What small test would reveal success or failure?",
+ "Publish & revisit":"What should be shared, what disagreement remains, and who will check the outcome later?"
+};
 type Action=(e:React.FormEvent<HTMLFormElement>,action:string,extra?:Record<string,unknown>)=>void;
 export default function PhasePanel({current,disabled,act}:{current:Workshop;disabled:boolean;act:Action}){
  const review=current.reviews.find(r=>r.status==="PENDING"),completed=current.reviews.filter(r=>r.status==="APPROVED");
  const facilitator=current.role==="facilitator",publication=current.publication;
  const myConsent=publication?.consents.find(c=>c.memberId===current.memberId);
  return <>
-  <section className="review-box"><h3>Discussion progress</h3><ol>{phases.map(phase=><li key={phase}>{phase}{completed.some(r=>r.phase===phase)?" ✓":current.round?.phase===phase||review?.phase===phase?" · current":""}</li>)}</ol></section>
+  <section className="review-box"><h3>Discussion progress</h3><ol>{phases.map(phase=><li key={phase}>{phase}{completed.some(r=>r.phase===phase)?" ✓":current.round?.phase===phase||review?.phase===phase?" · current":""}</li>)}</ol>{(current.round?.phase||review?.phase)&&<p>{prompts[current.round?.phase||review?.phase||""]}</p>}</section>
   {current.reviews.filter(r=>r.status!=="PENDING").length>0&&<details className="review-box"><summary>Earlier phase findings</summary>{current.reviews.filter(r=>r.status!=="PENDING").map(r=><article key={r.id}><h4>{r.phase} · {r.status.toLowerCase()}</h4><p>{r.summary}</p><p>Disagreement: {r.dissent}</p>{r.challenges.map(c=><p key={c.id}>Objection: {c.body} · {c.status.toLowerCase()}{c.resolution&&` · ${c.resolution}`}</p>)}</article>)}</details>}
   {facilitator&&current.round?.kind==="RESPONSE"&&<form method="post" className="review-box" onSubmit={e=>act(e,"propose",{roundId:current.round?.id})}><h3>Propose a finding</h3><p>Another participant must review the finding after objections are addressed.</p><label>Proposed finding<textarea name="summary" required maxLength={4000}/></label><label>Disagreement or uncertainty<textarea name="dissent" required maxLength={4000}/></label><button disabled={disabled}>Propose finding for review</button></form>}
   {review&&<section className="review-box"><h3>Review: {review.phase}</h3><p>{review.summary}</p><p>Disagreement: {review.dissent}</p><p>Challenge period ends {new Date(review.challengeUntil).toISOString().replace("T"," ").slice(0,16)} UTC.{review.windowShortened?" Ended early for the demo.":""}</p>
