@@ -1,0 +1,39 @@
+import { afterAll,beforeAll,beforeEach,describe,expect,it } from "vitest";
+import { PrismaClient } from "@prisma/client";
+import { enforceLabBudgets,LabBudgetError,spendLabBudget } from "../lib/lab-request-budget";
+import { tokenHash } from "../lib/passkey-lab";
+import { errorResponse } from "../lib/http";
+const db=new PrismaClient();
+beforeAll(()=>{
+ if(process.env.NODE_ENV==="production" || !process.env.DATABASE_URL || new URL(process.env.DATABASE_URL).pathname!=="/humanland_test")throw Error("Tests require an isolated humanland_test database.");
+ process.env.DEMO_MODE="true";
+});
+beforeEach(async()=>{await db.labRequestBudget.deleteMany();await db.passkeyLabAccount.deleteMany()});
+afterAll(async()=>{await db.$disconnect()});
+describe("local lab traffic budgets",()=>{
+ it("enforces a shared limit atomically under concurrent requests and resets an expired window",async()=>{
+  const results=await Promise.allSettled(Array.from({length:12},()=>spendLabBudget(db,"test:shared",5,60)));
+  expect(results.filter(x=>x.status==="fulfilled")).toHaveLength(5);
+  expect(results.filter(x=>x.status==="rejected")).toHaveLength(7);
+  const rejection=results.find(x=>x.status==="rejected");if(!rejection || rejection.status!=="rejected")throw Error("Missing rejection");
+  expect(rejection.reason).toBeInstanceOf(LabBudgetError);
+  const response=errorResponse(rejection.reason);expect(response.status).toBe(429);expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
+  await db.labRequestBudget.update({where:{id:"test:shared"},data:{expiresAt:new Date(0)}});
+  expect(await spendLabBudget(db,"test:shared",5,60)).toBe(1);
+ });
+ it("shares an account budget across sessions without trusting random session tokens",async()=>{
+  const account=await db.passkeyLabAccount.create({data:{handle:"budgetdemo",credentialId:"budget-credential",publicKey:Buffer.from([1])}});
+  const first="a".repeat(43),second="b".repeat(43),fake="c".repeat(43);
+  await db.passkeyLabSession.createMany({data:[first,second].map(secret=>({id:tokenHash(secret),accountId:account.id,expiresAt:new Date(Date.now()+60000)}))});
+  await enforceLabBudgets(db,first,"admission");await enforceLabBudgets(db,second,"admission");await enforceLabBudgets(db,fake,"admission");
+  const accountBudget=await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:account:admission:${account.id}`}});
+  expect(accountBudget.count).toBe(2);expect(await db.labRequestBudget.count({where:{id:{startsWith:"lab:account:"}}})).toBe(1);
+  await db.labRequestBudget.update({where:{id:accountBudget.id},data:{count:60}});
+  await expect(enforceLabBudgets(db,first,"admission")).rejects.toBeInstanceOf(LabBudgetError);
+  expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:"lab:global:admission"}})).count).toBe(4);
+  await db.labRequestBudget.update({where:{id:"lab:global:admission"},data:{count:300}});
+  await expect(enforceLabBudgets(db,fake,"admission")).rejects.toBeInstanceOf(LabBudgetError);
+  await enforceLabBudgets(db,first,"workshop");
+  expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:account:workshop:${account.id}`}})).count).toBe(1);
+ });
+});

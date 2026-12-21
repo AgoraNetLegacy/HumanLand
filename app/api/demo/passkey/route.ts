@@ -5,6 +5,7 @@ import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig, startLabRegistration, finishLabRegistration, startLabAuthentication, finishLabAuthentication, endLabSession, issueLabRecoveryCode, startLabRecovery, finishLabRecovery } from "@/lib/passkey-lab";
 import { issueLabInvite, redeemLabInvite, revokeLabInvite, revokeLabMembership, submitLabTurn } from "@/lib/invitation-lab";
 import { WorkshopError } from "@/lib/workshop";
+import { enforceLabBudgets } from "@/lib/lab-request-budget";
 const challengeCookie="humanland-passkey-lab-challenge",sessionCookie="humanland-passkey-lab-session";
 const cookieOptions={httpOnly:true,sameSite:"strict" as const,secure:false,path:"/"};
 export async function POST(request:Request) {
@@ -12,7 +13,9 @@ export async function POST(request:Request) {
   const {origin}=passkeyLabConfig();
   await checkOrigin();
   if(request.headers.get("origin")!==origin) throw new WorkshopError("Passkey Lab origin rejected.",403);
-  const body=await readJsonLimited(request), jar=await cookies();
+  const jar=await cookies();
+  await enforceLabBudgets(db,jar.get(sessionCookie)?.value,"admission");
+  const body=await readJsonLimited(request);
   if(body.action==="register-start" || body.action==="login-start") {
    const result=body.action==="register-start"?await startLabRegistration(db,body.handle):await startLabAuthentication(db,body.handle);
    jar.set(challengeCookie,result.secret,{...cookieOptions,maxAge:300});

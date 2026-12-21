@@ -308,3 +308,11 @@ model PasskeyLabWorkshop {
   workshopId String @id
   workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
 }
+
+// Fixed-window traffic budgets for the localhost-only lab, not a Sybil defense.
+model LabRequestBudget {
+  id        String @id
+  count     Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}

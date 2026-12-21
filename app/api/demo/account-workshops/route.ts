@@ -5,11 +5,14 @@ import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
 import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,reviseAccountWorkshopContribution } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
+import { enforceLabBudgets } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
  try {
   const {origin}=passkeyLabConfig();await checkOrigin();
   if(request.headers.get("origin")!==origin)throw new WorkshopError("Account workshop origin rejected.",403);
-  const body=await readJsonLimited(request),secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
+  const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
+  await enforceLabBudgets(db,secret,"workshop");
+  const body=await readJsonLimited(request);
   if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success});return Response.json({ok:true,id:w.id})}
   if(typeof body.workshopId!=="string")throw new WorkshopError("Workshop is required.");
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
