@@ -44,8 +44,15 @@ try {
  await page.getByLabel("Demo invitation").fill(code);
  await page.getByRole("button",{name:"Redeem demo invitation"}).click();
  await page.getByText("Demo membership active",{exact:true}).waitFor();
+ await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
+ await page.getByRole("button",{name:"Use demo turn"}).click();
+ await page.getByText("Your fictional contribution: A fictional example contribution.").waitFor();
+ const duplicate=await page.evaluate(async()=>{const r=await fetch("/api/demo/passkey",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"submit-turn",body:"Another fictional turn",requestId:crypto.randomUUID()})});return r.status});
+ assert.equal(duplicate,409,"A second turn must be rejected");
  await page.getByRole("button",{name:"Revoke my demo membership"}).click();
  await page.getByText("Demo membership revoked",{exact:true}).waitFor();
+ const blocked=await page.evaluate(async()=>{const r=await fetch("/api/demo/passkey",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"submit-turn",body:"After revocation",requestId:crypto.randomUUID()})});return r.status});
+ assert.equal(blocked,403,"A revoked membership must be rejected");
  await page.reload({waitUntil:"networkidle"});
  await page.getByText("Demo membership revoked",{exact:true}).waitFor();
  const counts=await page.getByText(/^Demo memberships: \d+ \(\d+ revoked\)$/).innerText();
@@ -71,5 +78,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: passkeys, invitation lifecycle, membership revocation, reconciliation, one-use recovery and sign-out.");
+ console.log("Browser check passed: passkeys, invitation lifecycle, one turn per demo membership, revocation, reconciliation, one-use recovery and sign-out.");
 } finally {await browser.close()}

@@ -32,6 +32,8 @@ describe("local passkey recovery",()=>{
   await expect(startLabRecovery(db,"recoverydemo",second)).rejects.toThrow("Invalid demo");
  });
  it("replaces a passkey once, retires sessions, and retains the same revoked membership",async()=>{
+  await db.passkeyLabRound.upsert({where:{id:"fictional-round-one"},create:{id:"fictional-round-one"},update:{}});
+  const turn=await db.passkeyLabTurn.create({data:{roundId:"fictional-round-one",membershipId,requestId:"prior-turn",body:"Existing fictional turn"}});
   const code=await issueLabRecoveryCode(db,session),start=await startLabRecovery(db,"recoverydemo",code);
   vi.mocked(verifyRegistrationResponse).mockResolvedValue({verified:true,registrationInfo:{credential:{id:"replacement-credential",publicKey:new Uint8Array([2]),counter:0,transports:[]}}} as never);
   await finishLabRecovery(db,start.secret,{} as RegistrationResponseJSON);
@@ -39,6 +41,7 @@ describe("local passkey recovery",()=>{
   expect(await db.passkeyLabSession.count({where:{accountId}})).toBe(0);
   const membership=await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId}});
   expect(membership.id).toBe(membershipId);expect(membership.revokedAt).not.toBeNull();
+  expect((await db.passkeyLabTurn.findUniqueOrThrow({where:{id:turn.id}})).membershipId).toBe(membershipId);
   await expect(startLabRecovery(db,"recoverydemo",code)).rejects.toThrow("Invalid demo");
   await expect(finishLabRecovery(db,start.secret,{} as RegistrationResponseJSON)).rejects.toThrow("expired");
  });

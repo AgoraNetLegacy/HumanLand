@@ -260,6 +260,7 @@ model PasskeyLabMembership {
   revokedAt DateTime?
   account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
   invite    PasskeyLabInvite?
+  turns     PasskeyLabTurn[]
 }
 model PasskeyLabInvite {
   id               String @id
@@ -278,4 +279,22 @@ model PasskeyLabRecoveryCode {
   accountId String @unique
   expiresAt DateTime
   account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+}
+
+// One local fictional round. Not a real workshop or verified-human entitlement.
+model PasskeyLabRound {
+  id    String @id
+  turns PasskeyLabTurn[]
+}
+model PasskeyLabTurn {
+  id           String @id @default(cuid())
+  roundId      String
+  membershipId String
+  requestId    String
+  body         String
+  createdAt    DateTime @default(now())
+  round        PasskeyLabRound @relation(fields:[roundId], references:[id], onDelete:Cascade)
+  membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@unique([roundId,membershipId])
+  @@unique([membershipId,requestId])
 }

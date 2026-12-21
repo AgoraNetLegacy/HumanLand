@@ -1,6 +1,6 @@
 import { afterAll,beforeAll,beforeEach,describe,expect,it,vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
-import { issueLabInvite,redeemLabInvite,revokeLabInvite,revokeLabMembership,reconcileLabInvitations } from "../lib/invitation-lab";
+import { issueLabInvite,redeemLabInvite,revokeLabInvite,revokeLabMembership,reconcileLabInvitations,submitLabTurn,getLabTurn } from "../lib/invitation-lab";
 import { tokenHash } from "../lib/passkey-lab";
 const db=new PrismaClient();
 const sessions=["a".repeat(43),"b".repeat(43),"c".repeat(43)];
@@ -88,6 +88,27 @@ describe("fictional invitation redemption",()=>{
   await db.passkeyLabInvite.update({where:{id:tokenHash(open)},data:{usedAt:new Date()}});
   expect((await reconcileLabInvitations(db,sessions[0])).discrepancies).toBe(1);
   await expect(reconcileLabInvitations(db,"not-a-session")).rejects.toThrow("Sign in");
+ });
+ it("allows one fictional turn per active membership, with safe retries",async()=>{
+  await expect(submitLabTurn(db,sessions[1],"First idea","request-1")).rejects.toThrow("active demo membership");
+  const first=await issueLabInvite(db,sessions[0]),second=await issueLabInvite(db,sessions[0]);
+  await redeemLabInvite(db,sessions[1],first);await redeemLabInvite(db,sessions[2],second);
+  expect((await submitLabTurn(db,sessions[1],"First idea","request-1")).replayed).toBe(false);
+  expect((await submitLabTurn(db,sessions[1],"First idea","request-1")).replayed).toBe(true);
+  await expect(submitLabTurn(db,sessions[1],"Changed idea","request-1")).rejects.toThrow("different contribution");
+  await expect(submitLabTurn(db,sessions[1],"Second idea","request-2")).rejects.toThrow("already used its turn");
+  expect((await submitLabTurn(db,sessions[2],"Another account","request-3")).replayed).toBe(false);
+  expect(await getLabTurn(db,sessions[1])).toEqual({body:"First idea"});
+  await revokeLabMembership(db,sessions[1]);
+  await expect(submitLabTurn(db,sessions[1],"First idea","request-1")).rejects.toThrow("active demo membership");
+  expect(await getLabTurn(db,sessions[1])).toBeNull();
+ });
+ it("serializes concurrent turns across two sessions for one membership",async()=>{
+  const code=await issueLabInvite(db,sessions[0]);await redeemLabInvite(db,sessions[1],code);
+  const extra="d".repeat(43);await db.passkeyLabSession.create({data:{id:tokenHash(extra),accountId:accounts[1],expiresAt:new Date(Date.now()+60000)}});
+  const outcomes=await Promise.allSettled([submitLabTurn(db,sessions[1],"First","request-1"),submitLabTurn(db,extra,"Second","request-2")]);
+  expect(outcomes.filter(x=>x.status==="fulfilled")).toHaveLength(1);
+  expect(await db.passkeyLabTurn.count()).toBe(1);
  });
  it("refuses invitation actions in production",async()=>{
   vi.stubEnv("NODE_ENV","production");

@@ -98,3 +98,33 @@ export async function reconcileLabInvitations(db:PrismaClient,session:unknown){
   return {issued:invites.length,redeemed,revoked,expired,available,memberships:memberships.length,revokedMemberships:memberships.filter(m=>m.revokedAt).length,discrepancies};
  },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
 }
+
+const labRound="fictional-round-one";
+export async function submitLabTurn(db:PrismaClient,session:unknown,body:unknown,requestId:unknown){
+ passkeyLabConfig();
+ if(typeof body!=="string" || !body.trim() || body.trim().length>1000)throw new WorkshopError("Write a fictional contribution of up to 1,000 characters.");
+ if(typeof requestId!=="string" || !/^[A-Za-z0-9-]{8,100}$/.test(requestId))throw new WorkshopError("Invalid demo request.");
+ const text=body.trim();
+ return db.$transaction(async tx=>{
+  const accountId=await lockSession(tx,session);
+  const membership=await tx.passkeyLabMembership.findUnique({where:{accountId}});
+  if(!membership || membership.revokedAt)throw new WorkshopError("An active demo membership is required for this fictional turn.",403);
+  const prior=await tx.passkeyLabTurn.findUnique({where:{membershipId_requestId:{membershipId:membership.id,requestId}}});
+  if(prior){if(prior.body!==text || prior.roundId!==labRound)throw new WorkshopError("This request was used for a different contribution.",409);return {replayed:true}}
+  const used=await tx.passkeyLabTurn.findUnique({where:{roundId_membershipId:{roundId:labRound,membershipId:membership.id}}});
+  if(used)throw new WorkshopError("This demo membership has already used its turn.",409);
+  await tx.passkeyLabRound.upsert({where:{id:labRound},update:{},create:{id:labRound}});
+  await tx.passkeyLabTurn.create({data:{roundId:labRound,membershipId:membership.id,requestId,body:text}});
+  return {replayed:false};
+ });
+}
+export async function getLabTurn(db:PrismaClient,session:unknown){
+ passkeyLabConfig();
+ return db.$transaction(async tx=>{
+  const accountId=await lockSession(tx,session);
+  const membership=await tx.passkeyLabMembership.findUnique({where:{accountId}});
+  if(!membership || membership.revokedAt)return null;
+  const turn=await tx.passkeyLabTurn.findUnique({where:{roundId_membershipId:{roundId:labRound,membershipId:membership.id}}});
+  return turn?{body:turn.body}:null;
+ });
+}

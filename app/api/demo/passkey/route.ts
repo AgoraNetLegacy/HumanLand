@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { checkOrigin, errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig, startLabRegistration, finishLabRegistration, startLabAuthentication, finishLabAuthentication, endLabSession, issueLabRecoveryCode, startLabRecovery, finishLabRecovery } from "@/lib/passkey-lab";
-import { issueLabInvite, redeemLabInvite, revokeLabInvite, revokeLabMembership } from "@/lib/invitation-lab";
+import { issueLabInvite, redeemLabInvite, revokeLabInvite, revokeLabMembership, submitLabTurn } from "@/lib/invitation-lab";
 import { WorkshopError } from "@/lib/workshop";
 const challengeCookie="humanland-passkey-lab-challenge",sessionCookie="humanland-passkey-lab-session";
 const cookieOptions={httpOnly:true,sameSite:"strict" as const,secure:false,path:"/"};
@@ -35,6 +35,9 @@ export async function POST(request:Request) {
    const secret=await finishLabAuthentication(db,jar.get(challengeCookie)?.value,body.response);
    jar.delete(challengeCookie);jar.set(sessionCookie,secret,{...cookieOptions,maxAge:3600});
    return Response.json({ok:true});
+  }
+  if(body.action==="submit-turn") {
+   const result=await submitLabTurn(db,jar.get(sessionCookie)?.value,body.body,body.requestId);return Response.json({ok:true,replayed:result.replayed});
   }
   if(body.action==="issue-invite") {
    const code=await issueLabInvite(db,jar.get(sessionCookie)?.value);return Response.json({ok:true,code});
