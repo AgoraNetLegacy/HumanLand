@@ -2,7 +2,7 @@
 
 ## What this is
 
-An isolated localhost-only, development-only experiment for registering and signing in with a passkey using a fictional handle. It does not connect to the main workshop, the Humanity Lab, or Midnight. It includes separate fictional invitation and speaking-turn experiments. It is not production authentication, does not verify humanity, prevent multiple registrations, provide production-ready account recovery, or establish that any operator is trustworthy. No actual people should be enrolled in this lab.
+An isolated localhost-only, development-only experiment for registering and signing in with a passkey using a fictional handle. It does not connect to the main workshop, the Humanity Lab, or Midnight. It includes separate fictional invitation, speaking-turn and account-backed workshop experiments. It is not production authentication, does not verify humanity, prevent multiple registrations, provide production-ready account recovery, or establish that any operator is trustworthy. No actual people should be enrolled in this lab.
 
 ## Run
 
@@ -15,6 +15,10 @@ The server uses pinned `@simplewebauthn/server` and the browser uses `@simpleweb
 ## Fictional invitation experiment
 
 After signing in, any local lab account can generate a fictional single-use invitation. This deliberately insecure issuer control exists only to test the mechanics; it is not a real organizer role. The code is shown once and its random value is stored only as a SHA-256 digest, with a 24-hour expiry. A signed-in account may redeem a code into one demo membership. Database locks serialize competing redemption and revocation, and retrying a completed redemption from the same account returns the existing membership. The issuer may revoke an unused code. An account can revoke its own demo membership; its revoked record remains, so a second invitation cannot automatically create a replacement membership. This is not credential recovery or a revocation/appeal policy for real people. An aggregate reconciliation panel classifies demo invitations as available, redeemed, revoked, or expired, and flags missing or inconsistent membership links. It reports local database consistency only; it cannot prove actual attendance or honest issuance. An active demo membership can submit one fictional contribution in a separate fixed local round. Retries of the same request are idempotent, a second contribution is refused, and revocation blocks further submission. The fixed round has no phase progression, shared discussion, real-user admission, or blockchain proof. A demo membership is separate from HumanLand workshop membership, carries no participation rights and proves nothing about whether the holder is human. Real issuance, oversight, recovery, expiry policy, revocation and duplicate-person detection require further design and testing.
+
+## Account-backed workshop experiment
+
+An active demo membership can open a separate workshop using the existing framing, contribution and response-round logic. The facilitator may add another active fictional account before the first contribution. Members authenticate using their lab passkeys, and initial contributions remain hidden from others until responses open. Each membership receives one turn per round. Session and membership checks are repeated inside the same database transaction as a contribution or response transition, so a revoked membership cannot start another action. Recovery preserves the underlying membership and its prior turns. This isolated experiment uses an internal member record for the same public pseudonym; it does not create a second persona. It is restricted to lab-marked workshops and cannot modify the original demo workshop. It currently covers only the first contribution and response rounds; phase reviews, publication, real admission and production authorization are not connected.
 
 ## Fictional recovery experiment
 
@@ -39,4 +43,4 @@ HUMANLAND_BROWSER_TEST_CHROMIUM="/path/to/chromium" \
 npm run test:passkey-browser
 ```
 
-The test checks passkey creation, sign-in, invitation revocation and redemption, a speaking turn, membership revocation, reconciliation, a one-use recovery, retained revocation, cookie settings, and sign-out. `HUMANLAND_BROWSER_TEST_ARGS` may supply a JSON array of extra browser launch arguments when required by an isolated test environment. Passing these tests is not an independent security audit, a real-world recovery test, or a proof-of-humanity evaluation.
+The test checks passkey creation, sign-in, invitation redemption, two-account workshop participation, hidden-before-reveal behavior, responses, a speaking turn, membership revocation, reconciliation, one-use recovery, retained revocation, cookie settings, and sign-out. `HUMANLAND_BROWSER_TEST_ARGS` may supply a JSON array of extra browser launch arguments when required by an isolated test environment. Passing these tests is not an independent security audit, a real-world recovery test, or a proof-of-humanity evaluation.

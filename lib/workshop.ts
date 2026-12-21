@@ -32,7 +32,8 @@ export async function createWorkshop(db: PrismaClient, memberId: string, input: 
   }});
 }
 type Input = { workshopId: string; roundId: string; memberId: string; body: string; sourceUrl?: string | null; replyToId?: string | null; requestId: string };
-export async function submitContribution(db: PrismaClient, input: Input) {
+type WorkshopGuard = (tx:Prisma.TransactionClient)=>Promise<void>;
+export async function submitContribution(db: PrismaClient, input: Input, guard?:WorkshopGuard) {
   const body = input.body?.trim();
   if (!body || body.length > 4000) throw new WorkshopError("Write a contribution of up to 4,000 characters.");
   if (!/^[a-zA-Z0-9-]{8,100}$/.test(input.requestId || "")) throw new WorkshopError("Invalid submission request.");
@@ -40,6 +41,7 @@ export async function submitContribution(db: PrismaClient, input: Input) {
   try {
     return await db.$transaction(async (tx) => {
       await lockWorkshop(tx,input.workshopId);
+      if(guard) await guard(tx);
       const membership = await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId:input.workshopId,memberId:input.memberId}}});
       if (!membership) throw new WorkshopError("Join this workshop to contribute.",403);
       const rounds = await tx.$queryRaw<Array<{id:string; workshopId:string; state:string; kind:string; cycleKey:string; phase:string; closesAt:Date}>>`
@@ -69,9 +71,10 @@ export async function submitContribution(db: PrismaClient, input: Input) {
     throw e;
   }
 }
-export async function advanceRound(db: PrismaClient, workshopId: string, memberId: string, roundId: string) {
+export async function advanceRound(db: PrismaClient, workshopId: string, memberId: string, roundId: string, guard?:WorkshopGuard) {
   return db.$transaction(async tx => {
     await lockWorkshop(tx,workshopId);
+    if(guard) await guard(tx);
     const membership = await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
     if (membership?.role !== "facilitator") throw new WorkshopError("Only the facilitator can open responses.",403);
     const rows = await tx.$queryRaw<Array<{id:string; workshopId:string; state:string; kind:string; phase:string; cycleKey:string}>>`

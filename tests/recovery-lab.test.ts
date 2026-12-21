@@ -3,6 +3,8 @@ import { PrismaClient } from "@prisma/client";
 import type { AuthenticationResponseJSON,RegistrationResponseJSON } from "@simplewebauthn/server";
 import { verifyAuthenticationResponse,verifyRegistrationResponse } from "@simplewebauthn/server";
 import { issueLabRecoveryCode,startLabRecovery,finishLabRecovery,startLabAuthentication,finishLabAuthentication,tokenHash } from "../lib/passkey-lab";
+import { revokeLabMembership } from "../lib/invitation-lab";
+import { createAccountWorkshop,getAccountWorkshop,submitAccountWorkshopContribution } from "../lib/account-workshop-lab";
 
 // Control authenticator responses to test transaction ordering; the browser test uses real WebAuthn.
 vi.mock("@simplewebauthn/server",async(importOriginal)=>{
@@ -52,6 +54,23 @@ describe("local passkey recovery",()=>{
   expect((await db.passkeyLabAccount.findUniqueOrThrow({where:{id:accountId}})).credentialId).toBe("old-credential");
   expect(await db.passkeyLabSession.count({where:{accountId}})).toBe(2);
   expect(await db.passkeyLabRecoveryCode.count({where:{accountId}})).toBe(1);
+ });
+ it("retains workshop participation and a spent turn after recovery and revocation",async()=>{
+  await db.passkeyLabMembership.update({where:{accountId},data:{revokedAt:null}});
+  const workshop=await createAccountWorkshop(db,session,{title:"Recovery workshop",question:"What should change?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable step"});
+  const view=await getAccountWorkshop(db,session,workshop.id);if(!view.round)throw Error("Missing round");
+  await submitAccountWorkshopContribution(db,session,{workshopId:workshop.id,roundId:view.round.id,body:"Existing workshop contribution",requestId:"recovery-workshop-turn"});
+  const before=await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId}});
+  expect(before.memberId).not.toBeNull();
+  await revokeLabMembership(db,session);
+  const code=await issueLabRecoveryCode(db,session),start=await startLabRecovery(db,"recoverydemo",code);
+  vi.mocked(verifyRegistrationResponse).mockResolvedValue({verified:true,registrationInfo:{credential:{id:"replacement-credential",publicKey:new Uint8Array([2]),counter:0,transports:[]}}} as never);
+  await finishLabRecovery(db,start.secret,{} as RegistrationResponseJSON);
+  const after=await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId}});
+  expect(after.id).toBe(membershipId);expect(after.memberId).toBe(before.memberId);expect(after.revokedAt).not.toBeNull();
+  expect(await db.contribution.count({where:{workshopId:workshop.id,memberId:before.memberId!}})).toBe(1);
+  expect(await db.turnUse.count({where:{roundId:view.round.id,memberId:before.memberId!}})).toBe(1);
+  expect(await db.passkeyLabSession.count({where:{accountId}})).toBe(0);
  });
  it("does not let a previously verified old-passkey login create a session after recovery",async()=>{
   const code=await issueLabRecoveryCode(db,session),recover=await startLabRecovery(db,"recoverydemo",code),login=await startLabAuthentication(db,"recoverydemo");

@@ -29,7 +29,31 @@ try {
   const cookie=(await context.cookies()).find(c=>c.name==="humanland-passkey-lab-session");
   assert.ok(cookie?.httpOnly && cookie.sameSite==="Strict","Lab session cookie is missing expected flags");
  }
+ async function signOut(){
+  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:"Sign out"}).click();
+  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
+ }
+ async function signIn(handle){
+  await page.getByLabel("Fictional handle").fill(handle);
+  await page.getByRole("button",{name:"Sign in with demo passkey"}).click();
+  await page.getByText("Signed in to this lab as").waitFor();
+ }
  await registerAndSignIn(alice);
+ // Give the first fictional account an active demo membership.
+ await page.getByRole("button",{name:"Generate demo invitation"}).click();
+ const ownCode=await page.locator("code").innerText();
+ await page.getByLabel("Demo invitation").fill(ownCode);
+ await page.getByRole("button",{name:"Redeem demo invitation"}).click();
+ await page.getByText("Demo membership active",{exact:true}).waitFor();
+ await page.getByRole("link",{name:"Open the account-backed workshop experiment"}).click();
+ await page.getByText("Create a fictional workshop").click();
+ const form=page.locator("form").filter({has:page.getByRole("button",{name:"Create lab workshop"})});
+ for(const [name,value] of Object.entries({title:"Fictional account workshop",question:"What should we improve?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable next step"})) await form.locator(`[name="${name}"]`).fill(value);
+ await form.getByRole("button",{name:"Create lab workshop"}).click();
+ await page.waitForURL(/\?w=/);
+ const workshopUrl=page.url();
+ await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Generate demo invitation"}).click();
  await page.locator("code").waitFor();
  await page.getByRole("button",{name:"Revoke this demo invitation"}).click();
@@ -44,6 +68,27 @@ try {
  await page.getByLabel("Demo invitation").fill(code);
  await page.getByRole("button",{name:"Redeem demo invitation"}).click();
  await page.getByText("Demo membership active",{exact:true}).waitFor();
+ // The facilitator admits the second active account before contributions begin.
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByLabel("Add another active fictional lab handle").fill(ben);
+ await page.getByRole("button",{name:"Add lab participant"}).click();
+ await page.getByText("Fictional account added.").waitFor();
+ // The second account contributes; the facilitator cannot see it until reveal.
+ await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
+ await page.getByRole("button",{name:"Submit demo contribution"}).click();
+ await page.getByText("Fictional contribution recorded.").waitFor();
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ assert.equal(await page.getByText("A private fictional workshop contribution.").count(),0,"Initial contribution must stay hidden before reveal");
+ await page.getByRole("button",{name:"Open responses"}).click();
+ await page.getByText("A private fictional workshop contribution.").waitFor();
+ await page.getByLabel("Respond to").selectOption({index:1});
+ await page.getByLabel("Fictional contribution").fill("A fictional response.");
+ await page.getByRole("button",{name:"Submit demo contribution"}).click();
+ await page.getByText("Fictional contribution recorded.").waitFor();
+ await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByText("A fictional response.").waitFor();
+ await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
  await page.getByRole("button",{name:"Use demo turn"}).click();
  await page.getByText("Your fictional contribution: A fictional example contribution.").waitFor();
@@ -78,5 +123,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: passkeys, invitation lifecycle, one turn per demo membership, revocation, reconciliation, one-use recovery and sign-out.");
+ console.log("Browser check passed: two passkey accounts, invitations, account-backed workshop privacy and responses, one-turn rule, revocation, reconciliation and recovery.");
 } finally {await browser.close()}

@@ -32,3 +32,24 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Test the fictional Midnight model
+        run: |
+          npm ci --prefix midnight-demo
+          npm test --prefix midnight-demo
+      - name: Test the local passkey workshop in Chrome
+        env:
+          HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3001
+          HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3001
+          HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          npm run dev -- --hostname 127.0.0.1 --port 3001 > /tmp/humanland-browser-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3001/passkeys > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:passkey-browser

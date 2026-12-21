@@ -5,7 +5,7 @@ import { WorkshopError } from "./workshop";
 
 // An intentionally fictional local fixture. Anyone with a lab session can issue codes;
 // this is not an organizer role, proof of humanity, or real enrollment.
-async function lockSession(tx:Prisma.TransactionClient,secret:unknown){
+export async function lockLabSession(tx:Prisma.TransactionClient,secret:unknown){
  if(typeof secret!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(secret)) throw new WorkshopError("Sign in to the local lab first.",401);
  const id=tokenHash(secret);
  const sessions=await tx.$queryRaw<Array<{accountId:string}>>`SELECT "accountId" FROM "PasskeyLabSession" WHERE "id"=${id} AND "expiresAt">NOW() FOR UPDATE`;
@@ -19,7 +19,7 @@ export async function issueLabInvite(db:PrismaClient,session:unknown){
  passkeyLabConfig();
  const code=`demo_${randomBytes(24).toString("base64url")}`;
  await db.$transaction(async tx=>{
-  const accountId=await lockSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   await tx.passkeyLabInvite.create({data:{id:tokenHash(code),issuedById:accountId,expiresAt:new Date(Date.now()+86400000)}});
  });
  return code;
@@ -29,7 +29,7 @@ export async function redeemLabInvite(db:PrismaClient,session:unknown,code:unkno
  if(typeof code!=="string" || !/^demo_[A-Za-z0-9_-]{32}$/.test(code))throw new WorkshopError("Enter a valid demo invitation.");
  const id=tokenHash(code);
  return db.$transaction(async tx=>{
-  const accountId=await lockSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   const invites=await tx.$queryRaw<Array<{id:string;membershipId:string|null;usedAt:Date|null;revokedAt:Date|null;expiresAt:Date}>>`SELECT "id", "membershipId", "usedAt", "revokedAt", "expiresAt" FROM "PasskeyLabInvite" WHERE "id"=${id} FOR UPDATE`;
   const invite=invites[0];
   if(!invite)throw new WorkshopError("This demo invitation is invalid or expired.",409);
@@ -51,7 +51,7 @@ export async function revokeLabInvite(db:PrismaClient,session:unknown,code:unkno
  if(typeof code!=="string" || !/^demo_[A-Za-z0-9_-]{32}$/.test(code))throw new WorkshopError("Enter a valid demo invitation.");
  const id=tokenHash(code);
  return db.$transaction(async tx=>{
-  const accountId=await lockSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   const rows=await tx.$queryRaw<Array<{id:string;issuedById:string;usedAt:Date|null;revokedAt:Date|null}>>`SELECT "id", "issuedById", "usedAt", "revokedAt" FROM "PasskeyLabInvite" WHERE "id"=${id} FOR UPDATE`;
   const invite=rows[0];
   if(!invite || invite.issuedById!==accountId)throw new WorkshopError("Demo invitation not found.",404);
@@ -66,7 +66,7 @@ export async function revokeLabInvite(db:PrismaClient,session:unknown,code:unkno
 export async function revokeLabMembership(db:PrismaClient,session:unknown){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
-  const accountId=await lockSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   const membership=await tx.passkeyLabMembership.findUnique({where:{accountId}});
   if(!membership)throw new WorkshopError("No demo membership exists for this account.",404);
   if(membership.revokedAt)return {replayed:true};
@@ -79,7 +79,7 @@ export async function revokeLabMembership(db:PrismaClient,session:unknown){
 export async function reconcileLabInvitations(db:PrismaClient,session:unknown){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
-  await lockSession(tx,session);
+  await lockLabSession(tx,session);
   const now=new Date();
   const [invites,memberships]=await Promise.all([
    tx.passkeyLabInvite.findMany({select:{membershipId:true,usedAt:true,revokedAt:true,expiresAt:true}}),
@@ -106,7 +106,7 @@ export async function submitLabTurn(db:PrismaClient,session:unknown,body:unknown
  if(typeof requestId!=="string" || !/^[A-Za-z0-9-]{8,100}$/.test(requestId))throw new WorkshopError("Invalid demo request.");
  const text=body.trim();
  return db.$transaction(async tx=>{
-  const accountId=await lockSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   const membership=await tx.passkeyLabMembership.findUnique({where:{accountId}});
   if(!membership || membership.revokedAt)throw new WorkshopError("An active demo membership is required for this fictional turn.",403);
   const prior=await tx.passkeyLabTurn.findUnique({where:{membershipId_requestId:{membershipId:membership.id,requestId}}});
@@ -121,7 +121,7 @@ export async function submitLabTurn(db:PrismaClient,session:unknown,body:unknown
 export async function getLabTurn(db:PrismaClient,session:unknown){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
-  const accountId=await lockSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   const membership=await tx.passkeyLabMembership.findUnique({where:{accountId}});
   if(!membership || membership.revokedAt)return null;
   const turn=await tx.passkeyLabTurn.findUnique({where:{roundId_membershipId:{roundId:labRound,membershipId:membership.id}}});

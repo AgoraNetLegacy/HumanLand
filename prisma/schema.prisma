@@ -15,6 +15,7 @@ model Member {
   humanityApplications DemoHumanityApplication[] @relation("Applicant")
   humanityReviews DemoHumanityReview[] @relation("Reviewer")
   humanityAppealReviews DemoHumanityAppeal[] @relation("AppealReviewer")
+  passkeyLabMembership PasskeyLabMembership? @relation("LabDiscussionMember")
 }
 model Workshop {
   id            String @id @default(cuid())
@@ -32,6 +33,7 @@ model Workshop {
   findings      Finding[]
   publicationDrafts PublicationDraft[]
   reopenings PhaseReopening[]
+  passkeyLabWorkshop PasskeyLabWorkshop?
 }
 model WorkshopMember {
   workshopId String
@@ -256,8 +258,10 @@ model PasskeyLabSession {
 model PasskeyLabMembership {
   id        String @id @default(cuid())
   accountId String @unique
+  memberId String? @unique
   createdAt DateTime @default(now())
   revokedAt DateTime?
+  member    Member? @relation("LabDiscussionMember", fields:[memberId], references:[id], onDelete:SetNull)
   account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
   invite    PasskeyLabInvite?
   turns     PasskeyLabTurn[]
@@ -297,4 +301,10 @@ model PasskeyLabTurn {
   membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
   @@unique([roundId,membershipId])
   @@unique([membershipId,requestId])
+}
+
+// Marker prevents lab authentication from accessing ordinary demo workshops.
+model PasskeyLabWorkshop {
+  workshopId String @id
+  workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
 }
