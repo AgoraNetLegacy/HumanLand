@@ -4,6 +4,10 @@ A local demonstration of structured civic discussion. Three fictional participan
 
 **This is an early development prototype.** The participant selector is a demo fixture, not authentication or proof of humanity. It is disabled whenever `NODE_ENV=production` or `DEMO_MODE` is not `true`. Run it locally with fictional data. A separate Midnight contract experiment is included, but the app is not connected to Midnight. Verification, public deployment, actual governance and complete privacy protections are future work.
 
+## Passkey Lab: local account-access experiment
+
+Open http://localhost:3000/passkeys while running the local demo. Create a fictional handle and a passkey, then sign in and out. The experiment is restricted to an explicitly configured `http://localhost` origin and is disabled in production. It uses a separate database table and does not authenticate workshop members, prove humanity or uniqueness, provide credential recovery, or protect against mass account creation. Do not use it for real users.
+
 ## Humanity Lab: fictional admission simulation
 
 From the local workshop, open **Humanity Lab**. Choose Alice, start a fictional application, then switch to Ben and Casey to record independent demo approvals. An objection puts an application on hold. The fictional applicant can appeal, and a participant who was not involved in the original reviews can decide the appeal. If no independent participant is available, the appeal stays pending. A participant cannot review their own application or review twice. This prototype accepts only the three fictional demo members and is disabled in production. It is a workflow experiment: it does not verify a person, issue a credential, grant workshop access, implement real-world appeals, protect privacy against users of the local machine, or connect to Midnight. Do not enter real personal information.

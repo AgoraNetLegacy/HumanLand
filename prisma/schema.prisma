@@ -221,3 +221,29 @@ model DemoHumanityAppeal {
   application   DemoHumanityApplication @relation(fields:[applicationId], references:[id], onDelete:Cascade)
   reviewer      Member? @relation("AppealReviewer", fields:[reviewerId], references:[id], onDelete:SetNull)
 }
+
+// Separate local experiment: not a HumanLand membership or proof of humanity.
+model PasskeyLabAccount {
+  id           String @id @default(cuid())
+  handle       String @unique
+  credentialId String @unique
+  publicKey    Bytes
+  counter      BigInt @default(0)
+  transports   String[] @default([])
+  sessions     PasskeyLabSession[]
+}
+model PasskeyLabChallenge {
+  id        String @id
+  purpose   String
+  handle    String
+  challenge String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+model PasskeyLabSession {
+  id        String @id
+  accountId String
+  expiresAt DateTime
+  account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  @@index([expiresAt])
+}

@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.2",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "next": "15.5.31",
     "react": "19.1.0",
     "react-dom": "19.1.0"
