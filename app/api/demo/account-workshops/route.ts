@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,reviseAccountWorkshopContribution } from "@/lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,accountWorkshopPhaseAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { enforceLabBudgets } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
@@ -20,6 +20,10 @@ export async function POST(request:Request){
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
   else if(body.action==="submit")await submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,replyToId:body.replyToId,requestId:body.requestId});
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
+  else if(body.action==="pass"){
+   if(typeof body.roundId!=="string"||typeof body.requestId!=="string")throw new WorkshopError("Round and request ID are required.");
+   await passAccountWorkshopRound(db,secret,{workshopId:body.workshopId,roundId:body.roundId,requestId:body.requestId});
+  }
   else if(body.action==="revise-contribution"){
    if(typeof body.contributionId!=="string" || typeof body.body!=="string")throw new WorkshopError("Contribution and revision are required.");
    await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,body:body.body});

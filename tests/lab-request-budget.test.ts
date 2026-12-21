@@ -9,7 +9,7 @@ beforeAll(()=>{
  process.env.DEMO_MODE="true";
 });
 beforeEach(async()=>{await db.labRequestBudget.deleteMany();await db.passkeyLabAccount.deleteMany()});
-afterAll(async()=>{await db.$disconnect()});
+afterAll(async()=>{await db.labRequestBudget.deleteMany();await db.$disconnect()});
 describe("local lab traffic budgets",()=>{
  it("enforces a shared limit atomically under concurrent requests and resets an expired window",async()=>{
   const results=await Promise.allSettled(Array.from({length:12},()=>spendLabBudget(db,"test:shared",5,60)));

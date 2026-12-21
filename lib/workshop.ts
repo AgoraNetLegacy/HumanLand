@@ -71,6 +71,21 @@ export async function submitContribution(db: PrismaClient, input: Input, guard?:
     throw e;
   }
 }
+/** Passing consumes the same one-per-round allowance as a contribution. */
+export async function passRound(db:PrismaClient,input:{workshopId:string;roundId:string;memberId:string;requestId:string},guard?:WorkshopGuard){
+ if(!/^[a-zA-Z0-9-]{8,100}$/.test(input.requestId||""))throw new WorkshopError("Invalid pass request.");
+ try{return await db.$transaction(async tx=>{
+  await lockWorkshop(tx,input.workshopId);if(guard)await guard(tx);
+  if(!await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId:input.workshopId,memberId:input.memberId}}}))throw new WorkshopError("Join this workshop first.",403);
+  const rows=await tx.$queryRaw<Array<{id:string;workshopId:string;state:string;kind:string;closesAt:Date}>>`SELECT "id","workshopId","state","kind","closesAt" FROM "Round" WHERE "id"=${input.roundId} FOR UPDATE`;
+  const round=rows[0];if(!round||round.workshopId!==input.workshopId)throw new WorkshopError("Round not found.",404);
+  const prior=await tx.turnUse.findUnique({where:{memberId_requestId:{memberId:input.memberId,requestId:input.requestId}},include:{contribution:true}});
+  if(prior){if(prior.roundId!==round.id||prior.contribution)throw new WorkshopError("This request was already used for a different action.",409);return {replayed:true}}
+  if(round.state!=="OPEN"||round.closesAt<=new Date())throw new WorkshopError("This round is closed.",409);
+  if(await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId:input.memberId,kind:round.kind}}}))throw new WorkshopError("You've already used your turn in this round.",409);
+  await tx.turnUse.create({data:{roundId:round.id,memberId:input.memberId,kind:round.kind,requestId:input.requestId}});return {replayed:false};
+ })}catch(e){if(e instanceof Prisma.PrismaClientKnownRequestError&&e.code==="P2002")throw new WorkshopError("Your turn was already used.",409);throw e}
+}
 export async function advanceRound(db: PrismaClient, workshopId: string, memberId: string, roundId: string, guard?:WorkshopGuard) {
   return db.$transaction(async tx => {
     await lockWorkshop(tx,workshopId);
@@ -81,7 +96,10 @@ export async function advanceRound(db: PrismaClient, workshopId: string, memberI
       SELECT "id", "workshopId", "state", "kind", "phase", "cycleKey" FROM "Round" WHERE "id" = ${roundId} FOR UPDATE`;
     const round=rows[0];
     if (!round || round.workshopId !== workshopId || round.state !== "OPEN" || round.kind !== "PRIMARY") throw new WorkshopError("This round is no longer open.",409);
-    if (!(await tx.contribution.count({where:{roundId}}))) throw new WorkshopError("Add a contribution before opening responses.",409);
+    if (!(await tx.contribution.count({where:{roundId}}))) {
+      const total=await tx.workshopMember.count({where:{workshopId}}),passes=await tx.turnUse.count({where:{roundId,kind:"PRIMARY",contribution:null}});
+      if(!total||passes!==total)throw new WorkshopError("Add a contribution, or wait until every participant has passed, before opening responses.",409);
+    }
     await tx.round.update({where:{id:roundId},data:{state:"CLOSED"}});
     return tx.round.create({data:{workshopId,phase:round.phase,cycleKey:round.cycleKey,kind:"RESPONSE",closesAt:new Date(Date.now()+7*86400000)}});
   });

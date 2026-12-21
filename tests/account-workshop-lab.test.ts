@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,reviseAccountWorkshopContribution } from "../lib/account-workshop-lab";
+import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43)];
 let accounts:string[]=[];
@@ -70,6 +70,30 @@ describe("account-backed fictional workshop",()=>{
   expect(revealed.revisions.map(r=>({kind:r.kind,body:r.body}))).toEqual([{kind:"EDIT",body:"Original idea"},{kind:"CORRECTION",body:"A later correction"}]);
   await revokeLabMembership(db,sessions[1]);
   await expect(reviseAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,contributionId:contribution.id,body:"Revoked edit"})).rejects.toThrow("active demo membership");
+ });
+ it("records a pass as the same round allowance and progresses when everyone passes",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");
+  const pass={workshopId:w.id,roundId:view.round.id,requestId:"alice-pass-request"};
+  expect((await passAccountWorkshopRound(db,sessions[0],pass)).replayed).toBe(false);
+  expect((await passAccountWorkshopRound(db,sessions[0],pass)).replayed).toBe(true);
+  await expect(submitAccountWorkshopContribution(db,sessions[0],{...pass,requestId:"after-pass-request",body:"Too late"})).rejects.toThrow("already used");
+  await expect(advanceAccountWorkshop(db,sessions[0],w.id,view.round.id)).rejects.toThrow("every participant has passed");
+  const competing=await Promise.allSettled([
+   passAccountWorkshopRound(db,sessions[1],{...pass,requestId:"ben-pass-request"}),
+   submitAccountWorkshopContribution(db,sessions[1],{...pass,requestId:"ben-submit-request",body:"Concurrent thought"})
+  ]);
+  expect(competing.filter(x=>x.status==="fulfilled")).toHaveLength(1);
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).round?.kind).toBe("RESPONSE");
+ });
+ it("opens responses without a contribution if all participants explicitly pass",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing round");
+  await passAccountWorkshopRound(db,sessions[0],{workshopId:w.id,roundId:view.round.id,requestId:"alice-all-pass"});
+  await passAccountWorkshopRound(db,sessions[1],{workshopId:w.id,roundId:view.round.id,requestId:"ben-all-pass"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,view.round.id);
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).round?.kind).toBe("RESPONSE");
  });
  it("does not permit a revoked account to submit, even when revocation races a request",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");

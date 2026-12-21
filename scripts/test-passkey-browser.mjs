@@ -104,7 +104,7 @@ try {
  await page.getByText("Add a correction").click();
  await page.getByLabel("Correction",{exact:true}).fill("A fictional correction.");
  await page.getByRole("button",{name:"Add correction"}).click();
- await page.getByText("Author correction:",{exact:false}).waitFor();
+ await page.locator("article > p").filter({hasText:"A fictional correction."}).waitFor();
  await page.getByLabel("Raise an objection").fill("A fictional objection.");
  await page.getByRole("button",{name:"Record objection"}).click();
  await page.getByText("A fictional objection.",{exact:true}).waitFor();
@@ -117,6 +117,10 @@ try {
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Approve and continue"}).click();
  await page.getByText("Establish evidence · current",{exact:true}).waitFor();
+ page.once("dialog",dialog=>dialog.accept());
+ await page.getByRole("button",{name:"Pass this round"}).click();
+ await page.getByText("Your demo turn was passed.").waitFor();
+ await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
  await page.getByRole("button",{name:"Use demo turn"}).click();
@@ -153,4 +157,4 @@ try {
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
  console.log("Browser check passed: two passkey accounts, invitations, workshop privacy and responses, objection and review, phase progression, one-turn rule, revocation, reconciliation and recovery.");
-} finally {await browser.close()}
+} catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents());throw error} finally {await browser.close()}

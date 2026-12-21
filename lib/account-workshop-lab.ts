@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import { lockLabSession } from "./invitation-lab";
 import { passkeyLabConfig } from "./passkey-lab";
 import { lockWorkshop } from "./locking";
-import { advanceRound,reviseContribution,submitContribution,validateFrame,WorkshopError } from "./workshop";
+import { advanceRound,passRound,reviseContribution,submitContribution,validateFrame,WorkshopError } from "./workshop";
 import { addChallenge,approveReview,decidePublication,finishChallengeDemo,preparePublication,proposeReview,publishFinding,reopenPhase,resolveChallenge,reviseReview } from "./phases";
 
 // All account-backed workshops are local fictional experiments, never a real admission system.
@@ -62,6 +62,10 @@ export async function submitAccountWorkshopContribution(db:PrismaClient,secret:u
 export async function advanceAccountWorkshop(db:PrismaClient,secret:unknown,workshopId:string,roundId:string){
  passkeyLabConfig();const memberId=await identify(db,secret);
  return advanceRound(db,workshopId,memberId,roundId,async tx=>{await requireLabWorkshop(tx,workshopId);if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403)});
+}
+export async function passAccountWorkshopRound(db:PrismaClient,secret:unknown,input:{workshopId:string;roundId:string;requestId:string}){
+ passkeyLabConfig();const memberId=await identify(db,secret);
+ return passRound(db,{...input,memberId},async tx=>{await requireLabWorkshop(tx,input.workshopId);if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403)});
 }
 export async function reviseAccountWorkshopContribution(db:PrismaClient,secret:unknown,input:{workshopId:string;contributionId:string;body:string}){
  passkeyLabConfig();const memberId=await identify(db,secret);
