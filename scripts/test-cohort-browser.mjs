@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
+import { createPublicRecord } from "../lib/public-record.mjs";
 
 if(process.env.HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES!=="1")throw Error("Explicit fixture permission is required.");
 const origin=process.env.HUMANLAND_BROWSER_TEST_ORIGIN;
@@ -49,7 +50,19 @@ try{
  await page.getByRole("button",{name:"Redeem demo invitation"}).click();
  await page.getByText("Demo membership active",{exact:true}).waitFor();
  await page.getByRole("link",{name:"Open the account-backed workshop experiment"}).click();
- await page.getByText("Create a fictional workshop").waitFor();
+ await page.getByText("Create a fictional workshop").click();
+ const form=page.locator("form").filter({has:page.getByRole("button",{name:"Create lab workshop"})});
+ for(const [name,value] of Object.entries({title:"Bounded cohort private workshop title",question:"A fictional question",solving:"Internal framing",needToKnow:"Internal evidence",success:"Internal measure"}))await form.locator(`[name="${name}"]`).fill(value);
+ await form.getByRole("button",{name:"Create lab workshop"}).click();
+ await page.waitForURL(/\?w=/);
+ const workshopId=new URL(page.url()).searchParams.get("w");
+ assert.ok(workshopId);
+ await page.goto(origin+"/?w="+encodeURIComponent(workshopId),{waitUntil:"networkidle"});
+ await page.getByText("Workshop not found",{exact:true}).waitFor();
+ assert.equal(await page.getByText("Bounded cohort private workshop title").count(),0);
+ const unpublished=await page.goto(origin+"/public-record/"+encodeURIComponent(workshopId));
+ assert.equal(unpublished.status(),404);
+
  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Sign out"}).click();
  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
@@ -62,5 +75,20 @@ try{
  assert.equal(await page.getByRole("button",{name:"Redeem demo invitation"}).count(),0);
  await page.getByText("Closed unused slots: 1").waitFor();
  await page.getByText("No database discrepancies detected in these demo counts.").waitFor();
- console.log("Bounded fictional browser admission passed.");
+ // Verify a synthetic public record entirely in the browser.
+ await page.goto(origin+"/verify",{waitUntil:"networkidle"});
+ const record=createPublicRecord({title:"Fictional test",question:"What next?",findings:[{version:1,summary:"Public example",dissent:"Uncertain",nextStep:"Review",publishedAt:"2026-12-21T00:00:00.000Z",invalidatedAt:null}]});
+ async function choose(document){
+  await page.getByLabel("Public record JSON file").setInputFiles({name:"example.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(document))});
+ }
+ await choose(record);
+ await page.getByRole("button",{name:"Verify record"}).click();
+ await page.getByRole("heading",{name:"Matches the included checksum only"}).waitFor();
+ await page.getByLabel("Independently saved checksum").fill(record.manifest.digest);
+ await page.getByRole("button",{name:"Verify record"}).click();
+ await page.getByRole("heading",{name:"Matches the independently supplied checksum"}).waitFor();
+ const altered=structuredClone(record);altered.record.findings[0].summary="Altered";
+ await choose(altered);await page.getByRole("button",{name:"Verify record"}).click();
+ await page.getByRole("alert").getByText("Verification failed:",{exact:false}).waitFor();
+ console.log("Bounded fictional browser admission and local record verification passed.");
 }finally{await browser.close()}

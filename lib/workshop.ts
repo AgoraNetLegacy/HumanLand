@@ -20,7 +20,7 @@ export function validateFrame(input: {title: string; question: string; solving: 
     if (typeof value !== "string" || !value.trim()) throw new WorkshopError("Please add " + label + ".");
     if (value.length > 4000) throw new WorkshopError(label + " is too long.");
   }
-  return Object.fromEntries(Object.entries(input).map(([k,v]) => [k,v.trim()])) as typeof input;
+  return {title:input.title.trim(),question:input.question.trim(),solving:input.solving.trim(),needToKnow:input.needToKnow.trim(),success:input.success.trim()};
 }
 export async function createWorkshop(db: PrismaClient, memberId: string, input: Parameters<typeof validateFrame>[0]) {
   const frame = validateFrame(input);

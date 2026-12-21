@@ -25,6 +25,10 @@ The first command permanently seals this demo database to three numbered, single
 
 From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. The workshop list shows the signed-in participant's turn status; it does not send notifications. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys; initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Optional fictional polls fix the electorate and hide interim totals; the operator can see individual votes, so they are not secret ballots. A fictional reporting and appeal workflow requires independent participants and can restrict a contribution in the lab; it is not a real-world safety service. Neither self-issued nor bounded fixture invitations establish human verification, a real pilot, or production admission. No KYC is collected.
 
+## Independent record verification
+
+Open [the local Verify page](http://localhost:3000/verify) with a downloaded public record JSON file. The checker runs in your browser without uploading the file. Enter an independently saved checksum, if available, to detect replacement of both the record and the included checksum. Alternatively run `node scripts/verify-record.mjs <record.json> [--expected independently-saved-checksum]` without the app. Neither method verifies authorship, factual accuracy, human identity or actual consent. Published findings also have a separate read-only page that exposes only public record fields. Unpublished account-backed workshops are not displayed through the selector route.
+
 ## Humanity Lab: fictional admission simulation
 
 From the local workshop, open **Humanity Lab**. Choose Alice, start a fictional application, then switch to Ben and Casey to record independent demo approvals. An objection puts an application on hold. The fictional applicant can appeal, and a participant who was not involved in the original reviews can decide the appeal. If no independent participant is available, the appeal stays pending. A participant cannot review their own application or review twice. This prototype accepts only the three fictional demo members and is disabled in production. It is a workflow experiment: it does not verify a person, issue a credential, grant workshop access, implement real-world appeals, protect privacy against users of the local machine, or connect to Midnight. Do not enter real personal information.
@@ -70,6 +74,10 @@ docker compose -f compose.demo.yml up --build
 ```
 
 Open http://localhost:3000. The database and development app run in separate containers; the app port is bound to localhost. This is still the fictional, unauthenticated development demo, not a production deployment. Never expose it to an untrusted network or enter real personal information. To stop it, press Ctrl+C and run `docker compose -f compose.demo.yml down`. Fictional data remains in a Docker volume. To erase the demo database as well, use `docker compose -f compose.demo.yml down -v`; that permanently removes its data.
+
+## Backup and restore rehearsal
+
+The CI workflow runs a bounded fictional cohort through a separate database, then restores a PostgreSQL custom-format dump into an empty test database and checks all application table contents and admission invariants. This exercises backup/restore on synthetic data only. It does not test encrypted off-site storage, retention, operator access, incident response, or recovery on an independently controlled host.
 
 ## Tests
 

@@ -11,7 +11,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
  const member=await demoMember();
  const query=await searchParams;
  const myWorkshops=member ? await db.workshop.findMany({where:{members:{some:{memberId:member.id}}},select:{id:true,title:true},orderBy:{createdAt:"desc"}}) : [];
- const workshop=await db.workshop.findUnique({where:{id:query.w || "council-demo"},include:{
+ const workshop=await db.workshop.findFirst({where:{id:query.w || "council-demo",passkeyLabWorkshop:{is:null}},include:{
   members:{include:{member:true}},frames:{orderBy:{createdAt:"desc"}},rounds:{orderBy:{id:"asc"}},
   contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}}},orderBy:{createdAt:"asc"}},
   reviews:{include:{challenges:true,revisions:{orderBy:{createdAt:"desc"}}},orderBy:{createdAt:"asc"}},

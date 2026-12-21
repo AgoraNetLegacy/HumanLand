@@ -91,3 +91,14 @@ jobs:
             sleep 1
           done
           npm run test:cohort-browser
+
+      - name: Restore the fictional cohort to a separate database
+        env:
+          HUMANLAND_RESTORE_SOURCE: postgresql://humanland:humanland@127.0.0.1:55432/humanland_cohort_browser?schema=public
+          HUMANLAND_RESTORE_TARGET: postgresql://humanland:humanland@127.0.0.1:55432/humanland_restore_test?schema=public
+        run: |
+          set -euo pipefail
+          service="${{ job.services.postgres.id }}"
+          docker exec "$service" createdb -U humanland humanland_restore_test
+          docker exec "$service" pg_dump -U humanland -Fc humanland_cohort_browser | docker exec -i "$service" pg_restore -U humanland --exit-on-error -d humanland_restore_test
+          node scripts/check-restore.mjs

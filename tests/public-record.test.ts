@@ -1,5 +1,6 @@
 import { describe,it,expect } from "vitest";
 import { createPublicRecord, verifyPublicRecord, canonicalJson } from "../lib/public-record.mjs";
+import { verifyPublicRecordInBrowser } from "../lib/public-record-browser.mjs";
 const fixture = () => ({
  title:"A council question",
  question:"How can residents follow a commitment?",
@@ -29,5 +30,22 @@ describe("public record verification",()=>{
   expect(verifyPublicRecord(createPublicRecord(record)).digest).toHaveLength(64);
   expect(()=>createPublicRecord({...record,findings:[...record.findings,...record.findings]})).toThrow("Invalid public finding");
   expect(()=>createPublicRecord({...record,findings:[{...record.findings[0],publishedAt:"yesterday"}]})).toThrow("Invalid public finding");
+ });
+});
+
+describe("browser-local verification",()=>{
+ it("matches the offline verifier, including unicode and reordered fields",async()=>{
+  const record=fixture();record.findings[0].summary="A café — 例";
+  const document=createPublicRecord(record);
+  expect(await verifyPublicRecordInBrowser(document,document.manifest.digest)).toEqual(verifyPublicRecord(document,document.manifest.digest));
+  expect(await verifyPublicRecordInBrowser(document)).toEqual(verifyPublicRecord(document));
+ });
+ it("rejects altered, rehashed and malformed records",async()=>{
+  const original=createPublicRecord(fixture());
+  const altered=structuredClone(original);altered.record.findings[0].summary="Different conclusion";
+  await expect(verifyPublicRecordInBrowser(altered)).rejects.toThrow("included digest");
+  await expect(verifyPublicRecordInBrowser(createPublicRecord(altered.record),original.manifest.digest)).rejects.toThrow("independently supplied digest");
+  await expect(verifyPublicRecordInBrowser({...original,privateNotes:"not public"})).rejects.toThrow("malformed");
+  await expect(verifyPublicRecordInBrowser(original,"bad")).rejects.toThrow("Expected digest");
  });
 });

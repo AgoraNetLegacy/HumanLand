@@ -49,6 +49,10 @@ describe("a real PostgreSQL workshop",()=>{
  });
  it("requires all framing fields and permits only http(s) sources",async()=>{
   await expect(createWorkshop(db,alice,{...frame,solving:"  "})).rejects.toThrow("what you are solving");
+  const extra={...frame,id:"caller-chosen-workshop-id",unexpected:{private:"ignored"}};
+  const allowlisted=await createWorkshop(db,alice,extra);
+  expect(allowlisted.id).not.toBe(extra.id);
+  expect(allowlisted.title).toBe(frame.title);
   expect(safeSourceUrl("https://example.com/report")).toBe("https://example.com/report");
   expect(()=>safeSourceUrl("javascript:alert(1)")).toThrow();
  });
