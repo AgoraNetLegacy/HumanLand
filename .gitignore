@@ -7,5 +7,6 @@ node_modules/
 wallet-state-*.json
 .data/
 coverage/
+logs/
 *.tsbuildinfo
 midnight-demo/managed/

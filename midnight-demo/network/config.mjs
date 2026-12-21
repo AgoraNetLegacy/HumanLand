@@ -11,3 +11,15 @@ export function networkConfig(env){
  const query=`?project_id=${encodeURIComponent(project)}`;
  return {networkId:"preprod",walletNetworkId:"preprod",indexer:`https://midnight-preprod.blockfrost.io/api/v0${query}`,indexerWS:`wss://midnight-preprod.blockfrost.io/api/v0/ws${query}`,node:`https://rpc.midnight-preprod.blockfrost.io${query}`,nodeWS:`wss://rpc.midnight-preprod.blockfrost.io${query}`,proofServer:"http://127.0.0.1:6300",faucet:"https://midnight-tmnight-preprod.nethermind.dev/",secret:seed?{kind:"seed",value:seed}:{kind:"mnemonic",value:mnemonic.replace(/\s+/g," ")}};
 }
+export async function resolveNetworkConfig(env,readSeed){
+ const target=env.HUMANLAND_MIDNIGHT_NETWORK;
+ const configEnv={HUMANLAND_MIDNIGHT_NETWORK:target,BLOCKFROST_PROJECT_ID:env.BLOCKFROST_PROJECT_ID};
+ if(target==='preview'||target==='preprod'){
+  const prefix=target.toUpperCase(),seedKey=`MIDNIGHT_${prefix}_ALICE_SEED`,phraseKey=`MIDNIGHT_${prefix}_ALICE_MNEMONIC`;
+  configEnv[seedKey]=env[seedKey];configEnv[phraseKey]=env[phraseKey];
+  if(!configEnv[seedKey]&&!configEnv[phraseKey]){
+   try{configEnv[seedKey]=await (readSeed||((network)=>import('./test-wallet.mjs').then(m=>m.readTestSeed(network))))(target)}catch{}
+  }
+ }
+ return networkConfig(configEnv);
+}

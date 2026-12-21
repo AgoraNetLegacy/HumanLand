@@ -20,7 +20,7 @@ export function summarizePreflight({nodeVersion,compilerVersion,manifest,hasProv
   walletFunded:'not checked',networkReachability:'not checked',proofServerProtocol:'not checked',
   experimentalNetworkHarnessPresent:true,
   localDevnetExecution:"historically passed for a specific revision; see README",
-  preprodExecutionVerified:false,
+  publicTestnetExecutionVerified:false,
   readyForTestnetDemonstration:false
  };
 }
@@ -36,7 +36,9 @@ async function main(){
  const requested=process.env.HUMANLAND_MIDNIGHT_NETWORK||'preprod';
  const targetNetwork=['local','preview','preprod'].includes(requested)?requested:'unsupported';
  const prefix=targetNetwork==='preview'?'PREVIEW':'PREPROD';
- const report=summarizePreflight({nodeVersion:process.versions.node,compilerVersion:compact.status===0?compact.stdout:'',manifest,hasProverKey:existsSync(join(managed,'keys','useTurn.prover')),hasVerifierKey:existsSync(join(managed,'keys','useTurn.verifier')),proofPortListening:await localProofPort(),hasWalletConfig:targetNetwork==='local'||Boolean(process.env[`MIDNIGHT_${prefix}_ALICE_SEED`]||process.env[`MIDNIGHT_${prefix}_ALICE_MNEMONIC`]),hasBlockfrostProject:Boolean(process.env.BLOCKFROST_PROJECT_ID),targetNetwork});
+ let localTestWalletPresent=false;
+ if(targetNetwork==='preview'||targetNetwork==='preprod'){try{(await import('../network/test-wallet.mjs')).readTestSeed(targetNetwork);localTestWalletPresent=true}catch{}}
+ const report=summarizePreflight({nodeVersion:process.versions.node,compilerVersion:compact.status===0?compact.stdout:'',manifest,hasProverKey:existsSync(join(managed,'keys','useTurn.prover')),hasVerifierKey:existsSync(join(managed,'keys','useTurn.verifier')),proofPortListening:await localProofPort(),hasWalletConfig:targetNetwork==='local'||localTestWalletPresent||Boolean(process.env[`MIDNIGHT_${prefix}_ALICE_SEED`]||process.env[`MIDNIGHT_${prefix}_ALICE_MNEMONIC`]),hasBlockfrostProject:Boolean(process.env.BLOCKFROST_PROJECT_ID),targetNetwork});
  console.log(JSON.stringify(report,null,2));
  if(!report.readyForTestnetDemonstration)process.exitCode=1;
 }

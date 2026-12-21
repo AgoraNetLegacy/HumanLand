@@ -8,7 +8,10 @@
     "test": "node --test tests/*.test.mjs",
     "preflight": "node scripts/preflight.mjs",
     "network:check-artifacts": "node network/run.mjs --check-artifacts",
-    "network:exercise": "node network/run.mjs"
+    "network:exercise": "node network/run.mjs",
+    "network:faucet-address": "node network/faucet-address.mjs",
+    "network:create-test-wallet": "node network/test-wallet.mjs",
+    "network:wait-preview": "node network/wait-for-preview.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0"

@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { dirname,join } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
-import { networkConfig } from './config.mjs';
+import { resolveNetworkConfig } from './config.mjs';
 import { exerciseFictionalTurns } from './exercise.mjs';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -27,7 +27,7 @@ export async function checkSdkArtifacts(){
 }
 async function run(){
  // Validate the target before loading wallet credentials or making network calls.
- const {secret,...environment}=networkConfig(process.env);
+ const {secret,...environment}=await resolveNetworkConfig(process.env);
  const {zk,compiled,contract}=await checkSdkArtifacts();
  const [{deployContract,submitCallTx},{indexerPublicDataProvider},{httpClientProofProvider},{ContractState},{LedgerParameters},testkit,{default:pino},{WebSocket}]=await Promise.all([
   import('@midnightntwrk/midnight-js-contracts'),import('@midnightntwrk/midnight-js-indexer-public-data-provider'),import('@midnightntwrk/midnight-js-http-client-proof-provider'),import('@midnightntwrk/midnight-js-protocol/v9/compact-runtime'),import('@midnightntwrk/midnight-js-protocol/v9'),import('@midnightntwrk/testkit-js'),import('pino'),import('ws')
