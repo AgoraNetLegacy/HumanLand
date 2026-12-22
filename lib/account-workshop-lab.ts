@@ -30,9 +30,32 @@ export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
   const memberId=await actor(tx,secret);
-  const workshops=await tx.workshop.findMany({where:{passkeyLabWorkshop:{isNot:null},members:{some:{memberId}}},select:{id:true,title:true,rounds:{where:{state:"OPEN"},select:{closesAt:true,turns:{where:{memberId},select:{id:true}}}}},orderBy:{createdAt:"desc"}});
   const now=new Date();
-  return workshops.map(({id,title,rounds})=>{const round=rounds[0];return {id,title,turn:!round?"review":round.closesAt<=now?"expired":round.turns.length?"used":"available"}});
+  const workshops=await tx.workshop.findMany({where:{passkeyLabWorkshop:{isNot:null},members:{some:{memberId}}},select:{
+   id:true,title:true,members:{where:{memberId},select:{role:true}},
+   rounds:{where:{state:"OPEN"},select:{phase:true,kind:true,closesAt:true,turns:{where:{memberId},select:{id:true}}}},
+   reviews:{where:{status:"PENDING"},select:{phase:true,proposerId:true,challengeUntil:true,challenges:{where:{status:"OPEN"},select:{id:true}}}},
+   publicationDrafts:{where:{status:"PENDING"},select:{authorId:true,consents:{select:{memberId:true,decision:true}}}},
+   labPolls:{where:{closedAt:null,closesAt:{gt:now},voters:{some:{memberId,votedAt:null}}},select:{id:true,closesAt:true}}
+  },orderBy:{createdAt:"desc"}});
+  return workshops.map(({id,title,rounds,members,reviews,publicationDrafts,labPolls})=>{
+   const round=rounds[0],facilitator=members[0]?.role==="facilitator",review=reviews[0],draft=publicationDrafts[0];
+   const turn=!round?"review":round.closesAt<=now?"expired":round.turns.length?"used":"available";
+   const reminders:{kind:string;label:string;dueAt:string|null}[]=[];
+   if(round&&turn==="available")reminders.push({kind:"turn",label:round.phase+" — "+(round.kind==="PRIMARY"?"initial turn":"response turn"),dueAt:round.closesAt.toISOString()});
+   if(round&&turn==="expired"&&facilitator)reminders.push({kind:"extension",label:"Consider extending the expired round",dueAt:null});
+   if(review){
+    if(facilitator&&review.challenges.length)reminders.push({kind:"objections",label:"Address open objections",dueAt:null});
+    if(review.proposerId!==memberId&&!review.challenges.length&&review.challengeUntil<=now)reminders.push({kind:"review",label:"Review the proposed phase finding",dueAt:null});
+    if(review.challengeUntil>now)reminders.push({kind:"challenge",label:"Review evidence and raise objections if needed",dueAt:review.challengeUntil.toISOString()});
+   }
+   if(draft){
+    if(draft.consents.some(c=>c.memberId===memberId&&c.decision==="PENDING"))reminders.push({kind:"consent",label:"Review the proposed public record",dueAt:null});
+    if(facilitator&&draft.authorId===memberId&&draft.consents.every(c=>c.decision==="CONSENTED"))reminders.push({kind:"publish",label:"The consented record is ready to publish",dueAt:null});
+   }
+   if(labPolls.length)reminders.push({kind:"poll",label:labPolls.length===1?"One demo poll is open for your vote":labPolls.length+" demo polls are open for your vote",dueAt:new Date(Math.min(...labPolls.map(p=>p.closesAt.getTime()))).toISOString()});
+   return {id,title,turn,reminders};
+  });
  });
 }
 export async function createAccountWorkshop(db:PrismaClient,secret:unknown,input:Parameters<typeof validateFrame>[0]){

@@ -1,10 +1,13 @@
 // Fictional network demo only. No production identities, real credentials, or
 // discussion text are accepted. Uses the official Midnight SDK and local proving.
 import { existsSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { dirname,join } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
 import { resolveNetworkConfig } from './config.mjs';
 import { exerciseFictionalTurns } from './exercise.mjs';
+import { fictionalDescriptor,scopeBytes,scopeHex,verifyScopeEvidence } from './scope.mjs';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const assets=join(root,'managed','fictional-turn');
@@ -48,18 +51,53 @@ async function run(){
   if(state.dust.balance(new Date())===0n)throw Error('The selected test wallet has no spendable DUST.');
   const privateStateProvider=testkit.inMemoryPrivateStateProvider();
   const providers={privateStateProvider,publicDataProvider:indexerPublicDataProvider(environment.indexer,environment.indexerWS),zkConfigProvider:zk,proofProvider:httpClientProofProvider(environment.proofServer,zk),walletProvider:wallet,midnightProvider:wallet,config:{networkId:environment.networkId,ttlSeconds:3600}};
+  const scopeManifest={format:'humanland-fictional-scope-map-v1',entries:[]};
+  const instance=randomUUID();
+  async function ledger(address){
+   const state=await providers.publicDataProvider.queryContractState(address);
+   if(!state)throw Error('Confirmed contract state is unavailable.');
+   return contract.ledger(state.contractState.deserialize({v9:ContractState}).data);
+  }
+  async function verifiedLedger(address){
+   const entry=scopeManifest.entries.find(e=>e.address===address);
+   if(!entry)throw Error('No expected fictional scope for contract.');
+   const state=await ledger(address);
+   if(Buffer.from(state.scope).toString('hex')!==entry.scope)throw Error('Confirmed contract scope differs from the expected descriptor.');
+   return state;
+  }
   const adapter={
-   async deploy(round){const d=await deployContract(providers,{compiledContract:compiled,privateStateId:'alice',initialPrivateState:{secret:fixture.alice},args:[contract.pureCircuits.publicKey(fixture.alice),contract.pureCircuits.publicKey(fixture.ben),contract.pureCircuits.publicKey(fixture.casey),new Uint8Array(32).fill(round)]});const address=d.deployTxData.public.contractAddress;if(typeof address!=='string'||!/^[a-fA-F0-9]{64}$/.test(address))throw Error('The deployment did not return a contract address.');const receipt=publicReceipt(d.deployTxData);for(const name of ['ben','outsider'])await privateStateProvider.forContract(address).set(name,{secret:fixture[name]});return {address,public:{address,...receipt}}},
-   async call(address,name){const data=await submitCallTx(providers,{compiledContract:compiled,contractAddress:address,privateStateId:name,circuitId:'useTurn',args:[]});return publicReceipt(data)},
-   async spentCount(address){const state=await providers.publicDataProvider.queryContractState(address);if(!state)throw Error('Confirmed contract state is unavailable.');return contract.ledger(state.contractState.deserialize({v9:ContractState}).data).spent.size()}
+   async deploy(round){
+    const descriptor=fictionalDescriptor(environment.networkId,instance,round);
+    const scope=scopeHex(descriptor);
+    const d=await deployContract(providers,{compiledContract:compiled,privateStateId:'alice',initialPrivateState:{secret:fixture.alice},args:[contract.pureCircuits.publicKey(fixture.alice),contract.pureCircuits.publicKey(fixture.ben),contract.pureCircuits.publicKey(fixture.casey),scopeBytes(descriptor)]});
+    const address=d.deployTxData.public.contractAddress;
+    if(typeof address!=='string'||!/^[a-f0-9]{64}$/.test(address))throw Error('The deployment did not return a valid lowercase contract address.');
+    const receipt=publicReceipt(d.deployTxData);
+    scopeManifest.entries.push({address,descriptor,scope});
+    await verifiedLedger(address);
+    for(const name of ['ben','outsider'])await privateStateProvider.forContract(address).set(name,{secret:fixture[name]});
+    return {address,public:{address,scope,...receipt}};
+   },
+   async call(address,name){
+    await verifiedLedger(address);
+    const data=await submitCallTx(providers,{compiledContract:compiled,contractAddress:address,privateStateId:name,circuitId:'useTurn',args:[]});
+    return {address,...publicReceipt(data)};
+   },
+   async spentCount(address){return (await verifiedLedger(address)).spent.size()}
   };
   const events=await exerciseFictionalTurns(adapter);
-  // Only the selected public transaction fields are returned; never serialize SDK tx data.
-  return {network:environment.networkId,fictionalCohort:true,proofOfHumanity:false,events};
+  // Only selected public fields are returned; never serialize SDK tx data.
+  const evidence={network:environment.networkId,fictionalCohort:true,proofOfHumanity:false,scopeManifest,events};
+  verifyScopeEvidence(evidence);
+  return evidence;
  }finally{await wallet.stop()}
 }
 async function main(){
- if(process.argv.slice(2).includes('--check-artifacts')){await checkSdkArtifacts();console.log('Compatible fictional contract artifacts loaded and checked.');return}
- const result=await run();console.log(JSON.stringify(result,null,2));
+ const args=process.argv.slice(2);
+ if(args.length===1&&args[0]==='--check-artifacts'){await checkSdkArtifacts();console.log('Compatible fictional contract artifacts loaded and checked.');return}
+ if(args.length!==0&&!(args.length===2&&args[0]==='--evidence-file'&&args[1]))throw Error('Unsupported exercise arguments.');
+ const result=await run(),json=JSON.stringify(result,null,2);
+ if(args.length===2)await writeFile(args[1],json+'\n',{flag:'wx',mode:0o600});
+ console.log(json);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{await main()}catch(error){console.error('Midnight fictional demo could not complete. Check local prerequisites and the documented network setup.');if(process.env.HUMANLAND_MIDNIGHT_NETWORK==='local')console.error(error);process.exitCode=1}}

@@ -53,6 +53,8 @@ try {
  await form.getByRole("button",{name:"Create lab workshop"}).click();
  await page.waitForURL(/\?w=/);
  await page.getByText("Turn open; see available actions",{exact:false}).waitFor();
+ await page.getByRole("heading",{name:"Your next actions"}).waitFor();
+ await page.getByRole("link",{name:/Define the problem — initial turn/}).waitFor();
  const workshopUrl=page.url();
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Generate demo invitation"}).click();

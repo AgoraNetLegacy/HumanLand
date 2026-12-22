@@ -38,7 +38,16 @@ jobs:
       - name: Start isolated fictional devnet
         run: docker compose -f midnight-demo/compose.yml up -d --wait
       - name: Deploy and exercise fictional contract on devnet
-        run: npm run network:exercise --prefix midnight-demo
+        run: |
+          set -eu
+          node midnight-demo/network/run.mjs --evidence-file "$RUNNER_TEMP/humanland-scope-evidence.json"
+          node midnight-demo/network/verify-scope-evidence.mjs "$RUNNER_TEMP/humanland-scope-evidence.json"
+      - name: Retain selected fictional public evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: fictional-midnight-scope-evidence
+          path: ${{ runner.temp }}/humanland-scope-evidence.json
+          retention-days: 14
       - name: Stop devnet
         if: always()
         run: docker compose -f midnight-demo/compose.yml down -v

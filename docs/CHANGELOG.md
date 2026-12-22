@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added a versioned fictional Midnight scope mapping, ledger scope comparison in the network harness, canonical public evidence consistency check, and devnet CI artifact. These do not establish a production scope authority or real human verification.
+
+- Added authenticated in-app reminders for available turns, phase review, objections, overdue rounds, pending votes and publication decisions. External delivery is not implemented.
+
 - Added a separate public-record reader and restricted unpublished account-backed workshops to the authenticated lab. Added a synthetic backup/restore drill to CI.
 - Added a Verify page that checks a public export locally in the browser, with an optional independent reference checksum, using the same schema and canonicalization as the offline verifier.
 

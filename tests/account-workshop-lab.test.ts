@@ -25,13 +25,14 @@ describe("account-backed fictional workshop",()=>{
  it("shows each signed-in participant their own turn status",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
   const alice=await getAccountWorkshop(db,sessions[0],w.id);if(!alice.round)throw Error("Missing round");
-  expect((await listAccountWorkshops(db,sessions[0]))[0].turn).toBe("available");
+  expect((await listAccountWorkshops(db,sessions[0]))[0]).toMatchObject({turn:"available",reminders:[{kind:"turn",dueAt:alice.round.closesAt}]});
   await passAccountWorkshopRound(db,sessions[0],{workshopId:w.id,roundId:alice.round.id,requestId:"overview-pass"});
-  expect((await listAccountWorkshops(db,sessions[0]))[0].turn).toBe("used");
+  expect((await listAccountWorkshops(db,sessions[0]))[0]).toMatchObject({turn:"used",reminders:[]});
   expect((await listAccountWorkshops(db,sessions[1]))[0].turn).toBe("available");
   expect(await listAccountWorkshops(db,sessions[2])).toEqual([]);
   await db.round.update({where:{id:alice.round.id},data:{closesAt:new Date(Date.now()-1000)}});
-  expect((await listAccountWorkshops(db,sessions[1]))[0].turn).toBe("expired");
+  expect((await listAccountWorkshops(db,sessions[1]))[0]).toMatchObject({turn:"expired",reminders:[]});
+  expect((await listAccountWorkshops(db,sessions[0]))[0].reminders).toContainEqual({kind:"extension",label:"Consider extending the expired round",dueAt:null});
  });
  it("records an expired-round extension without resetting used turns",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
@@ -145,24 +146,32 @@ describe("account-backed fictional workshop",()=>{
    view=await getAccountWorkshop(db,sessions[0],w.id);if(!view.round)throw Error("Missing response round");
    await act(0,"propose",{roundId:view.round.id,summary:`Finding ${index}`,dissent:"None raised"});
    view=await getAccountWorkshop(db,sessions[0],w.id);const review=view.reviews.find(r=>r.status==="PENDING");if(!review)throw Error("Missing review");
+   expect((await listAccountWorkshops(db,sessions[1])).find(x=>x.id===w.id)?.reminders.map(r=>r.kind)).toContain("challenge");
    await expect(act(0,"approve",{reviewId:review.id})).rejects.toThrow("different participant");
    await expect(act(1,"approve",{reviewId:review.id})).rejects.toThrow("challenge period");
    if(index===0){
     await expect(accountWorkshopPhaseAction(db,sessions[0],other.id,"finish-demo",{reviewId:review.id})).rejects.toThrow("Lab workshop not found");
     await expect(act(2,"challenge",{reviewId:review.id,body:"Outsider objection"})).rejects.toThrow("Join this workshop");
     await act(1,"challenge",{reviewId:review.id,body:"Important uncertainty"});
+    expect((await listAccountWorkshops(db,sessions[0])).find(x=>x.id===w.id)?.reminders.map(r=>r.kind)).toContain("objections");
     const challenged=await getAccountWorkshop(db,sessions[0],w.id);const challenge=challenged.reviews.find(r=>r.id===review.id)?.challenges[0];if(!challenge)throw Error("Missing challenge");
     await act(0,"finish-demo",{reviewId:review.id});
     await expect(act(1,"approve",{reviewId:review.id})).rejects.toThrow("open objections");
     await act(0,"resolve",{challengeId:challenge.id,resolution:"Uncertainty preserved",preserve:true});
    }else await act(0,"finish-demo",{reviewId:review.id});
+   expect((await listAccountWorkshops(db,sessions[1])).find(x=>x.id===w.id)?.reminders.map(r=>r.kind)).toContain("review");
+   expect((await listAccountWorkshops(db,sessions[0])).find(x=>x.id===w.id)?.reminders.map(r=>r.kind)).not.toContain("review");
    await act(1,"approve",{reviewId:review.id});
   }
   let view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.reviews.filter(r=>r.status==="APPROVED")).toHaveLength(7);expect(view.round).toBeNull();
   await act(0,"prepare",{summary:"Public conclusion",dissent:"Uncertainty",nextStep:"Review later"});
   view=await getAccountWorkshop(db,sessions[0],w.id);const draft=view.publication;if(!draft)throw Error("Missing publication draft");
+  expect((await listAccountWorkshops(db,sessions[1])).find(x=>x.id===w.id)?.reminders.map(r=>r.kind)).toContain("consent");
   await act(0,"consent",{draftId:draft.id,agree:true});await expect(act(0,"publish",{draftId:draft.id})).rejects.toThrow("All members");
-  await act(1,"consent",{draftId:draft.id,agree:true});await act(0,"publish",{draftId:draft.id});
+  await act(1,"consent",{draftId:draft.id,agree:true});
+  expect((await listAccountWorkshops(db,sessions[0])).find(x=>x.id===w.id)?.reminders.map(r=>r.kind)).toContain("publish");
+  expect((await listAccountWorkshops(db,sessions[1])).find(x=>x.id===w.id)?.reminders).toEqual([]);
+  await act(0,"publish",{draftId:draft.id});
   view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.findings[0]).toMatchObject({summary:"Public conclusion",invalidatedAt:null});
   await act(0,"reopen",{phase:PHASES[0],reason:"New evidence"});view=await getAccountWorkshop(db,sessions[0],w.id);
   expect(view.round?.phase).toBe(PHASES[0]);expect(view.reviews.filter(r=>r.status==="APPROVED")).toHaveLength(0);expect(view.findings[0].invalidatedAt).not.toBeNull();
@@ -200,12 +209,14 @@ describe("account-backed fictional workshop",()=>{
   await expect(poll(1,"poll-create",{question:"Question?",options:["One","Two"]})).rejects.toThrow("facilitator");
   await expect(poll(0,"poll-create",{question:"Question?",options:["One","one"]})).rejects.toThrow("distinct");
   await poll(0,"poll-create",{question:"What next?",options:["One","Two"]});
+  expect((await listAccountWorkshops(db,sessions[1]))[0].reminders.map(r=>r.kind)).toContain("poll");
   let view=await getAccountWorkshop(db,sessions[0],w.id);const id=view.polls[0].id;expect(view.polls[0].results).toBeNull();
   await expect(poll(2,"poll-vote",{pollId:id,choice:0,requestId:"outside-vote"})).rejects.toThrow("Join this workshop");
   await expect(poll(1,"poll-vote",{pollId:id,choice:9,requestId:"invalid-vote"})).rejects.toThrow("Choose a poll option");
   const extra="t".repeat(43);await db.passkeyLabSession.create({data:{id:tokenHash(extra),accountId:accounts[1],expiresAt:new Date(Date.now()+60000)}});
   const results=await Promise.allSettled([poll(1,"poll-vote",{pollId:id,choice:0,requestId:"ben-first-vote"}),accountWorkshopPollAction(db,extra,w.id,"poll-vote",{pollId:id,choice:1,requestId:"ben-second-vote"})]);
   expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  expect((await listAccountWorkshops(db,sessions[1]))[0].reminders.map(r=>r.kind)).not.toContain("poll");
   view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.polls[0].results).toBeNull();expect(view.polls[0].voted).toBe(false);
   expect(await poll(0,"poll-vote",{pollId:id,choice:1,requestId:"alice-vote"})).toEqual({replayed:false});
   expect(await poll(0,"poll-vote",{pollId:id,choice:1,requestId:"alice-vote"})).toEqual({replayed:true});

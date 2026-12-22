@@ -1,0 +1,55 @@
+# HumanLand — review checkpoint
+
+This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
+
+## Local review
+
+Start with the [README](../README.md). Use Firefox, Chrome or another compatible browser; for the passkey lab use a supported authenticator or password manager and the exact localhost origin. No wallet, email, telephone number or ID document is needed.
+
+1. **Try the discussion structure:** run the fictional selector demo and inspect the seven phases. Contribute, attempt a duplicate turn, open responses, challenge and review one finding. This selector is not a sign-in system.
+2. **Try distinct accounts:** open Passkey Lab, create fictional handles with passkeys and obtain single-use invitations. In optional sealed mode, create a finite batch once with the local operator CLI and register using those codes. Confirm the server declines an expired, spent or cancelled code, as well as an uninvited registration. One fictional membership gets one turn per round. Deliberately keep all data fictional.
+3. **Try a decision:** in the account-backed workshop, create a poll, exercise the review and appeal rules, and progress through all seven phases. Publish only after all fictional workshop participants consent to the preview. Read the public record from a separate browser.
+4. **Inspect a public finding:** download JSON; keep the checksum separately; use the Verify page or offline Node command. Change a finding and confirm verification fails. Replacing the file and its embedded checksum is detectable only against the independently retained reference.
+5. **Review the separate blockchain evidence:** see [Midnight](../midnight-demo/README.md) and [local devnet evidence](../midnight-demo/evidence/devnet-2026-12-21.json). The contract tests and isolated local devnet prove a fictional scoped-use example; the ledger is not connected to posts, and real admission was not demonstrated.
+
+## Implementation-plan traceability
+
+| Milestone | Review state | Remaining evidence or work |
+|---|---|---|
+| HL-01 | Local repository, migrations, pinned dependencies, automated tests and Docker demo | Independent checkout and repeat on another host |
+| HL-02 | One pseudonymous account/member in the account-backed lab; public record reader, server membership checks; older selector retained only as a fictional fixture | Production authentication, privacy policy, security review |
+| HL-03 | Workshop framing, required answers, revision history and phase objective | Real users' accessibility and comprehension |
+| HL-04 | Database-enforced turn use, request retries, pass, reveal/response and local drafts | Production scheduling and ledger integration |
+| HL-05 | Seven phases, source links, revisions, objections, preserved dissent, review and reopening | Structured source/claim cards and independent review of actual evidence |
+| HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |
+| HL-07 | Local passkeys, recovery, bounded code issuance and atomic account admission, membership revocation | Real no-KYC issuer, independent admission/recovery and revocation policy |
+| HL-08 | Fixed-window budgets, reports/appeals, expired round extensions and in-app reminders | Production deployment resilience, load testing, background notification delivery, outage policy |
+| HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals | Independent validation; operator can read votes |
+| HL-10 | Verify page, code repository, local container startup, automated restore drill | Independent host and release/source offer; secure backups, operational review |
+| HL-11 | Fictional end-to-end test scenario | Actual hosted workshop, consented debrief and follow-up require independent volunteers and approval |
+| HL-12 | [Admission-method research](ADMISSION-RESEARCH.md) and synthetic bounded tests | Real comparative validation; no provider selected, no verified-human label |
+| HL-13 | Compact compile/runtime checks and isolated Midnight devnet exercise | Public testnet wallet sync failure; no public deployment |
+| HL-14 | Fictional receipt and versioned scope-map consistency checks; public-record verifier | Real app-to-ledger receipt binding, recovery after confirmation, independent reproduction and privacy review |
+| HL-15 | Local walkthrough and draft [review invitation](#draft-review-invitation) | Public outreach forbidden until owner approves; showcase gate depends on HL-13 and HL-14 |
+
+## Reproducible evidence
+
+- [Application/isolated container and bounded cohort Chrome tests, run 50929615628](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50929615628).
+- [Public reader, bounded cohort/browser verification and synthetic restore CI, run 50930440188](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50930440188).
+- [Isolated Midnight devnet, run 50914607022](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50914607022). Two contracts, three accepted fictional uses, duplicate and outsider rejected. No public network transactions.
+- [Public Preview attempt 50917824935](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50917824935), [attempt 50920103487](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50920103487), [attempt 50922458096](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50922458096). The latter passed read-only checks but wallet initialization did not synchronize. No Preview deployment was confirmed.
+
+Reviewers should run the latest branch's checks themselves. A CI pass is not an independent security audit or proof that a host is running the reviewed source.
+
+## Hard gates before real use
+
+- **Human admission:** bounded fictional codes and WebAuthn do not distinguish unique humans. Evaluate independently witnessed methods and realistic attempts at duplicate enrollment; resolve accessible recovery, revocation, appeals, credential transfers and cross-cohort overlap.
+- **Public testnet:** restore reliable wallet/indexer/node connectivity on Preview or obtain a dedicated funded *testnet-only* environment on Preprod. Do not use real-value assets. Confirm actual transactions, record canonical scopes and independently verify receipts.
+- **Operational security:** review deployment, threat model, access controls, backups, capacity, abuse review, privacy and accessibility independently before enabling production. The current lab deliberately refuses production use.
+- **Distribution and source access:** agree on publication of the repository and reproducible release. No claim that a founder, external provider, or operator is inherently trustworthy.
+
+## Draft review invitation
+
+Not sent. This is framed as a request for technical critique, not an announcement of a testnet or real human verification.
+
+> HumanLand is an open-source-in-development civic deliberation experiment: people work through a shared problem in phases, with equal opportunities to contribute, preserved dissent and consented public findings. Our goal is no-KYC human admission, not a second identity. A separate Compact experiment has shown one-use turns for a fictional cohort on an isolated Midnight devnet. The next technical challenge is reliable public-testnet execution and binding a proof to the correct discussion round. We're seeking independent feedback on the admission trust boundary, the scoped entitlement design, privacy risks and reproducibility. We would welcome technical review from Midnight builders, including Charles Hoskinson, once the public-testnet evidence and review package are ready.
