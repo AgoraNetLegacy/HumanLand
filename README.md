@@ -28,6 +28,8 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 | Application | `npm run demo` |
 | Sentinel, no database or model required | `npm run sentinel:lab -- simulate` |
 | Sentinel live local counter observation (second terminal with demo running) | `npm run sentinel:lab -- scan` |
+| Isolated Sentinel adversarial trial (fresh temporary PostgreSQL) | `npm run sentinel:trial` |
+| Deterministic advisory benchmark (optional local model comparison) | `npm run sentinel:benchmark` |
 | Native cryptographic capabilities and real loopback hybrid TLS | `npm run pq:lab` |
 | Post-quantum and symmetric primitive regression suite | `npm run test:pq` |
 | Midnight fictional model/consistency suite | `npm ci --prefix midnight-demo && npm test --prefix midnight-demo` |
@@ -87,9 +89,10 @@ The Sentinel is a separate read-only observer of existing fixed-window request b
 
 - Server-side rate budgets and origin checks operate even if Sentinel and AI are offline. Ordinary, review and checkpoint traffic have independent budgets, and counters use UTC. Shared ingress, host exhaustion and large multi-account activity remain risks. Per 60-second window, the shared ingress cap is 900; global admission/workshop/review caps are 300 each and checkpoint cap is 120. Per-account caps are 60 for those ordinary scopes and 12 for checkpoints; per-workshop caps are 120 for workshop/review and 60 for checkpoints. These are experimental limits, not capacity benchmarks.
 - Sentinel does not inspect discussion text, individual votes, credentials, devices or raw account/workshop identifiers. It has no write authority and no public endpoint. Optional Ollama analysis sends only allowlisted aggregate data to a loopback runtime with cloud features disabled by the operator. Model calls are explicit, schema-constrained and advisory, with no automatic bans or vote changes.
-- The current synthetic scenario simulator is not a measured load test. Next: controlled multi-account traffic and ordinary flash-crowd simulations, measure false positives and misses, compare local models against the deterministic baseline, and evaluate time-limited, fair adaptive checkpoint policies. Real local model inference and efficacy benchmarking remain incomplete.
+- **Adversarial testing lab:** the fixed, isolated application-function trial refused all 1,000 uninvited registration starts (300 invitation denials, 700 rate denials), created zero accounts/challenges, limited 40 fixture accounts to 300/320 admission-budget checks, and limited a legitimate workshop surge to 120/150 budget checks. Two concurrent identical valid major-vote requests recorded one vote; a mocked provider outage consumed none. Shared ingress admitted 900/925 budget calls. These are not HTTP load tests, and the identical legitimate/distributed aggregate cannot support bot attribution.
+- **Model comparison:** 13 synthetic advisory cases, including 10 actual-model-call cases when a local model is configured. The deterministic baseline passes 13/13; mocked model responses test the harness. Actual local inference remains untested. The benchmark scores disposition, severity ordering, validation and cold-call latency, not bot detection precision. Candidate models are listed in the testing guide. Next add coarse outcome and provider-health signals before adaptive policy experiments.
 
-[Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
+[Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
 
 ## Post-quantum security and cryptographic agility
 
@@ -123,7 +126,7 @@ Public Preview testnet wallet synchronization remains unresolved; no public test
 
 ## Evidence, review and open work
 
-Local regression checkpoint (22 December 2026): **107 application tests + 32 Midnight model/consistency tests + 7 cryptographic lab tests pass**. The app typecheck and build passed; the existing 107/32 suites and 5-test PQ baseline were exercised on revision `2def63a`, with the two new SLH-DSA/AES-GCM tests exercised on the updated lab. The latest run status remains available in [GitHub Actions](https://github.com/AgoraNetLegacy/HumanLand/actions). These are implementation checks and fictional demonstrations, not an independent security audit, certification or measured resistance to real bot farms.
+Local regression checkpoint (22 December 2026): **111 application tests + 32 Midnight model/consistency tests + 7 cryptographic lab tests pass**, plus the isolated Sentinel trial and 13-case deterministic benchmark. The app typecheck and production build passed on the updated testing-lab revision. The latest run status remains available in [GitHub Actions](https://github.com/AgoraNetLegacy/HumanLand/actions). These are implementation checks and fictional demonstrations, not an independent security audit, certification or measured resistance to real bot farms.
 
 - [Full Sentinel baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51112877451) — app, Chrome workflow, fictional sealed cohort, container and restore.
 - [Native post-quantum baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51118609219) — full app, container, Chrome/restore and dedicated Node 24 PQ baseline passed.
@@ -131,7 +134,7 @@ Local regression checkpoint (22 December 2026): **107 application tests + 32 Mid
 - [Comprehensive implementation plan](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v1.1.md)
 - [Decisions](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [provenance](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md)
 
-**Priorities:** Sentinel adversarial test harness and real local-model comparison; validated accessible checks and issuer research; staged hybrid transport and real storage key management; independently governed credential/release verification; Midnight public-testnet proof and application receipt integration; independent privacy, inclusion and security reviews before any pilot.
+**Priorities:** Sentinel outcome/health telemetry and real local-model comparison; validated accessible checks and issuer research; staged hybrid transport and real storage key management; independently governed credential/release verification; Midnight public-testnet proof and application receipt integration; independent privacy, inclusion and security reviews before any pilot.
 
 ---
 
