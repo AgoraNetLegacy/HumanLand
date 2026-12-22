@@ -5,14 +5,20 @@ import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
 import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
-import { enforceLabBudgets } from "@/lib/lab-request-budget";
+import { enforceLabBudgets,spendLabBudget,workshopBudgetScope } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
  try {
   const {origin}=passkeyLabConfig();await checkOrigin();
   if(request.headers.get("origin")!==origin)throw new WorkshopError("Account workshop origin rejected.",403);
   const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
-  await enforceLabBudgets(db,secret,"workshop");
+  // A coarse ingress allowance also counts malformed inputs before parsing.
+  // Separate action budgets cannot protect against exhaustion of this shared
+  // ingress allowance or the host itself; these remain local demo controls.
+  await spendLabBudget(db,"lab:global:workshop-ingress",900,60);
+  // Parse only the bounded request body before choosing independent review or
+  // ordinary workshop budgets. Apply limits before workshop mutations.
   const body=await readJsonLimited(request);
+  await enforceLabBudgets(db,secret,workshopBudgetScope(body.action),body.workshopId);
   if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success});return Response.json({ok:true,id:w.id})}
   if(typeof body.workshopId!=="string")throw new WorkshopError("Workshop is required.");
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");

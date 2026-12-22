@@ -1,6 +1,6 @@
 import { afterAll,beforeAll,beforeEach,describe,expect,it } from "vitest";
 import { PrismaClient } from "@prisma/client";
-import { enforceLabBudgets,LabBudgetError,spendLabBudget } from "../lib/lab-request-budget";
+import { enforceLabBudgets,LabBudgetError,spendLabBudget,workshopBudgetScope } from "../lib/lab-request-budget";
 import { tokenHash } from "../lib/passkey-lab";
 import { errorResponse } from "../lib/http";
 const db=new PrismaClient();
@@ -36,6 +36,43 @@ describe("local lab traffic budgets",()=>{
   await enforceLabBudgets(db,first,"workshop");
   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:account:workshop:${account.id}`}})).count).toBe(1);
  });
+ it("isolates review traffic and creates workshop buckets only for active participants",async()=>{
+  const account=await db.passkeyLabAccount.create({data:{handle:"scopedbudget",credentialId:"scoped-budget-credential",publicKey:Buffer.from([1])}});
+  const outsider=await db.passkeyLabAccount.create({data:{handle:"outsidebudget",credentialId:"outside-budget-credential",publicKey:Buffer.from([2])}});
+  const member=await db.member.create({data:{handle:"budget_member_"+account.id,displayName:"Fictional budget member"}});
+  const outsiderMember=await db.member.create({data:{handle:"budget_member_"+outsider.id,displayName:"Fictional outside member"}});
+  await db.passkeyLabMembership.createMany({data:[{accountId:account.id,memberId:member.id},{accountId:outsider.id,memberId:outsiderMember.id}]});
+  const own="d".repeat(43),out="e".repeat(43);
+  await db.passkeyLabSession.createMany({data:[{id:tokenHash(own),accountId:account.id,expiresAt:new Date(Date.now()+60000)},{id:tokenHash(out),accountId:outsider.id,expiresAt:new Date(Date.now()+60000)}]});
+  const workshop=await db.workshop.create({data:{title:"Budget fixture",question:"What changes?",solving:"Fictional problem",needToKnow:"Known facts",success:"A result",passkeyLabWorkshop:{create:{}},members:{create:{memberId:member.id,role:"participant"}}}});
+  try{
+   expect(workshopBudgetScope("submit")).toBe("workshop");
+   expect(workshopBudgetScope("moderation-appeal")).toBe("review");
+   expect(workshopBudgetScope("challenge")).toBe("review");
+   await enforceLabBudgets(db,own,"workshop",workshop.id);
+   const key=`lab:workshop:workshop:${workshop.id}`;
+   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:key}})).count).toBe(1);
+   await enforceLabBudgets(db,out,"workshop",workshop.id);
+   await enforceLabBudgets(db,own,"workshop","fabricated-workshop");
+   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:key}})).count).toBe(1);
+   expect(await db.labRequestBudget.count({where:{id:{startsWith:"lab:workshop:"}}})).toBe(1);
+   await db.labRequestBudget.update({where:{id:key},data:{count:120}});
+   await expect(enforceLabBudgets(db,own,"workshop",workshop.id)).rejects.toBeInstanceOf(LabBudgetError);
+   await enforceLabBudgets(db,own,"review",workshop.id);
+   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:workshop:review:${workshop.id}`}})).count).toBe(1);
+   await db.labRequestBudget.update({where:{id:"lab:global:workshop"},data:{count:300}});
+   await expect(enforceLabBudgets(db,own,"workshop",workshop.id)).rejects.toBeInstanceOf(LabBudgetError);
+   await enforceLabBudgets(db,own,"review",workshop.id);
+   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:workshop:review:${workshop.id}`}})).count).toBe(2);
+   await db.passkeyLabMembership.update({where:{accountId:account.id},data:{revokedAt:new Date()}});
+   await enforceLabBudgets(db,own,"review",workshop.id);
+   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:workshop:review:${workshop.id}`}})).count).toBe(2);
+  }finally{
+   await db.workshop.delete({where:{id:workshop.id}});
+   await db.passkeyLabMembership.deleteMany({where:{accountId:{in:[account.id,outsider.id]}}});
+   await db.member.deleteMany({where:{id:{in:[member.id,outsiderMember.id]}}});
+  }
+ });
  it("prunes stale ephemeral records without removing active records or invitations",async()=>{
   const old=new Date(Date.now()-2*3600000),live=new Date(Date.now()+60000);
   const account=await db.passkeyLabAccount.create({data:{handle:"cleanupdemo",credentialId:"cleanup-credential",publicKey:Buffer.from([1])}});
@@ -43,10 +80,11 @@ describe("local lab traffic budgets",()=>{
   await db.passkeyLabSession.createMany({data:[{id:"old-session",accountId:account.id,expiresAt:old},{id:"live-session",accountId:account.id,expiresAt:live}]});
   await db.passkeyLabRecoveryCode.create({data:{id:"old-recovery",accountId:account.id,expiresAt:old}});
   await db.passkeyLabInvite.create({data:{id:"expired-invite",issuedById:account.id,expiresAt:old}});
-  await db.labRequestBudget.create({data:{id:"lab:account:admission:old",count:1,expiresAt:old}});
+  await db.labRequestBudget.createMany({data:[{id:"lab:account:admission:old",count:1,expiresAt:old},{id:"lab:workshop:review:old",count:1,expiresAt:old}]});
   await enforceLabBudgets(db,undefined,"admission");
   expect(await db.passkeyLabChallenge.count()).toBe(1);expect(await db.passkeyLabSession.count()).toBe(1);
   expect(await db.passkeyLabRecoveryCode.count()).toBe(0);expect(await db.passkeyLabInvite.count()).toBe(1);
   expect(await db.labRequestBudget.findUnique({where:{id:"lab:account:admission:old"}})).toBeNull();
+  expect(await db.labRequestBudget.findUnique({where:{id:"lab:workshop:review:old"}})).toBeNull();
  });
 });

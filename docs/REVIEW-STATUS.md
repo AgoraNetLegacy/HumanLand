@@ -23,7 +23,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-05 | Seven phases, author-selected claim types and source relationships, private round-scoped evidence references with revision history, local writing prompts and human review criteria, objections, preserved dissent, review and reopening | Richer source provenance and independent review of actual evidence |
 | HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |
 | HL-07 | Local passkeys, recovery, bounded code issuance and atomic account admission, membership revocation | Real no-KYC issuer, independent admission/recovery and revocation policy |
-| HL-08 | Fixed-window budgets, reports/appeals, expired round extensions and in-app reminders | Production deployment resilience, load testing, background notification delivery, outage policy |
+| HL-08 | Separate admission, ordinary workshop and review fixed-window budgets, capped per account and workshop; reports/appeals, expired round extensions and in-app reminders | Production deployment resilience, load testing, background notification delivery, outage policy |
 | HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals | Independent validation; operator can read votes |
 | HL-10 | Verify page, code repository, local container startup, automated restore drill | Independent host and release/source offer; secure backups, operational review |
 | HL-11 | Fictional end-to-end test scenario | Actual hosted workshop, consented debrief and follow-up require independent volunteers and approval |
