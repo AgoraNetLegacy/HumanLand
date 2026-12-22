@@ -107,7 +107,9 @@ On 15,228 usable test windows the trained forecast caught 1,973 of 2,477 disrupt
 
 **Participant recovery.** When the local server returns a short retry time for a rate-limited contribution or poll vote, the form shows when to try again. The page retains the draft or selected option while open. The participant submits manually. Server permissions, deadlines and fresh-check requirements still apply.
 
-Run `npm run sentinel:study` and open the printed file address. The optional `--qwen` mode compares three prompts on 42 cases using the local llama.cpp adapter. The extended comparison has passed a loopback fixture. Scores from real Qwen inference on these prompts are still pending.
+Run `npm run sentinel:study` and open the printed file address. The optional `--qwen` mode compares three prompts on 42 cases using the local llama.cpp adapter. The first host-reported comparison returned 126 valid answers. The original instructions matched 19 of 42 decisions, explicit rules matched 21, and rules with examples matched 30. Examples missed two of seven outages. Explicit rules missed one outage and eight of nine required reviews. The written rules remain authoritative. These scores measure policy agreement on fictional traffic.
+
+Use `npm run sentinel:review -- ABC123` with the six-character suffix from a saved study directory to compare all wrong answers offline without repeating inference.
 
 [Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
 
