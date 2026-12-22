@@ -417,6 +417,8 @@ model LabParticipationCheckpoint {
   puzzleB Int?
   expiresAt DateTime
   verifiedUntil DateTime?
+  failedAnswers Int @default(0)
+  retryAt DateTime?
   participant WorkshopMember @relation(fields:[workshopId,memberId], references:[workshopId,memberId], onDelete:Cascade)
   @@id([workshopId,memberId,kind,scopeId])
 }

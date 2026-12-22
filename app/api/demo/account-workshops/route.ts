@@ -1,3 +1,4 @@
+import { observeLab } from "@/lib/observe-lab";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
@@ -25,9 +26,12 @@ export async function POST(request:Request){
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
   if(body.action==="submit" && (typeof body.body!=="string" || typeof body.requestId!=="string"))throw new WorkshopError("Contribution and request ID are required.");
   if(body.action==="submit" && ((body.sourceUrl!=null&&typeof body.sourceUrl!=="string")||(body.replyToId!=null&&typeof body.replyToId!=="string")))throw new WorkshopError("Invalid source or response reference.");
-  if(typeof body.action==="string"&&body.action.startsWith("checkpoint-"))return Response.json({ok:true,...await accountWorkshopCheckpointAction(db,secret,body.workshopId,body.action,body)});
+  if(typeof body.action==="string"&&body.action.startsWith("checkpoint-")){
+   const check=()=>accountWorkshopCheckpointAction(db,secret,body.workshopId,body.action,body);
+   return Response.json({ok:true,...await (body.action==="checkpoint-verify"?observeLab(db,"checkpoint-verify",check):check())});
+  }
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
-  else if(body.action==="submit")await submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId});
+  else if(body.action==="submit")await observeLab(db,"submit",()=>submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId}));
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
   else if(body.action==="extend"){
    if(typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
@@ -41,6 +45,7 @@ export async function POST(request:Request){
    if(typeof body.contributionId!=="string" || typeof body.body!=="string")throw new WorkshopError("Contribution and revision are required.");
    await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,body:body.body});
   }
+  else if(body.action==="poll-vote")await observeLab(db,"poll-vote",()=>accountWorkshopPollAction(db,secret,body.workshopId,body.action,body));
   else if(typeof body.action==="string"&&body.action.startsWith("poll-"))await accountWorkshopPollAction(db,secret,body.workshopId,body.action,body);
   else if(typeof body.action==="string"&&body.action.startsWith("moderation-"))await accountWorkshopModerationAction(db,secret,body.workshopId,body.action,body);
   else if(typeof body.action==="string")await accountWorkshopPhaseAction(db,secret,body.workshopId,body.action,body);

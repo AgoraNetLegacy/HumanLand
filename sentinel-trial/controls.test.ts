@@ -1,3 +1,5 @@
+import { observeLab } from "../lib/observe-lab";
+import { flushOutcomes,readOutcomes } from "../lib/sentinel-outcomes.mjs";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { randomBytes } from "node:crypto";
@@ -27,6 +29,7 @@ async function repeat(count:number,action:(index:number)=>Promise<unknown>){
  return {attempts:count,outcomes,elapsedMs:Math.round(performance.now()-time)};
 }
 async function snapshot(name:string,metrics:object){
+ await flushOutcomes(db);
  const report=await collectSentinelReport(db);
  scenarios.push({name,metrics,report});
  return report;
@@ -42,12 +45,13 @@ async function fixture(index:number){
 it("exercises bounded local adversarial and ordinary scenarios through real application functions",async()=>{
  const time=performance.now();
  await createCohort(db,4);
- const admissions=await repeat(1000,async i=>{await enforceLabBudgets(db,null,"admission");await startLabRegistration(db,`trialattempt${i}`)});
+ const admissions=await repeat(1000,async i=>{await enforceLabBudgets(db,null,"admission");await observeLab(db,"register-start",()=>startLabRegistration(db,`trialattempt${i}`))});
  expect(admissions.elapsedMs).toBeLessThan(60000);
  expect(admissions.outcomes).toEqual({403:300,429:700});
  const accounts=await db.passkeyLabAccount.count(),challenges=await db.passkeyLabChallenge.count();
  expect(accounts).toBe(0);expect(challenges).toBe(0);
  expect((await snapshot("sealed-cohort-uninvited-registration-attempts",{...admissions,accountsCreated:accounts,challengesCreated:challenges})).findings.map(x=>x.id)).toContain("global-admission-exhausted");
+ expect((await readOutcomes(db)).reduce((n,w)=>n+w.registrationRejected,0)).toBe(300);
  // All subsequent accounts are explicit artificial post-authentication fixtures.
  // Only in this freshly created trial DB: remove the empty experimental cohort.
  await db.passkeyLabInvite.deleteMany();await db.labAdmissionCohort.deleteMany();
@@ -85,13 +89,27 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
  await resetWindows();
  const poll=await accountWorkshopPollAction(db,a,w.id,"poll-create",{question:"Major change?",options:["Yes","No"],major:true}) as {id:string};
  const vote={pollId:poll.id,choice:0,requestId:"trial-vote-1"},scope={kind:"POLL",scopeId:poll.id};
- const cast=(s:string)=>accountWorkshopPollAction(db,s,w.id,"poll-vote",vote);
+ const cast=(s:string)=>observeLab(db,"poll-vote",()=>accountWorkshopPollAction(db,s,w.id,"poll-vote",vote));
  await expect(cast(a)).rejects.toThrow("fresh participation check");
  const start=(s:string)=>accountWorkshopCheckpointAction(db,s,w.id,"checkpoint-start",scope) as Promise<{nonce:string;prompt:string}>;
- const verify=(s:string,c:{nonce:string;prompt:string})=>accountWorkshopCheckpointAction(db,s,w.id,"checkpoint-verify",{...scope,nonce:c.nonce,response:String(c.prompt.match(/\d+/g)!.map(Number).reduce((x,y)=>x+y,0))});
+ const verify=(s:string,c:{nonce:string;prompt:string})=>observeLab(db,"checkpoint-verify",()=>accountWorkshopCheckpointAction(db,s,w.id,"checkpoint-verify",{...scope,nonce:c.nonce,response:String(c.prompt.match(/\d+/g)!.map(Number).reduce((x,y)=>x+y,0))}));
  const challenge=await start(a);await start(b);
  await expect(verify(b,challenge)).rejects.toThrow("does not belong");
+ const wrong=()=>observeLab(db,"checkpoint-verify",()=>accountWorkshopCheckpointAction(db,a,w.id,"checkpoint-verify",{...scope,nonce:challenge.nonce,response:"99"}));
+ const results=await Promise.all(Array.from({length:4},()=>outcome(wrong)));
+ expect(results.sort()).toEqual([400,400,429,429]);
+ const before=await db.labParticipationCheckpoint.findUniqueOrThrow({where:{nonce:challenge.nonce}});
+ expect(before.retryAt).toBeTruthy();
+ expect((await start(a)).nonce).toBe(challenge.nonce);
+ await expect(verify(a,challenge)).rejects.toMatchObject({status:429});
+ const after=await db.labParticipationCheckpoint.findUniqueOrThrow({where:{nonce:challenge.nonce}});
+ expect(after.retryAt).toEqual(before.retryAt);
+ const peer=members[2].secret;
+ await verify(peer,await start(peer));
+ await db.labParticipationCheckpoint.update({where:{nonce:challenge.nonce},data:{retryAt:new Date(Date.now()-1000)}});
  await verify(a,challenge);
+ await verify(a,challenge);
+ await snapshot("scoped-guess-backoff",{incorrectAnswers:3,blockedRetries:2,otherMemberUnaffected:true,expiryAdvancedInTrial:true});
  await db.labParticipationCheckpoint.updateMany({where:{nonce:challenge.nonce},data:{expiresAt:new Date(Date.now()-1),verifiedUntil:new Date(Date.now()-1)}});
  await expect(cast(a)).rejects.toThrow("fresh participation check");
  await verify(a,await start(a));
@@ -100,7 +118,23 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
  await expect(cast(b)).rejects.toThrow("fresh participation check");
  const voteCount=await db.labPollVoter.count({where:{pollId:poll.id,votedAt:{not:null}}});expect(voteCount).toBe(1);
  await snapshot("major-vote-freshness-and-replay",{deniedUnverifiedExpiredOrForeign:4,concurrentRequests:2,uniqueVotes:voteCount,idempotentReplays:1,gateCallsBypassHttpBudget:true,puzzleSolvedByCode:true});
+ const counters=await readOutcomes(db);
+ expect(counters.reduce((n,w)=>n+w.retry,0)).toBe(2);
+ expect(counters.reduce((n,w)=>n+w.freshnessRequired,0)).toBe(3);
+ expect(counters.reduce((n,w)=>n+w.wrongScope,0)).toBe(1);
+ expect(counters.reduce((n,w)=>n+w.cooldown,0)).toBe(2);
+ expect(counters.reduce((n,w)=>n+w.proofRejected,0)).toBe(3);
  await accountWorkshopPollAction(db,a,w.id,"poll-close",{pollId:poll.id});
+ await resetWindows();
+ const popular=await accountWorkshopPollAction(db,a,w.id,"poll-create",{question:"Ordinary vote?",options:["Yes","No"]}) as {id:string};
+ const popularVotes=await repeat(30,async i=>{
+  const session=members[i].secret;
+  await enforceLabBudgets(db,session,"workshop",w.id);
+  return observeLab(db,"poll-vote",()=>accountWorkshopPollAction(db,session,w.id,"poll-vote",{pollId:popular.id,choice:i%2,requestId:"popular-vote-"+i}));
+ });
+ expect(popularVotes.outcomes).toEqual({200:30});
+ expect((await snapshot("successful-ordinary-voting-surge",popularVotes)).triage.assessment).toBe("SUCCESSFUL_SURGE");
+ await accountWorkshopPollAction(db,a,w.id,"poll-close",{pollId:popular.id});
  await resetWindows();
  vi.stubEnv("HUMANLAND_CHECKPOINT_PROVIDER","TURNSTILE");
  vi.stubEnv("HUMANLAND_TURNSTILE_SITE_KEY","fictional-site-for-outage-test");
@@ -110,11 +144,14 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
   const p=await accountWorkshopPollAction(db,a,w.id,"poll-create",{question:"Provider outage?",options:["Yes","No"],major:true}) as {id:string};
   const s={kind:"POLL",scopeId:p.id};
   const c=await accountWorkshopCheckpointAction(db,a,w.id,"checkpoint-start",s) as {nonce:string};
-  expect(await outcome(()=>accountWorkshopCheckpointAction(db,a,w.id,"checkpoint-verify",{...s,nonce:c.nonce,response:"fictional-token"}))).toBe(503);
+  expect(await outcome(()=>observeLab(db,"checkpoint-verify",()=>accountWorkshopCheckpointAction(db,a,w.id,"checkpoint-verify",{...s,nonce:c.nonce,response:"fictional-token"})))).toBe(503);
   expect(fetcher).toHaveBeenCalledTimes(1);
   await expect(accountWorkshopPollAction(db,a,w.id,"poll-vote",{pollId:p.id,choice:0,requestId:"outage-vote"})).rejects.toThrow("fresh participation check");
   expect(await db.labPollVoter.count({where:{pollId:p.id,votedAt:{not:null}}})).toBe(0);
-  await snapshot("mocked-provider-outage",{providerCallsMocked:1,verificationStatus:503,votesSpent:0});
+  const outage=await snapshot("mocked-provider-outage",{providerCallsMocked:1,verificationStatus:503,votesSpent:0});
+  expect(outage.triage.assessment).toBe("PROVIDER_INCIDENT");
+  expect(outage.findings.map(x=>x.id)).toContain("outcome-PROVIDER_HEALTH");
+  expect(await db.labParticipationCheckpoint.findUnique({where:{nonce:c.nonce}})).toMatchObject({failedAnswers:0,retryAt:null});
  }finally{vi.unstubAllGlobals();vi.unstubAllEnvs()}
  await resetWindows();
  const ingressLimit=LAB_BUDGET_LIMITS.global["workshop-ingress"];
@@ -122,5 +159,5 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
  expect(ingress.elapsedMs).toBeLessThan(60000);
  expect(ingress.outcomes).toEqual({200:ingressLimit,429:25});
  expect((await snapshot("shared-ingress-saturation",ingress)).findings.map(x=>x.id)).toContain("global-workshop-ingress-exhausted");
- await writeFile(process.env.HUMANLAND_SENTINEL_TRIAL_OUTPUT!,JSON.stringify({version:"humanland-sentinel-trial-v1",fictional:true,networkTraffic:false,elapsedMs:Math.round(performance.now()-time),scenarios},null,2));
+ await writeFile(process.env.HUMANLAND_SENTINEL_TRIAL_OUTPUT!,JSON.stringify({version:"humanland-sentinel-trial-v2",fictional:true,networkTraffic:false,elapsedMs:Math.round(performance.now()-time),scenarios},null,2));
 });

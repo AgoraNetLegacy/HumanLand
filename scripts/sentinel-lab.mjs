@@ -1,12 +1,13 @@
+import { discoverQwen,chooseQwen,modelPattern } from "../lib/sentinel-patterns.mjs";
 import { PrismaClient } from "@prisma/client";
 import { collectSentinelReport, localSentinelAdvice, simulateSentinel } from "../lib/sentinel.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const [mode="scan",flag,...extra]=process.argv.slice(2);
-const ai=flag==="--ai";
+const qwen=flag==="--qwen",ai=qwen||flag==="--ai";
 let db;
 try{
- if(extra.length||flag&&!ai||!["scan","watch","simulate"].includes(mode)||ai&&mode!=="scan")throw Error("Usage: npm run sentinel:lab -- scan [--ai] | watch | simulate");
+ if(extra.length||flag&&!ai||!["scan","watch","simulate"].includes(mode)||ai&&mode!=="scan")throw Error("Usage: npm run sentinel:lab -- scan [--ai | --qwen] | watch | simulate");
  if(mode==="simulate"){console.log(JSON.stringify({synthetic:true,scenarios:simulateSentinel()},null,2))}
  else{
   // An explicit sentinel:lab invocation defaults to the same local database as npm run demo.
@@ -21,7 +22,12 @@ try{
    const report=await collectSentinelReport(db);
    let modelAdvice;
    if(ai){
-    try{modelAdvice={status:"advisory-only",...await localSentinelAdvice(report,process.env.HUMANLAND_SENTINEL_MODEL)}}
+    try{
+     if(qwen){
+      const target=chooseQwen(await discoverQwen(fetch,process.env.HUMANLAND_SENTINEL_RUNTIME),process.env.HUMANLAND_SENTINEL_MODEL);
+      modelAdvice={status:"advisory-only",target,assessment:await modelPattern(report.windows,target)};
+     }else modelAdvice={status:"advisory-only",...await localSentinelAdvice(report,process.env.HUMANLAND_SENTINEL_MODEL)}
+    }
     catch{modelAdvice={status:"unavailable-or-invalid",message:"Using deterministic findings only; no protective action was changed."}}
    }
    console.log(JSON.stringify({...report,...(ai?{modelAdvice}:{})},null,2));

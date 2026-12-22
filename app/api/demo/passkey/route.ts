@@ -1,3 +1,4 @@
+import { observeLab } from "@/lib/observe-lab";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { checkOrigin, errorResponse } from "@/lib/http";
@@ -17,7 +18,7 @@ export async function POST(request:Request) {
   await enforceLabBudgets(db,jar.get(sessionCookie)?.value,"admission");
   const body=await readJsonLimited(request);
   if(body.action==="register-start" || body.action==="login-start") {
-   const result=body.action==="register-start"?await startLabRegistration(db,body.handle,body.code):await startLabAuthentication(db,body.handle);
+   const result=body.action==="register-start"?await observeLab(db,"register-start",()=>startLabRegistration(db,body.handle,body.code)):await startLabAuthentication(db,body.handle);
    jar.set(challengeCookie,result.secret,{...cookieOptions,maxAge:300});
    return Response.json({ok:true,options:result.options});
   }
@@ -31,7 +32,7 @@ export async function POST(request:Request) {
    const code=await issueLabRecoveryCode(db,jar.get(sessionCookie)?.value);return Response.json({ok:true,code});
   }
   if(body.action==="register-finish") {
-   await finishLabRegistration(db,jar.get(challengeCookie)?.value,body.response);
+   await observeLab(db,"register-finish",()=>finishLabRegistration(db,jar.get(challengeCookie)?.value,body.response));
    jar.delete(challengeCookie);return Response.json({ok:true});
   }
   if(body.action==="login-finish") {

@@ -35,6 +35,7 @@ export async function enforceLabBudgets(db:PrismaClient,secret:unknown,scope:Lab
  // Best-effort cleanup of stale ephemeral records, with an hour's grace. Do not
  // delete invitations or memberships: those are needed for reconciliation.
  if(globalCount===1){const cutoff=new Date(Date.now()-3600000);await Promise.all([
+  db.labRequestBudget.deleteMany({where:{id:{startsWith:"signal:v2:"},expiresAt:{lt:new Date()}}}),
   db.labRequestBudget.deleteMany({where:{OR:[{id:{startsWith:"lab:account:"}},{id:{startsWith:"lab:workshop:"}}],expiresAt:{lt:cutoff}}}),
   db.passkeyLabChallenge.deleteMany({where:{expiresAt:{lt:cutoff}}}),
   db.passkeyLabSession.deleteMany({where:{expiresAt:{lt:cutoff}}}),

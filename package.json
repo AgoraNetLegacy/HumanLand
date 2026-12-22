@@ -25,7 +25,10 @@
     "pq:lab": "node pq-demo/run.mjs",
     "test:pq": "node --test pq-demo/tests/*.test.mjs",
     "sentinel:trial": "node scripts/sentinel-trial.mjs",
-    "sentinel:benchmark": "node scripts/sentinel-benchmark.mjs"
+    "sentinel:benchmark": "node scripts/sentinel-benchmark.mjs",
+    "sentinel:patterns": "node scripts/sentinel-patterns.mjs",
+    "sentinel:qwen": "node scripts/sentinel-patterns.mjs --qwen",
+    "sentinel:sweep": "node scripts/sentinel-sweep.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

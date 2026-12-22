@@ -3,9 +3,8 @@ import { randomUUID } from "node:crypto";
 import { isClaimType,isSourceRole } from "./claim-types";
 import { lockWorkshop } from "./locking";
 
-export class WorkshopError extends Error {
-  constructor(message: string, public status = 400) { super(message); }
-}
+import { WorkshopError } from "./workshop-error";
+export { WorkshopError };
 export function safeSourceUrl(raw: string | null | undefined) {
   if(raw!==null&&raw!==undefined&&typeof raw!=="string")throw new WorkshopError("Use a complete http or https source link.");
   if (!raw?.trim()) return null;

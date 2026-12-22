@@ -216,6 +216,19 @@ try {
  await page.getByRole("button",{name:"Start or renew check"}).click();
  const prompt=await page.getByText(/^What is [0-9]+ \+ [0-9]+\?$/).innerText();
  const answer=prompt.match(/\d+/g).map(Number).reduce((a,b)=>a+b,0);
+ // The pause belongs only to this specific challenge. Correcting an answer
+ // after the pause must still permit the original vote.
+ for(let i=0;i<3;i++){
+  await page.getByLabel(prompt).fill("99");
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/demo/account-workshops")&&r.request().method()==="POST");
+  await page.getByRole("button",{name:"Verify check"}).click();
+  const result=await response;
+  assert.equal(result.status(),i<2?400:429);
+  if(i===2)assert.ok(Number(result.headers()["retry-after"])>0);
+ }
+ await page.getByText(/Too many incorrect answers/).waitFor();
+ assert.ok(await page.getByRole("button",{name:"Verify check"}).isDisabled());
+ await page.getByText("You can try the check again now.").waitFor();
  await page.getByLabel(prompt).fill(String(answer));
  await page.getByRole("button",{name:"Verify check"}).click();
  await page.getByText("Check accepted until",{exact:false}).waitFor();

@@ -27,6 +27,8 @@ jobs:
       - run: npm run db:generate
       - run: npm --silent run sentinel:trial
       - run: npm --silent run sentinel:benchmark
+      - run: npm --silent run sentinel:patterns
+      - run: npm --silent run sentinel:sweep
   container-demo:
     runs-on: ubuntu-latest
     steps:
@@ -95,6 +97,7 @@ jobs:
           done
           npm run db:seed
           npm run test:passkey-browser || { tail -100 /tmp/humanland-browser-ci.log; exit 1; }
+          npm --silent run sentinel:lab -- scan
 
       - name: Test the sealed fictional cohort in Chrome
         env:

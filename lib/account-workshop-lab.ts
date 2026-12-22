@@ -1,3 +1,4 @@
+import { CheckpointFailure,CheckpointCooldown } from "./observe-lab";
 import { checkpointState, configuredCheckpointProvider, grantCheckpoint, issueCheckpoint, newCheckpointSeed, pendingCheckpoint, providerOrNull, requireCheckpoint, roundCheckpointProvider, verifyPuzzle, verifyTurnstile, type CheckpointKind, type CheckpointScope } from "./participation-checkpoints";
 import { randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
@@ -211,10 +212,28 @@ export async function accountWorkshopCheckpointAction(db:PrismaClient,secret:unk
  if(action==="checkpoint-start")return db.$transaction(async tx=>{const {scope,provider}=await resolve(tx);return issueCheckpoint(tx,scope,provider)});
  if(action!=="checkpoint-verify")throw new WorkshopError("Unknown participation check action.");
  // Do not hold the workshop or membership locks during the external provider call.
- const initial=await db.$transaction(async tx=>{const {scope,provider}=await resolve(tx);const row=await pendingCheckpoint(tx,scope,provider,input.nonce);return {scope,provider,row}});
- if(initial.row.verifiedUntil&&initial.row.verifiedUntil>new Date())return {verifiedUntil:initial.row.verifiedUntil.toISOString()};
- if(initial.provider==="TURNSTILE")await verifyTurnstile(input.response,initial.row.nonce);
- else verifyPuzzle(initial.row,input.response);
+ const initial=await db.$transaction(async tx=>{
+  const {scope,provider}=await resolve(tx);
+  const row=await pendingCheckpoint(tx,scope,provider,input.nonce);
+  if(row.verifiedUntil&&row.verifiedUntil>new Date())return {result:{verifiedUntil:row.verifiedUntil.toISOString(),replayed:true}};
+  if(provider==="TURNSTILE")return {scope,provider,row};
+  // Serialize guesses under the workshop lock. Return the failure so the
+  // counter commits before presenting an error. A blocked retry never extends it.
+  if(row.retryAt&&row.retryAt.getTime()>Date.now())return {failure:new CheckpointCooldown(Math.max(1,Math.ceil((row.retryAt.getTime()-Date.now())/1000)))};
+  try{verifyPuzzle(row,input.response)}
+  catch(error){
+   if(!(error instanceof CheckpointFailure))throw error;
+   const pause=row.failedAnswers===2;
+   await tx.labParticipationCheckpoint.update({where:{nonce:row.nonce},data:{
+    failedAnswers:pause?0:row.failedAnswers+1,retryAt:pause?new Date(Date.now()+10000):null
+   }});
+   return {failure:pause?new CheckpointCooldown(10,true):error};
+  }
+  return {result:await grantCheckpoint(tx,scope,provider,row.nonce)};
+ });
+ if(initial.failure)throw initial.failure;
+ if(initial.result)return initial.result;
+ await verifyTurnstile(input.response,initial.row.nonce);
  return db.$transaction(async tx=>{
   const {scope,provider}=await resolve(tx);
   if(scope.memberId!==initial.scope.memberId||provider!==initial.provider)throw new WorkshopError("The participation check changed.",409);

@@ -349,6 +349,10 @@ describe("account-backed fictional workshop",()=>{
 
 
 describe("scoped participation freshness",()=>{
+ it("reports an unavailable workshop without a server failure",async()=>{
+  await expect(accountWorkshopPollAction(db,sessions[0],"absent-workshop","poll-create",{})).rejects.toMatchObject({status:404});
+  await expect(accountWorkshopPollAction(db,sessions[0],"","poll-create",{})).rejects.toMatchObject({status:400});
+ });
  it("keeps random selection stable, prevents direct submission bypass, and permits idempotent retries",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],{...frame,participationChecks:true});
   await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");

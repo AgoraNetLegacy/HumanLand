@@ -28,9 +28,21 @@ function TurnstileWidget({challenge,onToken,onError}:{challenge:Challenge;onToke
 }
 export default function CheckpointPanel({state,workshopId,kind,scopeId,disabled}:{state:State;workshopId:string;kind:CheckpointKind;scopeId:string;disabled:boolean}){
  const router=useRouter(),[challenge,setChallenge]=useState<Challenge|null>(null),[answer,setAnswer]=useState(""),[token,setToken]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[widgetVersion,setWidgetVersion]=useState(0);
+ const [retryUntil,setRetryUntil]=useState(0);
+ useEffect(()=>{
+  if(!retryUntil)return;
+  const timer=setTimeout(()=>{setRetryUntil(0);setMessage("You can try the check again now.")},Math.max(0,retryUntil-Date.now()));
+  return ()=>clearTimeout(timer);
+ },[retryUntil]);
  async function post(action:string,extra:Record<string,unknown>={}){
   const r=await fetch("/api/demo/account-workshops",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,workshopId,kind,scopeId,...extra})});
-  const data=await r.json();if(!r.ok)throw Error(data.error||"Check unavailable.");return data;
+  const data=await r.json();
+  if(!r.ok){
+   const seconds=Number(r.headers.get("Retry-After"));
+   if(r.status===429&&Number.isInteger(seconds)&&seconds>0&&seconds<=60)setRetryUntil(Date.now()+seconds*1000);
+   throw Error(data.error||"Check unavailable.");
+  }
+  return data;
  }
  async function start(){setBusy(true);setMessage("");setAnswer("");setToken("");try{const data:Challenge=await post("checkpoint-start");if(data.verifiedUntil){setChallenge(null);setMessage("Your fresh check is still valid.");router.refresh()}else{setChallenge(data);setWidgetVersion(v=>v+1)}}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
  async function verify(e:React.FormEvent){e.preventDefault();if(!challenge)return;setBusy(true);setMessage("");try{await post("checkpoint-verify",{nonce:challenge.nonce,response:challenge.provider==="PUZZLE"?answer:token});setChallenge(null);setAnswer("");setToken("");setMessage("Check completed. You can now take this action.");router.refresh()}catch(e){setMessage((e as Error).message);if(challenge.provider==="TURNSTILE"){setToken("");setWidgetVersion(v=>v+1)}}finally{setBusy(false)}}
@@ -39,11 +51,11 @@ export default function CheckpointPanel({state,workshopId,kind,scopeId,disabled}
   <p>{state.provider==="PUZZLE"?"Local puzzle experiment: a bot can solve this too. It is not proof of humanity.":"Optional Cloudflare challenge: checks automation signals, not unique humanity. Starting it contacts Cloudflare. No workshop text, choice or account ID is supplied by HumanLand."}</p>
   {state.verifiedUntil&&<p>Check accepted until <LocalTime iso={state.verifiedUntil}/>. Submit before expiry.</p>}
   {message&&<p role="status">{message}</p>}
-  <button type="button" className="outline" disabled={disabled||busy} onClick={start}>{challenge?"Restart or resume check":"Start or renew check"}</button>
+  <button type="button" className="outline" disabled={disabled||busy||!!retryUntil} onClick={start}>{challenge?"Restart or resume check":"Start or renew check"}</button>
   {challenge&&<form method="post" onSubmit={verify}>
    {challenge.provider==="PUZZLE"?<label>{challenge.prompt}<input name="answer" inputMode="numeric" autoComplete="off" value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={4} required/></label>:<TurnstileWidget key={widgetVersion} challenge={challenge} onToken={setToken} onError={setMessage}/>}
    <p>Challenge expires <LocalTime iso={challenge.expiresAt}/>; no turn or vote is spent by a failed check.</p>
-   <button disabled={disabled||busy||(challenge.provider==="TURNSTILE"&&!token)}>Verify check</button>
+   <button disabled={disabled||busy||!!retryUntil||(challenge.provider==="TURNSTILE"&&!token)}>Verify check</button>
   </form>}
  </section>;
 }

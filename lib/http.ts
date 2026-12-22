@@ -1,3 +1,4 @@
+import { CheckpointCooldown } from "./observe-lab";
 import { cookies, headers } from "next/headers";
 import { db } from "./db";
 import { demoEnabled, DEMO_HANDLES } from "./demo";
@@ -22,8 +23,8 @@ export async function checkOrigin() {
   try { if (new URL(origin).host !== host) throw new Error(); } catch { throw new WorkshopError("Request origin rejected.",403); }
 }
 export function errorResponse(error: unknown) {
-  if (error instanceof LabBudgetError) return Response.json({error:error.message},{status:429,headers:{"Retry-After":String(error.retryAfter),"Cache-Control":"no-store"}});
+  if (error instanceof LabBudgetError || error instanceof CheckpointCooldown) return Response.json({error:error.message},{status:429,headers:{"Retry-After":String(error.retryAfter),"Cache-Control":"no-store"}});
   if (error instanceof WorkshopError) return Response.json({error:error.message},{status:error.status});
-  console.error(error);
+  console.error("Unexpected request failure. Request details withheld.");
   return Response.json({error:"Something went wrong. Your draft is still here."},{status:500});
 }
