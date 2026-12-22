@@ -63,8 +63,11 @@ Simulate needs no live database; it generates four synthetic aggregate inputs
 (quiet traffic, a single exhausted checkpoint bucket, many accounts under
 admission pressure, and a popular workshop). It is a behavior fixture, not a
 load test, bot attack or measurement of detection precision. No fake accounts
-are created. Unit and database integration tests check the aggregate boundary,
-alerts and response validation.
+are created by simulate. The separate [Sentinel testing lab](SENTINEL-TESTING.md)
+now exercises real application controls in a disposable database and compares
+13 fixed advisory cases against a deterministic baseline. Run
+`npm run sentinel:trial` and `npm run sentinel:benchmark`. Unit and database
+integration tests check the aggregate boundary, alerts and response validation.
 
 ## Optional in-house model
 
@@ -88,7 +91,8 @@ or operator review. It cannot suppress a high alert, add a finding, access a
 user's credentials, execute commands or enforce a security decision. A failure
 or invalid response leaves the deterministic report intact. No model call is
 made when there are no findings. Real local inference still needs verification;
-mocked responses exercise the boundary. The model is not an independent
+mocked responses exercise the boundary; the benchmark supports up to three
+explicit local model names and scores failures separately. The model is not an independent
 detector of bot activity in this version.
 
 ## Authority and future development

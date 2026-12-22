@@ -23,7 +23,9 @@
     "test:cohort-browser": "node scripts/test-cohort-browser.mjs",
     "sentinel:lab": "node --env-file-if-exists=.env scripts/sentinel-lab.mjs",
     "pq:lab": "node pq-demo/run.mjs",
-    "test:pq": "node --test pq-demo/tests/*.test.mjs"
+    "test:pq": "node --test pq-demo/tests/*.test.mjs",
+    "sentinel:trial": "node scripts/sentinel-trial.mjs",
+    "sentinel:benchmark": "node scripts/sentinel-benchmark.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
