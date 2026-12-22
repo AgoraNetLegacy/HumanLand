@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { passkeyLabConfig,tokenHash } from "./passkey-lab";
 import { WorkshopError } from "./workshop";
 
@@ -8,15 +8,17 @@ export class LabBudgetError extends WorkshopError {
 
 // Atomic across application processes sharing the same database. A shared budget can
 // itself be exhausted by an attacker, so this is a lab control, not DDoS protection.
-export async function spendLabBudget(db:PrismaClient,key:string,limit:number,seconds:number){
+// Prisma timestamps are UTC without a time zone: do not write server-local wall
+// time into expiresAt or compare it with a zoned timestamp.
+export async function spendLabBudget(db:PrismaClient|Prisma.TransactionClient,key:string,limit:number,seconds:number){
  if(!Number.isSafeInteger(limit)||limit<1||limit>1000000||!Number.isSafeInteger(seconds)||seconds<1||seconds>86400)throw Error("Invalid budget configuration");
  const rows=await db.$queryRaw<Array<{count:number;retryAfter:number}>>`
   INSERT INTO "LabRequestBudget" AS b ("id","count","expiresAt")
-  VALUES (${key},1,NOW()+(${seconds} * INTERVAL '1 second'))
+  VALUES (${key},1,(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')+(${seconds} * INTERVAL '1 second'))
   ON CONFLICT ("id") DO UPDATE SET
-   "count"=CASE WHEN b."expiresAt"<=NOW() THEN 1 ELSE LEAST(b."count"+1,${limit+1}) END,
-   "expiresAt"=CASE WHEN b."expiresAt"<=NOW() THEN NOW()+(${seconds} * INTERVAL '1 second') ELSE b."expiresAt" END
-  RETURNING "count",GREATEST(1,CEIL(EXTRACT(EPOCH FROM ("expiresAt"-NOW())))::integer) AS "retryAfter"`;
+   "count"=CASE WHEN b."expiresAt"<=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC') THEN 1 ELSE LEAST(b."count"+1,${limit+1}) END,
+   "expiresAt"=CASE WHEN b."expiresAt"<=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC') THEN (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')+(${seconds} * INTERVAL '1 second') ELSE b."expiresAt" END
+  RETURNING "count",GREATEST(1,CEIL(EXTRACT(EPOCH FROM ("expiresAt"-(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))))::integer) AS "retryAfter"`;
  if(rows[0].count>limit)throw new LabBudgetError(rows[0].retryAfter);
  return rows[0].count;
 }

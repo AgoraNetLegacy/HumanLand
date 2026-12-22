@@ -21,6 +21,19 @@ describe("local lab traffic budgets",()=>{
   await db.labRequestBudget.update({where:{id:"test:shared"},data:{expiresAt:new Date(0)}});
   expect(await spendLabBudget(db,"test:shared",5,60)).toBe(1);
  });
+ it("stores counter expiration in UTC even with a non-UTC database session",async()=>{
+  for(const zone of ["America/Vancouver","Asia/Tokyo"]){
+   await db.$transaction(async tx=>{
+    await tx.$queryRaw`SELECT set_config('TimeZone',${zone},true)`;
+    const id="timezone:"+zone;
+    expect(await spendLabBudget(tx,id,2,60)).toBe(1);
+    const row=await tx.labRequestBudget.findUniqueOrThrow({where:{id}});
+    const remaining=row.expiresAt.getTime()-Date.now();
+    expect(remaining).toBeGreaterThan(50000);expect(remaining).toBeLessThan(65000);
+    expect(await spendLabBudget(tx,id,2,60)).toBe(2);
+   });
+  }
+ });
  it("shares an account budget across sessions without trusting random session tokens",async()=>{
   const account=await db.passkeyLabAccount.create({data:{handle:"budgetdemo",credentialId:"budget-credential",publicKey:Buffer.from([1])}});
   const first="a".repeat(43),second="b".repeat(43),fake="c".repeat(43);
