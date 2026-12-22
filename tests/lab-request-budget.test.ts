@@ -59,7 +59,8 @@ describe("local lab traffic budgets",()=>{
    await enforceLabBudgets(db,out,"workshop",workshop.id);
    await enforceLabBudgets(db,own,"workshop","fabricated-workshop");
    expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:key}})).count).toBe(1);
-   expect(await db.labRequestBudget.count({where:{id:{startsWith:"lab:workshop:"}}})).toBe(1);
+   expect(await db.labRequestBudget.count({where:{id:{startsWith:"lab:workshop:workshop:"}}})).toBe(1);
+   expect((await db.labRequestBudget.findUniqueOrThrow({where:{id:`lab:workshop:checkpoint:${workshop.id}`}})).count).toBe(1);
    await db.labRequestBudget.update({where:{id:key},data:{count:120}});
    await expect(enforceLabBudgets(db,own,"workshop",workshop.id)).rejects.toBeInstanceOf(LabBudgetError);
    await enforceLabBudgets(db,own,"review",workshop.id);
