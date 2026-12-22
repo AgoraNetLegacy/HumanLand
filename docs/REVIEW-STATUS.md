@@ -6,9 +6,9 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 Start with the [README](../README.md). Use Firefox, Chrome or another compatible browser; for the passkey lab use a supported authenticator or password manager and the exact localhost origin. No wallet, email, telephone number or ID document is needed.
 
-1. **Try the discussion structure:** run the fictional selector demo and inspect the seven phases. Contribute, attempt a duplicate turn, open responses, challenge and review one finding. This selector is not a sign-in system.
+1. **Explore the product preview:** open the homepage, search the directory and read the participation rules under Verify. Only the seeded guide and published records are listed; private account workshops live in My workshops. Then open the guided workshop and run the fictional selector demo and inspect the seven phases. Contribute, attempt a duplicate turn, open responses, challenge and review one finding. This selector is not a sign-in system.
 2. **Try distinct accounts:** open Passkey Lab, create fictional handles with passkeys and obtain single-use invitations. In optional sealed mode, create a finite batch once with the local operator CLI and register using those codes. Confirm the server declines an expired, spent or cancelled code, as well as an uninvited registration. One fictional membership gets one turn per round. Deliberately keep all data fictional.
-3. **Try a decision:** in the account-backed workshop, create a poll, exercise the review and appeal rules, and progress through all seven phases. Publish only after all fictional workshop participants consent to the preview. Read the public record from a separate browser.
+3. **Try a decision:** from My workshops in the account-backed workshop, create a poll, exercise the review and appeal rules, and progress through all seven phases. Publish only after all fictional workshop participants consent to the preview. Read the public record from a separate browser.
 4. **Inspect a public finding:** download JSON; keep the checksum separately; use the Verify page or offline Node command. Change a finding and confirm verification fails. Replacing the file and its embedded checksum is detectable only against the independently retained reference.
 5. **Review the separate blockchain evidence:** see [Midnight](../midnight-demo/README.md) and [local devnet evidence](../midnight-demo/evidence/devnet-2026-12-21.json). The contract tests and isolated local devnet prove a fictional scoped-use example; the ledger is not connected to posts, and real admission was not demonstrated.
 
@@ -17,8 +17,8 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | Milestone | Review state | Remaining evidence or work |
 |---|---|---|
 | HL-01 | Local repository, migrations, pinned dependencies, automated tests and Docker demo | Independent checkout and repeat on another host |
-| HL-02 | One pseudonymous account/member in the account-backed lab; public record reader, server membership checks; older selector retained only as a fictional fixture | Production authentication, privacy policy, security review |
-| HL-03 | Workshop framing, required answers, revision history and phase objective | Real users' accessibility and comprehension |
+| HL-02 | Unified Explore, My workshops, Membership and Verify navigation; searchable published directory; one pseudonymous account/member in the account-backed lab; server membership checks; older selector retained only in Demo & research | Production authentication, privacy policy, security review |
+| HL-03 | Workshop framing, required answers, revision history, a shared seven-phase guide and phase objectives | Real users' accessibility and comprehension |
 | HL-04 | Database-enforced turn use, request retries, pass, reveal/response and local drafts | Production scheduling and ledger integration |
 | HL-05 | Seven phases, author-selected claim types and source relationships, revisions, objections, preserved dissent, review and reopening | Richer source provenance and independent review of actual evidence |
 | HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |

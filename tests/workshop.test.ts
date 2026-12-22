@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
+import { listPublicRecords } from "../lib/discovery";
 import { addDemoParticipant, advanceRound, createWorkshop, editFrame, safeSourceUrl, submitContribution, reviseContribution } from "../lib/workshop";
 import { PHASES, proposeReview, reviseReview, addChallenge, resolveChallenge, approveReview, finishChallengeDemo, reopenPhase, preparePublication, decidePublication, publishFinding } from "../lib/phases";
 const db=new PrismaClient();
@@ -151,8 +152,10 @@ describe("a real PostgreSQL workshop",()=>{
    const next=await approveReview(db,{reviewId:review.id,memberId:casey});
    if("roundId" in next && next.roundId)current=next.roundId;
   }
+  expect(await listPublicRecords(db)).toEqual([]);
   const preview=await preparePublication(db,{workshopId:workshop,memberId:alice,summary:"Approved public text",dissent:"Some uncertainty",nextStep:"Check next month"});
   await expect(publishFinding(db,{draftId:preview.id,memberId:alice})).rejects.toThrow("consent");
+  expect(await listPublicRecords(db)).toEqual([]);
   await decidePublication(db,{draftId:preview.id,memberId:alice,agree:true});
   await decidePublication(db,{draftId:preview.id,memberId:ben,agree:false});
   await decidePublication(db,{draftId:preview.id,memberId:casey,agree:true});
@@ -162,6 +165,9 @@ describe("a real PostgreSQL workshop",()=>{
   const finding=await publishFinding(db,{draftId:preview.id,memberId:alice});
   expect(finding.summary).toBe("Approved public text");
   expect(JSON.stringify(finding)).not.toContain("Private material");
+  expect(await listPublicRecords(db)).toEqual([{id:workshop,title:frame.title,question:frame.question,version:1,publishedAt:finding.publishedAt.toISOString(),underReview:false}]);
+  await createWorkshop(db,alice,{...frame,title:"Private workshop must not appear"});
+  expect(await listPublicRecords(db)).toHaveLength(1);
   const nextDraft=await preparePublication(db,{workshopId:workshop,memberId:alice,summary:"New version",dissent:"None",nextStep:"Check again"});
   await decidePublication(db,{draftId:nextDraft.id,memberId:alice,agree:true});
   const revised=await preparePublication(db,{workshopId:workshop,memberId:alice,summary:"Revised public text",dissent:"None",nextStep:"Check again"});
@@ -169,6 +175,7 @@ describe("a real PostgreSQL workshop",()=>{
   await expect(decidePublication(db,{draftId:nextDraft.id,memberId:ben,agree:true})).rejects.toThrow("no longer open");
   await expect(reopenPhase(db,{workshopId:workshop,memberId:ben,phase:"Trace causes",reason:"New evidence"})).rejects.toThrow("facilitator");
   const reopened=await reopenPhase(db,{workshopId:workshop,memberId:alice,phase:"Trace causes",reason:"New evidence"});
+  expect((await listPublicRecords(db))[0].underReview).toBe(true);
   expect(reopened.phase).toBe("Trace causes");
   expect(await db.phaseReview.count({where:{workshopId:workshop,status:"APPROVED"}})).toBe(2);
   expect(await db.phaseReview.count({where:{workshopId:workshop,status:"SUPERSEDED"}})).toBe(5);

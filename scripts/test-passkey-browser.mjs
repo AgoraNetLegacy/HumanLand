@@ -12,7 +12,7 @@ const executablePath=process.env.HUMANLAND_BROWSER_TEST_CHROMIUM;
 if(!executablePath)throw new Error("Set HUMANLAND_BROWSER_TEST_CHROMIUM to a Chromium or Chrome executable.");
 const args=JSON.parse(process.env.HUMANLAND_BROWSER_TEST_ARGS||"[]");
 if(!Array.isArray(args) || !args.every(a=>typeof a==="string"))throw new Error("Browser args must be a JSON array of strings.");
-const suffix=randomBytes(5).toString("hex"), alice=`testa${suffix}`,ben=`testb${suffix}`,casey=`testc${suffix}`;
+const suffix=randomBytes(5).toString("hex"), workshopTitle="Fictional account workshop "+suffix, alice=`testa${suffix}`,ben=`testb${suffix}`,casey=`testc${suffix}`;
 const browser=await chromium.launch({executablePath,headless:true,args});
 const context=await browser.newContext();
 const page=await context.newPage();
@@ -20,6 +20,27 @@ try {
  const cdp=await context.newCDPSession(page);
  await cdp.send("WebAuthn.enable");
  await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{protocol:"ctap2",transport:"internal",hasResidentKey:true,hasUserVerification:true,isUserVerified:true}});
+ // The guided demo is a separate route, not a login or public identity.
+ const guideContext=await browser.newContext({viewport:{width:390,height:844}});
+ try {
+  const guidePage=await guideContext.newPage();
+  await guidePage.goto(origin,{waitUntil:"networkidle"});
+  await guidePage.getByRole("heading",{name:"Explore discussions"}).waitFor();
+  assert.ok(await guidePage.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}).isVisible(),"Mobile navigation must show membership");
+  assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
+  await guidePage.getByRole("button",{name:"Guided demo",exact:true}).click();
+  await guidePage.getByRole("link",{name:"Open workshop"}).click();
+  await guidePage.locator("#participant").selectOption("alice");
+  await guidePage.getByText("Share your perspective").waitFor();
+  await guidePage.getByLabel("Your contribution").fill("A fictional guided contribution.");
+  await guidePage.getByRole("button",{name:"Share contribution"}).click();
+  await guidePage.getByRole("button",{name:/Turn used/}).waitFor();
+  await guidePage.goto(origin,{waitUntil:"networkidle"});
+  await guidePage.getByLabel("Search discussions and findings").fill("nonmatchingqueryxyz");
+  await guidePage.getByRole("heading",{name:"No matching discussions"}).waitFor();
+  await guidePage.getByRole("button",{name:"Clear search"}).click();
+  await guidePage.getByRole("link",{name:"Open workshop"}).waitFor();
+ } finally {await guideContext.close()}
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  async function registerAndSignIn(handle){
   await page.getByLabel("Fictional handle").fill(handle);
@@ -50,13 +71,22 @@ try {
  await page.getByRole("link",{name:"Open the account-backed workshop experiment"}).click();
  await page.getByText("Create a fictional workshop").click();
  const form=page.locator("form").filter({has:page.getByRole("button",{name:"Create lab workshop"})});
- for(const [name,value] of Object.entries({title:"Fictional account workshop",question:"What should we improve?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable next step"})) await form.locator(`[name="${name}"]`).fill(value);
+ for(const [name,value] of Object.entries({title:workshopTitle,question:"What should we improve?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable next step"})) await form.locator(`[name="${name}"]`).fill(value);
  await form.getByRole("button",{name:"Create lab workshop"}).click();
  await page.waitForURL(/\?w=/);
  await page.getByText("Turn open; see available actions",{exact:false}).waitFor();
  await page.getByRole("heading",{name:"Your next actions"}).waitFor();
  await page.getByRole("link",{name:/Define the problem — initial turn/}).waitFor();
  const workshopUrl=page.url();
+ const workshopId=new URL(workshopUrl).searchParams.get("w");
+ const visitorContext=await browser.newContext();
+ try {
+  const visitor=await visitorContext.newPage();
+  await visitor.goto(origin,{waitUntil:"networkidle"});
+  assert.equal(await visitor.getByRole("heading",{name:workshopTitle,exact:true}).count(),0,"An unpublished account workshop must not appear in the directory");
+  await visitor.goto(origin+"/account-workshops?w="+encodeURIComponent(workshopId),{waitUntil:"networkidle"});
+  assert.equal(await visitor.getByRole("heading",{name:workshopTitle,exact:true}).count(),0,"An anonymous visitor must not access the workshop");
+ } finally {await visitorContext.close()}
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Generate demo invitation"}).click();
  await page.locator("code").waitFor();
@@ -210,6 +240,15 @@ try {
  const publicContext=await browser.newContext();
  try{
   const publicPage=await publicContext.newPage(),id=new URL(workshopUrl).searchParams.get("w");
+  await publicPage.goto(origin,{waitUntil:"networkidle"});
+  await publicPage.getByRole("button",{name:"Published findings",exact:true}).click();
+  await publicPage.getByLabel("Search discussions and findings").fill(workshopTitle);
+  const card=publicPage.locator("article.directory-card").filter({has:publicPage.getByRole("heading",{name:workshopTitle,exact:true})});
+  await card.getByRole("link",{name:"Read finding"}).waitFor();
+  const directoryText=await publicPage.locator("main").innerText();
+  for(const privateValue of [alice,ben,casey,"A revised private workshop contribution.","A fictional problem","What is known"])assert.ok(!directoryText.includes(privateValue),"Public directory leaked private material");
+  await card.getByRole("link",{name:"Read finding"}).click();
+  await publicPage.getByRole("heading",{name:workshopTitle,exact:true}).waitFor();
   await publicPage.goto(origin+"/public-record/"+encodeURIComponent(id),{waitUntil:"networkidle"});
   await publicPage.getByText("Consented public fictional conclusion.",{exact:true}).waitFor();
   const text=await publicPage.locator("main").innerText();
@@ -255,5 +294,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: three passkey accounts, invitations, workshop privacy and responses, objection and review, all seven phases, unanimous consent, anonymous public export, one-turn rule, a fictional poll, revocation, reconciliation and recovery.");
+ console.log("Browser check passed: responsive directory, guided demo, unpublished privacy, published discovery, three passkey accounts, invitations, workshop privacy and responses, objection and review, all seven phases, unanimous consent, anonymous public export, one-turn rule, a fictional poll, revocation, reconciliation and recovery.");
 } catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents());throw error} finally {await browser.close()}

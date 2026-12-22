@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { WorkshopError } from "./workshop";
 import { lockWorkshop } from "./locking";
 import { demoEnabled } from "./demo";
-export const PHASES = ["Define the problem","Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"] as const;
+import { PHASES } from "./discussion-steps";
+export { PHASES } from "./discussion-steps";
 export type PhaseGuard = (tx:Prisma.TransactionClient,workshopId:string)=>Promise<void>;
 const CHALLENGE_MS = 24 * 60 * 60 * 1000;
 function required(value:unknown,label:string) {

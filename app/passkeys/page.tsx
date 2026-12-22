@@ -5,6 +5,7 @@ import { getLabSession,passkeyLabConfig } from "@/lib/passkey-lab";
 import { reconcileLabInvitations, getLabTurn } from "@/lib/invitation-lab";
 import { WorkshopError } from "@/lib/workshop";
 import PasskeyLab from "./panel";
+import { WorkspaceFrame } from "../components/navigation";
 export const dynamic="force-dynamic";
 export default async function Page(){
  if(!demoEnabled())return <main className="disabled"><h1>Passkey Lab</h1><p>Available only in local development.</p></main>;
@@ -15,5 +16,5 @@ export default async function Page(){
  const [session,cohort]=await Promise.all([getLabSession(db,secret),db.labAdmissionCohort.findUnique({where:{id:"bounded-fictional"},select:{capacity:true,closedAt:true}})]);
  let reconciliation=null,turn=null;
  if(session){try {[reconciliation,turn]=await Promise.all([reconcileLabInvitations(db,secret),getLabTurn(db,secret)])} catch(e){if(!(e instanceof WorkshopError) || e.status!==401) throw e}}
- return <PasskeyLab session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort?{capacity:cohort.capacity,closed:!!cohort.closedAt}:null}/>;
+ return <WorkspaceFrame active="membership" title="MEMBERSHIP" account={reconciliation?session?.handle:null}><PasskeyLab session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort?{capacity:cohort.capacity,closed:!!cohort.closedAt}:null}/></WorkspaceFrame>;
 }

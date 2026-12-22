@@ -69,6 +69,7 @@ jobs:
             if curl --silent --fail http://127.0.0.1:3001/passkeys > /dev/null; then break; fi
             sleep 1
           done
+          npm run db:seed
           npm run test:passkey-browser
 
       - name: Test the sealed fictional cohort in Chrome
