@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
+import { accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { enforceLabBudgets,spendLabBudget,workshopBudgetScope } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
@@ -19,11 +19,12 @@ export async function POST(request:Request){
   // ordinary workshop budgets. Apply limits before workshop mutations.
   const body=await readJsonLimited(request);
   await enforceLabBudgets(db,secret,workshopBudgetScope(body.action),body.workshopId);
-  if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success});return Response.json({ok:true,id:w.id})}
+  if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success,participationChecks:body.participationChecks===true});return Response.json({ok:true,id:w.id})}
   if(typeof body.workshopId!=="string")throw new WorkshopError("Workshop is required.");
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
   if(body.action==="submit" && (typeof body.body!=="string" || typeof body.requestId!=="string"))throw new WorkshopError("Contribution and request ID are required.");
   if(body.action==="submit" && ((body.sourceUrl!=null&&typeof body.sourceUrl!=="string")||(body.replyToId!=null&&typeof body.replyToId!=="string")))throw new WorkshopError("Invalid source or response reference.");
+  if(typeof body.action==="string"&&body.action.startsWith("checkpoint-"))return Response.json({ok:true,...await accountWorkshopCheckpointAction(db,secret,body.workshopId,body.action,body)});
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
   else if(body.action==="submit")await submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId});
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);

@@ -206,9 +206,19 @@ try {
  await page.getByText("Create a demo poll").click();
  await page.getByLabel("Poll question").fill("Which fictional next step?");
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");
+ await page.getByLabel("Major decision — require a fresh participation check from every voter").check();
  await page.getByRole("button",{name:"Open demo poll"}).click();
  await page.getByRole("heading",{name:"Which fictional next step?"}).waitFor();
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByLabel("First option").check();
+ await page.getByRole("button",{name:"Cast demo vote"}).click();
+ await page.getByText("Complete the fresh participation check for this action first.",{exact:true}).waitFor();
+ await page.getByRole("button",{name:"Start or renew check"}).click();
+ const prompt=await page.getByText(/^What is [0-9]+ \+ [0-9]+\?$/).innerText();
+ const answer=prompt.match(/\d+/g).map(Number).reduce((a,b)=>a+b,0);
+ await page.getByLabel(prompt).fill(String(answer));
+ await page.getByRole("button",{name:"Verify check"}).click();
+ await page.getByText("Check accepted until",{exact:false}).waitFor();
  await page.getByLabel("First option").check();
  await page.getByRole("button",{name:"Cast demo vote"}).click();
  await page.getByText("Your demo vote was recorded.",{exact:false}).waitFor();
@@ -310,5 +320,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: responsive directory, guided demo, unpublished privacy, published discovery, three passkey accounts, invitations, workshop privacy and responses, objection and review, all seven phases, unanimous consent, anonymous public export, one-turn rule, a fictional poll, revocation, reconciliation and recovery.");
+ console.log("Browser check passed: responsive directory, guided demo, unpublished privacy, published discovery, three passkey accounts, invitations, workshop privacy and responses, objection and review, all seven phases, unanimous consent, anonymous public export, one-turn rule, a major fictional poll with scoped freshness check, revocation, reconciliation and recovery.");
 } catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents());throw error} finally {await browser.close()}

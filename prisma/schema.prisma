@@ -44,6 +44,7 @@ model WorkshopMember {
   role       String
   workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
   member     Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  checkpoints LabParticipationCheckpoint[]
   @@id([workshopId, memberId])
 }
 model FrameRevision {
@@ -341,6 +342,8 @@ model PasskeyLabTurn {
 // Marker prevents lab authentication from accessing ordinary demo workshops.
 model PasskeyLabWorkshop {
   workshopId String @id
+  checkpointProvider String @default("OFF")
+  checkpointSeed String?
   workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
 }
 
@@ -355,6 +358,7 @@ model LabRequestBudget {
 // Fictional account-workshop poll. Votes are not secret from the operator.
 model LabPoll {
   id         String @id @default(cuid())
+  checkpointProvider String @default("OFF")
   workshopId String
   question   String
   options    Json
@@ -398,4 +402,21 @@ model LabModerationCase {
  contribution Contribution @relation(fields:[contributionId], references:[id], onDelete:Cascade)
  @@unique([contributionId,reporterId])
  @@index([workshopId,status])
+}
+
+
+// Scoped challenge freshness, not a personhood credential.
+model LabParticipationCheckpoint {
+  workshopId String
+  memberId String
+  kind String
+  scopeId String
+  provider String
+  nonce String @unique
+  puzzleA Int?
+  puzzleB Int?
+  expiresAt DateTime
+  verifiedUntil DateTime?
+  participant WorkshopMember @relation(fields:[workshopId,memberId], references:[workshopId,memberId], onDelete:Cascade)
+  @@id([workshopId,memberId,kind,scopeId])
 }

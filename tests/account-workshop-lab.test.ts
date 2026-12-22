@@ -3,7 +3,8 @@ import { PrismaClient } from "@prisma/client";
 import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
-import { createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
+import { selectedRound } from "../lib/participation-checkpoints";
+import { accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43),"s".repeat(43)];
 let accounts:string[]=[];
@@ -343,5 +344,69 @@ describe("account-backed fictional workshop",()=>{
  it("is disabled in production",async()=>{
   vi.stubEnv("NODE_ENV","production");
   try {await expect(createAccountWorkshop(db,sessions[0],frame)).rejects.toThrow("local demo mode")} finally {vi.unstubAllEnvs()}
+ });
+});
+
+
+describe("scoped participation freshness",()=>{
+ it("keeps random selection stable, prevents direct submission bypass, and permits idempotent retries",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],{...frame,participationChecks:true});
+  await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const first=await getAccountWorkshop(db,sessions[0],w.id),roundId=first.round!.id;
+  const peer=await getAccountWorkshop(db,sessions[1],w.id);
+  const seed=Array.from({length:1000},(_,i)=>i.toString(16).padStart(64,"0")).find(s=>selectedRound(s,first.memberId,roundId)&&!selectedRound(s,peer.memberId,roundId))!;
+  expect(seed).toBeTruthy();
+  await db.passkeyLabWorkshop.update({where:{workshopId:w.id},data:{checkpointSeed:seed}});
+  const input={workshopId:w.id,roundId,body:"An initial contribution",requestId:"checkpoint-turn-1"};
+  for(let i=0;i<3;i++){
+   expect((await getAccountWorkshop(db,sessions[0],w.id)).roundCheck).toEqual({provider:"PUZZLE",verifiedUntil:null});
+   await expect(submitAccountWorkshopContribution(db,sessions[0],input)).rejects.toThrow("fresh participation check");
+  }
+  expect(await db.turnUse.count()).toBe(0);
+  const scope={kind:"ROUND",scopeId:roundId},check=(a:string,b:Record<string,unknown>={})=>accountWorkshopCheckpointAction(db,sessions[0],w.id,a,{...scope,...b});
+  const start=await check("checkpoint-start") as {nonce:string;prompt:string};
+  expect((await check("checkpoint-start") as {nonce:string}).nonce).toBe(start.nonce);
+  const numbers=start.prompt.match(/\d+/g)!.map(Number);
+  await expect(check("checkpoint-verify",{nonce:start.nonce,response:"99"})).rejects.toThrow("does not match");
+  expect(await db.turnUse.count()).toBe(0);
+  await expect(check("checkpoint-verify",{nonce:"0".repeat(32),response:String(numbers[0]+numbers[1])})).rejects.toThrow("does not belong");
+  await check("checkpoint-verify",{nonce:start.nonce,response:String(numbers[0]+numbers[1])});
+  await submitAccountWorkshopContribution(db,sessions[0],input);
+  await db.labParticipationCheckpoint.updateMany({data:{verifiedUntil:new Date(Date.now()-1),expiresAt:new Date(Date.now()-1)}});
+  expect((await submitAccountWorkshopContribution(db,sessions[0],input)).replayed).toBe(true);
+  await expect(submitAccountWorkshopContribution(db,sessions[0],{...input,requestId:"checkpoint-turn-2"})).rejects.toThrow("already used");
+  expect((await getAccountWorkshop(db,sessions[1],w.id)).roundCheck).toBeNull();
+  await submitAccountWorkshopContribution(db,sessions[1],{...input,requestId:"peer-turn"});
+  expect(await db.turnUse.count()).toBe(2);
+ });
+ it("requires a new per-voter check for major polls and rejects expired, foreign and revoked checks",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const poll=await accountWorkshopPollAction(db,sessions[0],w.id,"poll-create",{question:"Major change?",options:["Yes","No"],major:true}) as {id:string};
+  const vote={pollId:poll.id,choice:0,requestId:"major-vote-1"};
+  const scope={kind:"POLL",scopeId:poll.id};
+  const start=(session:string)=>accountWorkshopCheckpointAction(db,session,w.id,"checkpoint-start",scope) as Promise<{nonce:string;prompt:string}>;
+  const verify=(session:string,c:{nonce:string;prompt:string})=>accountWorkshopCheckpointAction(db,session,w.id,"checkpoint-verify",{...scope,nonce:c.nonce,response:String(c.prompt.match(/\d+/g)!.map(Number).reduce((a,b)=>a+b,0))});
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).polls[0]).toMatchObject({major:true,checkpoint:{provider:"PUZZLE",verifiedUntil:null}});
+  await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",vote)).rejects.toThrow("fresh participation check");
+  await expect(start(sessions[2])).rejects.toThrow("Join this workshop");
+  const a=await start(sessions[0]);await start(sessions[1]);
+  await expect(verify(sessions[1],a)).rejects.toThrow("does not belong");
+  await db.labParticipationCheckpoint.updateMany({where:{nonce:a.nonce},data:{expiresAt:new Date(Date.now()-1)}});
+  await expect(verify(sessions[0],a)).rejects.toThrow("expired");
+  const renewed=await start(sessions[0]);expect(renewed.nonce).not.toBe(a.nonce);
+  await verify(sessions[0],renewed);
+  await db.labParticipationCheckpoint.updateMany({where:{nonce:renewed.nonce},data:{expiresAt:new Date(Date.now()-1),verifiedUntil:new Date(Date.now()-1)}});
+  await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",vote)).rejects.toThrow("fresh participation check");
+  const fresh=await start(sessions[0]);await verify(sessions[0],fresh);
+  const results=await Promise.all([accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",vote),accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",vote)]);
+  expect(results).toContainEqual({replayed:true});expect(results).toContainEqual({replayed:false});
+  await expect(accountWorkshopPollAction(db,sessions[1],w.id,"poll-vote",{...vote,requestId:"major-vote-peer"})).rejects.toThrow("fresh participation check");
+  const ben=await start(sessions[1]);await verify(sessions[1],ben);await revokeLabMembership(db,sessions[1]);
+  await expect(accountWorkshopPollAction(db,sessions[1],w.id,"poll-vote",{...vote,requestId:"major-vote-peer"})).rejects.toThrow("active demo membership");
+  expect(await db.labPollVoter.count({where:{pollId:poll.id,votedAt:{not:null}}})).toBe(1);
+  await accountWorkshopPollAction(db,sessions[0],w.id,"poll-close",{pollId:poll.id});
+  const p2=await accountWorkshopPollAction(db,sessions[0],w.id,"poll-create",{question:"Second major change?",options:["Yes","No"],major:true}) as {id:string};
+  await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",{pollId:p2.id,choice:0,requestId:"second-major"})).rejects.toThrow("fresh participation check");
+  await expect(accountWorkshopCheckpointAction(db,sessions[0],w.id,"checkpoint-verify",{kind:"POLL",scopeId:p2.id,nonce:fresh.nonce,response:"20"})).rejects.toThrow("does not belong");
  });
 });

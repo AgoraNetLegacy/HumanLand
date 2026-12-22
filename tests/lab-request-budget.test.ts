@@ -47,6 +47,10 @@ describe("local lab traffic budgets",()=>{
   const workshop=await db.workshop.create({data:{title:"Budget fixture",question:"What changes?",solving:"Fictional problem",needToKnow:"Known facts",success:"A result",passkeyLabWorkshop:{create:{}},members:{create:{memberId:member.id,role:"participant"}}}});
   try{
    expect(workshopBudgetScope("submit")).toBe("workshop");
+   expect(workshopBudgetScope("checkpoint-verify")).toBe("checkpoint");
+   await enforceLabBudgets(db,own,"checkpoint",workshop.id);
+   await db.labRequestBudget.update({where:{id:`lab:account:checkpoint:${account.id}`},data:{count:12}});
+   await expect(enforceLabBudgets(db,own,"checkpoint",workshop.id)).rejects.toBeInstanceOf(LabBudgetError);
    expect(workshopBudgetScope("moderation-appeal")).toBe("review");
    expect(workshopBudgetScope("challenge")).toBe("review");
    await enforceLabBudgets(db,own,"workshop",workshop.id);

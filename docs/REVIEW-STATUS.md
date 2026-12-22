@@ -24,7 +24,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |
 | HL-07 | Local passkeys, recovery, bounded code issuance and atomic account admission, membership revocation | Real no-KYC issuer, independent admission/recovery and revocation policy |
 | HL-08 | Separate admission, ordinary workshop and review fixed-window budgets, capped per account and workshop; reports/appeals, expired round extensions and in-app reminders | Production deployment resilience, load testing, background notification delivery, outage policy |
-| HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals | Independent validation; operator can read votes |
+| HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals; local scoped checks for major polls and opt-in random turns | Independent validation; operator can read votes; external Turnstile adapter not tested live; no human uniqueness proof |
 | HL-10 | Verify page, code repository, local container startup, automated restore drill | Independent host and release/source offer; secure backups, operational review |
 | HL-11 | Fictional end-to-end test scenario | Actual hosted workshop, consented debrief and follow-up require independent volunteers and approval |
 | HL-12 | [Admission-method research](ADMISSION-RESEARCH.md) and synthetic bounded tests | Real comparative validation; no provider selected, no verified-human label |
