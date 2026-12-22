@@ -1,5 +1,5 @@
 import { operatorGuide } from "../lib/sentinel-guide.mjs";
-import { discoverQwen,chooseQwen,modelPattern } from "../lib/sentinel-patterns.mjs";
+import { discoverQwen,chooseQwen,qwenObservation } from "../lib/sentinel-patterns.mjs";
 import { PrismaClient } from "@prisma/client";
 import { collectSentinelReport, localSentinelAdvice, simulateSentinel } from "../lib/sentinel.mjs";
 import { setTimeout as delay } from "node:timers/promises";
@@ -27,7 +27,7 @@ try{
     try{
      if(qwen){
       const target=chooseQwen(await discoverQwen(fetch,process.env.HUMANLAND_SENTINEL_RUNTIME),process.env.HUMANLAND_SENTINEL_MODEL);
-      modelAdvice={status:"advisory-only",target,assessment:await modelPattern(report.windows,target)};
+      modelAdvice={target,...await qwenObservation(report.windows,target)};
      }else modelAdvice={status:"advisory-only",...await localSentinelAdvice(report,process.env.HUMANLAND_SENTINEL_MODEL)}
     }
     catch{modelAdvice={status:"unavailable-or-invalid",message:"Using deterministic findings only; no protective action was changed."}}

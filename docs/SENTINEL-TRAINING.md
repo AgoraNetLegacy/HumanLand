@@ -133,7 +133,18 @@ HUMANLAND_LLAMA_PORT=8085 npm run sentinel:llama -- --brief
 
 Fifteen new hand-written inputs cover three cases per outcome, including adjacent windows, a recovery, competing signals, equality at a threshold and a failure split across channels. These are targeted regression cases developed after the first study. Both arms see the same underlying data, alternating which goes first. One receives the original five windows with the worked examples. The other receives seven computed fields and instructions for interpreting them. Sentinel calculates recent totals, data loss or saturation and the channels that meet the nonadjacent failure rule. Neither arm receives the expected answer or a case name. This compares two complete ways of presenting evidence, so any difference cannot be attributed to wording alone.
 
-The 30-call test reports each mismatch and counts missing answers even if three consecutive failures stop requests. Its loopback fixture verifies the comparison path. Actual Qwen results are pending. Compare arms on these same cases. Do not compare a percentage on these 15 cases directly with the earlier 42. No weights, live prompts or participation controls change.
+The 30-call test reports each mismatch and counts missing answers even if three consecutive failures stop requests. The first host-reported run on `c3ed2c1` had no missing answers. Run `npm run sentinel:replay` to reproduce the totals from the seven reported disagreements and eight unanimous matches. Median latencies are host-reported. No individual timing samples were available.
+
+| Input and instructions | Agreement | Missed / extra outages | Missed / extra reviews | Median |
+|---|---:|---:|---:|---:|
+| Five windows with worked examples | 8/15 (53.3%) | 0 / 0 | 2 / 3 | 804 ms |
+| Computed evidence with shorter instructions | 14/15 (93.3%) | 0 / 0 | 0 / 0 | 392 ms |
+
+The second approach corrected six disagreements and introduced none. Both prompts missed `paired-retries`. There were 35 accepted actions, five completed registrations and four retries in each of the two recent minutes. Even with 40 completions, exactly eight retries trigger AMBIGUOUS. The model returned SUCCESSFUL_SURGE. The rules and the operator guide retain the warning. The comparison does not establish why the model missed this condition.
+
+**Decision for the local lab.** The opt-in `scan --qwen` uses the tested computed input and instructions. It reports the model answer, rule answer and whether they agree. The scanner selects operator guidance before requesting model advice. A disagreement remains visible and never changes a limit, vote or permission. The same guidance is available if the model is offline. No inference is enabled by default. The earlier benchmarks still use their original inputs.
+
+This small, targeted comparison measures agreement on synthetic service conditions. It includes only three provider incidents and three required reviews. The same written rules match all 15 fixtures directly. The run does not demonstrate generalization to real traffic, bot detection, unique membership or an operational benefit from model inference. No model weights changed.
 
 The demo launcher, Docker demo, checks workflow and isolated trial set `CHECKPOINT_DISABLE=1` for the pinned Prisma CLI. This disables Prisma Checkpoint requests in those paths. It does not restrict networking by other tools, direct CLI invocations or dependency installation outside those environments.
 

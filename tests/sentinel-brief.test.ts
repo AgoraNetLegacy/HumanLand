@@ -1,6 +1,8 @@
+import {operatorGuide} from "../lib/sentinel-guide.mjs";
+import {buildSentinelReport} from "../lib/sentinel.mjs";
 import {describe,it,expect,vi} from "vitest";
-import {replay} from "../sentinel-trial/replay.mjs";
-import {patternCases,boundaryCases,transferCases,briefCases,compareBrief} from "../lib/sentinel-patterns.mjs";
+import {replay,replayBrief} from "../sentinel-trial/replay.mjs";
+import {patternCases,boundaryCases,transferCases,briefCases,compareBrief,qwenObservation} from "../lib/sentinel-patterns.mjs";
 import {assessOutcomes,outcomeEvidence} from "../lib/sentinel-outcomes.mjs";
 
 describe("recorded policy comparison",()=>{
@@ -65,5 +67,62 @@ describe("computed service evidence",()=>{
    expect(arm).toMatchObject({matched:0,unavailableOrInvalid:15,missedOutage:3,missedReview:3});
   }
   expect(JSON.stringify(result)).not.toContain("private failure");
+ });
+});
+
+describe("Qwen advisory scan with computed evidence",()=>{
+ it("keeps the separate 15-case host comparison reproducible",()=>{
+  const r=replayBrief();
+  expect(r).toMatchObject({cases:15,regressed:[],bothWrong:["paired-retries"],
+   raw:{matched:8,missedOutages:0,extraOutages:0,missedReviews:2,extraReviews:3},
+   computed:{matched:14,missedOutages:0,extraOutages:0,missedReviews:0,extraReviews:0},
+   rules:{matched:15}});
+  expect(r.corrected).toHaveLength(6);
+ });
+ it("sums both minutes, checks the inclusive threshold and ignores older retry counts",()=>{
+  for(const key of ["retry","expired"]){
+   for(const n of [7,8,9]){
+    for(let split=0;split<=n;split++){
+     const input=[{[key]:split,actionAccepted:35},{[key]:n-split,registered:5},{[key]:99}];
+     const triage=assessOutcomes(input);
+     expect(triage.assessment).toBe(n<8?"SUCCESSFUL_SURGE":"AMBIGUOUS");
+     expect(triage.flags).toEqual(n<8?[]:[key==="retry"?"RETRIES":"EXPIRATIONS"]);
+    }
+   }
+  }
+  expect(assessOutcomes([{retry:4,expired:4,registered:40}]).assessment).toBe("SUCCESSFUL_SURGE");
+  expect(assessOutcomes([{retry:8,providerUnavailable:1}]).assessment).toBe("PROVIDER_INCIDENT");
+  expect(assessOutcomes([{retry:8,sampleLoss:1}]).assessment).toBe("INSUFFICIENT");
+  expect(assessOutcomes([{retry:8,proofRejected:9},{},{proofRejected:9}]).assessment).toBe("REVIEW_FAILURES");
+ });
+ it("shows the model's disagreement without weakening the retry warning or transmitting raw windows",async()=>{
+  const input=[{retry:4,actionAccepted:35,handle:"private"},{retry:4,registered:5,choice:2},{},{},{}];
+  const report=buildSentinelReport([],new Date(0),input);
+  const guide=operatorGuide(report);
+  const advice=await qwenObservation(input,{runtime:"ollama",model:"qwen"},async(_url,init)=>{
+   const request=JSON.parse(String(init?.body));
+   expect(JSON.parse(request.prompt)).toEqual({providerFailures:0,incomplete:false,
+    persistentChannels:[],successes:40,failures:0,retries:8,expirations:0});
+   return Response.json({response:JSON.stringify({assessment:"SUCCESSFUL_SURGE"})});
+  });
+  expect(advice).toMatchObject({status:"advisory-only",input:"computed-evidence-v1",assessment:"SUCCESSFUL_SURGE",
+   ruleAssessment:"AMBIGUOUS",agreesWithRules:false});
+  expect(guide.steps.join(" ")).toContain("8 retries");
+  expect(guide.steps[0]).not.toMatch(/Watch capacity/);
+  const result={...report,modelAdvice:advice};
+  expect(operatorGuide(result)).toEqual(guide);
+ });
+ it("uses the same seven fields and instructions as the tested brief for every case",async()=>{
+  const mock=(requests:string[])=>async(_url:unknown,init?:RequestInit)=>{
+   const {system,prompt}=JSON.parse(String(init?.body));
+   if(!JSON.parse(prompt).windows)requests.push(JSON.stringify({system,prompt}));
+   return Response.json({response:JSON.stringify({assessment:"INSUFFICIENT"})});
+  };
+  const study:string[]=[],scan:string[]=[];
+  const target={runtime:"ollama",model:"qwen"};
+  await compareBrief(target,mock(study));
+  for(const c of briefCases())await qwenObservation(c.windows,target,mock(scan));
+  expect(study).toHaveLength(15);
+  expect(scan).toEqual(study);
  });
 });

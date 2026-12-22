@@ -97,13 +97,17 @@ exit code. Check that the reported model matches the intended one. Compare
 runs with the same quantization, model revision, context and server settings.
 
 For a single read-only observation against a running fictional demo use
-`npm run sentinel:lab -- scan --qwen`. This sends only five minute windows of
-allowlisted numeric counts represented as JSON objects. The model sees no
+`npm run sentinel:lab -- scan --qwen`. The model receives seven fields derived from
+five minute windows. These are recent provider failures, a data quality flag,
+the names of persistent failure channels, completions, failures, retries
+and expirations. The original windows stay in the local report. The model sees no
 scenario name, expected label, deterministic assessment, user identifier,
 device fingerprint, message, vote choice, raw error, or credential.
 Output must contain a single allowed assessment. Redirects are rejected,
 responses are capped at 64 KiB and each call has a 30-second deadline.
-Model output appears separately. It cannot change the deterministic report,
+The report shows `modelAdvice.assessment`, `ruleAssessment` and `agreesWithRules`
+together on success. The scan preserves the fixed guidance when the model
+disagrees or is unavailable. Model output cannot change the deterministic report,
 limit a participant, call tools, or modify the database. The older
 `--ai` option tests prioritization of existing alerts through Ollama.
 

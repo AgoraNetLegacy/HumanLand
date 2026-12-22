@@ -1,4 +1,4 @@
-import { patternCases, boundaryCases, transferCases } from "../lib/sentinel-patterns.mjs";
+import { patternCases, boundaryCases, transferCases, briefCases } from "../lib/sentinel-patterns.mjs";
 import { assessOutcomes } from "../lib/sentinel-outcomes.mjs";
 import { hostAnswers } from "./qwen-v1.mjs";
 
@@ -49,4 +49,37 @@ export function replay() {
     unanimousErrors:unanimous.filter(r=>r.original!==r.expected).map(r=>r.name),
     missedByAll:missedByAll.map(r=>r.name),
     scores:Object.fromEntries(keys.map(k=>[k,score(rows,k)]))};
+}
+
+// The host printed seven disagreements and reported no missing calls.
+// Both columns in the eight other rows matched the frozen v1 expectations.
+// Keep this study separate from the 42 cases that informed its design.
+export function replayBrief() {
+  const A="AMBIGUOUS", I="INSUFFICIENT", S="SUCCESSFUL_SURGE";
+  const answers={
+    "outage-and-scope":[P,P],
+    "paired-retries":[S,S],
+    "minimum-activity":[S,I],
+    "distant-freshness":[R,R],
+    "at-failure-ceiling":[S,S],
+    "split-plus-old-outage":[R,A],
+    "minor-loss-and-outage":[P,P],
+    "nearly-sustained":[R,I],
+    "spaced-checks":[A,R],
+    "recovery-under-retry-limit":[S,S],
+    "cross-channel-only":[R,A],
+    "loss-with-persistence":[I,I],
+    "prior-outage-and-expiry":[P,P],
+    "large-healthy-mix":[S,S],
+    "admission-amid-demand":[I,R]
+  };
+  const rows=briefCases().map(({name,expected,windows})=>{
+    const [raw,computed]=answers[name];
+    return {name,expected,raw,computed,rules:assessOutcomes(windows).assessment};
+  });
+  if (new Set(rows.map(r=>r.name)).size!==Object.keys(answers).length) throw Error("Brief fixtures changed");
+  return {cases:rows.length,raw:score(rows,"raw"),computed:score(rows,"computed"),rules:score(rows,"rules"),
+    corrected:rows.filter(r=>r.raw!==r.expected&&r.computed===r.expected).map(r=>r.name),
+    regressed:rows.filter(r=>r.raw===r.expected&&r.computed!==r.expected).map(r=>r.name),
+    bothWrong:rows.filter(r=>r.raw!==r.expected&&r.computed!==r.expected).map(r=>r.name)};
 }
