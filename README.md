@@ -37,6 +37,10 @@ When creating a new account-backed workshop, select **Experiment with random par
 
 Run `npm run sentinel:lab -- scan` in a second terminal with the fictional demo running, `watch` for periodic read-only scans, or `simulate` for synthetic patterns without the database. The monitor aggregates current request-budget pressure without reading discussions or exporting account/workshop identifiers. Optional local-model prioritization is advisory only; no cloud model is required. The Sentinel does not identify unique humans, ban accounts or provide live DDoS defense. See [Sentinel design and usage](docs/SENTINEL.md).
 
+## Post-quantum readiness lab
+
+Run `npm run pq:lab` and `npm run test:pq` using a current Node 24 runtime and an available OpenSSL command. The isolated fictional lab exercises native ML-KEM-768, paired Ed25519/ML-DSA-65 record signatures and a real loopback TLS 1.3 X25519MLKEM768 handshake that refuses a classical-only client. It does not change the existing app transport, passkeys, voting or Midnight, nor certify the platform as quantum-resistant. See [Post-quantum readiness and migration](docs/POST-QUANTUM.md) for the cryptographic inventory and production gates.
+
 ## Independent record verification
 
 Open [the local Verify page](http://localhost:3000/verify) with a downloaded public record JSON file. The checker runs in your browser without uploading the file. Enter an independently saved checksum, if available, to detect replacement of both the record and the included checksum. Alternatively run `node scripts/verify-record.mjs <record.json> [--expected independently-saved-checksum]` without the app. Neither method verifies authorship, factual accuracy, human identity or actual consent. Published findings also have a separate read-only page that exposes only public record fields. Unpublished account-backed workshops are not displayed through the selector route.

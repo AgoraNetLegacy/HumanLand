@@ -3,6 +3,17 @@ on:
   push:
   pull_request:
 jobs:
+  post-quantum-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Exercise native post-quantum primitives and loopback hybrid TLS
+        run: |
+          npm run test:pq
+          npm run pq:lab
   container-demo:
     runs-on: ubuntu-latest
     steps:
