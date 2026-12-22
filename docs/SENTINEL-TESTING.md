@@ -6,6 +6,10 @@ This extension tests real application logic in fresh PostgreSQL, and
 separately evaluates the read-only model's advisory contract. It cannot
 establish unique personhood.
 
+The [v2 outcome study](SENTINEL-PATTERNS.md) adds short-window observations,
+an optional local Qwen test and a 900-input sensitivity sweep. The original
+priority benchmark remains available independently.
+
 ## Reproduce the trial
 
 From the development branch, with dependencies installed and the Prisma
@@ -40,8 +44,10 @@ identifications or network throughput.
 | Major poll bypass and replay | 4 unverified, expired or foreign-check attempts denied; 2 concurrent identical valid vote requests yield 1 recorded vote and 1 idempotent replay |
 | Simulated Turnstile outage | 1 mocked provider request fails; verification returns 503; subsequent vote denied; zero votes spent |
 | Shared ingress counter saturation | 900 of 925 direct ingress-budget checks admitted, 25 refused |
+| Repeated puzzle attempts | Three incorrect answers activate a scoped pause. Retries leave the deadline unchanged and another participant can verify. |
+| Successful ordinary voting surge | All 30 fictional participants cast one vote. Sentinel reports successful activity. |
 
-On the first successful local run the scenarios took approximately 3.8 s
+On the first successful v1 run the scenarios took approximately 3.8 s
 (excluding database initialization/migrations). This is not a performance
 promise or network load test; no live site is targeted. The 60-second
 fixed windows must not expire during a flood scenario for the exact
@@ -53,7 +59,7 @@ were refused too. A shared allowance can be exhausted, affecting innocent
 participants. The model cannot distinguish the same pattern with different
 underlying intent, or infer a bot from an authenticated account. Direct major
 vote and mocked provider failures do not inherently create rate-limit
-findings; Sentinel v1 cannot see their outcome semantics. The puzzle is
+findings; Sentinel v2 separately records missing freshness and provider health through the outcome adapter. The puzzle is
 solvable by code, as deliberately demonstrated. No test proves DDoS
 protection, bot detection accuracy, one-person-one-account or human
 verification.
@@ -121,16 +127,12 @@ suite is only a gate, not deployment approval. A result equal to the rule
 baseline is not a justification for adding a model to an enforcement path.
 Do not infer a model's ability to detect unknown attacks from this benchmark.
 
-## Next security increment
+## Follow-up evaluation
 
-Add bounded, coarse outcome counters for checkpoint verification failure,
-provider health, missing freshness and replay, with no raw IDs, text,
-votes, tokens, IPs or device fingerprints. Make them independent of model
-availability, bound cardinality and retention, and test that the
-instrumentation cannot create a new flood path or block valid participation.
-Then benchmark multi-window signals against ordinary demand and correlated
-outages before proposing an independently governed adaptive response policy.
-Neither a model nor a rate limit can create unique-human evidence.
+The outcome counters and scoped backoff are implemented. Next compare the
+model with deterministic triage on independent cases, assess accessibility
+and false alarms, and review retention during backups and outages. The
+[pattern guide](SENTINEL-PATTERNS.md) describes remaining blind spots.
 
 ## References
 

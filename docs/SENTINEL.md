@@ -7,14 +7,12 @@ legal-name collection or selling trust to an outside identity provider.
 
 ## Working architecture
 
-The Sentinel observes the current PostgreSQL request-budget counters via one
-aggregate read-only query. It runs outside the application request path. It
-does not require a schema migration, add per-request database writes, receive
-network packet captures or store a separate event history. Thresholds are
-shared with the existing enforcement code. Only aggregate counts from a fixed
-list of budget groups are returned: global ingress, admission, workshop,
-moderation/review and participation checks; eligible account/workshop scopes.
-Expired buckets and unknown categories are ignored.
+Sentinel v2 reads aggregate budget pressure and five short windows of
+operation outcomes. The application batches counters independently of the
+read-only scanner. The scanner operates outside request handling. The
+checkpoint backoff migration adds two fields on pending challenges.
+[Pattern evaluation, privacy limits and Qwen instructions](SENTINEL-PATTERNS.md)
+describe exactly which data can reach a local model.
 
 - **Near limit**: one or more active buckets have reached at least 80% of the
   corresponding allowance.
@@ -71,6 +69,10 @@ integration tests check the aggregate boundary, alerts and response validation.
 
 ## Optional in-house model
 
+Use `npm run sentinel:qwen` for the 19-case outcome evaluation with an already
+loaded Qwen 35B instance in Ollama or LM Studio. The instructions below
+cover the separate Ollama priority-ordering adapter.
+
 The deterministic findings are usable without AI. A developer may optionally
 run an installed local Ollama model. Configure Ollama in local-only mode
 (`OLLAMA_NO_CLOUD=1` in its server environment or the equivalent server config),
@@ -101,7 +103,7 @@ detector of bot activity in this version.
    membership and frozen electorate, one-use turn/vote constraints, scoped
    freshness checks, rate limits and eventual ingress defenses operate even if
    Sentinel or its AI is offline.
-2. **Add bounded signals:** aggregated registration/verification success and
+2. **Validate the bounded signals.** Review aggregated registration/verification success and
    rejection categories, repeated replay/expired nonce patterns, provider
    health, capacity and time-based changes. Never use political alignment,
    opinion, spelling, writing style, disability-associated behaviour, raw
@@ -109,7 +111,7 @@ detector of bot activity in this version.
    bot identity. Avoid logging tokens, message text, votes or incidental
    personal data. Review retention and access first. Add regression tests
    against event flooding and timestamp manipulation.
-3. **Run adversarial synthetic trials:** distinguish ordinary demand, single
+3. **Extend the synthetic trials.** Continue to distinguish ordinary demand, single
    noisy accounts, coordinated low-volume accounts, legitimate major voting
    bursts, and a provider outage. Measure false alerts, missed anomalies,
    latency and effectiveness of fixed limits without deploying uncontrolled

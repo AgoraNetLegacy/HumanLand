@@ -2,6 +2,32 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## Review of the 22 December 2026 development build
+
+The current recommendation is a local review with fictional participants.
+[Code revision fcb5b8e](https://github.com/AgoraNetLegacy/HumanLand/commit/fcb5b8e5b6a8ee65da070c3aedc98818aaa21d42)
+includes the outcome recorder, scoped backoff and local Qwen adapter.
+[GitHub checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51126291335)
+cover container startup, an isolated PostgreSQL trial, the crypto lab,
+application tests, Chrome workflows and the restore drill.
+
+| Area | What the review established | Remaining decision or gap |
+|---|---|---|
+| Structured discussion | Tests cover one-use turns, private primary submissions, responses, evidence links, objections, publication consent and reopening. Invalid or missing workshop IDs now give a 400 or 404. | Test real facilitation, accessibility, unresolved dissent and deadlines during outages. |
+| Membership | A sealed cohort denied 1,000 attempts without invitations. A local HTTP exercise rejected a foreign origin, counted only the 12 in-origin registration refusals and returned 404 for a missing workshop. | The default unsealed lab allows self-issued demo invitations. A passkey and a slot do not demonstrate a unique person. |
+| Voting | Two identical concurrent valid requests recorded one vote. Thirty fictional participants completed an ordinary poll. A simulated provider outage spent zero votes. | The operator can read individual votes. Major-poll checks establish freshness only. Live Turnstile and outage remedies remain unverified. |
+| Safety and availability | The outcome rules matched 19 fixtures. Adjacent-minute bursts no longer satisfy persistence. Three incorrect puzzle answers pause one action, with no extension from blocked retries. | Shared limits refused 30 of 150 legitimate workshop-budget calls. Review capacity and admission fairness before any live pilot. |
+| AI | Loopback mock servers exercised both model adapters through the CLI. Each constant-answer model failed the comparison, missing five review cases and two outage cases. | Run the loaded Qwen locally. Evaluate on independent cases before attributing any value beyond the rule baseline. |
+| Privacy | Only aggregate outcome counters reach the observer. Generic HTTP error handling no longer prints arbitrary exceptions. | Small groups can still reveal activity. Browser drafts persist locally, operators have database access and expired counters may remain in backups. |
+| Cryptography and Midnight | Seven cryptography tests and 32 Midnight model and consistency tests passed locally. | Production encryption, independent key custody, public testnet confirmation and app-to-ledger binding remain open. |
+
+Local checks passed for the type checker, optimized build, 121 application
+tests, the isolated trial and both deterministic benchmarks. See the
+[operational triage study](SENTINEL-PATTERNS.md) for the thresholds,
+900-input sweep, Qwen commands and privacy limits. This is an engineering
+review of the local implementation. It does not certify a deployment or
+establish human uniqueness.
+
 ## Local review
 
 Start with the [README](../README.md). Use Firefox, Chrome or another compatible browser; for the passkey lab use a supported authenticator or password manager and the exact localhost origin. No wallet, email, telephone number or ID document is needed.
