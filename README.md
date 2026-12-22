@@ -41,7 +41,7 @@ From **Demo & research**, open **Humanity Lab**. Choose Alice, start a fictional
 
 ## Midnight experiment
 
-A separate fictional-cohort Compact contract has local circuit tests and has been exercised on an isolated local Midnight devnet with a proof server, including versioned fictional scope mapping, ledger scope comparison and an offline evidence checker. It has not been deployed to a public testnet and does not verify that participants are human. See [midnight-demo/README.md](midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
+Open the **Midnight** evidence page from Demo & research or at http://localhost:3000/midnight to inspect the selected recorded outcomes and scope mapping, run the internal consistency check automatically, and download the same fictional JSON. A separate fictional-cohort Compact contract has local circuit tests and has been exercised on an isolated local Midnight devnet with a proof server, including versioned fictional scope mapping, ledger scope comparison and an offline evidence checker. It has not been deployed to a public testnet and does not verify that participants are human. See [midnight-demo/README.md](midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
 
 ## Requirements
 

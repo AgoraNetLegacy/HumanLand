@@ -42,6 +42,16 @@ try {
   await guidePage.getByRole("heading",{name:"No matching discussions"}).waitFor();
   await guidePage.getByRole("button",{name:"Clear search"}).click();
   await guidePage.getByRole("link",{name:"Open workshop"}).waitFor();
+  await guidePage.goto(origin+"/labs",{waitUntil:"networkidle"});
+  await guidePage.getByRole("link",{name:"View recorded Midnight exercise"}).click();
+  await guidePage.getByRole("heading",{name:"Private speaking turns"}).waitFor();
+  await guidePage.getByText("networkVerified: false",{exact:true}).waitFor();
+  const evidenceResponse=await guidePage.request.get(origin+"/api/demo/midnight-evidence");
+  assert.equal(evidenceResponse.status(),200);
+  const evidence=await evidenceResponse.json();
+  assert.equal(evidence.proofOfHumanity,false);
+  assert.equal(evidence.network,"undeployed");
+  assert.equal(evidence.events.length,7);
  } catch(error) {console.error("Guided demo:",await guideContext.pages()[0]?.locator("main").innerText());throw error} finally {await guideContext.close()}
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  async function registerAndSignIn(handle){

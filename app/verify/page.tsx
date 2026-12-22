@@ -13,7 +13,7 @@ export default function VerifyPage(){
   <section className="review-box">
    <h2>What does a matching checksum establish?</h2>
    <p>It establishes that the reviewed data matches the reference checksum. If the file and its embedded checksum were both replaced, an internal match alone will not detect that. A reference kept independently is needed to detect replacement.</p>
-   <p>Neither check verifies truth, authorship, consent, human uniqueness, privacy, or a Midnight transaction. It also cannot establish what source code a deployed server actually runs.</p>
+   <p>Neither check verifies truth, authorship, consent, human uniqueness, privacy, or a Midnight transaction. The <a href="/midnight">recorded Midnight exercise</a> is a separate local consistency check. It also cannot establish what source code a deployed server actually runs.</p>
   </section>
   <section className="review-box" id="rules">
    <h2>Participation rules in this preview</h2>
