@@ -18,7 +18,7 @@ const port=await new Promise((resolve,reject)=>{
 });
 const report=join(dir,"report.json");
 // Never read .env or use the developer's normal database, secrets or provider.
-const env={...process.env,NODE_ENV:"test",DEMO_MODE:"true",DATABASE_URL:`postgresql://humanland:${password}@127.0.0.1:${port}/humanland_sentinel_test?schema=public`,
+const env={...process.env,CHECKPOINT_DISABLE:"1",NODE_ENV:"test",DEMO_MODE:"true",DATABASE_URL:`postgresql://humanland:${password}@127.0.0.1:${port}/humanland_sentinel_test?schema=public`,
  DIRECT_URL:"",HUMANLAND_PASSKEY_LAB_ORIGIN:"http://localhost:3000",HUMANLAND_CHECKPOINT_PROVIDER:"PUZZLE",
  HUMANLAND_TURNSTILE_SITE_KEY:"",HUMANLAND_TURNSTILE_SECRET_KEY:"",HUMANLAND_SENTINEL_TRIAL:"1",HUMANLAND_SENTINEL_TRIAL_OUTPUT:report};
 function run(args,workingDir=cwd){

@@ -96,7 +96,46 @@ The host-reported run at `e538cb4` used a 35B Qwen GGUF through llama.cpp. All 1
 
 **Decision.** Keep the deterministic service assessment and operator guidance authoritative. Worked examples yielded 11 more matches than the original instructions and five fewer extra reviews. They still missed two of the three transfer outages. Explicit rules caught six of seven outages but only one of nine required reviews. No prompt qualifies for autonomous decisions. No weights or live prompts changed.
 
-These figures measure agreement with a written service policy on synthetic cases. They cannot measure bot detection or unique humanity. The original terminal summary omitted extra outage counts and the exact list of disagreements. No per-case predictions have been inferred from it. Keep the first run's latency figures separate from this comparison.
+These figures measure agreement with a written service policy on synthetic cases. They cannot measure bot detection or unique humanity. The saved-run review supplied the missing case details and extra outage counts. The original prompt raised two extra outage flags. Neither of the other prompts raised one. Keep the first run's latency figures separate from this comparison.
+
+### What the mistakes reveal
+
+Run `npm run sentinel:replay` without a model or database. The [recorded answer table](../sentinel-trial/qwen-v1.mjs) transcribes the 33 disagreement rows from the host report. Nine rows where all three prompts matched were reconstructed from the fixture labels and the report's zero missing count. There is no private runtime path or raw transcript in the table. Tests check the totals against the host summary.
+
+| Expected service outcome | Matches with worked examples |
+|---|---:|
+| Insufficient evidence | 9/9 |
+| Successful surge | 6/7 |
+| Ambiguous | 3/10 |
+| Provider incident | 5/7 |
+| Review repeated failures | 7/9 |
+
+Seven of the twelve errors were ambiguous situations. Of those seven, the model returned insufficient evidence three times, review three times and a successful surge once. For example, a single burst straddling two adjacent minutes triggered three incorrect review answers. In the outage during registration, repeated refusals competed with a recent provider error. All three prompts chose the lower-priority review.
+
+The three prompts missed the same eight cases, including four in which all three agreed on a wrong answer. There were 14 unanimous decisions overall. Counting majority votes would yield 26 correct decisions, 14 wrong decisions and two ties. Repeating a question with different prompts to one model does not supply independent reviewers.
+
+| Offline comparison on the same 42 cases | Matches | Missed outages | Missed reviews | Extra reviews |
+|---|---:|---:|---:|---:|
+| Worked examples alone | 30 | 2 | 2 | 4 |
+| Majority vote, ties abstain | 26 | 2 | 3 | 3 |
+| Rules for outages and sustained failures, examples elsewhere | 34 | 0 | 0 | 3 |
+| Existing deterministic rules alone | 42 | 0 | 0 | 0 |
+
+The 34 is a retrospective combination, never a new Qwen score. The 42 is a consistency check against the policy the fixtures were written to represent. These numbers support keeping deterministic triage authoritative. Leave enforcement, proof of humanity and voting entirely outside this experiment.
+
+### Test interpretation after the arithmetic is done
+
+With the same local llama.cpp service, run the following optional paired comparison.
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm run sentinel:llama -- --brief
+```
+
+Fifteen new hand-written inputs cover three cases per outcome, including adjacent windows, a recovery, competing signals, equality at a threshold and a failure split across channels. These are targeted regression cases developed after the first study. Both arms see the same underlying data, alternating which goes first. One receives the original five windows with the worked examples. The other receives seven computed fields and instructions for interpreting them. Sentinel calculates recent totals, data loss or saturation and the channels that meet the nonadjacent failure rule. Neither arm receives the expected answer or a case name. This compares two complete ways of presenting evidence, so any difference cannot be attributed to wording alone.
+
+The 30-call test reports each mismatch and counts missing answers even if three consecutive failures stop requests. Its loopback fixture verifies the comparison path. Actual Qwen results are pending. Compare arms on these same cases. Do not compare a percentage on these 15 cases directly with the earlier 42. No weights, live prompts or participation controls change.
+
+The demo launcher, Docker demo, checks workflow and isolated trial set `CHECKPOINT_DISABLE=1` for the pinned Prisma CLI. This disables Prisma Checkpoint requests in those paths. It does not restrict networking by other tools, direct CLI invocations or dependency installation outside those environments.
 
 ### Review a saved run offline
 

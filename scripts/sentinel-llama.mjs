@@ -1,10 +1,10 @@
 import { probeLlama } from "../lib/llama-server.mjs";
-import { chooseQwen,evaluatePatterns,compareInstructions } from "../lib/sentinel-patterns.mjs";
+import { chooseQwen,evaluatePatterns,compareInstructions,compareBrief } from "../lib/sentinel-patterns.mjs";
 
 async function run(){
  const args=process.argv.slice(2);
- if(args.length>1||args.length===1&&args[0]!=="--compare"){
-  console.error("Usage: npm run sentinel:llama [-- --compare]");
+ if(args.length>1||args.length===1&&!["--compare","--brief"].includes(args[0])){
+  console.error("Usage: npm run sentinel:llama [-- --compare | --brief]");
   return false;
  }
  const probe=await probeLlama();
@@ -15,6 +15,20 @@ async function run(){
  catch{
   console.log("Select one loaded model with HUMANLAND_SENTINEL_MODEL. Available names",probe.targets.map(x=>x.model));
   return false;
+ }
+ if(args[0]==="--brief"){
+  console.log("15 new fictional cases • up to 30 local calls • no account data");
+  const {rawExamples,computedEvidence}=await compareBrief(target);
+  for(const [label,r] of [["Raw windows with examples",rawExamples],["Computed evidence",computedEvidence]]){
+   console.log(label,"| matched",r.matched+"/"+r.cases,"| missing",r.unavailableOrInvalid,
+    "| missed/extra outages",r.missedOutage+"/"+r.extraOutages,"| missed/extra reviews",r.missedReview+"/"+r.falseEscalations,"| median ms",r.p50Ms);
+  }
+  console.log("Disagreements • case | expected | raw | computed");
+  for(const [i,row] of rawExamples.results.entries()){
+   const other=computedEvidence.results[i];
+   if(row.actual!==row.expected||other.actual!==row.expected)console.log([row.name,row.expected,row.actual??"missing",other.actual??"missing"].join(" | "));
+  }
+  return !rawExamples.unavailableOrInvalid&&!computedEvidence.unavailableOrInvalid;
  }
  if(args[0]==="--compare"){
   console.log("Comparing two prompts on",target.model,"with 54 local calls. Only fictional counts are sent.");

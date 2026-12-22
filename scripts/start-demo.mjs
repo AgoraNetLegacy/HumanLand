@@ -16,6 +16,7 @@ const env = {
   DEMO_MODE: "true",
   NODE_ENV: "development",
   NEXT_TELEMETRY_DISABLED: "1",
+  CHECKPOINT_DISABLE: "1",
   HUMANLAND_PASSKEY_LAB_ORIGIN: url,
 };
 
