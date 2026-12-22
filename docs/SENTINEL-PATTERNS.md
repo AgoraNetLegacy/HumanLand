@@ -53,6 +53,30 @@ when all requests succeeded. Both the CLI and response handling have
 been exercised against a loopback fixture. Real inference still requires
 the model host. See the [llama.cpp server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
 
+### Comparing the two instruction sets
+
+For an optional comparison on a local llama.cpp server using port 8085, run
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm run sentinel:llama -- --compare
+```
+
+This performs 54 sequential calls. For each input it tests the original
+instructions and a version spelling out thresholds, precedence and the
+minute indices. It alternates which prompt goes first. Each pair receives
+the same aggregate windows, without case names, answers or rule output.
+The report keeps the original 19 cases separate from eight additional
+boundary checks. These checks were designed after reviewing initial results
+and have no independent validation.
+
+Review missed and extra outages separately. Check regressions and unavailable
+answers even when the total improves. In comparison mode a completed run
+can contain disagreements. Missing or invalid responses set a nonzero exit
+code. The experimental prompt is confined to the paired benchmark. A live
+scan continues to display its deterministic assessment independently of AI.
+Even perfect agreement would only demonstrate policy replication on these
+fixtures. The test does not measure human uniqueness or bot detection.
+
 If the alias lacks the size or several models match, copy the loaded name
 from the list and select the server explicitly. Replace the example name.
 

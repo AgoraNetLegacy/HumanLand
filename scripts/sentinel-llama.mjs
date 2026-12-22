@@ -1,7 +1,12 @@
 import { probeLlama } from "../lib/llama-server.mjs";
-import { chooseQwen,evaluatePatterns } from "../lib/sentinel-patterns.mjs";
+import { chooseQwen,evaluatePatterns,compareInstructions } from "../lib/sentinel-patterns.mjs";
 
 async function run(){
+ const args=process.argv.slice(2);
+ if(args.length>1||args.length===1&&args[0]!=="--compare"){
+  console.error("Usage: npm run sentinel:llama [-- --compare]");
+  return false;
+ }
  const probe=await probeLlama();
  console.log("llama.cpp",probe.host,"—",probe.message);
  if(!probe.targets.length)return false;
@@ -10,6 +15,18 @@ async function run(){
  catch{
   console.log("Select one loaded model with HUMANLAND_SENTINEL_MODEL. Available names",probe.targets.map(x=>x.model));
   return false;
+ }
+ if(args[0]==="--compare"){
+  console.log("Comparing two prompts on",target.model,"with 54 local calls. Only fictional counts are sent.");
+  const suites=await compareInstructions(target);
+  for(const {suite,original,explicit,changes} of suites){
+   console.log(suite,"scenarios");
+   for(const [name,r] of [["Original",original],["Explicit",explicit]]){
+    console.log(name,r.matched+"/"+r.cases,"matched | invalid",r.unavailableOrInvalid,"| missed/extra outages",r.missedOutage+"/"+r.extraOutages,"| missed/extra reviews",r.missedReview+"/"+r.falseEscalations,"| median/p95 ms",r.p50Ms+"/"+r.p95Ms);
+   }
+   for(const row of changes)console.log(row.change,row.name,row.before??"invalid","->",row.after??"invalid","expected",row.expected);
+  }
+  return suites.every(s=>s.original.unavailableOrInvalid===0&&s.explicit.unavailableOrInvalid===0);
  }
  console.log("Testing",target.model,"on 19 fictional scenarios. No account data is sent.");
  const result=await evaluatePatterns(target);
