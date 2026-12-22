@@ -7,7 +7,7 @@ the people behind the accounts.
 
 ## Latest study
 
-The first host run matched 12 of 19 written decisions. Both provider incidents were missed. See the [training plan and study results](SENTINEL-TRAINING.md) for the extended three-prompt comparison, forecasts, accessibility findings and offline browser report.
+The first host run matched 12 of 19 written decisions. In the extended comparison, worked examples matched 30 of 42 but missed two of seven provider incidents. See the [training plan and study results](SENTINEL-TRAINING.md) for the extended three-prompt comparison, forecasts, accessibility findings and offline browser report.
 
 ## Working with a loaded local Qwen model
 

@@ -4,7 +4,7 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 ## Sentinel study update
 
-The [offline study](SENTINEL-TRAINING.md) and operator guide passed the local build, type check and 136 application tests. The isolated trial, 32 Midnight checks and seven cryptography tests passed. The initial Qwen run matched 12 of 19 expectations and missed two outages. The 126-call comparison has been exercised with a stand-in. Actual comparison scores and independent real-world service evaluation remain open. Forecasts stay offline.
+The [offline study](SENTINEL-TRAINING.md) and operator guide passed the local build, type check and 136 application tests. The isolated trial, 32 Midnight checks and seven cryptography tests passed. The initial Qwen run matched 12 of 19 expectations and missed two outages. The subsequent host comparison returned 126 valid answers. Worked examples matched 30 of 42 policy decisions but missed two outages. Independent real-world evaluation remains open. Forecasts stay offline.
 
 ## Earlier review of the 22 December 2026 development build
 

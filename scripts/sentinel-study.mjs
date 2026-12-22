@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { probeLlama } from "../lib/llama-server.mjs";
-import { chooseQwen, studyInstructions } from "../lib/sentinel-patterns.mjs";
+import { chooseQwen, studyInstructions, reviewInstructions, formatReview } from "../lib/sentinel-patterns.mjs";
 import { runForecast } from "../sentinel-trial/forecast.mjs";
 import { studyHtml } from "../sentinel-trial/report.mjs";
 
@@ -53,6 +53,7 @@ async function main() {
         "| missed reviews",r.missedReview,"| extra reviews",r.falseEscalations,"| missing",r.unavailableOrInvalid);
     }
   }
+  if (qwen?.suites) console.log(formatReview(reviewInstructions(qwen)));
   console.log("Open the local report",pathToFileURL(html).href);
 }
 await main();

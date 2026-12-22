@@ -2,7 +2,7 @@ import {describe,it,expect,vi} from "vitest";
 import {assessOutcomes,events} from "../lib/sentinel-outcomes.mjs";
 import {operatorGuide} from "../lib/sentinel-guide.mjs";
 import {buildSentinelReport} from "../lib/sentinel.mjs";
-import {boundaryCases,patternCases,studyInstructions,transferCases} from "../lib/sentinel-patterns.mjs";
+import {boundaryCases,patternCases,studyInstructions,transferCases,reviewInstructions,formatReview} from "../lib/sentinel-patterns.mjs";
 import {observations,disrupted} from "../sentinel-trial/populations.mjs";
 import {metrics,predictors,runForecast} from "../sentinel-trial/forecast.mjs";
 import {studyHtml} from "../sentinel-trial/report.mjs";
@@ -43,7 +43,7 @@ describe("offline Sentinel study",()=>{
     for(const gap of [{sampleLoss:1},{proofRejected:10000}])expect(predictors([...safe.slice(1),gap])).toBeNull();
     expect(metrics({hits:0,misses:0,falseAlarms:0,correctQuiet:1})).toMatchObject({precision:null,recall:null,f1:null});
   });
-  it("reproduces the frozen study, exclusions, stress cases and safe offline report",()=>{
+  it("reproduces the frozen study, exclusions, stress cases and safe offline report",async()=>{
     const forecast=runForecast();
     expect(forecast).toMatchObject({participants:10000,scenarios:100,total:100000,
       dataSha256:"f1c476019c3e5c4a2663b212ed5b10717d525889392f00b8c2512cfe01723e98",
@@ -62,7 +62,10 @@ describe("offline Sentinel study",()=>{
     }
     expect(Object.keys(forecast.stressTest)).toHaveLength(4);
     expect(forecast.byFamily["slow-connections"].methods.logistic.misses).toBe(189);
-    const html=studyHtml({forecast,qwen:{model:"<script>bad()</script>",suites:[],version:"test"}});
+    const suites=await studyInstructions({runtime:"ollama",model:"qwen"},async()=>
+      Response.json({response:JSON.stringify({assessment:"INSUFFICIENT"})}));
+    const html=studyHtml({forecast,qwen:{model:"<script>bad()</script>",suites,version:"triage-instructions-v1"}});
+    expect(html).toContain("9/42");
     expect(html).toContain("&lt;script&gt;bad()");
     expect(html).not.toMatch(/<script|https?:|<form|<iframe/i);
     expect(studyHtml({forecast,qwen:null})).toContain("Qwen was skipped");
@@ -106,12 +109,31 @@ describe("advisory-only instructions",()=>{
     }
     expect(suites.map(s=>s.original.cases)).toEqual([19,8,15]);
     expect(suites[2].examples?.matched).toBe(3);
+    const saved={version:"triage-instructions-v1",suites};
+    suites[0].original.matched=12345; // Saved totals and arbitrary fields must not affect the review.
+    const review=reviewInstructions({...saved,model:"private-value"});
+    expect(review).toMatchObject({outages:7,reviews:9});
+    expect(review.totals[0]).toMatchObject({matched:9,cases:42,missedOutage:7,missedReview:9});
+    expect(review.totals[2]).toMatchObject({matched:10,cases:42});
+    const text=formatReview(review);
+    expect(text).toContain("transfer/outage-with-expiry | PROVIDER_INCIDENT | INSUFFICIENT | INSUFFICIENT | AMBIGUOUS");
+    expect(text).not.toMatch(/private-value|12345/);
+    for(const patch of [{actual:"private-value"},{expected:"AMBIGUOUS"},{skipped:true},{name:"private-value"}]){
+      const tampered=structuredClone(saved);
+      Object.assign(tampered.suites[0].original.results[0],patch);
+      expect(()=>reviewInstructions(tampered)).toThrow();
+    }
+    expect(()=>reviewInstructions({...saved,suites:suites.slice(0,2)})).toThrow();
+    expect(()=>reviewInstructions({...saved,version:"unknown"})).toThrow();
     expect(suites[2].exampleChanges).toContainEqual(expect.objectContaining({change:"regressed"}));
   });
   it("bounds repeated failures and keeps skipped inputs in the denominator",async()=>{
     const failed=vi.fn(async()=>{throw Error("private failure")});
     const suites=await studyInstructions({runtime:"ollama",model:"qwen"},failed);
     expect(failed).toHaveBeenCalledTimes(3);
+    const report=reviewInstructions({version:"triage-instructions-v1",suites});
+    expect(report.totals[2]).toMatchObject({cases:42,unavailableOrInvalid:42,skipped:41,missedOutage:7});
+    expect(formatReview(report)).toContain("skipped");
     expect(suites[0].original).toMatchObject({cases:19,matched:0,skipped:18,unavailableOrInvalid:19});
     expect(suites[2].examples).toMatchObject({cases:15,skipped:15,p50Ms:null,p95Ms:null});
     expect(JSON.stringify(suites)).not.toContain("private failure");

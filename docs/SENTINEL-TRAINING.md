@@ -84,4 +84,28 @@ The first host-reported llama.cpp run on a 35B Qwen GGUF returned 19 valid answe
 
 The extended comparison rotates the original prompt, ordered numerical rules and the same rules with seven worked examples. It keeps the 19 original cases, eight boundary checks and 15 additional hand-written cases separate. The latter were developed after seeing earlier mistakes. They are regression cases, not independent evidence. Only numeric windows reach the local server as the question. Each response must contain one permitted label. Errors remain in the denominator. After three consecutive invalid or unavailable responses the rest are counted as skipped. Only attempted requests enter the latency calculation. The command exits nonzero on missing answers or an unavailable server. A complete run can still contain mistakes.
 
-The 126-call path passed a loopback HTTP fixture with a deliberately constant answer. Real scores for the extended comparison require a run on the model host. No Qwen weights have been changed. Inspect the mismatches before changing any live prompt. Record server revision, quantization, model digest if available, context and hardware locally when comparing runs.
+### Three prompts compared on the model host
+
+The host-reported run at `e538cb4` used a 35B Qwen GGUF through llama.cpp. All 126 calls returned a permitted answer. The same 42 cases were shown once with each prompt. The reference decisions include seven provider incidents and nine reviews. Each column below counts cases, so an outage misclassified as a review can contribute to both error columns.
+
+| Instructions | Original | Boundary | Transfer | Total agreement | Missed outages | Missed reviews | Extra reviews |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 12/19 | 3/8 | 4/15 | 19/42 (45.2%) | 6/7 | 2/9 | 9 |
+| Explicit rules | 9/19 | 4/8 | 8/15 | 21/42 (50.0%) | 1/7 | 8/9 | 2 |
+| Rules and examples | 17/19 | 4/8 | 9/15 | 30/42 (71.4%) | 2/7 | 2/9 | 4 |
+
+**Decision.** Keep the deterministic service assessment and operator guidance authoritative. Worked examples yielded 11 more matches than the original instructions and five fewer extra reviews. They still missed two of the three transfer outages. Explicit rules caught six of seven outages but only one of nine required reviews. No prompt qualifies for autonomous decisions. No weights or live prompts changed.
+
+These figures measure agreement with a written service policy on synthetic cases. They cannot measure bot detection or unique humanity. The original terminal summary omitted extra outage counts and the exact list of disagreements. No per-case predictions have been inferred from it. Keep the first run's latency figures separate from this comparison.
+
+### Review a saved run offline
+
+For an existing report in `.data/sentinel-study-ABC123/`, substitute its six-character suffix in the following command.
+
+```sh
+npm run sentinel:review -- ABC123
+```
+
+This reads only the local results file and makes no model calls. It checks the study version, case names, order and expected labels against the v1 fixtures, then recomputes all totals from the saved answers. It prints the mismatches side by side and omits model paths and raw responses. It can spot incompatible files but cannot authenticate the machine or the model. Missing or invalid answers count against agreement. New studies also show totals in the browser and terminal.
+
+Before considering any live prompt change, inspect missed and spurious outage reports, measure variation across repeated runs and reserve new scenarios before tuning. Record the runtime revision, model digest if available, quantization, context and hardware locally for reproducibility.

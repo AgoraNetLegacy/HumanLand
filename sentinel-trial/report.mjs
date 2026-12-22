@@ -1,3 +1,4 @@
+import {reviewInstructions} from "../lib/sentinel-patterns.mjs";
 const escape = value => String(value ?? "–").replace(/[&<>"']/g, c =>
   ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
 const pct = n => n == null ? "–" : (n*100).toFixed(1)+"%";
@@ -15,6 +16,10 @@ const columns = ["Caught","Missed","False alarms","Precision","Recall"];
 function qwenSection(qwen) {
   if (!qwen) return "<p>Qwen was skipped. The forecast runs independently. For a paired local comparison use <code>npm run sentinel:study -- --qwen</code> with llama.cpp.</p>";
   if (!qwen.suites) return "<p>The local model was unavailable. No model score was recorded.</p>";
+  const {totals,outages,reviews} = reviewInstructions(qwen);
+  const overview = table(["All cases","Matched","Missed outages","Extra outages","Missed reviews","Extra reviews","Missing"],
+    totals.map(r=>[r.arm,r.matched+"/"+r.cases,r.missedOutage+"/"+outages,r.extraOutages,
+      r.missedReview+"/"+reviews,r.falseEscalations,r.unavailableOrInvalid]));
   const blocks = qwen.suites.map(s => {
     const rows = ["original","explicit","examples"].map(key=>{
       const r = s[key];
@@ -30,7 +35,7 @@ function qwenSection(qwen) {
       (diffs.length ? "<details><summary>Inspect "+diffs.length+" cases with errors</summary>"+
        table(["Case","Expected","Original","Explicit","Examples"],diffs)+"</details>" : "");
   });
-  return "<p>"+escape(qwen.model)+" · "+escape(qwen.version)+". Counts measure agreement with written service rules. Each −/+ pair shows missed and extra flags. Missing includes skipped calls. Timing uses attempted calls.</p>"+blocks.join("");
+  return "<p>"+escape(qwen.model)+" · "+escape(qwen.version)+". Counts measure agreement with written service rules. Each −/+ pair shows missed and extra flags. Missing includes skipped calls. Timing uses attempted calls.</p>"+overview+blocks.join("");
 }
 
 export function studyHtml({forecast:r, qwen}) {
