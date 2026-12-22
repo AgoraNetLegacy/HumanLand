@@ -30,6 +30,8 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 | Sentinel live local counter observation (second terminal with demo running) | `npm run sentinel:lab -- scan` |
 | Isolated Sentinel adversarial trial (fresh temporary PostgreSQL) | `npm run sentinel:trial` |
 | Deterministic advisory benchmark (optional local model comparison) | `npm run sentinel:benchmark` |
+| Outcome triage and synthetic sensitivity study | `npm run sentinel:patterns` and `npm run sentinel:sweep` |
+| Compare a loaded Qwen 35B locally (Ollama or LM Studio) | `npm run sentinel:qwen` |
 | Native cryptographic capabilities and real loopback hybrid TLS | `npm run pq:lab` |
 | Post-quantum and symmetric primitive regression suite | `npm run test:pq` |
 | Midnight fictional model/consistency suite | `npm ci --prefix midnight-demo && npm test --prefix midnight-demo` |
@@ -41,7 +43,7 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 - **Scarce and equal participation rights.** Each membership receives one primary turn and a separately scoped response turn per phase cycle; a pass consumes the same allowance. Database uniqueness, transaction locks and idempotent requests enforce that rule. Agreement, popularity and AI scores do not grant additional voting weight. Deliberation proceeds at the pace of structured rounds rather than unlimited comments.
 - **No KYC by design.** One durable pseudonymous account; no legal name, government ID, mandatory phone/email, facial-recognition database or wallet required for the local experience. Local passkeys establish account control, not unique personhood. We are researching independent, privacy-minimized human admission.
 - **Defense in depth, not faith in CAPTCHAs.** Scoped participation freshness, stable randomly selected checkpoints, checks for consequential votes, transaction-level turn limits, finite fictional admission and independent traffic budgets.
-- **Internal security intelligence.** The Sentinel observes aggregate traffic pressure without reading private conversations. Future local AI can advise on unusual patterns; deterministic authorization—not an AI opinion—controls access and vote rights.
+- **Internal security intelligence.** The Sentinel observes aggregate traffic pressure without reading private conversations. An optional local model can assess short windows of outcomes. Deterministic authorization controls access and vote rights.
 - **Verifiable privacy and crypto agility.** A separate Midnight ZK experiment demonstrates private scoped entitlement for a fictional cohort. A separate post-quantum lab tests standardized algorithms and hybrid TLS before introduction to the real application. Neither proves human uniqueness by itself.
 
 ## Architecture
@@ -53,7 +55,7 @@ flowchart TD
     Checks --> App
     App --> DB["PostgreSQL / Prisma · membership, rounds, turns, polls, reviews"]
     DB --> Sentinel["Sentinel · aggregate budget monitoring · read-only"]
-    Sentinel -. advisory only .-> LocalAI["Optional local AI / Ollama"]
+    Sentinel -. advisory only .-> LocalAI["Optional local AI / Ollama or LM Studio"]
     App --> Record["Consented public record · SHA-256 / offline verifier"]
     subgraph Labs["Independent experiments — not connected to live authorization"]
       Midnight["Midnight Compact · fictional cohort · scoped nullifier"]
@@ -85,12 +87,14 @@ See [Participation checkpoint design](https://github.com/AgoraNetLegacy/HumanLan
 
 ## Sentinel: in-house security intelligence
 
-The Sentinel is a separate read-only observer of existing fixed-window request budgets, not a model in the application's write path. It emits aggregate pressure findings for admission, ordinary workshop activity, review/appeals, checkpoints and shared ingress. It flags near/exhausted limits and broad account activity under global pressure; these are heuristics, not proofs of attack or human identity.
+Sentinel reads fixed-window budgets and five minutes of aggregate outcomes. The app batches counts outside participation transactions. It emits aggregate pressure findings for admission, ordinary workshop activity, review/appeals, checkpoints and shared ingress. It flags near/exhausted limits and broad account activity under global pressure; these are heuristics, not proofs of attack or human identity.
 
 - Server-side rate budgets and origin checks operate even if Sentinel and AI are offline. Ordinary, review and checkpoint traffic have independent budgets, and counters use UTC. Shared ingress, host exhaustion and large multi-account activity remain risks. Per 60-second window, the shared ingress cap is 900; global admission/workshop/review caps are 300 each and checkpoint cap is 120. Per-account caps are 60 for those ordinary scopes and 12 for checkpoints; per-workshop caps are 120 for workshop/review and 60 for checkpoints. These are experimental limits, not capacity benchmarks.
-- Sentinel does not inspect discussion text, individual votes, credentials, devices or raw account/workshop identifiers. It has no write authority and no public endpoint. Optional Ollama analysis sends only allowlisted aggregate data to a loopback runtime with cloud features disabled by the operator. Model calls are explicit, schema-constrained and advisory, with no automatic bans or vote changes.
+- Sentinel does not inspect discussion text, individual votes, credentials, devices or raw account/workshop identifiers. It has no write authority and no public endpoint. Optional Ollama or LM Studio analysis sends only allowlisted aggregate data to a loopback runtime with cloud features disabled by the operator. Model calls are explicit, schema-constrained and advisory, with no automatic bans or vote changes.
 - **Adversarial testing lab:** the fixed, isolated application-function trial refused all 1,000 uninvited registration starts (300 invitation denials, 700 rate denials), created zero accounts/challenges, limited 40 fixture accounts to 300/320 admission-budget checks, and limited a legitimate workshop surge to 120/150 budget checks. Two concurrent identical valid major-vote requests recorded one vote; a mocked provider outage consumed none. Shared ingress admitted 900/925 budget calls. These are not HTTP load tests, and the identical legitimate/distributed aggregate cannot support bot attribution.
-- **Model comparison:** 13 synthetic advisory cases, including 10 actual-model-call cases when a local model is configured. The deterministic baseline passes 13/13; mocked model responses test the harness. Actual local inference remains untested. The benchmark scores disposition, severity ordering, validation and cold-call latency, not bot detection precision. Candidate models are listed in the testing guide. Next add coarse outcome and provider-health signals before adaptive policy experiments.
+- **Model comparison:** 13 synthetic advisory cases, including 10 actual-model-call cases when a local model is configured. The deterministic baseline passes 13/13; mocked model responses test the harness. Actual local inference remains untested. The benchmark scores disposition, severity ordering, validation and cold-call latency, not bot detection precision. Candidate models are listed in the testing guide. The separate outcome benchmark supports local inference with an already running Qwen 35B model.
+- **Outcome triage and safeguards.** The 19 deterministic outcome scenarios passed. Across 900 synthetic inputs, the rules recognized all 100 simulated provider incidents. Identical scripted and ordinary completions received the same assessment. Repeated invalid invitations and broken invitation links also looked alike. These signals help an operator diagnose service problems. No automatic account penalties follow. Three failed local puzzle answers pause just that challenge for ten seconds, with a server retry header and a status message.
+- **Local Qwen.** Run `npm run sentinel:qwen` to compare a loaded Ollama or LM Studio Qwen 35B with the rules on fictional inputs. Use `npm run sentinel:lab -- scan --qwen` for a single opt-in local assessment with the demo running. Real model performance still requires a run on the host machine. [Reproduction, thresholds, privacy limits and results](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-PATTERNS.md).
 
 [Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
 
@@ -126,15 +130,16 @@ Public Preview testnet wallet synchronization remains unresolved; no public test
 
 ## Evidence, review and open work
 
-Local regression checkpoint (22 December 2026): **111 application tests + 32 Midnight model/consistency tests + 7 cryptographic lab tests pass**, plus the isolated Sentinel trial and 13-case deterministic benchmark. The app typecheck and production build passed on the updated testing-lab revision. The latest run status remains available in [GitHub Actions](https://github.com/AgoraNetLegacy/HumanLand/actions). These are implementation checks and fictional demonstrations, not an independent security audit, certification or measured resistance to real bot farms.
+Local regression checkpoint (22 December 2026): **121 application tests + 32 Midnight model/consistency tests + 7 cryptographic lab tests pass**, plus the isolated Sentinel trial, 13 advisory cases and 19 operational cases. The app typecheck and production build passed on the updated testing-lab revision. The latest run status remains available in [GitHub Actions](https://github.com/AgoraNetLegacy/HumanLand/actions). These are implementation checks and fictional demonstrations, not an independent security audit, certification or measured resistance to real bot farms.
 
+- [Sentinel v2 code checks and Chrome review](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51126291335)
 - [Full Sentinel baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51112877451) — app, Chrome workflow, fictional sealed cohort, container and restore.
 - [Native post-quantum baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51118609219) — full app, container, Chrome/restore and dedicated Node 24 PQ baseline passed.
 - [Milestone review and local walkthrough](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md)
 - [Comprehensive implementation plan](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v1.1.md)
 - [Decisions](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [provenance](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md)
 
-**Priorities:** Sentinel outcome/health telemetry and real local-model comparison; validated accessible checks and issuer research; staged hybrid transport and real storage key management; independently governed credential/release verification; Midnight public-testnet proof and application receipt integration; independent privacy, inclusion and security reviews before any pilot.
+**Priorities:** independent validation of Sentinel thresholds, accessibility and local-model performance; validated accessible checks and issuer research; staged hybrid transport and real storage key management; independently governed credential/release verification; Midnight public-testnet proof and application receipt integration; independent privacy, inclusion and security reviews before any pilot.
 
 ---
 
