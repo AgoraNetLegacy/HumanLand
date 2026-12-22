@@ -16,6 +16,33 @@ const suffix=randomBytes(5).toString("hex"), workshopTitle="Fictional account wo
 const browser=await chromium.launch({executablePath,headless:true,args});
 const context=await browser.newContext();
 const page=await context.newPage();
+// Exercise the browser response to a short, scoped refusal without exhausting
+// shared budgets. The next manual click goes to the real isolated app.
+async function checkManualRetry(action,buttonName,label){
+ const path=origin+"/api/demo/account-workshops";
+ let attempts=0,payload;
+ const intercept=async route=>{
+  const request=route.request();
+  if(request.method()!=="POST"||request.postDataJSON().action!==action)return route.continue();
+  attempts++;
+  payload=request.postDataJSON();
+  return route.fulfill({status:429,headers:{"Retry-After":"2","Cache-Control":"no-store"},json:{error:"Fictional budget exhausted."}});
+ };
+ const button=page.getByRole("button",{name:buttonName});
+ await page.route(path,intercept);
+ try{
+  await button.click();
+  await page.getByText("This "+label+" was rate limited.",{exact:false}).waitFor();
+  assert.ok(await button.isDisabled());
+  await page.getByText("You can retry your "+label+" now.",{exact:false}).waitFor();
+  assert.ok(await button.isEnabled());
+  assert.equal(attempts,1,"Reaching the retry time must never submit an action");
+  assert.ok(payload.requestId);
+ }finally{await page.unroute(path,intercept)}
+ const submitted=page.waitForRequest(r=>r.url()===path&&r.method()==="POST"&&r.postDataJSON().action===action);
+ await button.click();
+ assert.deepEqual((await submitted).postDataJSON(),payload,"Manual retry must preserve input and reuse the request ID");
+}
 try {
  const cdp=await context.newCDPSession(page);
  await cdp.send("WebAuthn.enable");
@@ -140,7 +167,7 @@ try {
  assert.equal(await page.getByLabel("Source URL (optional)").inputValue(),"https://example.org/evidence","The local draft should survive a reload");
  assert.equal(await page.getByLabel("Contribution type").inputValue(),"EVIDENCE");
  assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
- await page.getByRole("button",{name:"Submit demo contribution"}).click();
+ await checkManualRetry("submit","Submit demo contribution","contribution");
  await page.getByText("Fictional contribution recorded.").waitFor();
  await page.getByText("Edit before reveal").click();
  await page.getByLabel("Revised contribution").fill("A revised private workshop contribution.");
@@ -233,7 +260,7 @@ try {
  await page.getByRole("button",{name:"Verify check"}).click();
  await page.getByText("Check accepted until",{exact:false}).waitFor();
  await page.getByLabel("First option").check();
- await page.getByRole("button",{name:"Cast demo vote"}).click();
+ await checkManualRetry("poll-vote","Cast demo vote","vote");
  await page.getByText("Your demo vote was recorded.",{exact:false}).waitFor();
  assert.equal(await page.getByText("Votes cast:",{exact:false}).count(),0,"Interim totals must be hidden");
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});

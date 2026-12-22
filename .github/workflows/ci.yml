@@ -97,6 +97,7 @@ jobs:
             sleep 1
           done
           npm run db:seed
+          node scripts/test-study-browser.mjs
           npm run test:passkey-browser || { tail -100 /tmp/humanland-browser-ci.log; exit 1; }
           npm --silent run sentinel:lab -- scan
 

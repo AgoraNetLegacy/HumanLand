@@ -105,6 +105,8 @@ The [training plan, methods and results](https://github.com/AgoraNetLegacy/Human
 
 On 15,228 usable test windows the trained forecast caught 1,973 of 2,477 disruptions. Compared with assuming the latest condition would continue, it raised 251 fewer false alarms and missed 102 more disruptions. It missed 189 of 207 positives in slow-connection scenarios. **Keep the predictor offline.** The scanner provides fixed operator guidance for availability, access and deadline issues. No forecast or language model can limit a member or identify a unique human.
 
+**Participant recovery.** When the local server returns a short retry time for a rate-limited contribution or poll vote, the form shows when to try again. The page retains the draft or selected option while open. The participant submits manually. Server permissions, deadlines and fresh-check requirements still apply.
+
 Run `npm run sentinel:study` and open the printed file address. The optional `--qwen` mode compares three prompts on 42 cases using the local llama.cpp adapter. The extended comparison has passed a loopback fixture. Scores from real Qwen inference on these prompts are still pending.
 
 [Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
