@@ -194,7 +194,7 @@ try {
  await page.getByText("Ended early for the demo.",{exact:false}).waitFor();
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Approve and continue"}).click();
- await page.getByText("Establish evidence · current",{exact:true}).waitFor();
+ await page.locator(".product-phase-path li[aria-current=step]").getByText("Establish evidence",{exact:true}).waitFor();
  page.once("dialog",dialog=>dialog.accept());
  await page.getByRole("button",{name:"Pass this round"}).click();
  await page.getByText("Your demo turn was passed.").waitFor();
@@ -219,7 +219,7 @@ try {
  // Complete the remaining six phases and have each distinct fictional account consent.
  const remaining=["Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"];
  for(const [i,phase] of remaining.entries()){
-  await page.getByText(phase+" · current",{exact:true}).waitFor();
+  await page.locator(".product-phase-path li[aria-current=step]").getByText(phase,{exact:true}).waitFor();
   await page.getByLabel("Fictional contribution").fill("Fictional initial contribution for "+phase);
   await page.getByRole("button",{name:"Submit demo contribution"}).click();
   await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
@@ -232,8 +232,8 @@ try {
   await page.getByText("Ended early for the demo.",{exact:false}).waitFor();
   await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
   await page.getByRole("button",{name:"Approve and continue"}).click();
-  if(i+1<remaining.length)await page.getByText(remaining[i+1]+" · current",{exact:true}).waitFor();
-  else await page.getByText("Publish & revisit ✓",{exact:true}).waitFor();
+  if(i+1<remaining.length)await page.locator(".product-phase-path li[aria-current=step]").getByText(remaining[i+1],{exact:true}).waitFor();
+  else await page.getByRole("heading",{name:"All seven phases reviewed",exact:true}).waitFor();
   await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  }
  await page.getByLabel("Public conclusion").fill("Consented public fictional conclusion.");
