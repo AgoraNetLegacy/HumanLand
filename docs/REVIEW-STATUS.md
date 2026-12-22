@@ -20,7 +20,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-02 | One pseudonymous account/member in the account-backed lab; public record reader, server membership checks; older selector retained only as a fictional fixture | Production authentication, privacy policy, security review |
 | HL-03 | Workshop framing, required answers, revision history and phase objective | Real users' accessibility and comprehension |
 | HL-04 | Database-enforced turn use, request retries, pass, reveal/response and local drafts | Production scheduling and ledger integration |
-| HL-05 | Seven phases, source links, revisions, objections, preserved dissent, review and reopening | Structured source/claim cards and independent review of actual evidence |
+| HL-05 | Seven phases, author-selected claim types and source relationships, revisions, objections, preserved dissent, review and reopening | Richer source provenance and independent review of actual evidence |
 | HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |
 | HL-07 | Local passkeys, recovery, bounded code issuance and atomic account admission, membership revocation | Real no-KYC issuer, independent admission/recovery and revocation policy |
 | HL-08 | Fixed-window budgets, reports/appeals, expired round extensions and in-app reminders | Production deployment resilience, load testing, background notification delivery, outage policy |
@@ -36,7 +36,8 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 
 - [Application/isolated container and bounded cohort Chrome tests, run 50929615628](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50929615628).
 - [Public reader, bounded cohort/browser verification and synthetic restore CI, run 50930440188](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50930440188).
-- [Isolated Midnight devnet, run 50914607022](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50914607022). Two contracts, three accepted fictional uses, duplicate and outsider rejected. No public network transactions.
+- [Atomic bounded registration, browser verification and restore, run 50931422679](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50931422679).
+- [Isolated Midnight devnet, run 50914607022](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50914607022). Two contracts, three accepted fictional uses, duplicate and outsider rejected. No public network transactions. A later [scope-map devnet run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50932020196) did not deploy because wallet coin selection rejected the first transaction as insufficiently funded; the updated harness deliberately waits before its next local deployment attempt.
 - [Public Preview attempt 50917824935](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50917824935), [attempt 50920103487](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50920103487), [attempt 50922458096](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50922458096). The latter passed read-only checks but wallet initialization did not synchronize. No Preview deployment was confirmed.
 
 Reviewers should run the latest branch's checks themselves. A CI pass is not an independent security audit or proof that a host is running the reviewed source.

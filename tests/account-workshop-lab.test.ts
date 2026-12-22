@@ -88,7 +88,15 @@ describe("account-backed fictional workshop",()=>{
  it("lets only the author revise before reveal and add a correction afterwards",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
   let view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing round");
-  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:view.round.id,body:"Original idea",sourceUrl:"https://example.org/evidence",requestId:"editable-turn"});
+  const claim={workshopId:w.id,roundId:view.round.id,body:"Original idea",sourceUrl:"https://example.org/evidence",claimType:"EVIDENCE",sourceRole:"SUPPORTS",requestId:"editable-turn"};
+  await expect(submitAccountWorkshopContribution(db,sessions[1],{...claim,claimType:"VERIFIED_TRUE"})).rejects.toThrow("contribution type");
+  await expect(submitAccountWorkshopContribution(db,sessions[1],{...claim,sourceUrl:null})).rejects.toThrow("relationship");
+  await expect(submitAccountWorkshopContribution(db,sessions[1],{...claim,sourceRole:"CERTIFIES"})).rejects.toThrow("relationship");
+  expect((await getAccountWorkshop(db,sessions[1],w.id)).used).toBe(false);
+  await submitAccountWorkshopContribution(db,sessions[1],claim);
+  expect((await submitAccountWorkshopContribution(db,sessions[1],claim)).replayed).toBe(true);
+  await expect(submitAccountWorkshopContribution(db,sessions[1],{...claim,claimType:"ASSUMPTION"})).rejects.toThrow("different submission");
+
   view=await getAccountWorkshop(db,sessions[1],w.id);const contribution=view.contributions[0];
   await expect(reviseAccountWorkshopContribution(db,sessions[0],{workshopId:w.id,contributionId:contribution.id,body:"Not my idea"})).rejects.toThrow("Only the author");
   await reviseAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,contributionId:contribution.id,body:"Revised idea"});

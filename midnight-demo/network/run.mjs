@@ -48,6 +48,13 @@ async function run(){
    const deadline=Date.now()+180000;
    while(Date.now()<deadline){state=await wallet.wallet.waitForSyncedState();if(state.dust.balance(new Date())>0n)break;await new Promise(resolve=>setTimeout(resolve,5000))}
   }
+  // A just-started disposable devnet may report positive but insufficient dust.
+  // Give its genesis fixture time to accrue fees before the first deployment.
+  // Never automatically retry a deployment or change public-testnet funding behavior.
+  if(environment.networkId==='undeployed'){
+   await new Promise(resolve=>setTimeout(resolve,60000));
+   state=await testkit.syncWallet(wallet.wallet,1000,600000);
+  }
   if(state.dust.balance(new Date())===0n)throw Error('The selected test wallet has no spendable DUST.');
   const privateStateProvider=testkit.inMemoryPrivateStateProvider();
   const providers={privateStateProvider,publicDataProvider:indexerPublicDataProvider(environment.indexer,environment.indexerWS),zkConfigProvider:zk,proofProvider:httpClientProofProvider(environment.proofServer,zk),walletProvider:wallet,midnightProvider:wallet,config:{networkId:environment.networkId,ttlSeconds:3600}};

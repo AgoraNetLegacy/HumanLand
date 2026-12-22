@@ -1,7 +1,8 @@
-// Optional isolated browser check. It creates two fictional test accounts on a running LOCAL lab.
+// Optional isolated browser check. It creates three fictional test accounts on a running LOCAL lab.
 import { chromium } from "playwright-core";
 import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
+import { verifyPublicRecord } from "../lib/public-record.mjs";
 
 if(process.env.HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES!=="1") throw new Error("Set HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES=1 after starting an isolated, fictional-data-only lab.");
 const origin=process.env.HUMANLAND_BROWSER_TEST_ORIGIN||"http://localhost:3000";
@@ -89,9 +90,13 @@ try {
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
  await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
+ await page.getByLabel("Contribution type").selectOption("EVIDENCE");
+ await page.getByLabel("How the source relates").selectOption("SUPPORTS");
  await page.reload({waitUntil:"networkidle"});
  await page.waitForFunction(()=>Array.from(document.querySelectorAll("textarea")).some(e=>e.value==="A private fictional workshop contribution."));
  assert.equal(await page.getByLabel("Source URL (optional)").inputValue(),"https://example.org/evidence","The local draft should survive a reload");
+ assert.equal(await page.getByLabel("Contribution type").inputValue(),"EVIDENCE");
+ assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
  await page.getByText("Fictional contribution recorded.").waitFor();
  await page.getByText("Edit before reveal").click();
@@ -103,6 +108,8 @@ try {
  await page.getByRole("button",{name:"Open responses"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
  assert.equal(await page.getByRole("link",{name:"View source"}).getAttribute("href"),"https://example.org/evidence");
+ await page.getByText("Author label: Evidence claim").waitFor();
+ await page.getByText("Supports the claim",{exact:false}).first().waitFor();
  await page.getByLabel("Respond to").selectOption({index:1});
  await page.getByLabel("Fictional contribution").fill("A fictional response.");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
@@ -164,6 +171,54 @@ try {
  await page.getByRole("button",{name:"Close demo poll early"}).click();
  await page.getByText("Eligible demo memberships: 3. Votes cast: 1.").waitFor();
  await page.getByText("First option: 1",{exact:true}).waitFor();
+ // Complete the remaining six phases and have each distinct fictional account consent.
+ const remaining=["Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"];
+ for(const [i,phase] of remaining.entries()){
+  await page.getByText(phase+" · current",{exact:true}).waitFor();
+  await page.getByLabel("Fictional contribution").fill("Fictional initial contribution for "+phase);
+  await page.getByRole("button",{name:"Submit demo contribution"}).click();
+  await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
+  await page.getByRole("button",{name:"Open responses"}).click();
+  await page.getByLabel("Proposed finding").fill("Reviewed fictional result for "+phase);
+  await page.getByLabel("Disagreement or uncertainty").fill("Uncertainty remains fictional.");
+  await page.getByRole("button",{name:"Propose finding for review"}).click();
+  await page.getByRole("heading",{name:"Review: "+phase}).waitFor();
+  await page.getByRole("button",{name:"End challenge period for demo"}).click();
+  await page.getByText("Ended early for the demo.",{exact:false}).waitFor();
+  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:"Approve and continue"}).click();
+  if(i+1<remaining.length)await page.getByText(remaining[i+1]+" · current",{exact:true}).waitFor();
+  else await page.getByText("Publish & revisit ✓",{exact:true}).waitFor();
+  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ }
+ await page.getByLabel("Public conclusion").fill("Consented public fictional conclusion.");
+ await page.getByLabel("Disagreement and uncertainty",{exact:true}).fill("Some uncertainty was preserved.");
+ await page.getByLabel("Next step",{exact:true}).fill("Review at a later fictional meeting.");
+ await page.getByRole("button",{name:"Prepare public preview"}).click();
+ await page.getByRole("heading",{name:"Publication consent"}).waitFor();
+ async function consent(handle){
+  await page.getByRole("button",{name:"I consent to this version"}).click();
+  await page.getByText(handle+" · consented",{exact:true}).waitFor();
+ }
+ await consent(alice);
+ assert.ok(await page.getByRole("button",{name:"Publish approved finding"}).isDisabled());
+ await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});await consent(ben);
+ await signOut();await signIn(casey);await page.goto(workshopUrl,{waitUntil:"networkidle"});await consent(casey);
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.getByRole("button",{name:"Publish approved finding"}).click();
+ await page.getByRole("heading",{name:"Published finding · version 1"}).waitFor();
+ const publicContext=await browser.newContext();
+ try{
+  const publicPage=await publicContext.newPage(),id=new URL(workshopUrl).searchParams.get("w");
+  await publicPage.goto(origin+"/public-record/"+encodeURIComponent(id),{waitUntil:"networkidle"});
+  await publicPage.getByText("Consented public fictional conclusion.",{exact:true}).waitFor();
+  const text=await publicPage.locator("main").innerText();
+  for(const privateValue of [alice,ben,casey,"A revised private workshop contribution.","A fictional problem","What is known"])assert.ok(!text.includes(privateValue),"Public reader leaked private material");
+  const record=await publicPage.evaluate(async path=>{const r=await fetch(path);if(!r.ok)throw Error("No public record");return r.json()},"/api/finding?workshopId="+encodeURIComponent(id));
+  assert.equal(verifyPublicRecord(record).digest,record.manifest.digest);
+  assert.equal(record.record.findings[0].summary,"Consented public fictional conclusion.");
+  assert.deepEqual(Object.keys(record.record).sort(),["findings","question","title"]);
+ }finally{await publicContext.close()}
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
@@ -200,5 +255,5 @@ try {
  await page.getByLabel("Demo recovery code").fill(recovery);
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
- console.log("Browser check passed: two passkey accounts, invitations, workshop privacy and responses, objection and review, phase progression, one-turn rule, a fictional poll, revocation, reconciliation and recovery.");
+ console.log("Browser check passed: three passkey accounts, invitations, workshop privacy and responses, objection and review, all seven phases, unanimous consent, anonymous public export, one-turn rule, a fictional poll, revocation, reconciliation and recovery.");
 } catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents());throw error} finally {await browser.close()}

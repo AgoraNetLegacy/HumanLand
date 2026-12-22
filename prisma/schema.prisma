@@ -101,6 +101,8 @@ model Contribution {
   kind        String
   body        String
   sourceUrl   String?
+  claimType   String @default("UNCLASSIFIED")
+  sourceRole  String?
   replyToId   String?
   createdAt   DateTime @default(now())
   workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)

@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   await checkOrigin();
   const member=await requireDemoMember();
   const data=await readJsonLimited(request);
-  const result=await submitContribution(db,{workshopId:data.workshopId,roundId:data.roundId,memberId:member.id,body:data.body,sourceUrl:data.sourceUrl,replyToId:data.replyToId,requestId:data.requestId});
+  const result=await submitContribution(db,{workshopId:data.workshopId,roundId:data.roundId,memberId:member.id,body:data.body,sourceUrl:data.sourceUrl,claimType:data.claimType,sourceRole:data.sourceRole,replyToId:data.replyToId,requestId:data.requestId});
   return Response.json({ok:true,id:result.contribution.id,replayed:result.replayed});
  } catch(e){return errorResponse(e)}
 }

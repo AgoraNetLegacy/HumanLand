@@ -1,11 +1,13 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
+import { isClaimType,isSourceRole } from "./claim-types";
 import { lockWorkshop } from "./locking";
 
 export class WorkshopError extends Error {
   constructor(message: string, public status = 400) { super(message); }
 }
 export function safeSourceUrl(raw: string | null | undefined) {
+  if(raw!==null&&raw!==undefined&&typeof raw!=="string")throw new WorkshopError("Use a complete http or https source link.");
   if (!raw?.trim()) return null;
   if (raw.trim().length > 2048) throw new WorkshopError("The source link is too long.");
   try {
@@ -31,13 +33,18 @@ export async function createWorkshop(db: PrismaClient, memberId: string, input: 
     rounds: { create: { phase: "Define the problem", cycleKey: randomUUID(), kind: "PRIMARY", closesAt: new Date(Date.now() + 7 * 86400000) } },
   }});
 }
-type Input = { workshopId: string; roundId: string; memberId: string; body: string; sourceUrl?: string | null; replyToId?: string | null; requestId: string };
+type Input = { workshopId: string; roundId: string; memberId: string; body: string; sourceUrl?: string | null; claimType?:unknown; sourceRole?:unknown; replyToId?: string | null; requestId: string };
 type WorkshopGuard = (tx:Prisma.TransactionClient)=>Promise<void>;
 export async function submitContribution(db: PrismaClient, input: Input, guard?:WorkshopGuard) {
-  const body = input.body?.trim();
+  const body = typeof input.body==="string"?input.body.trim():"";
   if (!body || body.length > 4000) throw new WorkshopError("Write a contribution of up to 4,000 characters.");
   if (!/^[a-zA-Z0-9-]{8,100}$/.test(input.requestId || "")) throw new WorkshopError("Invalid submission request.");
   const sourceUrl = safeSourceUrl(input.sourceUrl);
+  const claimType=input.claimType===undefined?"UNCLASSIFIED":input.claimType;
+  if(!isClaimType(claimType))throw new WorkshopError("Choose a recognized contribution type.");
+  const sourceRole=input.sourceRole===undefined||input.sourceRole===null||input.sourceRole===""?null:input.sourceRole;
+  if(sourceRole!==null&&(!sourceUrl||!isSourceRole(sourceRole)))throw new WorkshopError("Choose a valid relationship for an attached source.");
+
   try {
     return await db.$transaction(async (tx) => {
       await lockWorkshop(tx,input.workshopId);
@@ -50,7 +57,7 @@ export async function submitContribution(db: PrismaClient, input: Input, guard?:
       if (!round || round.workshopId !== input.workshopId) throw new WorkshopError("Round not found.",404);
       const prior = await tx.turnUse.findUnique({where:{memberId_requestId:{memberId:input.memberId,requestId:input.requestId}},include:{contribution:{include:{revisions:{where:{kind:"EDIT"},orderBy:{createdAt:"asc"},take:1}}}}});
       if (prior) {
-        if (prior.roundId !== round.id || (prior.contribution?.revisions[0]?.body ?? prior.contribution?.body) !== body || prior.contribution?.sourceUrl !== sourceUrl || (prior.contribution?.replyToId ?? null) !== (input.replyToId || null)) throw new WorkshopError("This request was already used for a different submission.",409);
+        if (prior.roundId !== round.id || (prior.contribution?.revisions[0]?.body ?? prior.contribution?.body) !== body || prior.contribution?.sourceUrl !== sourceUrl || prior.contribution?.claimType!==claimType || prior.contribution?.sourceRole!==sourceRole || (prior.contribution?.replyToId ?? null) !== (input.replyToId || null)) throw new WorkshopError("This request was already used for a different submission.",409);
         if (!prior.contribution) throw new WorkshopError("Submission is incomplete.",409);
         return { contribution: prior.contribution, replayed: true };
       }
@@ -63,7 +70,7 @@ export async function submitContribution(db: PrismaClient, input: Input, guard?:
       const used = await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId:input.memberId,kind:round.kind}}});
       if (used) throw new WorkshopError("You've already used your turn in this round. Your draft is still here.",409);
       const turn = await tx.turnUse.create({data:{roundId:round.id,memberId:input.memberId,kind:round.kind,requestId:input.requestId}});
-      const contribution = await tx.contribution.create({data:{workshopId:input.workshopId,roundId:round.id,memberId:input.memberId,turnId:turn.id,kind:round.kind,body,sourceUrl,replyToId:input.replyToId || null}});
+      const contribution = await tx.contribution.create({data:{workshopId:input.workshopId,roundId:round.id,memberId:input.memberId,turnId:turn.id,kind:round.kind,body,sourceUrl,claimType,sourceRole,replyToId:input.replyToId || null}});
       return {contribution,replayed:false};
     });
   } catch (e) {

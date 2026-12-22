@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Replaced the temporary star brand mark with an original mint-green Flower of Life symbol and favicon, retaining the existing visual palette.
+
+- Added author-selected claim types and source relationships in the account-backed workshop, persisted in browser drafts and enforced by replay validation. These are not fact-checking badges.
+
 - Added a versioned fictional Midnight scope mapping, ledger scope comparison in the network harness, canonical public evidence consistency check, and devnet CI artifact. These do not establish a production scope authority or real human verification.
 
 - Added authenticated in-app reminders for available turns, phase review, objections, overdue rounds, pending votes and publication decisions. External delivery is not implemented.

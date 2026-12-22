@@ -19,7 +19,7 @@ export async function POST(request:Request){
   if(body.action==="submit" && (typeof body.body!=="string" || typeof body.requestId!=="string"))throw new WorkshopError("Contribution and request ID are required.");
   if(body.action==="submit" && ((body.sourceUrl!=null&&typeof body.sourceUrl!=="string")||(body.replyToId!=null&&typeof body.replyToId!=="string")))throw new WorkshopError("Invalid source or response reference.");
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
-  else if(body.action==="submit")await submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,replyToId:body.replyToId,requestId:body.requestId});
+  else if(body.action==="submit")await submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId});
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
   else if(body.action==="extend"){
    if(typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
