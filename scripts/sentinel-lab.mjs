@@ -1,0 +1,35 @@
+import { PrismaClient } from "@prisma/client";
+import { collectSentinelReport, localSentinelAdvice, simulateSentinel } from "../lib/sentinel.mjs";
+import { setTimeout as delay } from "node:timers/promises";
+
+const [mode="scan",flag,...extra]=process.argv.slice(2);
+const ai=flag==="--ai";
+let db;
+try{
+ if(extra.length||flag&&!ai||!["scan","watch","simulate"].includes(mode)||ai&&mode!=="scan")throw Error("Usage: npm run sentinel:lab -- scan [--ai] | watch | simulate");
+ if(mode==="simulate"){console.log(JSON.stringify({synthetic:true,scenarios:simulateSentinel()},null,2))}
+ else{
+  // An explicit sentinel:lab invocation defaults to the same local database as npm run demo.
+  process.env.DEMO_MODE??="true";
+  process.env.DATABASE_URL??="postgresql://humanland:humanland@127.0.0.1:55432/humanland?schema=public";
+  if(process.env.DEMO_MODE!=="true"||process.env.NODE_ENV==="production")throw Error("Sentinel is restricted to fictional local demo data.");
+  const url=new URL(process.env.DATABASE_URL||"");
+  if(url.protocol!=="postgresql:"||!["localhost","127.0.0.1","[::1]"].includes(url.hostname))throw Error("Sentinel requires a local fictional PostgreSQL database.");
+  db=new PrismaClient();
+  let stopping=false;process.on("SIGINT",()=>{stopping=true});process.on("SIGTERM",()=>{stopping=true});
+  do{
+   const report=await collectSentinelReport(db);
+   let modelAdvice;
+   if(ai){
+    try{modelAdvice={status:"advisory-only",...await localSentinelAdvice(report,process.env.HUMANLAND_SENTINEL_MODEL)}}
+    catch{modelAdvice={status:"unavailable-or-invalid",message:"Using deterministic findings only; no protective action was changed."}}
+   }
+   console.log(JSON.stringify({...report,...(ai?{modelAdvice}:{})},null,2));
+   if(mode==="watch"&&!stopping){for(let i=0;i<30&&!stopping;i++)await delay(1000)}
+  }while(mode==="watch"&&!stopping);
+ }
+}catch(error){
+ // Do not print database credentials, request bodies or model output on error.
+ console.error("Sentinel could not complete the requested local operation. Verify the local demo is running and the arguments are valid.");
+ process.exitCode=1;
+}finally{await db?.$disconnect()}

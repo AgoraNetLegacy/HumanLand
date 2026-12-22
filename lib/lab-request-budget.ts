@@ -1,6 +1,7 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { passkeyLabConfig,tokenHash } from "./passkey-lab";
 import { WorkshopError } from "./workshop";
+import { LAB_BUDGET_LIMITS } from "./lab-budget-policy.mjs";
 
 export class LabBudgetError extends WorkshopError {
  constructor(public readonly retryAfter:number){super("This local demo is receiving too many requests. Please try again shortly.",429)}
@@ -30,7 +31,7 @@ export function workshopBudgetScope(action:unknown):LabBudgetScope{
 }
 export async function enforceLabBudgets(db:PrismaClient,secret:unknown,scope:LabBudgetScope,workshopId?:unknown){
  passkeyLabConfig();
- const globalCount=await spendLabBudget(db,`lab:global:${scope}`,scope==="checkpoint"?120:300,60);
+ const globalCount=await spendLabBudget(db,`lab:global:${scope}`,LAB_BUDGET_LIMITS.global[scope],60);
  // Best-effort cleanup of stale ephemeral records, with an hour's grace. Do not
  // delete invitations or memberships: those are needed for reconciliation.
  if(globalCount===1){const cutoff=new Date(Date.now()-3600000);await Promise.all([
@@ -42,11 +43,11 @@ export async function enforceLabBudgets(db:PrismaClient,secret:unknown,scope:Lab
  if(typeof secret!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(secret))return;
  const session=await db.passkeyLabSession.findUnique({where:{id:tokenHash(secret)},select:{accountId:true,expiresAt:true,account:{select:{membership:{select:{memberId:true,revokedAt:true}}}}}});
  if(!session||session.expiresAt<=new Date())return;
- await spendLabBudget(db,`lab:account:${scope}:${session.accountId}`,scope==="checkpoint"?12:60,60);
+ await spendLabBudget(db,`lab:account:${scope}:${session.accountId}`,LAB_BUDGET_LIMITS.account[scope],60);
  // Allocate a workshop bucket only for an authenticated, active participant of
  // an existing lab workshop. Arbitrary IDs must not create database rows.
  const membership=session.account.membership;
  if(scope==="admission"||typeof workshopId!=="string"||!workshopId||workshopId.length>128||!membership?.memberId||membership.revokedAt)return;
  const participant=await db.workshopMember.findFirst({where:{workshopId,memberId:membership.memberId,workshop:{passkeyLabWorkshop:{isNot:null}}},select:{workshopId:true}});
- if(participant)await spendLabBudget(db,`lab:workshop:${scope}:${participant.workshopId}`,scope==="checkpoint"?60:120,60);
+ if(participant)await spendLabBudget(db,`lab:workshop:${scope}:${participant.workshopId}`,LAB_BUDGET_LIMITS.workshop[scope],60);
 }

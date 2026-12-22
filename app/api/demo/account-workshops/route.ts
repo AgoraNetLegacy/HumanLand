@@ -5,6 +5,7 @@ import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
 import { accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
+import { LAB_BUDGET_LIMITS } from "@/lib/lab-budget-policy.mjs";
 import { enforceLabBudgets,spendLabBudget,workshopBudgetScope } from "@/lib/lab-request-budget";
 export async function POST(request:Request){
  try {
@@ -14,7 +15,7 @@ export async function POST(request:Request){
   // A coarse ingress allowance also counts malformed inputs before parsing.
   // Separate action budgets cannot protect against exhaustion of this shared
   // ingress allowance or the host itself; these remain local demo controls.
-  await spendLabBudget(db,"lab:global:workshop-ingress",900,60);
+  await spendLabBudget(db,"lab:global:workshop-ingress",LAB_BUDGET_LIMITS.global["workshop-ingress"],60);
   // Parse only the bounded request body before choosing independent review or
   // ordinary workshop budgets. Apply limits before workshop mutations.
   const body=await readJsonLimited(request);
