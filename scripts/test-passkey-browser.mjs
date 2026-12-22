@@ -131,8 +131,9 @@ try {
  // The second account contributes; the facilitator cannot see it until reveal.
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
- await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
  await page.getByLabel("Contribution type").selectOption("EVIDENCE");
+ await page.getByText("Add a source, describe a firsthand observation, or explain the evidence gap.",{exact:true}).waitFor();
+ await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
  await page.getByLabel("How the source relates").selectOption("SUPPORTS");
  await page.reload({waitUntil:"networkidle"});
  await page.waitForFunction(()=>Array.from(document.querySelectorAll("textarea")).some(e=>e.value==="A private fictional workshop contribution."));

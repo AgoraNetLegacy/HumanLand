@@ -7,7 +7,7 @@ export function EvidencePicker({contributions,selected=[]}:{contributions:Eviden
   const missing=selected.some(id=>!available.some(c=>c.id===id));
   return <fieldset className="evidence-picker">
     <legend>Link contributions to this finding</legend>
-    <p>Choose up to 20 contributions from this phase. Links are visible only to workshop members; they do not establish factual accuracy. If you have no supporting evidence, describe the gap in the finding.</p>
+    <p>Choose up to 20 contributions from this phase. Links stay in the private workshop, not the public export; they do not establish factual accuracy. If you have no supporting evidence, describe the gap in the finding.</p>
     {missing&&<p className="revisit-warning">A previous reference is no longer available or is restricted. Saving a revision will remove it while preserving the earlier version.</p>}
     {available.length?available.map(c=><label key={c.id} className="evidence-choice"><input type="checkbox" name="evidenceId" value={c.id} defaultChecked={selected.includes(c.id)}/><span><strong>{c.author}</strong> — {c.body.length>140?c.body.slice(0,140)+"…":c.body}</span></label>):<p>No available contributions to link.</p>}
   </fieldset>;
