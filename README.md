@@ -47,6 +47,17 @@ Node.js 22.12 or later, or Node.js 24, and npm. A PostgreSQL server is required.
 
 ## Start the local demonstration
 
+From this directory in a terminal, install dependencies once and start the demo:
+
+```sh
+npm ci
+npm run demo
+```
+
+The launcher starts an embedded PostgreSQL database, applies migrations, seeds fictional data, and waits for the local web app. On macOS it opens the default browser at http://localhost:3000 automatically. Otherwise, open that address yourself. Leave the terminal open; Ctrl+C stops both servers and keeps the fictional database. Subsequent launches need only `npm run demo`. The launcher binds to loopback and uses its own local database settings rather than an external `DATABASE_URL`. It does not modify your `.env` file.
+
+### Alternative: manual local setup
+
 From this directory in a terminal, run:
 
 ```sh

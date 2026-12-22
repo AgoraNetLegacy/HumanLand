@@ -7,6 +7,7 @@
     "node": ">=22.12.0 <25"
   },
   "scripts": {
+    "demo": "node scripts/start-demo.mjs",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "prisma generate && next build",
     "start": "next start",
