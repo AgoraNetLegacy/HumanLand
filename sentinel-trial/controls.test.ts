@@ -8,6 +8,7 @@ import { createCohort } from "../lib/cohort-lab.mjs";
 import { tokenHash,startLabRegistration } from "../lib/passkey-lab";
 import { enforceLabBudgets,spendLabBudget } from "../lib/lab-request-budget";
 import { accountWorkshopCheckpointAction,accountWorkshopPollAction,createAccountWorkshop,addAccountWorkshopMember } from "../lib/account-workshop-lab";
+import { operatorGuide } from "../lib/sentinel-guide.mjs";
 import { collectSentinelReport } from "../lib/sentinel.mjs";
 import { LAB_BUDGET_LIMITS } from "../lib/lab-budget-policy.mjs";
 import { WorkshopError } from "../lib/workshop";
@@ -78,10 +79,20 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
  scenarios.push({name:"legitimate-flash-crowd-indistinguishability",metrics:{sameAggregateAs:"many-individually-quiet-accounts",independentTraffic:false,intent:"indeterminate"},report:wide});
  await resetWindows();
  for(const member of members.slice(2,30))await addAccountWorkshopMember(db,a,w.id,member.handle);
- const surge=await repeat(150,i=>enforceLabBudgets(db,members[i%30].secret,"workshop",w.id));
+ // Reaching the exact cap and refusing a subsequent request must remain distinct.
+ const surgeStart=performance.now();
+ const request=(i:number)=>enforceLabBudgets(db,members[i%30].secret,"workshop",w.id);
+ const admitted=await repeat(120,request);
+ expect(admitted.outcomes).toEqual({200:120});
+ expect(operatorGuide(await collectSentinelReport(db)).limitRefusalObserved).toBe(false);
+ const refused=await repeat(30,request);
+ expect(refused.outcomes).toEqual({429:30});
+ const surge={attempts:admitted.attempts+refused.attempts,outcomes:{...admitted.outcomes,...refused.outcomes},elapsedMs:Math.round(performance.now()-surgeStart)};
  expect(surge.elapsedMs).toBeLessThan(60000);
  expect(surge.outcomes).toEqual({200:120,429:30});
- expect((await snapshot("legitimate-workshop-budget-surge",{...surge,fictionalParticipants:30})).findings.map(x=>x.id)).toContain("workshop-workshop-exhausted");
+ const pressure=await snapshot("legitimate-workshop-budget-surge",{...surge,fictionalParticipants:30});
+ expect(pressure.findings.map(x=>x.id)).toContain("workshop-workshop-exhausted");
+ expect(operatorGuide(pressure).limitRefusalObserved).toBe(true);
  // Recovery after the real fixed-window expiry condition, without sleeping.
  await db.labRequestBudget.updateMany({data:{expiresAt:new Date(Date.now()-1000)}});
  expect(await outcome(()=>enforceLabBudgets(db,a,"workshop",w.id))).toBe(200);

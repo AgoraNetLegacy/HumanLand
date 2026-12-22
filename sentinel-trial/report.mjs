@@ -38,10 +38,7 @@ function qwenSection(qwen) {
   return "<p>"+escape(qwen.model)+" · "+escape(qwen.version)+". Counts measure agreement with written service rules. Each −/+ pair shows missed and extra flags. Missing includes skipped calls. Timing uses attempted calls.</p>"+overview+blocks.join("");
 }
 
-export function studyHtml({forecast:r, qwen}) {
-  const a = r.test, m = a.methods.logistic, s = r.sizes.test;
-  const cards = [["Scored minutes",a.scored],["Disruption windows",a.positives],["Caught",m.hits],["Missed",m.misses]];
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+const reportHeader = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HumanLand · Sentinel study</title><style>
@@ -60,7 +57,12 @@ thead{background:#ebf5f1}summary{cursor:pointer;font-weight:600;padding:12px 0;c
 footer{padding-top:26px;color:#48655b;font-size:13px;overflow-wrap:anywhere}code{overflow-wrap:anywhere}
 @media print{section{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}th,td{padding:4px}}
 </style></head><body><main><header><b>HumanLand / Sentinel</b><span>Offline study · Fictional activity</span></header>
-<h1>Will people keep having trouble completing actions?</h1>
+`;
+
+export function studyHtml({forecast:r, qwen}) {
+  const a = r.test, m = a.methods.logistic, s = r.sizes.test;
+  const cards = [["Scored minutes",a.scored],["Disruption windows",a.positives],["Caught",m.hits],["Missed",m.misses]];
+  return `${reportHeader}<h1>Will people keep having trouble completing actions?</h1>
 <p>The forecast looks at five minutes of counts. It predicts disruption in both coming minutes. Each must have at least eight failed attempts and at least as many failures as completions.</p>
 <aside>${cards.map(([label,value])=>"<article>"+escape(label)+"<strong>"+escape(value)+"</strong></article>").join("")}</aside>
 <section><h2>What the forecast caught</h2>
@@ -81,4 +83,41 @@ ${table(["Conditions","Model misses","Fallback misses","Model false alarms","Fal
 <p>Check accessibility and slow connections directly. A short burst may be over by the time a warning arrives.</p></section>
 <section><h2>Qwen instruction comparison</h2>${qwenSection(qwen)}</section>
 <footer>${escape(r.version)} · Seed ${r.seed} · Validation threshold ${r.validation.threshold} · Data SHA-256 ${escape(r.dataSha256)}</footer></main></body></html>`;
+}
+
+export function blindHtml({version,sha256,all,distinct,pairs,capacity:c,rows,inference}) {
+  const scores=[];
+  for(const [name,s] of [["All",all],["Distinct",distinct]]) {
+    for(const [engine,m] of [["Rules",s.rules],["Qwen",s.model]]){
+      if(m)scores.push([name+" · "+engine,m.matched+"/"+m.cases,pct(m.matched/m.cases),m.missing,
+        m.missedOutages+"/"+m.extraOutages,m.missedReviews+"/"+m.extraReviews]);
+    }
+  }
+  const details=rows.filter(r=>r.expected!==r.rules||(inference&&r.expected!==r.model));
+  const groupRows=Object.entries(all.rules.byFamily).sort(([a],[b])=>a.localeCompare(b)).map(([family,r])=>{
+    const m=all.model?.byFamily[family];
+    return [family.replaceAll("-"," "),r.cases,r.matched,m?.matched,m?.missing];
+  });
+  const h=all.comparison;
+  const modelNotes=inference?
+    "<p>Out of "+h.compared+" valid comparisons Qwen corrected "+h.corrected+" rule errors and disagreed with "+h.regressed+" correct rule decisions. "+
+    "Median and p95 times for attempted calls were "+inference.medianMs+" and "+inference.p95Ms+" ms. Skipped calls count as missing.</p>":
+    "<p>Rules only. No model calls were made.</p>";
+  const wrong=details.map(r=>[r.family+" "+(r.index+1),r.expected,r.rules,r.model??(r.skipped?"skipped":"missing")]);
+  return reportHeader+"<h1>Can Sentinel distinguish a crowd from automation?</h1>"+
+    "<p class='note'>Identical activity can have different causes. The scores measure agreement with service policy. They cannot establish who is human.</p>"+
+    "<section><h2>Blinded service decisions</h2>"+
+    table(["Sample","Matched","Agreement","Missing","Outages −/+","Reviews −/+"],scores)+modelNotes+
+    "<p>Each −/+ pair counts missed and extra flags. The distinct sample counts only the first occurrence of each model input.</p></section>"+
+    "<section><h2>When two causes look the same</h2><p>"+pairs.total+
+    " pairs have identical counts, including ordinary meetings and scripted completions. "+
+    (inference?"Qwen returned the same answer on "+pairs.same+" pairs, different answers on "+pairs.different+" and incomplete results on "+pairs.unavailable+". ":"")+
+    "Differences on a pair indicate inconsistent answers.</p></section>"+
+    "<section><h2>Who was turned away?</h2><p>In "+c.successfulDespiteRefusals+" of "+c.pairs+
+    " simulated overloads the accepted activity looked healthy. The request budgets exposed refusals in "+c.alerts+
+    " cases, with "+c.falseAlerts+" false warnings in the matching full workshops. Only the simulator knows the exact refusal count.</p></section>"+
+    "<section><h2>Results by scenario</h2>"+table(["Scenario","Cases","Rules matched","Qwen matched","Missing"],groupRows)+
+    (wrong.length?"<details><summary>Inspect "+wrong.length+" mismatches or missing answers</summary>"+
+      table(["Case","Expected","Rules","Qwen"],wrong)+"</details>":"")+
+    "</section><footer>"+escape(version)+" · Fixture SHA-256 "+escape(sha256)+"</footer></main></body></html>";
 }

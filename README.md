@@ -32,6 +32,7 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 | Deterministic advisory benchmark (optional local model comparison) | `npm run sentinel:benchmark` |
 | Outcome triage and synthetic sensitivity study | `npm run sentinel:patterns` and `npm run sentinel:sweep` |
 | Compare a loaded Qwen 35B locally (Ollama, LM Studio or llama.cpp) | `npm run sentinel:qwen` |
+| Blinded 400-case evaluation and capacity checks | `npm run sentinel:blind` |
 | Offline Sentinel forecast, HTML and JSON reports | `npm run sentinel:study` |
 | Include a three-prompt comparison with local llama.cpp on port 8085 | `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:study -- --qwen` |
 | Short report for llama.cpp on loopback port 8080 | `npm run sentinel:llama` |
@@ -112,6 +113,8 @@ Run `npm run sentinel:study` and open the printed file address. The optional `--
 The [case-by-case replay](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md#what-the-mistakes-reveal) found that worked examples recognized just 3 of 10 ambiguous cases. Four of the 14 unanimous answers were wrong. Run `npm run sentinel:replay` offline to reproduce the comparison. In a separate [15-case comparison](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md#test-interpretation-after-the-arithmetic-is-done), Qwen matched 14 decisions with computed evidence and 8 with raw windows. Median response time fell from 804 to 392 ms. Both prompts missed a warning at exactly eight retries. These are fictional service classifications.
 
 The opt-in local `scan --qwen` now uses computed evidence. It reports the model answer alongside the rule decision and highlights disagreement. The rules still select operator guidance. To repeat the paired comparison use `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:llama -- --brief`.
+
+The [400-case blinded evaluation](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md#blinded-comparison-on-400-scenarios) has 320 distinct inputs and 80 intentionally indistinguishable pairs. Rules matched every written expectation. All 20 simulated overloads still showed healthy completions, even when other participants were turned away. The independent budget indicator flagged all 20 and none of the 20 exact-cap controls. The guide shows confirmed refusals before a healthy surge message. To include local Qwen in the comparison, run `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:blind -- --qwen`.
 
 Use `npm run sentinel:review -- ABC123` with the six-character suffix from a saved study directory to compare all wrong answers offline without repeating inference.
 

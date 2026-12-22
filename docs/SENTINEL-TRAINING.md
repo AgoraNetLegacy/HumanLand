@@ -159,3 +159,31 @@ npm run sentinel:review -- ABC123
 This reads only the local results file and makes no model calls. It checks the study version, case names, order and expected labels against the v1 fixtures, then recomputes all totals from the saved answers. It prints the mismatches side by side and omits model paths and raw responses. It can spot incompatible files but cannot authenticate the machine or the model. Missing or invalid answers count against agreement. New studies also show totals in the browser and terminal.
 
 Before considering any live prompt change, inspect missed and spurious outage reports, measure variation across repeated runs and reserve new scenarios before tuning. Record the runtime revision, model digest if available, quantization, context and hardware locally for reproducibility.
+
+## Blinded comparison on 400 scenarios
+
+From `work/passkey-lab`, run the first command for rules only or the second for both rules and an already loaded local Qwen. No web app, database, wallet or participant data is required. Keep cloud forwarding disabled on the local model server.
+
+```sh
+npm run sentinel:blind
+HUMANLAND_LLAMA_PORT=8085 npm run sentinel:blind -- --qwen
+```
+
+Each run prints a summary and creates a new directory under `.data/sentinel-blind-*`. Open its `index.html` locally for a comparison by scenario and a list of errors. The adjacent `results.json` contains aggregate scores, confusion matrices, paired answers and timings. Neither file includes the model path, raw server text or account details. Record the actual model version, digest and runtime settings separately if comparing hosts.
+
+### What the model sees
+
+The [frozen generator](../sentinel-trial/blind-cases.mjs) defines 20 families with 20 variations each. The five service labels each appear 80 times. Cases are assigned written expectations independently of the classifier, then shuffled reproducibly. The fixture fingerprint is pinned by the tests. The 320 distinct evidence inputs exclude every seven-field input in the earlier 19, 8, 15 and 15 case sets. The labels remain in the repository for audit. Blinding here means withholding them and any information about the planted cause from the inference request. This is an internal synthetic evaluation.
+
+The model sees the same computed evidence and instructions as the opt-in scanner. It receives neither the case name nor the reference or rule assessment. The comparison makes up to 400 sequential local calls and stops sending after three consecutive failures. A missing answer reduces agreement and counts as a missed positive where applicable. Direct comparisons between the model and rules use only valid answers. A nonzero exit code indicates an incomplete run, a control regression or a setup problem. A completed model run may include disagreements.
+
+### How to read the results
+
+- **Policy agreement.** The fixed rules matched 400/400 expectations and 320/320 distinct inputs. This checks consistency with their written policy. With this baseline, there is no remaining policy error for Qwen to correct on these cases. The model can expose disagreements. Demonstrating additional operational value requires a separate outcome such as time to identify a service failure or participants restored to access.
+- **Duplicate weighting.** The distinct score keeps the first shuffled occurrence of each seven-field input. Report this alongside the 400-case total. The distinct set has a different class balance.
+- **Lookalikes.** Eighty pairs share both their full windows and computed evidence. The pairs represent viral demand and coordinated completions, a small meeting and quiet automation, broken invitations and coordinated refusals, or a reconnect burst and a scripted burst. Different answers on identical inputs measure inconsistency. Agreement cannot distinguish the cause. The exercise produces no bot accuracy, human verification or individual risk score.
+- **Capacity.** Twenty additional comparisons hold the admitted stream fixed at the workshop cap of 120 and add one through 20 refused requests, respectively. All 20 overloaded streams still look like successful surges to the outcome classifier. The independent budget indicator exposed all 20 refusals and gave zero warnings of actual refusal in 20 exact-cap controls. The synthetic generator knows the total of 210 refused requests. The scanner can tell only whether a refusal was observed in a bucket. Its guide now puts confirmed refusals before a healthy surge message. A provider incident still takes precedence. This is an isolated budget model, separate from the real database trial and the 400 model cases.
+
+### Decision after the baseline
+
+Keep the rule assessment and capacity warnings authoritative. Treat any missed provider incident, false escalation or inconsistent pair as a case to inspect. Do not infer human identity or grant enforcement power from policy agreement. The full loopback comparison ran against a constant-answer fixture to check input privacy and scoring. A real 400-case Qwen result still requires the model host. Keep this set frozen for reproducibility and reserve new cases before tuning on these results.

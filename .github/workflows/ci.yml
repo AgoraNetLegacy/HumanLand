@@ -32,6 +32,7 @@ jobs:
       - run: npm --silent run sentinel:patterns
       - run: npm --silent run sentinel:sweep
       - run: npm --silent run sentinel:study
+      - run: npm --silent run sentinel:blind
   container-demo:
     runs-on: ubuntu-latest
     steps:

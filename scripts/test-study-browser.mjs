@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { runForecast } from "../sentinel-trial/forecast.mjs";
-import { studyHtml } from "../sentinel-trial/report.mjs";
+import { evaluateBlind } from "../sentinel-trial/blind.mjs";
+import { blindHtml,studyHtml } from "../sentinel-trial/report.mjs";
 
 const html = studyHtml({forecast:runForecast(),qwen:null});
 const browser = await chromium.launch({
@@ -21,6 +22,13 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),
       "Only individual tables should scroll horizontally");
     assert.equal(await page.getByRole("table").count(),5);
+  }
+  await page.setContent(blindHtml(await evaluateBlind()));
+  await page.getByText("Rules only.",{exact:false}).waitFor();
+  for(const width of [390,1280]){
+    await page.setViewportSize({width,height:850});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+    assert.equal(await page.getByRole("table").count(),2);
   }
   assert.equal(requests,0);
   console.log("Offline study passed narrow and wide browser checks.");
