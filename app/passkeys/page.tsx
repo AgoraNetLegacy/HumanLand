@@ -12,8 +12,8 @@ export default async function Page(){
  const host=(await headers()).get("host");
  if(host!==new URL(origin).host) return <main className="disabled"><h1>Passkey Lab</h1><p>Open this local experiment at <a href={origin+"/passkeys"}>{origin}/passkeys</a>.</p></main>;
  const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
- const session=await getLabSession(db,secret);
+ const [session,cohort]=await Promise.all([getLabSession(db,secret),db.labAdmissionCohort.findUnique({where:{id:"bounded-fictional"},select:{capacity:true,closedAt:true}})]);
  let reconciliation=null,turn=null;
  if(session){try {[reconciliation,turn]=await Promise.all([reconcileLabInvitations(db,secret),getLabTurn(db,secret)])} catch(e){if(!(e instanceof WorkshopError) || e.status!==401) throw e}}
- return <PasskeyLab session={reconciliation?session:null} reconciliation={reconciliation} turn={turn}/>;
+ return <PasskeyLab session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort?{capacity:cohort.capacity,closed:!!cohort.closedAt}:null}/>;
 }

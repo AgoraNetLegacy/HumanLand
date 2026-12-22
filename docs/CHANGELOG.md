@@ -5,6 +5,7 @@
 - Added a separate public-record reader and restricted unpublished account-backed workshops to the authenticated lab. Added a synthetic backup/restore drill to CI.
 - Added a Verify page that checks a public export locally in the browser, with an optional independent reference checksum, using the same schema and canonicalization as the offline verifier.
 
+- Gated new passkey registration on an available slot in sealed mode. Verified registration, membership and code consumption commit atomically.
 - Added an optional sealed fictional cohort: fixed numbered slots, one-time organizer issuance, cancellation, closure, aggregate reconciliation and server-side enforcement. Self-issued codes remain only in the default fixture mode.
 - Added database concurrency checks and a separate bounded browser exercise. A finite cohort is not proof of unique humanity.
 

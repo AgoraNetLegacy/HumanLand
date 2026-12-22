@@ -30,9 +30,11 @@ try{
  const cdp=await context.newCDPSession(page);
  await cdp.send("WebAuthn.enable");
  await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{protocol:"ctap2",transport:"internal",hasResidentKey:true,hasUserVerification:true,isUserVerified:true}});
+ const handle="cohort"+randomBytes(5).toString("hex");
  async function register(){
   await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
-  await page.getByLabel("Fictional handle").fill("cohort"+randomBytes(5).toString("hex"));
+  await page.getByLabel("Fictional handle").fill(handle);
+  await page.getByLabel("Enrollment invitation").fill(codes[0]);
   await page.getByRole("button",{name:"Create demo passkey"}).click();
   await page.getByText("Passkey registered.",{exact:false}).waitFor();
   await page.getByRole("button",{name:"Sign in with demo passkey"}).click();
@@ -43,11 +45,12 @@ try{
  async function action(data){
   return page.evaluate(async body=>{const r=await fetch("/api/demo/passkey",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.status},data);
  }
+ await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
+ assert.equal(await action({action:"register-start",handle:"unadmitted"}),403);
+ assert.equal(await action({action:"register-start",handle:"unadmitted",code:codes[1]}),409);
  await register();
  assert.equal(await action({action:"issue-invite"}),403);
  assert.equal(await action({action:"redeem-invite",code:codes[1]}),409);
- await page.getByLabel("Demo invitation").fill(codes[0]);
- await page.getByRole("button",{name:"Redeem demo invitation"}).click();
  await page.getByText("Demo membership active",{exact:true}).waitFor();
  await page.getByRole("link",{name:"Open the account-backed workshop experiment"}).click();
  await page.getByText("Create a fictional workshop").click();
@@ -66,13 +69,15 @@ try{
  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Sign out"}).click();
  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
- await register();
- assert.equal(await action({action:"redeem-invite",code:codes[0]}),409);
+ assert.equal(await action({action:"register-start",handle:"otherfiction",code:codes[0]}),409);
  operator("close");
- assert.equal(await action({action:"redeem-invite",code:codes[2]}),409);
+ assert.equal(await action({action:"register-start",handle:"otherfiction",code:codes[2]}),409);
  await page.reload({waitUntil:"networkidle"});
- await page.getByText("Fictional cohort enrollment is closed.").waitFor();
- assert.equal(await page.getByRole("button",{name:"Redeem demo invitation"}).count(),0);
+ await page.getByText("Enrollment is closed; existing accounts can still sign in.",{exact:false}).waitFor();
+ assert.equal(await page.getByRole("button",{name:"Create demo passkey"}).isDisabled(),true);
+ await page.getByLabel("Fictional handle").fill(handle);
+ await page.getByRole("button",{name:"Sign in with demo passkey"}).click();
+ await page.getByText("Demo membership active",{exact:true}).waitFor();
  await page.getByText("Closed unused slots: 1").waitFor();
  await page.getByText("No database discrepancies detected in these demo counts.").waitFor();
  // Verify a synthetic public record entirely in the browser.

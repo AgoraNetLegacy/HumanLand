@@ -17,7 +17,7 @@ export async function POST(request:Request) {
   await enforceLabBudgets(db,jar.get(sessionCookie)?.value,"admission");
   const body=await readJsonLimited(request);
   if(body.action==="register-start" || body.action==="login-start") {
-   const result=body.action==="register-start"?await startLabRegistration(db,body.handle):await startLabAuthentication(db,body.handle);
+   const result=body.action==="register-start"?await startLabRegistration(db,body.handle,body.code):await startLabAuthentication(db,body.handle);
    jar.set(challengeCookie,result.secret,{...cookieOptions,maxAge:300});
    return Response.json({ok:true,options:result.options});
   }

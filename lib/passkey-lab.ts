@@ -4,6 +4,7 @@ import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthen
 import type { RegistrationResponseJSON, AuthenticationResponseJSON, AuthenticatorTransport } from "@simplewebauthn/server";
 import { demoEnabled } from "./demo";
 import { WorkshopError } from "./workshop";
+import { lockAdmission } from "./cohort-lab.mjs";
 
 // This experiment is isolated from Member and workshop authorization.
 const ttl=5*60*1000;
@@ -21,9 +22,9 @@ export function validateLabHandle(value:unknown) {
 }
 export function tokenHash(token:string){return createHash("sha256").update(token).digest("hex")}
 function token(){return randomBytes(32).toString("base64url")}
-async function saveChallenge(db:PrismaClient,purpose:string,handle:string,challenge:string,recoveryHash:string|null=null) {
+async function saveChallenge(db:PrismaClient|Prisma.TransactionClient,purpose:string,handle:string,challenge:string,recoveryHash:string|null=null,invitationHash:string|null=null) {
  const secret=token();
- await db.passkeyLabChallenge.create({data:{id:tokenHash(secret),purpose,handle,challenge,recoveryHash,expiresAt:new Date(Date.now()+ttl)}});
+ await db.passkeyLabChallenge.create({data:{id:tokenHash(secret),purpose,handle,challenge,recoveryHash,invitationHash,expiresAt:new Date(Date.now()+ttl)}});
  return secret;
 }
 async function consumeChallenge(db:PrismaClient,secret:unknown,purpose:string){
@@ -37,11 +38,26 @@ async function consumeChallenge(db:PrismaClient,secret:unknown,purpose:string){
   return c;
  });
 }
-export async function startLabRegistration(db:PrismaClient,rawHandle:unknown) {
+/** Admission lock must already be held by the caller. */
+async function availableRegistrationInvite(tx:Prisma.TransactionClient,cohortId:string,closedAt:Date|null,hash:string|null){
+ if(closedAt)throw new WorkshopError("Fictional cohort enrollment is closed.",409);
+ if(!hash)throw new WorkshopError("A valid bounded cohort invitation is required to register.",403);
+ const invite=await tx.passkeyLabInvite.findUnique({where:{id:hash}});
+ if(!invite||invite.cohortId!==cohortId||invite.usedAt||invite.revokedAt||invite.expiresAt<=new Date())throw new WorkshopError("This bounded cohort invitation is unavailable.",409);
+ return invite;
+}
+export async function startLabRegistration(db:PrismaClient,rawHandle:unknown,rawCode?:unknown) {
  const {rpID}=passkeyLabConfig(),handle=validateLabHandle(rawHandle);
- if(await db.passkeyLabAccount.findUnique({where:{handle}})) throw new WorkshopError("That demo handle is already in use.",409);
- const options=await generateRegistrationOptions({rpName:"HumanLand local passkey lab",rpID,userName:handle,userID:new TextEncoder().encode(randomUUID()),attestationType:"none",authenticatorSelection:{residentKey:"preferred",userVerification:"required"}});
- return {options,secret:await saveChallenge(db,"REGISTER",handle,options.challenge)};
+ return db.$transaction(async tx=>{
+  const cohort=await lockAdmission(tx);
+  const hash=cohort&&typeof rawCode==="string"&&/^demo_[A-Za-z0-9_-]{32}$/.test(rawCode)?tokenHash(rawCode):null;
+  if(cohort)await availableRegistrationInvite(tx,cohort.id,cohort.closedAt,hash);
+  if(await tx.passkeyLabAccount.findUnique({where:{handle}}))throw new WorkshopError("That demo handle is already in use.",409);
+  const options=await generateRegistrationOptions({rpName:"HumanLand local passkey lab",rpID,userName:handle,userID:new TextEncoder().encode(randomUUID()),attestationType:"none",authenticatorSelection:{residentKey:"preferred",userVerification:"required"}});
+  // One outstanding registration challenge per bounded slot; retry rotates the old challenge.
+  if(hash)await tx.passkeyLabChallenge.deleteMany({where:{invitationHash:hash,purpose:"REGISTER"}});
+  return {options,secret:await saveChallenge(tx,"REGISTER",handle,options.challenge,null,hash)};
+ });
 }
 export async function finishLabRegistration(db:PrismaClient,secret:unknown,response:RegistrationResponseJSON){
  const {origin,rpID}=passkeyLabConfig();
@@ -50,7 +66,16 @@ export async function finishLabRegistration(db:PrismaClient,secret:unknown,respo
  try {v=await verifyRegistrationResponse({response,expectedChallenge:challenge.challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true})} catch {throw new WorkshopError("Passkey registration could not be verified. Start again.",400)}
  if(!v.verified || !v.registrationInfo) throw new WorkshopError("Passkey registration could not be verified.");
  const c=v.registrationInfo.credential;
- try {await db.passkeyLabAccount.create({data:{handle:challenge.handle,credentialId:c.id,publicKey:Buffer.from(c.publicKey),counter:BigInt(c.counter),transports:c.transports||[]}})}
+ try {await db.$transaction(async tx=>{
+  const cohort=await lockAdmission(tx);
+  const invite=cohort?await availableRegistrationInvite(tx,cohort.id,cohort.closedAt,challenge.invitationHash):null;
+  if(!cohort&&challenge.invitationHash)throw new WorkshopError("This bounded registration is no longer available.",409);
+  const account=await tx.passkeyLabAccount.create({data:{handle:challenge.handle,credentialId:c.id,publicKey:Buffer.from(c.publicKey),counter:BigInt(c.counter),transports:c.transports||[]}});
+  if(invite){
+   const membership=await tx.passkeyLabMembership.create({data:{accountId:account.id}});
+   await tx.passkeyLabInvite.update({where:{id:invite.id},data:{membershipId:membership.id,usedAt:new Date()}});
+  }
+ })}
  catch(e){if(e instanceof Prisma.PrismaClientKnownRequestError && e.code==="P2002")throw new WorkshopError("That handle or passkey is already registered.",409);throw e}
 }
 export async function startLabAuthentication(db:PrismaClient,rawHandle:unknown){

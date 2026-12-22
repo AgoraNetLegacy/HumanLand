@@ -19,7 +19,7 @@ npm run cohort:lab -- cancel 2
 npm run cohort:lab -- close
 ```
 
-The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. Sign in at the Passkey Lab to redeem a code. Self-issued invitations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](docs/PASSKEY-LAB.md).
+The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. At Passkey Lab, supply a code when registering a passkey; successful registration consumes the slot and creates its demo membership in one transaction. Accounts created before sealing can still sign in and redeem unused slots. Self-issued invitations and unauthorised new registrations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](docs/PASSKEY-LAB.md).
 
 ## Account-backed workshop experiment
 
@@ -30,6 +30,8 @@ From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open 
 Open [the local Verify page](http://localhost:3000/verify) with a downloaded public record JSON file. The checker runs in your browser without uploading the file. Enter an independently saved checksum, if available, to detect replacement of both the record and the included checksum. Alternatively run `node scripts/verify-record.mjs <record.json> [--expected independently-saved-checksum]` without the app. Neither method verifies authorship, factual accuracy, human identity or actual consent. Published findings also have a separate read-only page that exposes only public record fields. Unpublished account-backed workshops are not displayed through the selector route.
 
 ## Humanity Lab: fictional admission simulation
+
+See [the no-KYC admission research and evaluation protocol](docs/ADMISSION-RESEARCH.md) for the differences between bounded admission, account control, credential uniqueness and real human verification.
 
 From the local workshop, open **Humanity Lab**. Choose Alice, start a fictional application, then switch to Ben and Casey to record independent demo approvals. An objection puts an application on hold. The fictional applicant can appeal, and a participant who was not involved in the original reviews can decide the appeal. If no independent participant is available, the appeal stays pending. A participant cannot review their own application or review twice. This prototype accepts only the three fictional demo members and is disabled in production. It is a workflow experiment: it does not verify a person, issue a credential, grant workshop access, implement real-world appeals, protect privacy against users of the local machine, or connect to Midnight. Do not enter real personal information.
 

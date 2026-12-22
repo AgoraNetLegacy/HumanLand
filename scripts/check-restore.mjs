@@ -30,7 +30,7 @@ async function snapshot(db){
 }
 try{
  const a=await snapshot(source),b=await snapshot(restored);
- assert.ok(a.LabAdmissionCohort?.count===1 && a.PasskeyLabInvite?.count===3 && a.PasskeyLabMembership?.count===1 && a.Workshop?.count>=1,"Source does not contain the expected bounded test fixtures.");
+ assert.ok(a.LabAdmissionCohort?.count===1 && a.PasskeyLabInvite?.count===3 && a.PasskeyLabMembership?.count===1 && a.PasskeyLabAccount?.count===1 && a.Workshop?.count>=1,"Source does not contain the expected bounded test fixtures.");
  assert.deepEqual(b,a,"Restored fictional table counts or contents differ.");
  // Exercise the restored application queries as well as raw table content.
  const cohort=await restored.labAdmissionCohort.findUniqueOrThrow({where:{id:"bounded-fictional"},include:{invites:true}});

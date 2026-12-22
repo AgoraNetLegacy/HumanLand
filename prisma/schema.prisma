@@ -259,8 +259,10 @@ model PasskeyLabChallenge {
   handle    String
   challenge String
   recoveryHash String?
+  invitationHash String?
   expiresAt DateTime
   @@index([expiresAt])
+  @@index([invitationHash])
 }
 model PasskeyLabSession {
   id        String @id
