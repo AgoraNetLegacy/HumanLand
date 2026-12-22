@@ -1,3 +1,4 @@
+import { operatorGuide } from "../lib/sentinel-guide.mjs";
 import { discoverQwen,chooseQwen,modelPattern } from "../lib/sentinel-patterns.mjs";
 import { PrismaClient } from "@prisma/client";
 import { collectSentinelReport, localSentinelAdvice, simulateSentinel } from "../lib/sentinel.mjs";
@@ -20,6 +21,7 @@ try{
   let stopping=false;process.on("SIGINT",()=>{stopping=true});process.on("SIGTERM",()=>{stopping=true});
   do{
    const report=await collectSentinelReport(db);
+   const guide=operatorGuide(report);
    let modelAdvice;
    if(ai){
     try{
@@ -30,7 +32,7 @@ try{
     }
     catch{modelAdvice={status:"unavailable-or-invalid",message:"Using deterministic findings only; no protective action was changed."}}
    }
-   console.log(JSON.stringify({...report,...(ai?{modelAdvice}:{})},null,2));
+   console.log(JSON.stringify({...report,guide,...(ai?{modelAdvice}:{})},null,2));
    if(mode==="watch"&&!stopping){for(let i=0;i<30&&!stopping;i++)await delay(1000)}
   }while(mode==="watch"&&!stopping);
  }

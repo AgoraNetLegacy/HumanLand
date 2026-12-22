@@ -2,7 +2,11 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
-## Review of the 22 December 2026 development build
+## Sentinel study update
+
+The [offline study](SENTINEL-TRAINING.md) and operator guide passed the local build, type check and 136 application tests. The isolated trial, 32 Midnight checks and seven cryptography tests passed. The initial Qwen run matched 12 of 19 expectations and missed two outages. The 126-call comparison has been exercised with a stand-in. Actual comparison scores and independent real-world service evaluation remain open. Forecasts stay offline.
+
+## Earlier review of the 22 December 2026 development build
 
 The current recommendation is a local review with fictional participants.
 [Code revision fcb5b8e](https://github.com/AgoraNetLegacy/HumanLand/commit/fcb5b8e5b6a8ee65da070c3aedc98818aaa21d42)

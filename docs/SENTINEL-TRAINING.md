@@ -1,0 +1,87 @@
+# Sentinel training and evaluation plan
+
+**Question for an operator** — During a busy discussion, are participants completing actions, is the verification provider down, or is a sustained problem likely to continue? Preserve access while the operator investigates. A burst of successful activity alone cannot distinguish people from automation.
+
+## Work sequence and decision gates
+
+1. **Keep the reference decision visible.** Use the five existing outcome windows for service triage. Keep admission, turns, voting and appeals independent of both model availability and model output. Never request identity documents or include discussion text, vote choices, network addresses or account IDs.
+2. **Build a reproducible offline exercise.** Generate 100,000 labeled minute observations in 100 scenarios with ten disjoint fictional populations of 1,000. Include lookalike pairs with different causes and identical evidence. Retain the current minute and four older minutes as features. Keep the next two minutes separate for scoring.
+3. **Try a small predictor first.** Fit logistic regression on six populations, choose an alert threshold on two others and evaluate on the last two. Compare it with current triage, carrying forward the last observed condition and predicting no alerts. Count missed disruptions, false alarms, coverage and performance by scenario. Withhold forecasts during measurement gaps. Keep the predictor offline even if it wins.
+4. **Give Qwen a bounded assignment.** Compare policy instructions with and without worked examples on the same blinded fictional windows. Keep model errors, missed outages, excess reviews and regressions visible. Never silently replace a bad answer with the reference answer. Record the runtime, prompt version and elapsed times. Keep live inference opt-in.
+5. **Make the evidence reviewable.** Publish instructions, results, limitations, regression tests and a local operator report. Add the repeatable offline exercise to CI. Check the wider application and isolated labs for regressions.
+6. **Validate outside the generator before deployment.** Freeze the candidate, collect independent, consented, minimized service-health labels and review false alarms, accidental exclusion and recovery with affected participants. Compare against simple rules on unseen communities and dates. Check accessibility and low-volume communities separately. Do not retain real account histories to train an identity classifier.
+
+## When to train Qwen
+
+Start with instructions and examples. An operator can check an outage, review invitation availability or inspect a stale client without a model. Keep that path available. Consider fine-tuning a licensed base checkpoint only if independent tests show a recurring error that examples and explicit rules cannot resolve, and only after reviewing the data rights, privacy controls and cost. Reserve a fresh evaluation set before tuning. Compare the adapter against its unchanged base, then test the exact runtime and quantization planned for use. Keep a rollback path.
+
+A synthetic improvement supports another experiment. It cannot justify changing anyone's privileges. If a simple approach is as effective, retain it. If a new prompt misses an outage or adds an unjustified review, examine the case before considering any rollout. A model that reproduces a written rule has demonstrated policy agreement alone.
+
+## Run the study
+
+From a development checkout with dependencies installed and Prisma generated, run the first command for the offline study. Choose the second to include a loaded local Qwen on port 8085. No running web app or database is needed.
+
+```sh
+npm run sentinel:study
+HUMANLAND_LLAMA_PORT=8085 npm run sentinel:study -- --qwen
+```
+
+Open the printed local file address in a browser. Each run creates a fresh directory under the ignored `.data/` folder with a script-free HTML report and a JSON record containing scores, model coefficients, exclusions and any paired answers. The HTML fetches no resources. To emit JSON to stdout without writing files, use `npm --silent run sentinel:study -- --json`. The exercise uses no real user data. It does not load a checkpoint or perform inference unless explicitly requested. Local model aliases may contain personal information. Review saved reports before sharing.
+
+### What the two models do
+
+| Component | Evidence | Task | Authority |
+|---|---|---|---|
+| Fixed Sentinel rules | Recent counts and budgets | Report outcomes, capacity and operator checks | Read-only |
+| Logistic regression | Five generated minute windows | Forecast disruption in both following minutes | Offline study only |
+| Optional Qwen | Five fictional windows per case | Match one of five service labels using three prompts | Local comparison only |
+
+The live fictional scanner now includes a fixed operator guide. An outage takes priority even if Qwen disagrees. A limit refusal, repeated expirations or cooldowns can add checks for accessibility, connectivity and deadlines. Nothing executes those steps automatically.
+
+## Evidence from the first study
+
+The [generator](../sentinel-trial/populations.mjs) creates ten fictional pools of 1,000 profiles. Profiles vary in connection quality, client age and primary activity. Attempts sample profiles with replacement. They represent demand, without registered accounts, real user histories or enforcement of application quotas. Each pool experiences ten 1,000-minute scenarios with varying intensity and duration. Each series starts afresh. Four history minutes and two future minutes supply context for the 1,000 predictions. This is approximately 69 days of scored and unscored minute positions across separate series, not one continuous deployment.
+
+Two intentionally indistinguishable pairs test a hard measurement limit. A script completing valid actions looks like a community meeting. Uninvited requests look like broken invitation links. Both members of each pair have the same observable data and future outcomes. The extra copies are excluded before fitting or scoring. No model receives a participant index, scenario name, planted cause, split, future count or time index.
+
+**Forecast target.** In each of the next two minutes, at least eight attempts must fail and failures must equal or exceed completions. Each attempt has one primary outcome. Registrations, successful actions and accepted proofs count as completions. Expirations, refusals, stale or mismatched actions, provider failures and cooldowns count as failures. Retries and registration starts are auxiliary counts. The generator retains the hidden result for scoring even when the measurement is dropped. This target measures sustained friction. It does not claim the request was eligible or that anyone acted maliciously.
+
+The [predictor](../sentinel-trial/forecast.mjs) uses log-scaled counts, failure shares and their change. It fits a regularized logistic regression in memory with 120 full-batch steps. The validation split selects the threshold with the highest F1 on a grid from 0.01 to 0.99, breaking ties toward fewer alerts. Only the last two pools contribute to the main comparison. The gap column includes any input affected by missing data. Exact five-window repeats from earlier splits are excluded. Adjacent minutes within a scenario are correlated, and all populations share a simulator.
+
+| Split | Generated | Paired copies | Gaps | Earlier split repeats | Usable |
+|---|---:|---:|---:|---:|---:|
+| Training | 60,000 | 12,000 | 2,342 | 0 | 45,658 |
+| Threshold selection | 20,000 | 4,000 | 852 | 0 | 15,148 |
+| Test | 20,000 | 4,000 | 765 | 7 | 15,228 |
+
+The test had 2,477 positive windows among those scored. Another 37 positives occurred during gaps. The table excludes these abstentions for all methods. Treating absent warnings as missed opportunities matters for a pilot. Seed 20261222 selected a 0.49 threshold. The regression test pins the SHA-256 fingerprint of the ordered counts and labels.
+
+| Predict both coming minutes | Caught | Missed | False alarms | Precision | Recall |
+|---|---:|---:|---:|---:|---:|
+| Never warn | 0 | 2,477 | 0 | — | 0% |
+| Treat a current review or provider alert as predictive | 1,646 | 831 | 825 | 66.6% | 66.5% |
+| Repeat the last minute's condition | 2,075 | 402 | 1,053 | 66.3% | 83.8% |
+| Logistic regression | 1,973 | 504 | 802 | 71.1% | 79.7% |
+
+**Decision — keep the forecast offline.** It reduced false alarms at the cost of additional misses compared with repeating the latest condition. Only 69 of 402 positives with a currently subthreshold minute were forecast. The slow-connection family accounted for 189 misses out of 207 positives. Mixed demand had 24 misses out of 24 positives. The model also raised three false alarms during 1,990 ordinary meeting minutes. Three additional seeds (9001, 31337 and 77777) reproduced the tradeoff. The F1 advantage changed sign. These results give little reason to prefer a trained predictor in live operations.
+
+### Follow-up on accessibility
+
+We tried a fallback after examining errors. Warn as well when the current minute meets the disruption definition with at least eight expirations. Four new series generated counts directly, with 2,000 scored minutes each. No refitting occurred.
+
+| Series | Model misses | Fallback misses | Model false alarms | Fallback false alarms |
+|---|---:|---:|---:|---:|
+| Gradually increasing deadline pressure | 198 | 54 | 39 | 145 |
+| Brief bursts of expirations | 321 | 321 | 64 | 661 |
+| Intermittent provider | 258 | 258 | 515 | 515 |
+| Mixed recovery | 170 | 74 | 39 | 137 |
+
+The fallback failed to help with rapid bursts. Keep the existing explicit expiry check visible and avoid attaching a predictive penalty. These are exploratory stress cases designed after inspection. Independent evaluation remains open.
+
+## Local Qwen evidence
+
+The first host-reported llama.cpp run on a 35B Qwen GGUF returned 19 valid answers and matched 12 of 19 reference decisions. It missed both outages and one review and added three unnecessary reviews. Median latency was 905 ms and p95 was 1,347 ms. This is a single host report with no independent verification of the model file. It measures instruction following on fictional examples.
+
+The extended comparison rotates the original prompt, ordered numerical rules and the same rules with seven worked examples. It keeps the 19 original cases, eight boundary checks and 15 additional hand-written cases separate. The latter were developed after seeing earlier mistakes. They are regression cases, not independent evidence. Only numeric windows reach the local server as the question. Each response must contain one permitted label. Errors remain in the denominator. After three consecutive invalid or unavailable responses the rest are counted as skipped. Only attempted requests enter the latency calculation. The command exits nonzero on missing answers or an unavailable server. A complete run can still contain mistakes.
+
+The 126-call path passed a loopback HTTP fixture with a deliberately constant answer. Real scores for the extended comparison require a run on the model host. No Qwen weights have been changed. Inspect the mismatches before changing any live prompt. Record server revision, quantization, model digest if available, context and hardware locally when comparing runs.
