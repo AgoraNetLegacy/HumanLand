@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { WorkshopError } from "./workshop";
 import { lockWorkshop } from "./locking";
 import { demoEnabled } from "./demo";
+import { restrictedCase } from "./visibility";
 import { PHASES } from "./discussion-steps";
 export { PHASES } from "./discussion-steps";
 export type PhaseGuard = (tx:Prisma.TransactionClient,workshopId:string)=>Promise<void>;
@@ -26,7 +27,18 @@ async function lockReview(tx:Prisma.TransactionClient,id:string) {
  if(!review || review.status!=="PENDING") throw new WorkshopError("This review is no longer open.",409);
  return review;
 }
-export async function proposeReview(db:PrismaClient,input:{workshopId:string;memberId:string;roundId:string;summary:unknown;dissent:unknown},guard?:PhaseGuard) {
+// An evidence link is a private reference to a contribution, not a factual endorsement.
+async function checkedEvidence(tx:Prisma.TransactionClient,workshopId:string,roundId:string,value:unknown){
+ if(!Array.isArray(value)||value.length>20||value.some(id=>typeof id!=="string"||!id||id.length>128)||new Set(value).size!==value.length)throw new WorkshopError("Choose up to 20 distinct evidence contributions.");
+ const ids=value as string[];
+ if(!ids.length)return ids;
+ const round=await tx.round.findUnique({where:{id:roundId},select:{workshopId:true,phase:true,cycleKey:true,kind:true}});
+ if(!round||round.workshopId!==workshopId||round.kind!=="RESPONSE")throw new WorkshopError("The evidence belongs to an unavailable round.",409);
+ const matches=await tx.contribution.findMany({where:{workshopId,id:{in:ids},round:{phase:round.phase,cycleKey:round.cycleKey,OR:[{id:roundId},{kind:"PRIMARY",state:"CLOSED"}]}},select:{id:true,labModerationCases:{select:{disposition:true,appealStatus:true}}}});
+ if(matches.length!==ids.length||matches.some(c=>c.labModerationCases.some(restrictedCase)))throw new WorkshopError("Evidence must reference available contributions from this phase and round; remove unavailable or restricted references.",409);
+ return ids;
+}
+export async function proposeReview(db:PrismaClient,input:{workshopId:string;memberId:string;roundId:string;summary:unknown;dissent:unknown;evidenceIds?:unknown},guard?:PhaseGuard) {
  const summary=required(input.summary,"the proposed finding"),dissent=required(input.dissent,"remaining disagreement, or state that none was raised");
  return db.$transaction(async tx=>{
   await lockWorkshop(tx,input.workshopId);
@@ -36,17 +48,19 @@ export async function proposeReview(db:PrismaClient,input:{workshopId:string;mem
    SELECT "id","workshopId","phase","kind","state" FROM "Round" WHERE "id" = ${input.roundId} FOR UPDATE`;
   const round=rows[0];
   if(!round || round.workshopId!==input.workshopId || round.kind!=="RESPONSE" || round.state!=="OPEN" || !PHASES.includes(round.phase as typeof PHASES[number])) throw new WorkshopError("This response round is no longer open.",409);
+  const evidenceIds=await checkedEvidence(tx,input.workshopId,round.id,input.evidenceIds===undefined?[]:input.evidenceIds);
   await tx.round.update({where:{id:round.id},data:{state:"CLOSED"}});
-  return tx.phaseReview.create({data:{workshopId:input.workshopId,phase:round.phase,roundId:round.id,summary,dissent,proposerId:input.memberId,challengeUntil:new Date(Date.now()+CHALLENGE_MS)}});
+  return tx.phaseReview.create({data:{workshopId:input.workshopId,phase:round.phase,roundId:round.id,summary,dissent,evidenceIds,proposerId:input.memberId,challengeUntil:new Date(Date.now()+CHALLENGE_MS)}});
  });
 }
-export async function reviseReview(db:PrismaClient,input:{reviewId:string;memberId:string;summary:unknown;dissent:unknown},guard?:PhaseGuard) {
+export async function reviseReview(db:PrismaClient,input:{reviewId:string;memberId:string;summary:unknown;dissent:unknown;evidenceIds?:unknown},guard?:PhaseGuard) {
  const summary=required(input.summary,"the revised finding"), dissent=required(input.dissent,"remaining disagreement");
  return db.$transaction(async tx=>{
   const review=await lockReview(tx,input.reviewId);if(guard)await guard(tx,review.workshopId);await member(tx,review.workshopId,input.memberId,true);
   const current=await tx.phaseReview.findUniqueOrThrow({where:{id:review.id}});
-  await tx.reviewRevision.create({data:{reviewId:review.id,summary:current.summary,dissent:current.dissent,changedBy:input.memberId}});
-  return tx.phaseReview.update({where:{id:review.id},data:{summary,dissent,challengeUntil:new Date(Date.now()+CHALLENGE_MS),windowShortened:false}});
+  const evidenceIds=await checkedEvidence(tx,review.workshopId,current.roundId,input.evidenceIds===undefined?current.evidenceIds:input.evidenceIds);
+  await tx.reviewRevision.create({data:{reviewId:review.id,summary:current.summary,dissent:current.dissent,evidenceIds:current.evidenceIds,changedBy:input.memberId}});
+  return tx.phaseReview.update({where:{id:review.id},data:{summary,dissent,evidenceIds,challengeUntil:new Date(Date.now()+CHALLENGE_MS),windowShortened:false}});
  });
 }
 export async function addChallenge(db:PrismaClient,input:{reviewId:string;memberId:string;body:unknown},guard?:PhaseGuard) {
@@ -82,6 +96,8 @@ export async function approveReview(db:PrismaClient,input:{reviewId:string;membe
   if(review.proposerId===input.memberId) throw new WorkshopError("A different participant must review this finding.",403);
   if(review.challengeUntil>new Date()) throw new WorkshopError("The challenge period must finish before this finding can be approved.",409);
   if(await tx.phaseChallenge.count({where:{reviewId:review.id,status:"OPEN"}})) throw new WorkshopError("Address all open objections before advancing.",409);
+  const evidence=await tx.phaseReview.findUniqueOrThrow({where:{id:review.id},select:{roundId:true,evidenceIds:true}});
+  await checkedEvidence(tx,review.workshopId,evidence.roundId,evidence.evidenceIds);
   await tx.phaseReview.update({where:{id:review.id},data:{status:"APPROVED",reviewerId:input.memberId,reviewedAt:new Date()}});
   const index=PHASES.indexOf(review.phase as typeof PHASES[number]);
   if(index<0) throw new WorkshopError("Unknown phase.");

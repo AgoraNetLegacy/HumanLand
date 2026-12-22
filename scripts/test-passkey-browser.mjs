@@ -30,6 +30,8 @@ try {
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
   await guidePage.getByRole("button",{name:"Guided demo",exact:true}).click();
   await guidePage.getByRole("link",{name:"Open workshop"}).click();
+  await guidePage.waitForURL("**/workshop");
+  await guidePage.waitForLoadState("networkidle");
   await guidePage.locator("#participant").selectOption("alice");
   await guidePage.getByText("Share your perspective").waitFor();
   await guidePage.getByLabel("Your contribution").fill("A fictional guided contribution.");
@@ -40,7 +42,7 @@ try {
   await guidePage.getByRole("heading",{name:"No matching discussions"}).waitFor();
   await guidePage.getByRole("button",{name:"Clear search"}).click();
   await guidePage.getByRole("link",{name:"Open workshop"}).waitFor();
- } finally {await guideContext.close()}
+ } catch(error) {console.error("Guided demo:",await guideContext.pages()[0]?.locator("main").innerText());throw error} finally {await guideContext.close()}
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  async function registerAndSignIn(handle){
   await page.getByLabel("Fictional handle").fill(handle);
@@ -146,8 +148,11 @@ try {
  await page.getByText("Fictional contribution recorded.").waitFor();
  await page.getByLabel("Proposed finding").fill("A fictional finding.");
  await page.getByLabel("Disagreement or uncertainty").fill("An unresolved question.");
+ await page.getByRole("checkbox",{name:/A revised private workshop contribution/}).check();
  await page.getByRole("button",{name:"Propose finding for review"}).click();
  await page.getByRole("heading",{name:"Review: Define the problem"}).waitFor();
+ await page.getByRole("link",{name:/A revised private workshop contribution/}).waitFor();
+ assert.match(await page.getByRole("link",{name:/A revised private workshop contribution/}).getAttribute("href"),/^#contribution-/);
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText("A fictional response.").waitFor();
  const responseArticle=page.locator("article").filter({hasText:"A fictional response."});

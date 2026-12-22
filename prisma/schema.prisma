@@ -130,6 +130,7 @@ model PhaseReview {
   status      String @default("PENDING")
   summary     String
   dissent     String
+  evidenceIds String[] @default([])
   proposerId  String
   reviewerId  String?
   challengeUntil DateTime @default(now())
@@ -170,6 +171,7 @@ model ReviewRevision {
   reviewId  String
   summary   String
   dissent   String
+  evidenceIds String[] @default([])
   changedBy String
   createdAt DateTime @default(now())
   review    PhaseReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
