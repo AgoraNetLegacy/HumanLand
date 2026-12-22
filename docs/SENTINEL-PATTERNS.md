@@ -17,13 +17,41 @@ npm run sentinel:patterns -- --list
 npm run sentinel:qwen
 ```
 
-The last command checks local Ollama on port 11434 and LM Studio on port
-1234. It selects a single loaded Qwen model whose name, model key or
+The last command checks local Ollama on port 11434, LM Studio on port
+1234 and llama.cpp on port 8080. It selects a single loaded Qwen model whose name, model key or
 parameter description indicates 35B. It uses the runtime's actual identifier.
 No model is downloaded, installed, forcibly unloaded or launched by this script.
 No model result is available from the development workspace. The local
 runtime must expose a compatible loopback API. Keep cloud forwarding off.
-Neither server authentication nor custom ports are supported by this adapter.
+Server authentication is currently unsupported.
+
+### llama.cpp
+
+With Qwen running in `llama-server`, use `npm run sentinel:llama` for a
+short report. This command contacts only the local llama.cpp server. A
+`llama-cli` chat session alone does not expose the HTTP API. If starting a
+new server, substitute your own model file in this example and avoid
+loading the same model a second time if the server is already running.
+
+```sh
+llama-server -m "/path/to/your/model.gguf" --alias qwen-35b --host 127.0.0.1 --port 8080
+```
+
+If the server already uses another port, for example 8081, run
+`HUMANLAND_LLAMA_PORT=8081 npm run sentinel:llama`. The hostname stays
+fixed at 127.0.0.1. If needed, set `HUMANLAND_SENTINEL_MODEL` to the
+displayed filename or alias. The adapter reads the model ID from
+`/v1/models` and uses it for `/v1/chat/completions` on the same server.
+A file path stays private to that connection. Only its basename appears in
+the report. Router entries marked unloaded, sleeping or loading are skipped.
+For an advisory scan with the fictional app running, use
+`HUMANLAND_SENTINEL_RUNTIME=llamacpp npm run sentinel:lab -- scan --qwen`.
+
+The short report separates valid responses from matches against the
+19 scenario expectations. A disagreement sets a nonzero exit code even
+when all requests succeeded. Both the CLI and response handling have
+been exercised against a loopback fixture. Real inference still requires
+the model host. See the [llama.cpp server API](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
 
 If the alias lacks the size or several models match, copy the loaded name
 from the list and select the server explicitly. Replace the example name.

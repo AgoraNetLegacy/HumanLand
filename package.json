@@ -28,7 +28,8 @@
     "sentinel:benchmark": "node scripts/sentinel-benchmark.mjs",
     "sentinel:patterns": "node scripts/sentinel-patterns.mjs",
     "sentinel:qwen": "node scripts/sentinel-patterns.mjs --qwen",
-    "sentinel:sweep": "node scripts/sentinel-sweep.mjs"
+    "sentinel:sweep": "node scripts/sentinel-sweep.mjs",
+    "sentinel:llama": "node scripts/sentinel-llama.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

@@ -70,7 +70,8 @@ integration tests check the aggregate boundary, alerts and response validation.
 ## Optional in-house model
 
 Use `npm run sentinel:qwen` for the 19-case outcome evaluation with an already
-loaded Qwen 35B instance in Ollama or LM Studio. The instructions below
+loaded Qwen 35B instance in Ollama, LM Studio or llama.cpp. For a short
+llama.cpp report, use `npm run sentinel:llama` with `llama-server` running. The instructions below
 cover the separate Ollama priority-ordering adapter.
 
 The deterministic findings are usable without AI. A developer may optionally
