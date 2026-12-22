@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createPublicRecord } from "../../lib/public-record.mjs";
 import { createFictionalKeys,createFictionalReceipt,fictionalDocument,verifyFictionalReceipt,SUITE } from "../receipt.mjs";
 import { probeKem } from "../kem.mjs";
+import { probeSlhDsa,probeAuthenticatedEncryption } from "../additional-primitives.mjs";
 import { probeHybridTls } from "../tls.mjs";
 const keys=createFictionalKeys(),receipt=createFictionalReceipt(fictionalDocument(),keys.privateKeys);
 test("both independently supplied keys validate the same versioned fictional record",()=>{
@@ -43,4 +44,16 @@ test("ML-KEM establishes the same secret only for the tested key and unmodified 
 test("actual loopback TLS negotiates hybrid key agreement and rejects a classical-only client",{timeout:15000},async()=>{
  const result=await probeHybridTls();assert.equal(result.protocol,"TLSv1.3");assert.equal(result.negotiatedGroup,"X25519MLKEM768");
  assert.equal(result.classicalOnlyRejected,true);assert.equal(result.authenticatedCertificate,true);assert.equal(result.deploymentProtected,false);
+});
+
+test("standardized SLH-DSA alternative verifies and rejects wrong key, altered data and signature",{timeout:15000},()=>{
+ const result=probeSlhDsa();assert.equal(result.algorithm,"SLH-DSA-SHA2-192s");
+ assert.equal(result.verified,true);assert.equal(result.wrongKeyRejected,true);assert.equal(result.alteredMessageRejected,true);assert.equal(result.alteredSignatureRejected,true);
+ assert.equal(result.signatureBytes,16224);assert.equal(result.productionKey,false);
+});
+test("AES-256-GCM authenticated encryption checks ciphertext, key, tag, IV and associated metadata",()=>{
+ const result=probeAuthenticatedEncryption();
+ assert.equal(result.roundTrip,true);assert.equal(result.wrongKeyRejected,true);assert.equal(result.alteredCiphertextRejected,true);
+ assert.equal(result.alteredTagRejected,true);assert.equal(result.alteredMetadataRejected,true);assert.equal(result.alteredIvRejected,true);
+ assert.deepEqual([result.keyBytes,result.ivBytes,result.tagBytes],[32,12,16]);assert.equal(result.storageProtected,false);
 });

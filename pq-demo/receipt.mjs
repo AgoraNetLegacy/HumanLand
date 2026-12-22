@@ -7,7 +7,8 @@ export const SUITE="Ed25519+ML-DSA-65-AND";
 const PURPOSE="fictional-public-record-integrity";
 const MAX_DOCUMENT_BYTES=1024*1024;
 export function requirePQRuntime(){
- if(Number(process.versions.node.split(".")[0])<24||typeof crypto.encapsulate!=="function"||typeof crypto.decapsulate!=="function")throw Error("The post-quantum lab requires a current Node 24 runtime with native ML-KEM and ML-DSA support.");
+ const [major,minor]=process.versions.node.split(".").map(Number);
+ if(major<24||(major===24&&minor<8)||typeof crypto.encapsulate!=="function"||typeof crypto.decapsulate!=="function")throw Error("The post-quantum lab requires Node 24.8 or later with native ML-KEM, ML-DSA and SLH-DSA support.");
 }
 function exact(value,keys){
  if(value===null||typeof value!=="object"||Object.getPrototypeOf(value)!==Object.prototype)return false;

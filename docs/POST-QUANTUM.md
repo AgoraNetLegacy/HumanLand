@@ -66,8 +66,8 @@ end-to-end quantum protection.
 
 ## Local PQ lab (isolated from the running application)
 
-Run from HumanLand with a current Node 24 release (native ML-DSA since 24.6;
-ML-KEM since 24.7; the local result below used 24.24.0/OpenSSL 3.5.10) and an
+Run from HumanLand with Node 24.8 or later (native ML-DSA since 24.6;
+ML-KEM since 24.7, SLH-DSA since 24.8; the local result below used 24.24.0/OpenSSL 3.5.10) and an
 `openssl` command for ephemeral certificate generation:
 
 ```sh
@@ -108,6 +108,20 @@ Demonstrations:
    transport capability and basic downgrade control, not a quantum-resistant
    certificate chain or any internet-facing HumanLand connection. Failure
    is explicit if the runtime or system OpenSSL command cannot execute the test.
+4. **SLH-DSA-SHA2-192s**: a second standardized signature family (FIPS 205)
+   independently signs and verifies synthetic evidence and rejects an altered
+   message, altered signature or unrelated key. The observed signature is
+   16,224 bytes, versus 3,309 bytes for ML-DSA-65 in the paired receipt lab.
+   This is a capability/size comparison, not a production algorithm decision or
+   performance benchmark. No application or credential uses this alternative.
+5. **AES-256-GCM**: a one-use random 256-bit key and 96-bit IV authenticate
+   and encrypt a synthetic in-memory payload with a 128-bit authentication tag
+   and versioned associated data. The round trip verifies and an altered
+   ciphertext, key, IV, tag or associated metadata is rejected. The test does
+   not expose unauthenticated plaintext or persist the key/ciphertext. It is
+   not an encrypted database, backup format, production nonce allocator,
+   key wrapping, rotation or KMS implementation. A reviewed storage system
+   must separately enforce unique key/IV pairs and test key custody and recovery.
 
 The normal application continues to support Node 22 and 24. PQ tests are a
 separate Node 24 CI job, so an environment without native PQ support cannot
@@ -138,6 +152,8 @@ silently count classical tests as PQ successes.
    Continue the Sentinel testing/model evaluation separately.
 
 Sources (22 December 2026):
+- [NIST SP 800-38D GCM authenticated encryption](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+- [NIST FIPS 205 SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
 - [NIST FIPS 203, 204 and 205 approval](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved)
 - [NIST IR 8547 transition roadmap](https://csrc.nist.gov/pubs/ir/8547/final)
 - [NIST crypto agility guidance](https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility)

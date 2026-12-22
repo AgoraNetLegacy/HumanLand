@@ -1,18 +1,151 @@
 # HumanLand
 
-A local demonstration of structured civic discussion. Three fictional participants can frame a question, contribute once per round, review findings through seven phases and create a public record. This project is based on the HumanLand implementation plan and builds on ideas from AgoraNet v3.
+**Human-centered, bot-resistant civic deliberation — from symptoms to first principles.**
 
-**This is an early development prototype.** The participant selector is a demo fixture, not authentication or proof of humanity. It is disabled whenever `NODE_ENV=production` or `DEMO_MODE` is not `true`. Run it locally with fictional data. A separate Midnight contract experiment is included, but the app is not connected to Midnight. Verification, public deployment, actual governance and complete privacy protections are future work.
+HumanLand is an AGPL-3.0 research and development project designed to help people investigate the root causes of public problems, challenge assumptions, develop solutions and rebuild institutions through structured discussion. Its ambition is a space for human participants without mandatory KYC, not a conventional engagement-driven social network.
+
+The project builds on the lessons of AgoraNet v3 without changing that project or carrying forward its dual-identity design. HumanLand aims to earn trust through inspectable rules, reproducible experiments and minimized identity disclosure rather than requiring trust in the founder or a single security provider.
+
+> **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
+
+## Quick start
+
+Requires Node.js 22.12+ or current Node.js 24, npm, and local PostgreSQL (embedded PostgreSQL is included for the demo). The post-quantum lab additionally requires Node 24.8+ and an `openssl` command.
+
+For a new checkout (repository access required):
+
+```sh
+git clone -b work/passkey-lab https://github.com/AgoraNetLegacy/HumanLand.git
+cd HumanLand
+npm ci
+npm run demo
+```
+
+If you already cloned the development branch, stop the running demo with Ctrl+C, run `git pull --ff-only`, and restart it with `npm run demo`. Visit [http://localhost:3000](http://localhost:3000) (the macOS launcher opens it automatically). The launcher preserves the local fictional database.
+
+| Reproduce a technical experiment | Command |
+|---|---|
+| Application | `npm run demo` |
+| Sentinel, no database or model required | `npm run sentinel:lab -- simulate` |
+| Sentinel live local counter observation (second terminal with demo running) | `npm run sentinel:lab -- scan` |
+| Native cryptographic capabilities and real loopback hybrid TLS | `npm run pq:lab` |
+| Post-quantum and symmetric primitive regression suite | `npm run test:pq` |
+| Midnight fictional model/consistency suite | `npm ci --prefix midnight-demo && npm test --prefix midnight-demo` |
+| Full app tests (isolated fictional test database required) | See [Tests](#tests) below |
+
+## What makes HumanLand different
+
+- **First-principles discussion, not a comment feed.** Seven explicit phases: Define the problem → Establish evidence → Trace causes → Challenge assumptions → Propose changes → Evaluate → Publish & revisit. A phase has a defined target, evidence, objections, preserved dissent and a review gate.
+- **Scarce and equal participation rights.** Each membership receives one primary turn and a separately scoped response turn per phase cycle; a pass consumes the same allowance. Database uniqueness, transaction locks and idempotent requests enforce that rule. Agreement, popularity and AI scores do not grant additional voting weight. Deliberation proceeds at the pace of structured rounds rather than unlimited comments.
+- **No KYC by design.** One durable pseudonymous account; no legal name, government ID, mandatory phone/email, facial-recognition database or wallet required for the local experience. Local passkeys establish account control, not unique personhood. We are researching independent, privacy-minimized human admission.
+- **Defense in depth, not faith in CAPTCHAs.** Scoped participation freshness, stable randomly selected checkpoints, checks for consequential votes, transaction-level turn limits, finite fictional admission and independent traffic budgets.
+- **Internal security intelligence.** The Sentinel observes aggregate traffic pressure without reading private conversations. Future local AI can advise on unusual patterns; deterministic authorization—not an AI opinion—controls access and vote rights.
+- **Verifiable privacy and crypto agility.** A separate Midnight ZK experiment demonstrates private scoped entitlement for a fictional cohort. A separate post-quantum lab tests standardized algorithms and hybrid TLS before introduction to the real application. Neither proves human uniqueness by itself.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Browser["Local browser · pseudonymous passkey"] --> App["Next.js / TypeScript · authorization and structured discussion"]
+    App --> Checks["Scoped checkpoint policy · optional Turnstile"]
+    Checks --> App
+    App --> DB["PostgreSQL / Prisma · membership, rounds, turns, polls, reviews"]
+    DB --> Sentinel["Sentinel · aggregate budget monitoring · read-only"]
+    Sentinel -. advisory only .-> LocalAI["Optional local AI / Ollama"]
+    App --> Record["Consented public record · SHA-256 / offline verifier"]
+    subgraph Labs["Independent experiments — not connected to live authorization"]
+      Midnight["Midnight Compact · fictional cohort · scoped nullifier"]
+      PQ["Native PQ crypto · hybrid TLS · signature and AEAD tests"]
+    end
+    Record -. future reviewed receipt binding .-> PQ
+    App -. future reviewed membership binding .-> Midnight
+```
+
+The main application runs locally in Next.js 15, React 19 and TypeScript on PostgreSQL with Prisma. SimpleWebAuthn handles passkey registration and authentication in the isolated account lab. The original Alice/Ben/Casey selector is intentionally a separate fictional fixture, not an authentication mechanism.
+
+## Proof of humanity and anti-Sybil strategy
+
+HumanLand distinguishes **account control, bounded admission, one-use authorization, fresh participation and unique-human verification**. These assertions must not share a single verified-human badge.
+
+| Layer | Demonstrated implementation | What is not established |
+|---|---|---|
+| Passkeys + recovery | Local WebAuthn account access and replaceable credential; same membership persists through recovery | Unique human, physical presence or production recovery |
+| Sealed admission | Finite, single-use numbered invitation slots; account creation and slot consumption happen atomically in bounded mode | Honest issuers, non-transferability or one person per slot |
+| Scoped turn/vote | Database-level uniqueness, frozen poll electorate and replay-safe transactions | One account = one person or secret ballots |
+| Random freshness checks | Stable HMAC-based selection for around 25% of enabled workshop member-rounds; five-minute receipt bound to one member, workshop and round | Local arithmetic puzzle is deliberately bot-solvable; this tests the mechanism |
+| Major votes | Every eligible voter in a poll designated major needs their own fresh receipt | Real electoral eligibility; classification and accessible outage handling require governance review |
+| Optional Cloudflare Turnstile | Server-side validation adapter with binding to hostname, action, nonce and timestamp; timeout, no silent puzzle fallback | Live provider not tested with real keys; traffic challenges cannot establish unique human identity |
+| Unique-human admission | [No-KYC admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md): independent witnessed sessions, evaluated issuers and private scope credentials | No real independent personhood issuer or verified unique-human cohort yet |
+
+The longer-term research track is **scoped human-participation credentials**: independently governed admission, periodic proof of fresh participation, and private one-use authorization for specific rounds or consequential decisions. Synchronized human-attention windows and existing non-KYC personhood mechanisms (including BrightID and Idena) are candidates for independent accessibility and adversarial evaluation, not selected production dependencies.
+
+See [Participation checkpoint design](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PARTICIPATION-CHECKPOINTS.md), [Passkey Lab](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-LAB.md), and [Admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md).
+
+## Sentinel: in-house security intelligence
+
+The Sentinel is a separate read-only observer of existing fixed-window request budgets, not a model in the application's write path. It emits aggregate pressure findings for admission, ordinary workshop activity, review/appeals, checkpoints and shared ingress. It flags near/exhausted limits and broad account activity under global pressure; these are heuristics, not proofs of attack or human identity.
+
+- Server-side rate budgets and origin checks operate even if Sentinel and AI are offline. Ordinary, review and checkpoint traffic have independent budgets, and counters use UTC. Shared ingress, host exhaustion and large multi-account activity remain risks. Per 60-second window, the shared ingress cap is 900; global admission/workshop/review caps are 300 each and checkpoint cap is 120. Per-account caps are 60 for those ordinary scopes and 12 for checkpoints; per-workshop caps are 120 for workshop/review and 60 for checkpoints. These are experimental limits, not capacity benchmarks.
+- Sentinel does not inspect discussion text, individual votes, credentials, devices or raw account/workshop identifiers. It has no write authority and no public endpoint. Optional Ollama analysis sends only allowlisted aggregate data to a loopback runtime with cloud features disabled by the operator. Model calls are explicit, schema-constrained and advisory, with no automatic bans or vote changes.
+- The current synthetic scenario simulator is not a measured load test. Next: controlled multi-account traffic and ordinary flash-crowd simulations, measure false positives and misses, compare local models against the deterministic baseline, and evaluate time-limited, fair adaptive checkpoint policies. Real local model inference and efficacy benchmarking remain incomplete.
+
+[Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
+
+## Post-quantum security and cryptographic agility
+
+HumanLand is preparing for long-term confidentiality and record integrity threats without inventing cryptographic primitives. The separate `pq-demo/` lab uses Node's native standardized crypto and TLS and is exercised in a dedicated Node 24 GitHub CI job. The existing web application does not depend on this lab.
+
+| Technology | Purpose | Reproducible evidence / boundary |
+|---|---|---|
+| **ML-KEM-768** — NIST FIPS 203 | Quantum-resistant key establishment | Native encapsulation/decapsulation; matching 32-byte shared secret, modified or wrong-key case does not match. Not a bespoke encryption protocol. |
+| **ML-DSA-65** — NIST FIPS 204 | Quantum-resistant digital signing | 3,309-byte signatures in the detached fictional record experiment. Classical Ed25519 **and** ML-DSA signatures on the same canonical statement must both verify with independently supplied keys. Rejects alteration, recomputed legacy digest, stripping, downgrade and wrong keys. |
+| **SLH-DSA-SHA2-192s** — NIST FIPS 205 | Hash-based alternative signature family | Standalone native test verifies a 16,224-byte signature and rejects altered messages/signatures and wrong keys. Candidate for reviewed algorithm diversification, not selected for live records. |
+| **Hybrid TLS 1.3 / X25519MLKEM768** | Protect transport key agreement | Real authenticated loopback connection negotiates the exact group; a classical-only X25519 client cannot connect. The ephemeral lab cert is classical ECDSA P-256. No deployed PQ transport or PQ certificate chain is claimed. |
+| **AES-256-GCM** | Authenticated symmetric encryption | In-memory synthetic payload round trip and rejection of altered key, IV, ciphertext, tag and associated metadata. Uses fresh one-use key, 96-bit IV and 128-bit tag. No database or backup encryption, KMS, or production nonce lifecycle is implemented. |
+| **Post-quantum passkeys** | Future credential migration | Research and interoperability gate; existing classical WebAuthn is unchanged. |
+| **Midnight cryptographic assumptions** | Private membership and scoped-use proofs | Inventory and review required; use of ZK does not imply quantum resistance. |
+
+**Production migration**: inventory cryptographic dependencies and key lifetimes; stage hybrid TLS on all sensitive hops (browser, CDN/edge, origin, internal links); test actual negotiated groups and fallback; implement independently reviewed storage encryption/key custody, recovery and rotation; adopt interoperable PQ signing and credential standards when ready. If Cloudflare terminates TLS, it can access plaintext at that boundary; its post-quantum settings do not automatically protect every other hop. Sentinel may report crypto-health and downgrade evidence, but cannot select primitives or rotate/revoke keys.
+
+[Full crypto inventory, threat model and migration gates](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/POST-QUANTUM.md) · [PQ lab source](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/pq-demo/run.mjs) · [Regression tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/pq-demo/tests/lab.test.mjs)
+
+Standards and primary references: [NIST FIPS 203–205](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved), [NIST IR 8547 PQ transition roadmap](https://csrc.nist.gov/pubs/ir/8547/final), [NIST crypto agility](https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility), [Node crypto](https://nodejs.org/api/crypto.html), [Cloudflare PQ origin TLS](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/).
+
+## Midnight private participation research
+
+Midnight is a deliberate part of our privacy and independent-verification research, **not a prerequisite for the local demo and not the source of proof of humanity**.
+
+The Compact contract uses a Merkle tree of fictional membership commitments, a private witness and auth path, domain-separated membership and round-scoped turn hashes, and an on-chain spent-marker set. It checks admission and rejects a repeated marker for the same credential/scope without publishing the secret. Local devnet evidence shows two isolated scoped contracts and three accepted fictional uses; repeat and outsider attempts were rejected. The same credential can use a different canonical scope. A separate offline consistency verifier checks the recorded fictional evidence.
+
+Public Preview testnet wallet synchronization remains unresolved; no public testnet deployment or app-to-ledger binding is confirmed. Before actual admission, review issuer trust, credential binding, recovery, revocation, cross-scope linkability and Midnight's cryptographic assumptions with independent reviewers. Do not put personal information, private discussion content or secrets on-chain.
+
+[Contract and reproduction guide](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/README.md) · [Compact contract](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/contracts/fictional-turn.compact) · [Recorded scope evidence](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/evidence/devnet-scoped-2026-12-21.json) · [Isolated devnet workflow](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50932614708)
+
+## Evidence, review and open work
+
+Local regression checkpoint (22 December 2026): **107 application tests + 32 Midnight model/consistency tests + 7 cryptographic lab tests pass**. The app typecheck and build passed; the existing 107/32 suites and 5-test PQ baseline were exercised on revision `2def63a`, with the two new SLH-DSA/AES-GCM tests exercised on the updated lab. The latest run status remains available in [GitHub Actions](https://github.com/AgoraNetLegacy/HumanLand/actions). These are implementation checks and fictional demonstrations, not an independent security audit, certification or measured resistance to real bot farms.
+
+- [Full Sentinel baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51112877451) — app, Chrome workflow, fictional sealed cohort, container and restore.
+- [Native post-quantum baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51118609219) — full app, container, Chrome/restore and dedicated Node 24 PQ baseline passed.
+- [Milestone review and local walkthrough](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md)
+- [Comprehensive implementation plan](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v1.1.md)
+- [Decisions](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [provenance](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md)
+
+**Priorities:** Sentinel adversarial test harness and real local-model comparison; validated accessible checks and issuer research; staged hybrid transport and real storage key management; independently governed credential/release verification; Midnight public-testnet proof and application receipt integration; independent privacy, inclusion and security reviews before any pilot.
+
+---
 
 The entry point at [http://localhost:3000](http://localhost:3000) is the Explore directory. It shows the seeded guided workshop and searchable, separately consented public findings. Unpublished account-backed workshops are not listed. Use **My workshops** for authenticated fictional memberships, **Membership** for the passkey and invitation flow, **Verify a record** for the rules and public-record integrity checker, and **Demo & research** for the original three-person selector and Humanity Lab. The original guided workshop is available at [/workshop](http://localhost:3000/workshop); old links to `/?w=...` still redirect there. No data migration or reset is needed.
 
-For a milestone-by-milestone status and review walkthrough, see [Review checkpoint](docs/REVIEW-STATUS.md).
+For a milestone-by-milestone status and review walkthrough, see [Review checkpoint](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md).
 
-## Passkey Lab: local account-access experiment
+## Local demo walkthrough
+
+### Passkey Lab: local account-access experiment
 
 Open http://localhost:3000/passkeys while running the local demo. Create a fictional handle and a passkey, then sign in and out. A signed-in fictional lab account can also create, redeem, or revoke a single-use demo invitation, use one fictional speaking turn per demo membership, and revoke its own demo membership without deleting that record. A fictional account can create a one-use recovery code and replace its passkey while retaining its demo membership record. The experiment is restricted to an explicitly configured `http://localhost` origin and is disabled in production. It authenticates members only in the separate local account-backed workshop; it does not prove humanity or uniqueness, provide production-ready credential recovery, or protect against mass account creation. By default any signed-in lab account can issue fictional invitations; the optional bounded mode below disables that control. Neither mode is real human admission. Do not use it for real users.
 
-### Bounded fictional admission (optional)
+#### Bounded fictional admission (optional)
 
 Use a **fresh local fictional database** with no previous passkey-lab invitations or memberships. After migrations, run:
 
@@ -23,37 +156,37 @@ npm run cohort:lab -- cancel 2
 npm run cohort:lab -- close
 ```
 
-The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. At Passkey Lab, supply a code when registering a passkey; successful registration consumes the slot and creates its demo membership in one transaction. Accounts created before sealing can still sign in and redeem unused slots. Self-issued invitations and unauthorised new registrations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](docs/PASSKEY-LAB.md).
+The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. At Passkey Lab, supply a code when registering a passkey; successful registration consumes the slot and creates its demo membership in one transaction. Accounts created before sealing can still sign in and redeem unused slots. Self-issued invitations and unauthorised new registrations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-LAB.md).
 
-## Account-backed workshop experiment
+### Account-backed workshop experiment
 
 From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open **account-backed workshop experiment** to create a local workshop. The workshop list shows the signed-in participant's turn status and in-app reminders for available turns, reviews, overdue rounds, polls and publication decisions. Refresh to check for changes; no background or push delivery is configured. A facilitator can add another active fictional lab handle before the first contribution. Participants sign in with their own demo passkeys, can classify a contribution as evidence, an assumption, hypothesis, counterargument or another author-selected type and describe an attached source’s relationship; labels are not fact-checks. A facilitator can link available contributions from the current round cycle to a proposed finding; reviewers can jump back to those contributions. The links are private, revision history preserves earlier links, and restricted or out-of-cycle references cannot be approved. Links are not evidence validation. The local writing coach suggests source gaps, testable assumptions, counterarguments and exact matches among visible contributions without a model or automatic moderation. Phase-specific review criteria guide facilitators and reviewers. Initial contributions remain private until the facilitator opens responses, then each participant gets a separate response turn. Revocation blocks further access. The group can move through seven phases, raise and address objections, revisit earlier findings, and prepare a public record that requires every participant’s consent. Optional fictional polls fix the electorate and hide interim totals; the operator can see individual votes, so they are not secret ballots. A fictional reporting and appeal workflow requires independent participants and can restrict a contribution in the lab; it is not a real-world safety service. Neither self-issued nor bounded fixture invitations establish human verification, a real pilot, or production admission. No KYC is collected.
 
-## Participation check experiment (optional)
+### Participation check experiment (optional)
 
-When creating a new account-backed workshop, select **Experiment with random participation checks**. Around one in four member-rounds are chosen using a stable server-side selection; refreshes cannot change selection. Mark any new fictional poll as a **Major decision** to require a fresh check for every voter. A successful local puzzle grants five minutes for that specific action; it does not add turns or votes or prove a human is present. Existing workshops and ordinary polls remain unchanged. The optional Cloudflare Turnstile adapter requires real operator-provided keys and external communication only when a Turnstile check starts; the default demo has no external provider. See [Participation checkpoints](docs/PARTICIPATION-CHECKPOINTS.md) for usage, limits, threat model and the further research plan.
+When creating a new account-backed workshop, select **Experiment with random participation checks**. Around one in four member-rounds are chosen using a stable server-side selection; refreshes cannot change selection. Mark any new fictional poll as a **Major decision** to require a fresh check for every voter. A successful local puzzle grants five minutes for that specific action; it does not add turns or votes or prove a human is present. Existing workshops and ordinary polls remain unchanged. The optional Cloudflare Turnstile adapter requires real operator-provided keys and external communication only when a Turnstile check starts; the default demo has no external provider. See [Participation checkpoints](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PARTICIPATION-CHECKPOINTS.md) for usage, limits, threat model and the further research plan.
 
-## Internal security Sentinel (local experiment)
+### Internal security Sentinel (local experiment)
 
-Run `npm run sentinel:lab -- scan` in a second terminal with the fictional demo running, `watch` for periodic read-only scans, or `simulate` for synthetic patterns without the database. The monitor aggregates current request-budget pressure without reading discussions or exporting account/workshop identifiers. Optional local-model prioritization is advisory only; no cloud model is required. The Sentinel does not identify unique humans, ban accounts or provide live DDoS defense. See [Sentinel design and usage](docs/SENTINEL.md).
+Run `npm run sentinel:lab -- scan` in a second terminal with the fictional demo running, `watch` for periodic read-only scans, or `simulate` for synthetic patterns without the database. The monitor aggregates current request-budget pressure without reading discussions or exporting account/workshop identifiers. Optional local-model prioritization is advisory only; no cloud model is required. The Sentinel does not identify unique humans, ban accounts or provide live DDoS defense. See [Sentinel design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md).
 
-## Post-quantum readiness lab
+### Post-quantum readiness lab
 
-Run `npm run pq:lab` and `npm run test:pq` using a current Node 24 runtime and an available OpenSSL command. The isolated fictional lab exercises native ML-KEM-768, paired Ed25519/ML-DSA-65 record signatures and a real loopback TLS 1.3 X25519MLKEM768 handshake that refuses a classical-only client. It does not change the existing app transport, passkeys, voting or Midnight, nor certify the platform as quantum-resistant. See [Post-quantum readiness and migration](docs/POST-QUANTUM.md) for the cryptographic inventory and production gates.
+Run `npm run pq:lab` and `npm run test:pq` using Node 24.8+ and an available OpenSSL command. The isolated fictional lab exercises native ML-KEM-768, paired Ed25519/ML-DSA-65 record signatures, a real loopback TLS 1.3 X25519MLKEM768 handshake that refuses a classical-only client, standalone SLH-DSA-SHA2-192s signatures and an in-memory AES-256-GCM authentication exercise. It does not change the existing app transport, passkeys, voting or Midnight, nor certify the platform as quantum-resistant. See [Post-quantum readiness and migration](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/POST-QUANTUM.md) for the cryptographic inventory and production gates.
 
-## Independent record verification
+### Independent record verification
 
 Open [the local Verify page](http://localhost:3000/verify) with a downloaded public record JSON file. The checker runs in your browser without uploading the file. Enter an independently saved checksum, if available, to detect replacement of both the record and the included checksum. Alternatively run `node scripts/verify-record.mjs <record.json> [--expected independently-saved-checksum]` without the app. Neither method verifies authorship, factual accuracy, human identity or actual consent. Published findings also have a separate read-only page that exposes only public record fields. Unpublished account-backed workshops are not displayed through the selector route.
 
-## Humanity Lab: fictional admission simulation
+### Humanity Lab: fictional admission simulation
 
-See [the no-KYC admission research and evaluation protocol](docs/ADMISSION-RESEARCH.md) for the differences between bounded admission, account control, credential uniqueness and real human verification.
+See [the no-KYC admission research and evaluation protocol](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md) for the differences between bounded admission, account control, credential uniqueness and real human verification.
 
 From **Demo & research**, open **Humanity Lab**. Choose Alice, start a fictional application, then switch to Ben and Casey to record independent demo approvals. An objection puts an application on hold. The fictional applicant can appeal, and a participant who was not involved in the original reviews can decide the appeal. If no independent participant is available, the appeal stays pending. A participant cannot review their own application or review twice. This prototype accepts only the three fictional demo members and is disabled in production. It is a workflow experiment: it does not verify a person, issue a credential, grant workshop access, implement real-world appeals, protect privacy against users of the local machine, or connect to Midnight. Do not enter real personal information.
 
-## Midnight experiment
+### Midnight experiment
 
-Open the **Midnight** evidence page from Demo & research or at http://localhost:3000/midnight to inspect the selected recorded outcomes and scope mapping, run the internal consistency check automatically, and download the same fictional JSON. A separate fictional-cohort Compact contract has local circuit tests and has been exercised on an isolated local Midnight devnet with a proof server, including versioned fictional scope mapping, ledger scope comparison and an offline evidence checker. It has not been deployed to a public testnet and does not verify that participants are human. See [midnight-demo/README.md](midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
+Open the **Midnight** evidence page from Demo & research or at http://localhost:3000/midnight to inspect the selected recorded outcomes and scope mapping, run the internal consistency check automatically, and download the same fictional JSON. A separate fictional-cohort Compact contract has local circuit tests and has been exercised on an isolated local Midnight devnet with a proof server, including versioned fictional scope mapping, ledger scope comparison and an offline evidence checker. It has not been deployed to a public testnet and does not verify that participants are human. See [midnight-demo/README.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
 
 ## Requirements
 
@@ -102,7 +235,7 @@ With Docker and Docker Compose installed, start from this directory:
 docker compose -f compose.demo.yml up --build
 ```
 
-Open http://localhost:3000. The database and development app run in separate containers; the app port is bound to localhost. This is still the fictional, unauthenticated development demo, not a production deployment. Never expose it to an untrusted network or enter real personal information. To stop it, press Ctrl+C and run `docker compose -f compose.demo.yml down`. Fictional data remains in a Docker volume. To erase the demo database as well, use `docker compose -f compose.demo.yml down -v`; that permanently removes its data.
+Open http://localhost:3000. The database and development app run in separate containers; the app port is bound to localhost. This is still the fictional development demo, including the localhost-only account-access experiment, not a production deployment. Never expose it to an untrusted network or enter real personal information. To stop it, press Ctrl+C and run `docker compose -f compose.demo.yml down`. Fictional data remains in a Docker volume. To erase the demo database as well, use `docker compose -f compose.demo.yml down -v`; that permanently removes its data.
 
 ## Backup and restore rehearsal
 
@@ -119,7 +252,7 @@ npm run typecheck
 npm run build
 ```
 
-The integration tests clear data from the database named `humanland_test`. They refuse to run unless that name appears in `DATABASE_URL`. Never use a database containing real data. The tests check concurrent turns, transaction rollback, authorization, retries, source validation, all seven phases, timed review, reopening, version-specific consent, publication and public-record verification.
+The integration tests clear data from the database named `humanland_test`. They refuse to run unless that name appears in `DATABASE_URL`. Never use a database containing real data. The tests check concurrent turns, transaction rollback, authorization, retries, source validation, all seven phases, timed review, reopening, version-specific consent, publication, public-record verification, scoped checkpoint replay/expiry, provider response binding, UTC traffic budgets and the Sentinel aggregate/model boundary. The PQ tests are separate so a runtime without native PQ support cannot silently count classical app tests as PQ tests.
 
 ## Check a public record
 
@@ -148,13 +281,11 @@ Keep the checksum somewhere separate from the downloaded file. A successful comp
 - The facilitator can revise a pending finding, with earlier wording preserved. A facilitator can reopen an approved phase with a reason. Later findings become superseded, the group starts a new round and published findings are marked under review.
 - After seven reviews, the facilitator can prepare a separate public preview. In this demonstration all workshop members must explicitly consent to the exact version before it can be published. Preparing a revision resets those decisions. Visitors can download a JSON record including previous public versions. Private contributions are not copied automatically. This is a demonstration consent rule, not a verified real-world identity system.
 - Drafts are stored in the browser, not synced across devices. A failed submission leaves the draft in place.
-- JSON write requests have a 128 KiB body limit. The local passkey and account-workshop write routes also enforce separate admission, ordinary workshop and objection/moderation fixed-window request budgets, including per-account limits and per-workshop limits for active workshop participants. Arbitrary workshop identifiers do not allocate budget rows. The independent review budget keeps ordinary workshop traffic from directly exhausting its allowance. A shared ingress budget counts malformed requests before parsing, and exhaustion of the ingress limit or the host itself can still affect all writes. These limits can be exhausted by an attacker, can be sidestepped with multiple accounts, and are not DDoS protection, bot detection, or proof of humanity.
+- JSON write requests have a 128 KiB body limit. The local passkey and account-workshop write routes also enforce separate admission, ordinary workshop, checkpoint and objection/moderation fixed-window request budgets, including per-account limits and per-workshop limits for active workshop participants. Arbitrary workshop identifiers do not allocate budget rows. The independent review budget keeps ordinary workshop traffic from directly exhausting its allowance. A shared ingress budget counts malformed requests before parsing, and exhaustion of the ingress limit or the host itself can still affect all writes. These limits can be exhausted by an attacker, can be sidestepped with multiple accounts, and are not DDoS protection, bot detection, or proof of humanity.
 - There is no real-user ballot, verified human identity, private credential, blockchain connection, notification delivery or automatic moderation. The account-backed lab has an optional fictional poll; it is not a secret ballot.
 - A facilitator can add fictional demo participants before the first contribution. This is not an invitation, authentication, or human-admission system.
-- The app has no real authentication. Never expose the development server to untrusted networks.
-
-The ZIP contains source files and excludes the local Git metadata. To start your own repository after extracting it, run `git init -b main` in the project directory.
+- The guided selector has no authentication; the separate account-backed lab has localhost-only passkey authentication, not production-ready identity or authorization infrastructure. Never expose the development server to untrusted networks.
 
 ## Project records
 
-See [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PROVENANCE.md](docs/PROVENANCE.md). The project is licensed under AGPL-3.0-only. See [LICENSE](LICENSE).
+See [docs/DECISIONS.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [docs/PROVENANCE.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md). The project is licensed under AGPL-3.0-only. See [LICENSE](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/LICENSE).
