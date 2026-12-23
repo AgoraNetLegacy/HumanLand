@@ -1,8 +1,8 @@
 import {describe,expect,it,vi} from "vitest";
-import {blindCases,fingerprint} from "../sentinel-trial/blind-cases.mjs";
-import {blindSummary,evaluateBlind} from "../sentinel-trial/blind.mjs";
+import {blindCases,fingerprint,labels} from "../sentinel-trial/blind-cases.mjs";
+import {blindSummary,evaluateBlind,reviewBlind} from "../sentinel-trial/blind.mjs";
 import {outcomeEvidence} from "../lib/sentinel-outcomes.mjs";
-import {patternCases,boundaryCases,transferCases,briefCases} from "../lib/sentinel-patterns.mjs";
+import {patternCases,boundaryCases,transferCases,briefCases,qwenObservation} from "../lib/sentinel-patterns.mjs";
 import {blindHtml} from "../sentinel-trial/report.mjs";
 import {operatorGuide} from "../lib/sentinel-guide.mjs";
 import {buildSentinelReport} from "../lib/sentinel.mjs";
@@ -45,8 +45,52 @@ describe("blinded synthetic comparison",()=>{
   for(const label of new Set(rows.map(row=>row.expected)))expect(rows.filter(r=>r.expected===label)).toHaveLength(80);
   expect(r.capacity).toEqual({pairs:20,alerts:20,falseAlerts:0,refusedRequests:210,successfulDespiteRefusals:20});
   expect(blindSummary(r)).toContain("Model skipped");
+  expect(()=>reviewBlind(r)).toThrow();
   expect(blindHtml(r)).toContain("Rules only.");
   expect(blindHtml(r)).not.toMatch(/<script|https?:|<form|<iframe/i);
+ });
+ it("keeps operator steps intact for every model answer on retry, expiry and lost sample cases",async()=>{
+  const affected=rows.filter(r=>["split-retries-or-expiries","lost-samples"].includes(r.family));
+  expect(affected).toHaveLength(40);
+  for(const {family,windows,expected} of affected){
+   const report=buildSentinelReport([],new Date(0),windows);
+   const guide=operatorGuide(report);
+   const e=outcomeEvidence(windows);
+   expect(report.triage.assessment).toBe(expected);
+   if(family==="lost-samples"){
+    expect(e).toMatchObject({incomplete:true,persistentChannels:["ADMISSION"]});
+    expect(guide.steps.join(" ")).toContain("Verify counter delivery");
+   }else{
+    expect([e.retries,e.expirations].sort()).toEqual([0,8]);
+    expect(guide.steps.join(" ")).toContain(e.retries?"8 retries":"8 expirations");
+   }
+   for(const label of labels){
+    const modelAdvice=await qwenObservation(windows,target,async()=>reply(label));
+    expect(modelAdvice).toMatchObject({ruleAssessment:expected,assessment:label,agreesWithRules:label===expected});
+    const scan={...report,modelAdvice};
+    expect(operatorGuide(scan)).toEqual(guide);
+   }
+  }
+ });
+ it("reviews only aligned saved answers, recomputing counts and evidence from the frozen cases",async()=>{
+  const r=await evaluateBlind();
+  const answers=r.rows.map(row=>({...row,model:row.expected}));
+  const retry=rows.findIndex(c=>c.family==="split-retries-or-expiries"&&outcomeEvidence(c.windows).retries===8);
+  const expiry=rows.findIndex(c=>c.family==="split-retries-or-expiries"&&outcomeEvidence(c.windows).expirations===8);
+  answers[retry].model="SUCCESSFUL_SURGE";
+  answers[expiry].model="REVIEW_FAILURES";
+  const saved={...r,rows:answers,all:"ignored-private-text"};
+  const result=reviewBlind(saved);
+  expect(result.text).toContain("Rules 400/400 | Qwen 398/400 | missing 0");
+  expect(result.text).toContain("missed/extra reviews 0/1");
+  expect(result.text).toMatch(/AMBIGUOUS [|] AMBIGUOUS [|] SUCCESSFUL_SURGE [|] .*8 retries/);
+  expect(result.text).toMatch(/AMBIGUOUS [|] AMBIGUOUS [|] REVIEW_FAILURES [|] .*8 expirations/);
+  expect(result.text).not.toContain("ignored-private-text");
+  for(const bad of [{version:"other"},{synthetic:false},{sha256:"wrong"},{rows:answers.slice(1)},
+   {rows:answers.slice().reverse()}])expect(()=>reviewBlind({...saved,...bad})).toThrow();
+  for(const bad of [{model:"unknown"},{rules:"unknown"},{expected:"bad"},{model:undefined},{skipped:true}]){
+   expect(()=>reviewBlind({...saved,rows:[{...answers[0],...bad},...answers.slice(1)]})).toThrow();
+  }
  });
  it("shows observed refusals first during successful activity, without overriding outages",()=>{
   const demand={scope:"workshop",layer:"workshop",activeBuckets:1,nearLimitBuckets:1,exhaustedBuckets:1};
@@ -84,6 +128,10 @@ describe("blinded synthetic comparison",()=>{
   expect(r.all.model).toMatchObject({cases:400,matched:0,missing:400,missedOutages:80,missedReviews:80});
   expect(r.all.comparison?.compared).toBe(0);
   expect(r.pairs.unavailable).toBe(80);
+  const saved=reviewBlind(r);
+  expect(saved.missing).toBe(400);
+  expect(saved.text.match(/ [|] skipped [|] /g)).toHaveLength(397);
+  expect(saved.text.match(/ [|] missing [|] /g)).toHaveLength(3);
   expect(JSON.stringify(r)).not.toContain("private-test-path");
  });
 });

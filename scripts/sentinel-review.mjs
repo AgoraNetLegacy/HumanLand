@@ -1,15 +1,18 @@
 import {open,lstat} from "node:fs/promises";
 import {constants} from "node:fs";
 import {formatReview,reviewInstructions} from "../lib/sentinel-patterns.mjs";
+import {reviewBlind} from "../sentinel-trial/blind.mjs";
 
 async function review(){
- const [id,...extra]=process.argv.slice(2);
+ const args=process.argv.slice(2);
+ const blind=args[0]==="--blind";
+ const [id,...extra]=blind?args.slice(1):args;
  if(!id||extra.length||!/^[a-zA-Z0-9]{6}$/.test(id)){
-  console.error("Usage: npm run sentinel:review -- <six-character study ID>");
+  console.error("Usage: npm run sentinel:review -- [--blind] <six-character study ID>");
   return 1;
  }
  const root=new URL("../.data/",import.meta.url);
- const dir=new URL("sentinel-study-"+id+"/",root);
+ const dir=new URL((blind?"sentinel-blind-":"sentinel-study-")+id+"/",root);
  // Check directory entries without a trailing slash so lstat sees symlinks.
  for(const url of [root,dir]){
   if(!(await lstat(new URL(url.href.slice(0,-1)))).isDirectory())throw Error();
@@ -27,7 +30,13 @@ async function review(){
    offset+=bytesRead;
   }
   if(offset!==stat.size)throw Error();
-  const result=reviewInstructions(JSON.parse(buffer.toString("utf8",0,offset)).qwen);
+  const saved=JSON.parse(buffer.toString("utf8",0,offset));
+  if(blind){
+   const result=reviewBlind(saved);
+   console.log(result.text);
+   return result.missing?1:0;
+  }
+  const result=reviewInstructions(saved.qwen);
   console.log(formatReview(result));
   return result.totals.some(m=>m.unavailableOrInvalid)?1:0;
  }finally{await file.close()}

@@ -184,6 +184,32 @@ The model sees the same computed evidence and instructions as the opt-in scanner
 - **Lookalikes.** Eighty pairs share both their full windows and computed evidence. The pairs represent viral demand and coordinated completions, a small meeting and quiet automation, broken invitations and coordinated refusals, or a reconnect burst and a scripted burst. Different answers on identical inputs measure inconsistency. Agreement cannot distinguish the cause. The exercise produces no bot accuracy, human verification or individual risk score.
 - **Capacity.** Twenty additional comparisons hold the admitted stream fixed at the workshop cap of 120 and add one through 20 refused requests, respectively. All 20 overloaded streams still look like successful surges to the outcome classifier. The independent budget indicator exposed all 20 refusals and gave zero warnings of actual refusal in 20 exact-cap controls. The synthetic generator knows the total of 210 refused requests. The scanner can tell only whether a refusal was observed in a bucket. Its guide now puts confirmed refusals before a healthy surge message. A provider incident still takes precedence. This is an isolated budget model, separate from the real database trial and the 400 model cases.
 
-### Decision after the baseline
+### Host result and decision
 
-Keep the rule assessment and capacity warnings authoritative. Treat any missed provider incident, false escalation or inconsistent pair as a case to inspect. Do not infer human identity or grant enforcement power from policy agreement. The full loopback comparison ran against a constant-answer fixture to check input privacy and scoring. A real 400-case Qwen result still requires the model host. Keep this set frozen for reproducibility and reserve new cases before tuning on these results.
+The operator reported one complete `blind-service-v1` run with `Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf` on local llama.cpp. All 400 calls returned valid labels. Median latency was 378 ms and p95 was 411 ms. The figures below come from the terminal summary. The individual answers remain on the host.
+
+| Expected service condition | Qwen matched | Rules matched |
+| --- | ---: | ---: |
+| Successful surge | 80/80 | 80/80 |
+| Insufficient evidence | 79/80 | 80/80 |
+| Ambiguous | 64/80 | 80/80 |
+| Review failures | 80/80 | 80/80 |
+| Provider incident | 80/80 | 80/80 |
+| **All cases** | **383/400 (95.75%)** | **400/400** |
+| **Distinct inputs** | **303/320 (94.69%)** | **320/320** |
+
+Qwen missed no outages or required reviews. It raised one extra review and no extra outage. It returned the same label for both members of all 80 identical pairs. Replacing the rules with the model would have introduced 17 errors and corrected zero in this run.
+
+**What to check first.** The model matched only 4 of 20 cases in `split-retries-or-expiries`. All 20 had 40–59 completions and zero failures in the four monitored channels. Ten had exactly eight retries and ten had exactly eight expirations. Either count independently triggers an ambiguous assessment. The model already received the summed counts. The data cannot establish why it missed the boundary. The other error came from `lost-samples`, where incomplete measurements take precedence over persistent admission failures. The summary does not identify which case produced the extra review.
+
+**Decision.** Keep the deterministic rules and capacity warnings in charge of operator guidance. Leave Qwen optional and advisory. Keep this set frozen and avoid tuning to these answers. The next useful comparison is whether an operator with model assistance restores access faster than an operator with the fixed guide alone. Measure incorrect escalations and missed refusals alongside time to recovery. No identity decisions follow from these results.
+
+### Inspect a saved blinded run
+
+Replace `ABC123` with the suffix from the local `.data/sentinel-blind-ABC123/` directory.
+
+```sh
+npm run sentinel:review -- --blind ABC123
+```
+
+This offline command checks the fixture fingerprint, version, row order and allowed labels. It recomputes scores from saved answers and reconstructs evidence from the frozen cases. Each disagreement shows the expected label, saved rule label, model answer and relevant counts. Missing and skipped answers remain visible and cause a nonzero exit. Compatibility checks cannot authenticate a saved run. The command needs no model, database or network connection.

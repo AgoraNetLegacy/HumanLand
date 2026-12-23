@@ -139,3 +139,41 @@ export function blindSummary(report) {
   lines.push("These scores cannot measure bot identity or human uniqueness.");
   return lines.join("\n");
 }
+
+// Reconstruct evidence from frozen fixtures. The file supplies only bounded
+// labels. Its summaries, timings and any additional fields are untrusted.
+export function reviewBlind(saved) {
+  const cases=blindCases();
+  if(saved?.version!==version || saved.synthetic!==true || saved.sha256!==fingerprint(cases) ||
+    !Array.isArray(saved.rows) || saved.rows.length!==cases.length)throw Error("Incompatible blind study");
+  const details=[];
+  const rows=cases.map(({family,index,expected,windows},i)=>{
+    const row=saved.rows[i];
+    if(row?.family!==family || row.index!==index || row.expected!==expected ||
+      !labels.includes(row.rules) || !(row.model===null || labels.includes(row.model)) ||
+      (row.skipped!==undefined && (row.skipped!==true || row.model!==null)))throw Error("Invalid blind answer");
+    const {rules,model}=row;
+    if(model!==expected || rules!==expected){
+      const answer=model??(row.skipped?"skipped":"missing");
+      const e=outcomeEvidence(windows);
+      const facts=[e.successes+" completions",e.failures+" failures"];
+      if(e.retries)facts.push(e.retries+" retries");
+      if(e.expirations)facts.push(e.expirations+" expirations");
+      if(e.providerFailures)facts.push(e.providerFailures+" provider failures");
+      if(e.incomplete)facts.push("incomplete counts");
+      if(e.persistentChannels.length)facts.push("persistent "+e.persistentChannels.join("+"));
+      details.push([family+" "+(index+1),expected,rules,answer,facts.join(", ")].join(" | "));
+    }
+    return {family,expected,rules,model};
+  });
+  const rules=tally(rows,"rules"), model=tally(rows,"model");
+  const lines=[
+    version+" • saved answers on fictional cases",
+    "Rules "+rules.matched+"/"+rows.length+" | Qwen "+model.matched+"/"+rows.length+" | missing "+model.missing,
+    "Qwen missed/extra outages "+model.missedOutages+"/"+model.extraOutages+
+      " | missed/extra reviews "+model.missedReviews+"/"+model.extraReviews,
+    "Disagreements "+details.length+" • case | expected | saved rules | Qwen | computed evidence",
+    ...details
+  ];
+  return {text:lines.join("\n"),missing:model.missing};
+}
