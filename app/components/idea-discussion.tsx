@@ -3,10 +3,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, ideaThreads, type Idea, type IdeaInput } from "@/lib/idea-map";
+import { ReasoningMap } from "./reasoning-map";
 import styles from "./idea-discussion.module.css";
 
 type Entry=IdeaInput & {moderation?:readonly unknown[]};
-type Props<T extends Entry>={items:T[];renderOriginal:(item:T)=>ReactNode};
+type Props<T extends Entry>={question:string;items:T[];renderOriginal:(item:T)=>ReactNode};
 
 function IdeaCard<T extends Entry>({idea,renderOriginal}:{idea:Idea<T>;renderOriginal:Props<T>["renderOriginal"]}){
   const {first,originals,sources}=idea;
@@ -26,7 +27,8 @@ function IdeaCard<T extends Entry>({idea,renderOriginal}:{idea:Idea<T>;renderOri
   </div>;
 }
 
-export function IdeaDiscussion<T extends Entry>({items,renderOriginal}:Props<T>){
+export function IdeaDiscussion<T extends Entry>({items,question,renderOriginal}:Props<T>){
+  const [explore,setExplore]=useState(false);
   const [chronological,setChronological]=useState(false);
   // A private evidence or moderation link should still reach the exact original.
   useEffect(()=>{
@@ -52,7 +54,9 @@ export function IdeaDiscussion<T extends Entry>({items,renderOriginal}:Props<T>)
     <div role="group" aria-label="Discussion view" className={styles.tabs}>
       <button type="button" aria-pressed={!chronological} onClick={()=>setChronological(false)}>By idea</button>
       <button type="button" aria-pressed={chronological} onClick={()=>setChronological(true)}>In order</button>
+      <button type="button" aria-expanded={explore} onClick={()=>setExplore(!explore)}>{explore?"Close reasoning map":"Explore reasoning map"}</button>
     </div>
+    {explore&&<ReasoningMap items={items} question={question}/>}
     {chronological?items.map(renderOriginal):<>
       <p>Replies sit below the idea they address. Matching wording and labels share a card. Repetition adds no evidence. Switch to “In order” to see each original separately.</p>
       {threads.map(({idea,responses})=><div className={styles.thread} key={idea.first.id}>

@@ -2,6 +2,12 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## HL-05 reasoning map · 23 December 2026
+
+The [reasoning map and facilitator lab](REASONING-MAP.md) add reversible, local comparison suggestions to both workshop views. All 500 fictional originals remain reachable. Ten of ten curated disputes and nine of ten paraphrases were linked. The template audit exposed 56 links among 4,320 cross-topic district pairs. Check the actual wording before interpreting a link.
+
+The optional Qwen adapter is tested with simulated responses. Live Qwen results, independent evaluation, embeddings and persistent collaborative link review remain open. No private workshop inference, new identity check or publication path was added.
+
 ## Discussion and influence · 23 December 2026
 
 The [idea view](IDEAS-AND-INFLUENCE.md) groups exact repeats within the same context, keeps original actions reachable and threads replies in the guided and account workshops. Account review now surfaces potentially missed dissent and repeated source URLs. Grouping runs on what the viewer may already read. No identity score, AI adjudication or public export change is involved.

@@ -15,7 +15,7 @@ The question for a workshop is whether an explanation survives examination. Ten 
 | Situation | Behaviour |
 |---|---|
 | Identical words and author-selected type | Group only within one workshop, phase, cycle, turn type and exact reply target. Order ideas by first appearance. |
-| Different case, punctuation, units, qualifiers, labels or reply targets | Keep separate. There is no semantic matching or automatic verdict on similarity. |
+| Different case, punctuation, units, qualifiers, labels or reply targets | Keep separate. The [reasoning map](REASONING-MAP.md) can suggest a comparison within the same context. Readers can challenge a link without merging or deleting any entry. |
 | Same URL used in different ways | Display each relationship in the group. A repeated link in the selected evidence prompts a check for independent support. Distinct URLs can still share one underlying source. |
 | Objection or conflicting source | Preserve individual contributions and formal objections. Point reviewers to unlinked counterarguments and disputing source labels, including when a matching statement cites a different source. |
 | Private, restricted or corrected record | Only shared, unrestricted material enters the idea map. Preserve authorized access to the original and moderation controls. Corrected contributions stand alone. |

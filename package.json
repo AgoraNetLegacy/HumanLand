@@ -23,6 +23,7 @@
     "admission:trial": "node scripts/admission-trial.mjs",
     "test:isolated": "node scripts/test-isolated.mjs",
     "test:cohort-browser": "node scripts/test-cohort-browser.mjs",
+    "facilitator:lab": "node --experimental-strip-types scripts/facilitator-lab.mjs",
     "sentinel:lab": "node --env-file-if-exists=.env scripts/sentinel-lab.mjs",
     "pq:lab": "node pq-demo/run.mjs",
     "test:pq": "node --test pq-demo/tests/*.test.mjs",

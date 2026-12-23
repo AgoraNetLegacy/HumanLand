@@ -91,6 +91,24 @@ try {
   assert.equal(trial.cases.length,13);
   assert.equal(trial.peer.length,6);
   await guidePage.goto(origin+"/labs",{waitUntil:"networkidle"});
+  await guidePage.getByRole("link",{name:/Explore the reasoning map/}).click();
+  await guidePage.getByRole("heading",{name:"Can one objection survive a crowd?"}).waitFor();
+  await guidePage.waitForLoadState("networkidle");
+  const map=guidePage.getByRole("region",{name:"Reasoning map"});
+  await map.getByRole("button",{name:"Challenge link"}).first().click();
+  await map.getByText("Link challenged",{exact:true}).waitFor();
+  await map.getByRole("button",{name:"Explore this idea"}).first().click();
+  await map.getByRole("button",{name:"Restore suggestion"}).click();
+  assert.equal(await map.getByText("Link challenged",{exact:true}).count(),0);
+  await map.getByRole("button",{name:/Challenges/}).click();
+  await map.getByLabel("Explore a statement").selectOption({index:2});
+  await map.getByText("Originals and sources (26)",{exact:true}).click();
+  await map.getByText(/Reader 015 · Challenges the claim/).waitFor();
+  assert.ok(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"The reasoning map should fit a narrow screen");
+  await map.getByLabel("Discussion round").selectOption({index:4});
+  await map.getByRole("button",{name:/Questions/}).click();
+  await map.locator("p").filter({hasText:"Could an elected cooperative manage the wells?"}).waitFor();
+  await guidePage.goto(origin+"/labs",{waitUntil:"networkidle"});
   await guidePage.getByRole("link",{name:"View recorded Midnight exercise"}).click();
   await guidePage.getByRole("heading",{name:"Private speaking turns"}).waitFor();
   await guidePage.getByText("networkVerified: false",{exact:true}).waitFor();
@@ -203,6 +221,7 @@ try {
  await page.getByLabel("Revised contribution").fill("A revised private workshop contribution.");
  await page.getByRole("button",{name:"Save revision"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
+ assert.equal(await page.getByRole("button",{name:"Explore reasoning map"}).count(),0,"Private drafts cannot start a map");
  async function passProtectedTurn(){
   page.once("dialog",dialog=>dialog.accept());
   await page.getByRole("button",{name:"Pass this round"}).click();
@@ -216,6 +235,12 @@ try {
  await passProtectedTurn();
  await page.getByRole("button",{name:"Open responses"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
+ await page.getByRole("button",{name:"Explore reasoning map"}).click();
+ const privateMap=page.getByRole("region",{name:"Reasoning map"});
+ await privateMap.locator("p").filter({hasText:"A revised private workshop contribution."}).waitFor();
+ await privateMap.getByText("Originals and sources (1)",{exact:true}).click();
+ assert.match(await privateMap.getByRole("link",{name:"Open original 1"}).getAttribute("href"),/^#contribution-/);
+ await page.getByRole("button",{name:"Close reasoning map"}).click();
  assert.equal(await page.getByRole("link",{name:"View source"}).getAttribute("href"),"https://example.org/evidence");
  await page.getByText("Author label: Evidence claim").waitFor();
  await page.getByText("Supports the claim",{exact:false}).first().waitFor();

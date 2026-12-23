@@ -48,6 +48,8 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 
 In either workshop, open responses to reveal the **By idea** view. Replies appear with their original idea. Matching wording and contribution types share a card within a phase cycle and reply target. Open **Inspect individual contributions and actions** to see the authors, sources and available actions, or choose **In order** for the full record. Source links and the ways authors interpret them stay visible even when they disagree.
 
+**Explore reasoning map** compares shared statements, direct replies, sources and challenges in either workshop. Open **Demo & research → Explore the reasoning map** for a fictional clean-water exercise with 100 participants and 500 contributions. Try challenging a link or finding the single disputing citation among repeated claims. Run `npm run facilitator:lab` for the measurements. The optional local Qwen comparison uses only scripted pairs. [How the map works, its errors and the local test](docs/REASONING-MAP.md).
+
 Account workshop reviewers get a private reminder when several linked contributions cite the same URL or when an explicitly labeled counterargument or disputing citation has no matching reference. Reviewers decide which claims the evidence supports. Neither repetitions nor poll totals can advance the discussion. See [discussion and decision rules](docs/IDEAS-AND-INFLUENCE.md).
 
 - **First-principles discussion, not a comment feed.** Seven explicit phases: Define the problem → Establish evidence → Trace causes → Challenge assumptions → Propose changes → Evaluate → Publish & revisit. A phase has a defined target, evidence, objections, preserved dissent and a review gate.
