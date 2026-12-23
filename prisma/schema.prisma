@@ -57,6 +57,8 @@ model FrameRevision {
   workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
 }
 model Round {
+  accessOriginalDeadline DateTime?
+  accessExtendedAt DateTime?
   id            String @id @default(cuid())
   workshopId    String
   phase         String

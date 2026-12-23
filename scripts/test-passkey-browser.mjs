@@ -162,6 +162,15 @@ try {
  await page.getByText("Add a source, describe a firsthand observation, or explain the evidence gap.",{exact:true}).waitFor();
  await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
  await page.getByLabel("How the source relates").selectOption("SUPPORTS");
+ // A time request is independent of the draft, source, checkpoint and turn.
+ await page.getByText("Need more time to participate?").click();
+ const moreTime=page.waitForRequest(r=>r.url().endsWith("/api/demo/account-workshops")&&r.method()==="POST"&&r.postDataJSON().action==="round-access-time");
+ await page.getByRole("button",{name:"Add 24 hours for everyone"}).click();
+ assert.deepEqual(Object.keys((await moreTime).postDataJSON()).sort(),["action","roundId","workshopId"]);
+ await page.getByText("Everyone received 24 extra hours",{exact:false}).waitFor();
+ assert.equal(await page.getByLabel("Fictional contribution").inputValue(),"A private fictional workshop contribution.");
+ await page.getByRole("link",{name:/initial turn · deadline extended/}).click();
+ await page.locator(".round-time:target").waitFor();
  await page.reload({waitUntil:"networkidle"});
  await page.waitForFunction(()=>Array.from(document.querySelectorAll("textarea")).some(e=>e.value==="A private fictional workshop contribution."));
  assert.equal(await page.getByLabel("Source URL (optional)").inputValue(),"https://example.org/evidence","The local draft should survive a reload");
@@ -173,8 +182,17 @@ try {
  await page.getByLabel("Revised contribution").fill("A revised private workshop contribution.");
  await page.getByRole("button",{name:"Save revision"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
+ async function passProtectedTurn(){
+  page.once("dialog",dialog=>dialog.accept());
+  await page.getByRole("button",{name:"Pass this round"}).click();
+  await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
+ }
+ await signOut();await signIn(casey);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await passProtectedTurn();
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  assert.equal(await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).count(),0,"Initial contribution must stay hidden before reveal");
+ assert.ok(await page.getByRole("button",{name:"Open responses"}).isDisabled());
+ await passProtectedTurn();
  await page.getByRole("button",{name:"Open responses"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
  assert.equal(await page.getByRole("link",{name:"View source"}).getAttribute("href"),"https://example.org/evidence");
@@ -322,6 +340,7 @@ try {
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByRole("link",{name:/Review a request for extra voting time/}).click();
  await page.locator(".workshop-polls article:target").getByText("Extra voting time has been requested.",{exact:false}).waitFor();
+ assert.equal(await extendedPoll.getByRole("button",{name:"Close demo poll early"}).count(),0);
  await extendedPoll.getByText("Extend voting after a problem with checks").click();
  await extendedPoll.getByRole("button",{name:"Extend voting by 24 hours"}).click();
  await extendedPoll.getByText("Voting was extended by 24 hours",{exact:false}).waitFor();

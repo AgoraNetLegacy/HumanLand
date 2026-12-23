@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
-import { accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
+import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { LAB_BUDGET_LIMITS } from "@/lib/lab-budget-policy.mjs";
 import { enforceLabBudgets,spendLabBudget,workshopBudgetScope } from "@/lib/lab-request-budget";
@@ -33,6 +33,10 @@ export async function POST(request:Request){
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
   else if(body.action==="submit")await observeLab(db,"submit",()=>submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId}));
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
+  else if(body.action==="round-access-time"){
+   if(typeof body.roundId!=="string"||!body.roundId)throw new WorkshopError("Round is required.");
+   await useRoundAccessWindow(db,secret,body.workshopId,body.roundId);
+  }
   else if(body.action==="extend"){
    if(typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
    await extendAccountWorkshopRound(db,secret,body.workshopId,body.roundId,body.reason);

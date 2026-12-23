@@ -1,3 +1,4 @@
+import { requireWindowComplete } from "./round-window";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { isClaimType,isSourceRole } from "./claim-types";
@@ -102,6 +103,7 @@ export async function advanceRound(db: PrismaClient, workshopId: string, memberI
       SELECT "id", "workshopId", "state", "kind", "phase", "cycleKey" FROM "Round" WHERE "id" = ${roundId} FOR UPDATE`;
     const round=rows[0];
     if (!round || round.workshopId !== workshopId || round.state !== "OPEN" || round.kind !== "PRIMARY") throw new WorkshopError("This round is no longer open.",409);
+    await requireWindowComplete(tx,workshopId);
     if (!(await tx.contribution.count({where:{roundId}}))) {
       const total=await tx.workshopMember.count({where:{workshopId}}),passes=await tx.turnUse.count({where:{roundId,kind:"PRIMARY",contribution:null}});
       if(!total||passes!==total)throw new WorkshopError("Add a contribution, or wait until every participant has passed, before opening responses.",409);

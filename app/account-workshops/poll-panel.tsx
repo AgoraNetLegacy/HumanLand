@@ -100,7 +100,7 @@ export default function PollPanel({current,disabled,act,retry}:Props){
      <button type="button" className="outline" disabled={disabled} onClick={()=>void send({action:"poll-request-time",pollId:p.id})}>Request more voting time</button>}
    </details>}
    {!p.closed&&p.major&&!p.extension&&current.role==="facilitator"&&<>
-    {p.timeRequested&&<p className="notice">Extra voting time has been requested. No voter details are shown.</p>}
+    {p.timeRequested&&<p className="notice">Extra voting time has been requested. Voting must stay open through the scheduled deadline. No voter details are shown.</p>}
     <details>
      <summary>Extend voting after a problem with checks</summary>
      <p>You can add 24 hours to the scheduled deadline once, for everyone. You cannot close the poll early afterward. Votes already cast stay recorded and checks are still required.</p>
@@ -108,7 +108,7 @@ export default function PollPanel({current,disabled,act,retry}:Props){
      <button type="button" className="outline" disabled={disabled} onClick={()=>void send({action:"poll-extend",pollId:p.id})}>Extend voting by 24 hours</button>
     </details>
    </>}
-   {!p.closed&&!p.extension&&current.role==="facilitator"&&<form method="post" onSubmit={e=>{e.preventDefault();void send({action:"poll-close",pollId:p.id})}}>
+   {!p.closed&&!p.extension&&!p.timeRequested&&current.role==="facilitator"&&<form method="post" onSubmit={e=>{e.preventDefault();void send({action:"poll-close",pollId:p.id})}}>
     {feedback("poll-close")}
     <button className="outline" disabled={disabled}>Close demo poll early</button>
    </form>}

@@ -5,7 +5,7 @@ import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
 import { selectedRound } from "../lib/participation-checkpoints";
-import { accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
+import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43),"s".repeat(43)];
 let accounts:string[]=[];
@@ -370,6 +370,8 @@ describe("scoped participation freshness",()=>{
   expect(await db.turnUse.count()).toBe(0);
   const scope={kind:"ROUND",scopeId:roundId},check=(a:string,b:Record<string,unknown>={})=>accountWorkshopCheckpointAction(db,sessions[0],w.id,a,{...scope,...b});
   const start=await check("checkpoint-start") as {nonce:string;prompt:string};
+  await useRoundAccessWindow(db,sessions[0],w.id,roundId);
+  await expect(submitAccountWorkshopContribution(db,sessions[0],input)).rejects.toThrow("fresh participation check");
   expect((await check("checkpoint-start") as {nonce:string}).nonce).toBe(start.nonce);
   const numbers=start.prompt.match(/\d+/g)!.map(Number);
   await expect(check("checkpoint-verify",{nonce:start.nonce,response:"99"})).rejects.toThrow("does not match");
@@ -503,6 +505,7 @@ describe("time to recover from a major poll check problem",()=>{
   const before=await db.labPoll.findUniqueOrThrow({where:{id}});
   await Promise.all([run(1,"poll-request-time"),run(1,"poll-request-time"),run(2,"poll-request-time")]);
   expect(await db.labPoll.findUniqueOrThrow({where:{id}})).toEqual({...before,extensionRequested:true});
+  await expect(run(0,"poll-close")).rejects.toThrow("time request protects voting");
   expect(await view(2)).toEqual(participantBefore);
   expect(await view(0)).toMatchObject({timeRequested:true,results:null});
   expect((await listAccountWorkshops(db,sessions[0]))[0].reminders).toContainEqual({
@@ -584,5 +587,94 @@ describe("private moderation reminders",()=>{
   for(const i of [0,1,2,3])expect(await tasks(i)).toEqual(i===3?[["appeal-review",target]]:[]);
   await run(3,"moderation-appeal-decision",{caseId,decision:"UPHELD",reason:"RULE_CONFIRMED"});
   for(const i of [0,1,2,3])expect(await tasks(i)).toEqual([]);
+ });
+});
+
+describe("common access windows for account workshop rounds",()=>{
+ async function setup(){
+  const {id}=await createAccountWorkshop(db,sessions[0],frame);
+  await addAccountWorkshopMember(db,sessions[0],id,"labfixture1");
+  const view=(who=0)=>getAccountWorkshop(db,sessions[who],id);
+  const first=(await view()).round!;
+  const extend=(who:number,roundId=first.id)=>useRoundAccessWindow(db,sessions[who],id,roundId);
+  const pass=(who:number,roundId=first.id)=>passAccountWorkshopRound(db,sessions[who],{workshopId:id,roundId,requestId:"pass-"+roundId});
+  const contribute=()=>submitAccountWorkshopContribution(db,sessions[0],{workshopId:id,roundId:first.id,body:"Private fictional claim",requestId:"private-turn"});
+  const advance=()=>advanceAccountWorkshop(db,sessions[0],id,first.id);
+  return {id,first,extend,pass,contribute,advance,view};
+ }
+ it("adds a single day under concurrent requests and preserves the hidden contribution until all turns are used",async()=>{
+  const {id,first,view,extend,pass,contribute,advance}=await setup();
+  const results=await Promise.all([extend(1),extend(0),extend(1)]);
+  expect(results.filter(r=>!r.replayed)).toHaveLength(1);
+  const expected=new Date(Date.parse(first.closesAt)+86400000).toISOString();
+  for(const result of results)expect(result.closesAt.toISOString()).toBe(expected);
+  expect(await db.turnUse.count()).toBe(0);
+  expect((await view(1)).round).toMatchObject({accessWindow:{previousDeadline:first.closesAt},closesAt:expected});
+  await contribute();
+  await expect(extend(0)).rejects.toMatchObject({status:403});
+  expect((await view()).round?.waitingForTurns).toBe(true);
+  await expect(advance()).rejects.toThrow("extended deadline");
+  expect((await view(1)).contributions).toEqual([]);
+  const reminders=(await listAccountWorkshops(db,sessions[1]))[0].reminders;
+  expect(reminders).toContainEqual(expect.objectContaining({kind:"turn",dueAt:expected,target:"time-"+first.id}));
+  expect(JSON.stringify(reminders)).not.toContain("Private fictional claim");
+  await pass(1);
+  expect((await view()).round?.waitingForTurns).toBe(false);
+  await advance();
+  expect((await view(1)).contributions[0].body).toBe("Private fictional claim");
+  await expect(extend(1)).rejects.toThrow("no longer open");
+ });
+ it("refuses outsiders, revoked accounts, foreign rounds and expired rounds",async()=>{
+  const {id,first,extend}=await setup();
+  await expect(extend(2)).rejects.toMatchObject({status:403});
+  const other=await createAccountWorkshop(db,sessions[0],frame);
+  await expect(useRoundAccessWindow(db,sessions[0],other.id,first.id)).rejects.toMatchObject({status:409});
+  await revokeLabMembership(db,sessions[1]);
+  await expect(extend(1)).rejects.toMatchObject({status:403});
+  await db.round.update({where:{id:first.id},data:{closesAt:new Date(0)}});
+  await expect(extend(0)).rejects.toThrow("deadline passed");
+  await extendAccountWorkshopRound(db,sessions[0],id,first.id,"Scheduled maintenance");
+  await expect(extend(0)).rejects.toThrow("facilitator has already extended");
+  expect((await db.round.findUniqueOrThrow({where:{id:first.id}})).accessExtendedAt).toBeNull();
+ });
+ it("protects responses and prevents reopening another phase to bypass the shared deadline",async()=>{
+  const {id,first,extend,pass,contribute,advance,view}=await setup();
+  await contribute();await advance();
+  const response=(await view()).round!;
+  const phase=(action:string,data:Record<string,unknown>)=>accountWorkshopPhaseAction(db,sessions[0],id,action,data);
+  const propose=()=>phase("propose",{roundId:response.id,summary:"A result",dissent:"Still disputed"});
+  await extend(1,response.id);
+  await expect(propose()).rejects.toThrow("extended deadline");
+  await pass(1,response.id);await pass(0,response.id);
+  await propose();
+  const reviewId=(await view()).reviews[0].id;
+  await phase("finish-demo",{reviewId});
+  await accountWorkshopPhaseAction(db,sessions[1],id,"approve",{reviewId});
+  const next=(await view()).round!;
+  await extend(1,next.id);
+  const reopen=()=>phase("reopen",{phase:first.phase,reason:"New material"});
+  await expect(reopen()).rejects.toThrow("extended deadline");
+  await pass(0,next.id);
+  await revokeLabMembership(db,sessions[1]);
+  await reopen();
+  expect((await view()).round?.phase).toBe(first.phase);
+ });
+ it("allows transition after expiry even if a participant never returned",async()=>{
+  const {first,extend,contribute,advance,view}=await setup();
+  await contribute();await extend(1);
+  await db.round.update({where:{id:first.id},data:{accessExtendedAt:new Date(0),accessOriginalDeadline:new Date(1000),closesAt:new Date(86401000)}});
+  await advance();
+  expect((await view()).round?.kind).toBe("RESPONSE");
+ });
+ it("serializes reveal against a time request so both cannot succeed",async()=>{
+  const {extend,contribute,advance,view}=await setup();
+  await contribute();
+  const [time,reveal]=await Promise.allSettled([extend(1),advance()]);
+  expect([time,reveal].filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const peer=await view(1);
+  if(time.status==="fulfilled"){
+   expect(peer.round?.kind).toBe("PRIMARY");
+   expect(peer.contributions).toEqual([]);
+  }else expect(peer.round?.kind).toBe("RESPONSE");
  });
 });

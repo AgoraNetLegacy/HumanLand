@@ -118,5 +118,5 @@
 .workshop-polls [aria-invalid="true"] { border-color: #942e20; }
 .workshop-polls form + form { margin-top: 1rem; }
 
-.workshop-polls article, .moderation-case { scroll-margin-top: 6rem; }
-.workshop-polls article:target, .moderation-case:target, .moderation-case:focus-visible { outline: 2px solid #25654f; outline-offset: 3px; }
+.round-time, .workshop-polls article, .moderation-case { scroll-margin-top: 6rem; }
+.round-time:target, .workshop-polls article:target, .moderation-case:target, .moderation-case:focus-visible { outline: 2px solid #25654f; outline-offset: 3px; }

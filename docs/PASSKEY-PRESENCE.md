@@ -52,9 +52,20 @@ Only one challenge or approval can be active for a member and action. Starting t
 - [RFC 9576, Privacy Pass Architecture](https://www.rfc-editor.org/rfc/rfc9576.html) describes attestation trust and unlinkability assumptions.
 - [W3C, Inaccessibility of CAPTCHA](https://www.w3.org/TR/turingtest/) surveys barriers and alternative approaches.
 
+## Extra time for a speaking round
+
+An active workshop member with an unused turn can choose **Need more time to participate?** and **Add 24 hours for everyone**. Use it before the initial or response round expires. It adds exactly one day to the scheduled deadline. The facilitator does not need to be online. This is a local policy experiment chosen to limit the delay from repeated requests. Participants do not need to explain an access barrier or convince a provider to let them ask for help.
+
+- The request body contains the action and workshop and round IDs. The server authenticates the session and rechecks membership, round state and turn use under the workshop lock. It stores the original deadline and grant time on the round. No requester field, check answer, draft or vote accompanies that record. Operators may see requests and timing can identify a participant in a small group.
+- Duplicate and concurrent requests share one extension. No checkpoint is granted, renewed or consumed. No contribution, pass or extra turn is created. The current draft remains in the browser subject to local storage availability.
+- For both this extension and the existing facilitator extension, the server blocks revealing initial contributions, proposing a finding and reopening an earlier phase while active members have unused turns and the deadline has not passed. Revoked memberships do not hold up the transition. Normal phase requirements still apply. Refresh the page to see changes made elsewhere.
+- If a transition wins the lock first, the request cannot reopen the old round. A facilitator can still grant a documented seven-day extension after expiry while the round is open. That manual extension cannot be topped up with another participant-triggered day.
+
+A full application outage can prevent requests. This feature does not detect provider incidents, establish human uniqueness or guarantee participation. It adds a bounded opportunity to retry.
+
 ## Extra time for a major poll
 
-A voter with an unused vote can select **Having trouble completing the check?** and **Request more voting time**. No successful checkpoint, contribution, ballot selection or personal explanation is required. A request alone does not change the deadline. Continue trying to complete the check if possible.
+A voter with an unused vote can select **Having trouble completing the check?** and **Request more voting time**. No successful checkpoint, contribution, ballot selection or personal explanation is required. Once recorded, the request blocks early closure even from a stale browser. It does not automatically add time. Continue trying to complete the check if possible.
 
 The server authenticates the membership and groups requests into one flag on the poll. The flag contains no author, voter count, request timestamp or choice. The facilitator sees it on the next page load, including in **Your next actions** after they have voted. Other participants do not see pending requests. Operators can see backend activity and a small group might infer who asked.
 

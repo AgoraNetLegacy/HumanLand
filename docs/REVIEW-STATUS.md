@@ -2,6 +2,12 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## HL-08 access windows · 23 December 2026
+
+The account workshop now allows one shared 24-hour extension per speaking round before expiry. A member with an unused turn can activate it without a checkpoint. The server protects extended initial and response rounds from early transitions while active members have unused turns. The major poll now also refuses early closure once a voter requests time. Neither feature verifies a person.
+
+The isolated suite passed 180 tests. New cases cover concurrent grants, a reveal racing an extension, active and revoked membership, expired rounds, private contributions, response review and phase reopening. Actual accessibility with assistive technology, host-wide failure and recovery after final closure remain open.
+
 ## Workshop and admission update
 
 The host reported completing a passkey-confirmed vote on a Mac. The poll form now keeps invalid input, highlights the field to fix and offers one confirmation policy at a time. A missing checkpoint policy stops the action and offers restart guidance.
@@ -63,7 +69,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-05 | Seven phases, author-selected claim types and source relationships, private round-scoped evidence references with revision history, local writing prompts and human review criteria, objections, preserved dissent, review and reopening | Richer source provenance and independent review of actual evidence |
 | HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |
 | HL-07 | Local passkeys, recovery, bounded code issuance, optional two-account count agreement and atomic account admission, membership revocation | Real no-KYC issuer, independent admission/recovery and revocation policy |
-| HL-08 | Separate admission, ordinary workshop and review fixed-window budgets, capped per account and workshop; reports and appeals with direct reminders, expired round extensions and major-poll time requests | Production deployment resilience, load testing, background notification delivery, outage policy |
+| HL-08 | Separate admission, ordinary workshop and review fixed-window budgets, capped per account and workshop; reports and appeals with direct reminders, shared speaking extensions, expired round recovery and protected major-poll time requests | Production deployment resilience, load testing, background notification delivery, outage policy |
 | HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals; local scoped checks, one shared extension for open major polls and opt-in random turns | Independent validation; operator can read votes; external Turnstile adapter not tested live; no human uniqueness proof |
 | HL-10 | Verify page, code repository, local container startup, automated restore drill | Independent host and release/source offer; secure backups, operational review |
 | HL-11 | Fictional end-to-end test scenario | Actual hosted workshop, consented debrief and follow-up require independent volunteers and approval |

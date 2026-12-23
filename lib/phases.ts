@@ -1,3 +1,4 @@
+import { requireWindowComplete } from "./round-window";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { WorkshopError } from "./workshop";
@@ -48,6 +49,7 @@ export async function proposeReview(db:PrismaClient,input:{workshopId:string;mem
    SELECT "id","workshopId","phase","kind","state" FROM "Round" WHERE "id" = ${input.roundId} FOR UPDATE`;
   const round=rows[0];
   if(!round || round.workshopId!==input.workshopId || round.kind!=="RESPONSE" || round.state!=="OPEN" || !PHASES.includes(round.phase as typeof PHASES[number])) throw new WorkshopError("This response round is no longer open.",409);
+  await requireWindowComplete(tx,input.workshopId);
   const evidenceIds=await checkedEvidence(tx,input.workshopId,round.id,input.evidenceIds===undefined?[]:input.evidenceIds);
   await tx.round.update({where:{id:round.id},data:{state:"CLOSED"}});
   return tx.phaseReview.create({data:{workshopId:input.workshopId,phase:round.phase,roundId:round.id,summary,dissent,evidenceIds,proposerId:input.memberId,challengeUntil:new Date(Date.now()+CHALLENGE_MS)}});
@@ -114,6 +116,7 @@ export async function reopenPhase(db:PrismaClient,input:{workshopId:string;membe
   await lockWorkshop(tx,input.workshopId);if(guard)await guard(tx,input.workshopId);await member(tx,input.workshopId,input.memberId,true);
   const target=await tx.phaseReview.findFirst({where:{workshopId:input.workshopId,phase:PHASES[index],status:"APPROVED"}});
   if(!target) throw new WorkshopError("Only a previously approved phase can be reopened.",409);
+  await requireWindowComplete(tx,input.workshopId);
   const affected=[...PHASES.slice(index)];
   await tx.round.updateMany({where:{workshopId:input.workshopId,state:"OPEN"},data:{state:"SUPERSEDED"}});
   await tx.phaseReview.updateMany({where:{workshopId:input.workshopId,status:{in:["APPROVED","PENDING"]},phase:{in:affected}},data:{status:"SUPERSEDED"}});
