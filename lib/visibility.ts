@@ -7,3 +7,24 @@ export function canSeeContribution(contribution:{kind:string;memberId:string;rou
 export function restrictedCase(c:{disposition:string|null;appealStatus:string|null}){
  return c.disposition==="RESTRICT"?c.appealStatus!=="OVERTURNED":c.disposition==="KEEP"&&c.appealStatus==="OVERTURNED";
 }
+
+type ReviewCase = {
+ status:string;
+ authorId:string;
+ reporterId:string;
+ reviewerId:string|null;
+ disposition:string|null;
+ appealStatus:string|null;
+};
+
+// Call only after checking active workshop membership. Use the same conflict
+// rules for action reminders, workshop controls and the mutation itself.
+export function moderationPermissions(c:ReviewCase,memberId:string){
+ const independent=c.authorId!==memberId && c.reporterId!==memberId;
+ const resolved=c.status==="RESOLVED" && !!c.reviewerId && (c.disposition==="KEEP"||c.disposition==="RESTRICT");
+ return {
+  canReview:c.status==="OPEN" && independent,
+  canAppeal:resolved && c.appealStatus===null && (c.disposition==="RESTRICT"?c.authorId:c.reporterId)===memberId,
+  canDecideAppeal:resolved && c.appealStatus==="PENDING" && independent && c.reviewerId!==memberId
+ };
+}

@@ -69,7 +69,7 @@ export default function PollPanel({current,disabled,act,retry}:Props){
     <button className="primary" disabled={disabled}>Open demo poll</button>
    </form>
   </details>}
-  {current.polls.map(p=><article className="challenge" key={p.id}>
+  {current.polls.map(p=><article className="challenge" id={"poll-"+p.id} tabIndex={-1} key={p.id}>
    <h4>{p.question}</h4>
    {p.major&&<p>Major decision · fresh check required for each vote</p>}
    <p>{p.closed?"Closed":"Open"} · scheduled to close <LocalTime iso={p.closesAt}/>{p.endedEarly?" · ended early for demo":""}</p>

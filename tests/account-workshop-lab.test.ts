@@ -506,7 +506,7 @@ describe("time to recover from a major poll check problem",()=>{
   expect(await view(2)).toEqual(participantBefore);
   expect(await view(0)).toMatchObject({timeRequested:true,results:null});
   expect((await listAccountWorkshops(db,sessions[0]))[0].reminders).toContainEqual({
-   kind:"poll-extension",label:"Review a request for extra voting time",dueAt:before.closesAt.toISOString()
+   kind:"poll-extension",target:"poll-"+id,label:"Review a request for extra voting time",dueAt:before.closesAt.toISOString()
   });
   await revokeLabMembership(db,sessions[1]);
   await expect(run(1,"poll-request-time")).rejects.toThrow("active demo membership");
@@ -532,7 +532,7 @@ describe("time to recover from a major poll check problem",()=>{
   const closesAt=new Date(Date.parse(old.closesAt)+86400000).toISOString();
   for(const i of [0,1,2])expect(await view(i)).toMatchObject({extension:{from:old.closesAt},closesAt,timeRequested:false,voted:i===0,results:null});
   expect((await listAccountWorkshops(db,sessions[0]))[0].reminders.map(r=>r.kind)).not.toContain("poll-extension");
-  expect((await listAccountWorkshops(db,sessions[1]))[0].reminders).toContainEqual(expect.objectContaining({kind:"poll",dueAt:closesAt}));
+  expect((await listAccountWorkshops(db,sessions[1]))[0].reminders).toContainEqual(expect.objectContaining({kind:"poll",target:"poll-"+id,dueAt:closesAt}));
   await expect(run(0,"poll-close")).rejects.toThrow("must remain open");
   await expect(run(1,"poll-request-time")).rejects.toThrow("already been extended");
   await expect(act(1,"poll-vote",vote)).rejects.toThrow("fresh participation check");
@@ -552,5 +552,37 @@ describe("time to recover from a major poll check problem",()=>{
    await expect(run(1,"poll-request-time")).rejects.toThrow("closed");
    expect(await view(1)).toEqual(closed);
   }
+ });
+});
+
+describe("private moderation reminders",()=>{
+ it.each(["RESTRICT","KEEP"])("routes %s decisions and appeals after a spent turn without exposing evidence",async disposition=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);
+  for(const handle of ["labfixture1","labfixture2","labfixture3"])await addAccountWorkshopMember(db,sessions[0],w.id,handle);
+  const initial=(await getAccountWorkshop(db,sessions[1],w.id)).round!;
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId:w.id,roundId:initial.id,body:"Private review material",requestId:"review-fixture"});
+  await advanceAccountWorkshop(db,sessions[0],w.id,initial.id);
+  const view=await getAccountWorkshop(db,sessions[0],w.id);
+  const affected=disposition==="RESTRICT"?1:0;
+  await passAccountWorkshopRound(db,sessions[affected],{workshopId:w.id,roundId:view.round!.id,requestId:"passed-before-appeal"});
+  const run=(i:number,action:string,data:Record<string,unknown>)=>accountWorkshopModerationAction(db,sessions[i],w.id,action,data);
+  async function tasks(i:number){
+   const entry=(await listAccountWorkshops(db,sessions[i]))[0];
+   if(i===affected)expect(entry.turn).toBe("used");
+   expect(JSON.stringify(entry)).not.toMatch(/Private review material|labfixture|PRIVATE_INFO/);
+   return entry.reminders.filter(r=>r.target).map(r=>[r.kind,r.target]);
+  }
+  await run(0,"moderation-report",{contributionId:view.contributions[0].id,rule:"PRIVATE_INFO"});
+  const caseId=(await getAccountWorkshop(db,sessions[0],w.id)).contributions[0].moderation[0].id;
+  const target="moderation-"+caseId;
+  expect(await tasks(0)).toEqual([]);
+  expect(await tasks(1)).toEqual([]);
+  expect(await tasks(2)).toEqual([["report-review",target]]);
+  await run(2,"moderation-review",{caseId,disposition,reason:disposition==="KEEP"?"NOT_VIOLATION":"RULE_APPLIES"});
+  for(const i of [0,1,2,3])expect(await tasks(i)).toEqual(i===affected?[["appeal",target]]:[]);
+  await run(affected,"moderation-appeal",{caseId});
+  for(const i of [0,1,2,3])expect(await tasks(i)).toEqual(i===3?[["appeal-review",target]]:[]);
+  await run(3,"moderation-appeal-decision",{caseId,decision:"UPHELD",reason:"RULE_CONFIRMED"});
+  for(const i of [0,1,2,3])expect(await tasks(i)).toEqual([]);
  });
 });
