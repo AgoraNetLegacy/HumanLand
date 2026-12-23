@@ -36,3 +36,10 @@
 @media(max-width:1050px){.grid{gap:12px}.copy{padding:16px}.card h3{font-size:19px}}
 @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.cover{display:block}.cover .scene{min-height:0;max-height:155px}}
 @media(max-width:565px){.grid{grid-template-columns:1fr}.box{padding:17px}.tools input{flex-basis:100%}.area button{padding:10px 13px}.row h2{font-size:24px}}
+.rules {background:#f1f7ee;border-left:3px solid #8ab69e;border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;font-size:14px}
+.rules p {margin:6px 0}
+.rules span {color:#39614e;font-size:13px}
+.area :is(button,summary,a):focus-visible {outline:3px solid #357755;outline-offset:3px}
+.safety {margin-top:16px;font-size:14px;color:#425e53}
+.safety[open] {background:#f5f8f6;padding:16px;border-radius:10px}
+.area .tools button:disabled {opacity:.65}

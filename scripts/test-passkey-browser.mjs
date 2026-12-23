@@ -182,6 +182,10 @@ try {
  await page.getByLabel("Opening question").fill("Who checks the park trails?");
  await page.getByRole("button",{name:"Create and join circle"}).click();
  await page.getByRole("heading",{name:circleName,exact:true}).waitFor();
+ await page.getByText("Steward tools",{exact:true}).click();
+ await page.getByLabel("Shared purpose").fill("Care for our fictional park trails in winter.");
+ await page.getByRole("button",{name:"Publish revision"}).click();
+ await page.getByText(/Participation rules · Version 2/).waitFor();
  await page.getByText("Leave this circle",{exact:true}).click();
  await page.getByRole("button",{name:"Confirm and leave"}).click();
  await page.getByRole("button",{name:"Join circle"}).waitFor();
@@ -199,6 +203,7 @@ try {
  assert.ok(!page.url().includes(encodeURIComponent(idea)));
  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
  await page.getByRole("link",{name:"Open the account-backed workshop experiment"}).click();
+ await page.waitForLoadState("networkidle");
  await page.getByText("Create a fictional workshop").click();
  const form=page.locator("form").filter({has:page.getByRole("button",{name:"Create lab workshop"})});
  for(const [name,value] of Object.entries({title:workshopTitle,question:"What should we improve?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable next step"})) await form.locator(`[name="${name}"]`).fill(value);
@@ -238,13 +243,33 @@ try {
  await page.getByLabel("Demo invitation").fill(thirdCode);
  await page.getByRole("button",{name:"Redeem demo invitation"}).click();
  await page.getByText("Demo membership active",{exact:true}).waitFor();
- // The facilitator admits the second active account before contributions begin.
+ // An invitation gives no access until the intended recipient accepts.
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
- await page.getByLabel("Add another active fictional lab handle").fill(ben);
- await page.getByRole("button",{name:"Add lab participant"}).click();
- await page.getByText("Fictional account added.").waitFor();
- await page.getByLabel("Add another active fictional lab handle").fill(casey);
- await page.getByRole("button",{name:"Add lab participant"}).click();
+ for(const handle of [ben,casey]){
+  await page.getByLabel("Fictional participant handle").fill(handle);
+  await page.getByRole("button",{name:"Send invitation"}).click();
+  await page.getByText("Invitation requested for "+handle+".",{exact:false}).waitFor();
+ }
+ assert.equal(await page.getByText(new RegExp(`Participants:.*${ben}`)).count(),0);
+ const oldAdd=await page.evaluate(async ({workshopId,ben})=>(await fetch("/api/demo/account-workshops",{
+   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"add",workshopId,handle:ben})
+ })).status,{workshopId,ben});
+ assert.equal(oldAdd,409);
+ for(const handle of [ben,casey]){
+  await signOut();await signIn(handle);
+  await page.goto(origin,{waitUntil:"networkidle"});
+  await page.getByRole("link",{name:/Review invitations/}).click();
+  await page.getByRole("heading",{name:workshopTitle,exact:true}).waitFor();
+  assert.ok(!(await page.locator("main").innerText()).includes("A fictional problem"));
+  const accept=page.getByRole("button",{name:"Accept and join"});
+  await page.waitForLoadState("networkidle");
+  await page.locator("#invitations button:enabled").first().waitFor();
+  await accept.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL(workshopUrl);
+  await page.getByLabel("Fictional contribution").waitFor();
+ }
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText(new RegExp(`Participants:.*${casey}`)).waitFor();
  await page.getByLabel("Fictional contribution").fill("Clear this on sign-out.");
  const accountDraftKeys=()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("humanland:draft:v2:account:")));
@@ -615,4 +640,4 @@ try {
  await page.getByRole("button",{name:"Replace demo passkey"}).click();
  await page.getByText("Invalid demo handle or recovery code.").waitFor();
  console.log("Browser check passed: responsive directory, guided demo, unpublished privacy, published discovery, three passkey accounts, invitations, workshop privacy and responses, objection and review, all seven phases, unanimous consent, anonymous public export, one-turn rule, a major fictional poll with scoped freshness check, revocation, reconciliation and recovery.");
-} catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents());throw error} finally {await browser.close()}
+} catch(error) {console.error("Lab notice:",await page.locator("[role=status]").allTextContents().catch(()=>[]));throw error} finally {await browser.close()}

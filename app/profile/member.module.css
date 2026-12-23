@@ -53,3 +53,11 @@
 .links {margin:14px 0;font-size:13px;color:#456753}
 @media(max-width:1024px){.split,.banner,.welcome {grid-template-columns:1fr}.welcome{gap:18px}.intro img{margin-bottom:5px}.banner{padding:18px}.greeting{gap:12px}}
 @media(max-width:550px){.greeting .avatar{width:52px;height:52px}.greeting>div{flex-basis:140px}.avatars{display:grid;grid-template-columns:repeat(3,1fr)}.header h2{font-size:23px}.turn{padding:16px}.primary,.quiet{width:100%}}
+.invites {display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;border:1px solid #b9d9c6;background:#eff9ee;color:#225840;font-weight:650;padding:18px 22px;border-radius:14px;margin-top:18px;text-decoration:none}
+.invites:hover,.invites:focus-visible {text-decoration:underline}
+.following {background:white;border:1px solid #d8e3da;border-radius:16px;margin-top:22px;padding:0 22px 12px;overflow-wrap:anywhere}
+.following article {border-top:1px solid #e0e9e2;padding:16px 0}
+.following article span {font-size:13px;color:#476657}
+.following article h3 {margin:6px 0;font:600 21px/1.25 Georgia,serif}
+.following article a {color:#214f3d;text-decoration:none}
+.following article a:hover {text-decoration:underline}

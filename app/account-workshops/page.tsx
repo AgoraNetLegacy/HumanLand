@@ -1,3 +1,4 @@
+import {workshopInbox} from "@/lib/workshop-invitations";
 import { circleTemplate } from "@/lib/circles";
 import { cookies,headers } from "next/headers";
 import { db } from "@/lib/db";
@@ -16,8 +17,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
  if(!session || session.labMembership!=="ACTIVE")return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session?.handle}><main className="content product-content"><div className="page-intro"><h1>My workshops</h1><p>Sign in with a passkey and activate a fictional membership before creating or joining a private workshop.</p><a className="primary button-link" href="/passkeys">Continue to membership →</a><p><a href="/workshop">Try the guided workshop instead</a></p></div></main></WorkspaceFrame>;
  try {
   const list=await listAccountWorkshops(db,secret),query=await searchParams;
+  const invitations=await workshopInbox(db,secret,session.handle);
   const template=!query.w && query.circle ? await circleTemplate(db,secret,query.circle,query.idea) : undefined;
   const current=query.w?await getAccountWorkshop(db,secret,query.w):null;
-  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><Panel template={template} handle={session.handle} workshops={list} current={current}/></WorkspaceFrame>;
+  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><Panel invitations={invitations} template={template} handle={session.handle} workshops={list} current={current}/></WorkspaceFrame>;
  }catch(e){if(e instanceof WorkshopError && (e.status===401||e.status===403||e.status===404||e.status===503))return <WorkspaceFrame active="workshops" title="MY WORKSHOPS"><main className="content product-content"><h1>Workshop unavailable</h1><p role="alert">{e.message}</p>{e.status===503&&<p>If you recently updated HumanLand, stop the local server and restart it with <code>npm run demo</code>. Then reopen the existing workshop. You don’t need to create it again.</p>}<a href="/account-workshops">Return to my workshops</a></main></WorkspaceFrame>;throw e}
 }

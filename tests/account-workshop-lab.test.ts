@@ -1,3 +1,4 @@
+import {sendWorkshopInvitation,respondToInvitation,workshopInbox} from "../lib/workshop-invitations";
 import { ideaThreads, reviewSignals } from "../lib/idea-map";
 import { readPublicRecord } from "../lib/public-finding";
 import { createPublicRecord } from "../lib/public-record.mjs";
@@ -8,10 +9,17 @@ import { tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createWorkshop } from "../lib/workshop";
 import { selectedRound } from "../lib/participation-checkpoints";
-import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
+import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,getAccountWorkshop,listAccountWorkshops,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "../lib/account-workshop-lab";
 import { PHASES } from "../lib/phases";
 const db=new PrismaClient(),sessions=["p".repeat(43),"q".repeat(43),"r".repeat(43),"s".repeat(43)];
 let accounts:string[]=[];
+async function addAccountWorkshopMember(db:PrismaClient,secret:string,id:string,handle:string){
+ const expectedHandle="labfixture"+sessions.indexOf(secret);
+ await sendWorkshopInvitation(db,secret,id,{handle,expectedHandle});
+ const recipient=sessions[Number(handle.slice(-1))];
+ const [invite]=await workshopInbox(db,recipient,handle);
+ await respondToInvitation(db,recipient,{invitationId:invite.id,action:"accept-invite",expectedHandle:handle});
+}
 const frame={title:"Local test",question:"What should change?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable step"};
 beforeAll(()=>{
  if(process.env.NODE_ENV==="production" || !process.env.DATABASE_URL || new URL(process.env.DATABASE_URL).pathname!=="/humanland_test")throw new Error("Tests require an isolated humanland_test database.");

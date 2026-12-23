@@ -5,8 +5,9 @@ import {circleAction,circleDirectory} from "../lib/circles";
 import {memberHome,saveProfile} from "../lib/member-profile";
 
 const delegates={
-  labCircle:{findMany:vi.fn()},
-  labCircleLink:{findMany:vi.fn()},
+  ...Object.fromEntries(["labCircleRevision","labMemberBlock","labCircleMute","labCircleReview","labWorkshopInvitation"].map(k=>[k,{findMany:vi.fn()}])),
+  labCircle:{fields:{namedSteward:{}},findMany:vi.fn()},
+  labCircleLink:{fields:{reviewRole:{}},findMany:vi.fn()},
   labMemberProfile:{findUnique:vi.fn(),upsert:vi.fn()}
 };
 
@@ -16,7 +17,7 @@ function client(tx:object) {
 
 describe("community upgrade guard",()=>{
   it.each([{}, {...delegates,labCircle:undefined},{...delegates,labCircleLink:undefined},
-    {...delegates,labMemberProfile:undefined}])("fails closed before reading or writing through an obsolete client",async tx=>{
+    {...delegates,labCircleReview:undefined},{...delegates,labWorkshopInvitation:undefined},{...delegates,labMemberProfile:undefined}])("fails closed before reading or writing through an obsolete client",async tx=>{
     vi.stubEnv("DEMO_MODE","true");
     try {
       const db=client(tx);

@@ -1,3 +1,5 @@
+import {incoming} from "./workshop-invitations";
+import {blockedPeers} from "./community-access";
 import {communityTransaction} from "./community-db";
 import {randomUUID} from "node:crypto";
 import {Prisma,PrismaClient} from "@prisma/client";
@@ -50,13 +52,26 @@ export async function memberHome(db:PrismaClient,secret:unknown) {
     if(session?.labMembership!=="ACTIVE")return null;
     const member=await tx.passkeyLabMembership.findFirst({
       where:{account:{handle:session.handle},revokedAt:null},
-      select:{memberId:true,profile:{select:{...profileFields,revision:true}},
+      select:{id:true,muted:{select:{circleId:true}},memberId:true,profile:{select:{...profileFields,revision:true}},
         circleLinks:{where:{OR:[{saved:true},{joinedAt:{not:null}}]},
           orderBy:[{saved:"desc"},{circle:{name:"asc"}}],
-          select:{saved:true,joinedAt:true,circle:{select:{id:true,name:true,topic:true,starter:true}}}}}
+          select:{saved:true,joinedAt:true,following:true,circle:{select:{id:true,name:true,topic:true,starter:true,ownerId:true,archivedAt:true}}}}}
     });
     if(!member)return null;
     const memberId=member.memberId;
+    const excluded=await blockedPeers(tx,member.id);
+    const invitations=await incoming(tx,member.id,excluded);
+    const muted=member.muted.map(m=>m.circleId);
+    const links=member.circleLinks.filter(l=>!l.circle.archivedAt&&!muted.includes(l.circle.id)&&
+      (!l.circle.ownerId||!excluded.includes(l.circle.ownerId)));
+    const followed=links.filter(l=>l.joinedAt&&l.following).map(l=>l.circle.id);
+    const feed=followed.length?await tx.labCircleLink.findMany({
+      where:{circleId:{in:followed},membershipId:{notIn:[member.id,...excluded]},membership:{revokedAt:null},
+        joinedAt:{not:null},question:{not:null},postedAt:{not:null},
+        OR:[{review:null},{review:{decision:null}},{review:{decision:"Keep"}},{review:{outcome:"Restore"}}]},
+      select:{circle:{select:{id:true,name:true}},question:true,postedAt:true,membership:{select:{account:{select:{handle:true}}}}},
+      orderBy:[{postedAt:"desc"},{id:"desc"}],take:10
+    }):[];
     const next=memberId?await tx.round.findFirst({
       where:{state:"OPEN",closesAt:{gt:new Date()},turns:{none:{memberId}},
         workshop:{passkeyLabWorkshop:{isNot:null},members:{some:{memberId}}}},
@@ -64,7 +79,9 @@ export async function memberHome(db:PrismaClient,secret:unknown) {
       orderBy:[{closesAt:"asc"},{id:"asc"}]
     }):null;
     return {handle:session.handle,profile:member.profile??{...emptyProfile,revision:null},
-      circles:member.circleLinks.map(link=>({...link.circle,joined:!!link.joinedAt,saved:link.saved})),
+      invitationCount:invitations.length,muted,followingCount:followed.length,
+      feed:feed.map(row=>({circle:row.circle,text:row.question!,posted:row.postedAt!.toISOString(),author:row.membership.account.handle})),
+      circles:links.map(({circle:c,joinedAt,saved})=>({id:c.id,name:c.name,topic:c.topic,starter:c.starter,joined:!!joinedAt,saved})),
       turn:next?{...next.workshop,phase:next.phase,kind:next.kind,due:next.closesAt.toISOString()}:null};
   },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
 }

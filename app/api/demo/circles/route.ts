@@ -15,8 +15,9 @@ export async function POST(request:Request) {
     if(request.headers.get("origin")!==origin) throw new WorkshopError("Circle origin rejected.",403);
     const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
     await spendLabBudget(db,"lab:global:workshop-ingress",LAB_BUDGET_LIMITS.global["workshop-ingress"],60);
-    await enforceLabBudgets(db,secret,"workshop");
-    const result=await circleAction(db,secret,await readJsonLimited(request));
+    const body=await readJsonLimited(request);
+    await enforceLabBudgets(db,secret,["report","decide","appeal","resolve"].includes(body.action)?"review":"workshop");
+    const result=await circleAction(db,secret,body);
     return Response.json(result,{headers:{"Cache-Control":"no-store"}});
   } catch(error) {return errorResponse(error)}
 }

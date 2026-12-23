@@ -4,7 +4,7 @@
 
 **Product decision.** Make it easy to find people who care about the same problem, investigate it together and come back to see what changed. HumanLand is free to use and open source. A person can read a finding without signing in. Participation uses one pseudonymous handle per account. No legal identity, dual faces, mandatory wallet, fees, balances, advertising, paid reach, tokens, registration grants or rewards.
 
-This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 and V2-02 are implemented for local review. Everything from V2-03 onward is proposed. No dates imply a release.
+This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-03 are available for local review. V2-04 has an initial Circle feed and workshop inbox. Later milestones remain proposed. No dates imply a release.
 
 ## A first visit and a reason to return
 
@@ -43,11 +43,11 @@ Read-only baseline at `a724100`. Adapt the interaction and test boundaries in Hu
 
 - **Explore** shows three illustrated examples, or up to three joined or privately saved circles. Six starter topics cover water, housing, governance, education, energy and health. Artwork is local SVG. No fake activity or traction figures.
 - **Circles** supports search across name, purpose, topic and opening question. Joined and Saved filters belong to the current member. Surprise me samples the visible results. A save does not join a circle.
-- **Formation** requires an active lab membership, a unique name, topic, purpose and opening question. Creating joins the creator. A demo membership can start three circles. Their descriptions remain visible to all active members after leaving. Circle editing, archival and moderation are follow-up work.
+- **Formation** requires an active lab membership, a unique name, topic, purpose and opening question. Creating joins the creator. A demo membership can start three circles. Their descriptions remain visible to all active members after leaving. V2-03 adds purpose and rule revisions, archiving and question review.
 - **Question board** allows one current question per joined membership. Replace or remove it, or leave to remove it. Any active member may join. A board is unsuitable for secrets. There is no roster. Members see the handles of contributors. The local operator can read the database.
 - **Workshop handoff** checks membership and the question's current circle again on the server. The link carries opaque references to the circle and optional board entry. Only an editable title and question enter the form. No automatic invitations, publication, role grant or shared workshop link. Copies already made in workshops survive removal.
 - **Data** lives in two additive tables, LabCircle and LabCircleLink. The latter is unique per membership and circle. Requests use the local origin, session lock, active membership, current handle, bounded JSON and lab budgets. Revoked authors disappear from the board. Saves are private to the account in the UI. No analytics destinations.
-- **Limits** include full local directory reads, a shared workshop traffic budget and no circle-specific report workflow. This design is for small fictional groups. Add pagination, abuse handling, retention rules and independent budget tests before a larger trial.
+- **Limits** include full local directory reads, a shared workshop traffic budget and a small, account-based review pool. This design is for small fictional groups. Add pagination, abuse handling, retention rules and independent budget tests before a larger trial.
 
 ### Try it on a local clone
 
@@ -70,6 +70,26 @@ Stop the old demo, run `git pull --ff-only` on `work/passkey-lab`, then `npm run
 **Control.** Open the handle at top right or choose Edit my profile. Clearing removes the optional values and sharing choices while retaining a version marker, handle and questions. Stale tabs must reload before overwriting later privacy changes. Changes take effect on subsequent reads. Previously viewed or copied content cannot be recalled. This remains a local experiment with no proof of unique humanity.
 
 **Checks.** The [isolated cases](../tests/circles.test.ts) exercise simultaneous activation and saves, profile projection, invalid settings, revoked and expired sessions, and personal turn selection. The [mobile browser walkthrough](../scripts/test-profile-browser.mjs) covers the passkey flow, skipping, sharing, a workshop handoff, recovery and clearing. The [sealed cohort exercise](../scripts/test-cohort-browser.mjs) checks that witnesses cannot self-activate. Use isolated fictional data only.
+
+## V2-03 · Circle stewardship and workshop invitations
+
+**Authority.** Active members can read the current rules and previous versions. Only the joined creator can publish changes or permanently archive a member circle. The server checks the version at edit and join time. New creators see a notice before their handle is displayed as steward. Creators of older circles remain unnamed until they opt in. A creator can hide the handle. A volunteer shows their handle to the steward, and appointment shows it to joined members. A moderator may step down. Leaving clears the role. Example circles have no creator.
+
+**Reports.** Each current board question can have one report. A report alone never hides it. The first eligible appointed moderator, then the joined steward, then the earliest eligible joined peer reviews it. Author and reporter are excluded. The affected author may appeal a hide decision. The original reviewer is also excluded from appeal. Blocked relationships are filtered when selecting reviewers. A case waits if nobody is eligible. A hidden question stays out of the board, templates and Following. Its author and assigned appeal reviewer can read it for review. Reasons use fixed categories. Replacement or removal ends the case. An author must remove a hidden question or win an appeal before replacing it. Archive keeps review and removal available. Review requests use the separate review budget but still share overall ingress limits.
+
+**Limits.** This separates accounts, without proving independence of the people behind them. Assignment can change as members join, leave or block. A small group can lack an eligible reviewer. Members can remove and repost content. This is a local review experiment. Independent oversight, retention policy, abuse evaluation, protection for sensitive content, full accessibility testing and service outage procedures remain open. No workshop access, extra turns or voting authority accompany a Circle role.
+
+**Invitations.** A facilitator can invite an active fictional handle during the opening round, once per workshop and recipient, up to 30 invitations per sender in a rolling day. The invitation discloses the facilitator handle and title. A pending invitation gives no workshop access. Acceptance checks the target session and handle, current facilitator, both active memberships, blocks, expiry and opening eligibility under the workshop lock. The first contribution, end of the opening round or 48 hours closes the opportunity. The recipient can decline privately or block the sender. The facilitator can withdraw a pending invitation by handle. The response intentionally does not disclose whether a handle is active, has blocked the sender or has declined. A poll already open keeps its original electorate.
+
+**Private controls.** Blocking hides each other’s questions and cancels pending invitations between the accounts. Unblocking does not restore invitations. It cannot erase previous copies or remove participants from existing workshops. Muting ends following and suppresses home suggestions for the circle. Leaving also clears the question. Separate private saves remain accessible in the Saved filter. Archive closes joins and prompts. Workshop copies are independent.
+
+### V2-04 progress
+
+Members explicitly follow a joined circle. Explore shows the ten most recent current questions from others in followed circles, plus a count of available invitations. My workshops loads the invitation inbox. These are live database projections refreshed on navigation or reload. No background delivery or automatic subscriptions. Topic and finding subscriptions, correction notices, read and clear state, and broader notification preferences remain open.
+
+### Local review
+
+Use a fictional creator, author, reporter and volunteer in separate browser profiles. Join the same member circle. Have the volunteer offer to moderate and the creator appoint them. Have the reporter follow the circle and report the author’s question. Hide it as moderator. Check Explore and try the author’s appeal with the keyboard. The creator can now review independently. Verify that restoring the question returns it to Following. A separate workshop invitation should allow only the intended account to join. The automated local Chrome walkthrough uses four fictional passkeys and an isolated database.
 
 ## Delivery order after V2-02
 

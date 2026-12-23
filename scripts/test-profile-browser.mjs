@@ -66,6 +66,13 @@ try {
   await click("Save privately");
   await page.getByRole("button",{name:"Remove private save"}).waitFor();
   await click("Join circle");
+  await click("Follow on Explore");
+  await page.getByRole("button",{name:"Unfollow",exact:true}).waitFor();
+  await fits();
+  await go("/");
+  await page.getByRole("heading",{name:"Following",exact:true}).waitFor();
+  await fits();
+  await go("/circles?c=water");
   await page.getByLabel("Your question").fill("Which households are missing from the map?");
   // The shared fixture may already contain questions from another browser exercise.
   const myPost=page.locator("article").filter({has:page.getByText(handle,{exact:true})});

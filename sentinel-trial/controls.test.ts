@@ -1,3 +1,4 @@
+import {sendWorkshopInvitation,respondToInvitation,workshopInbox} from "../lib/workshop-invitations";
 import { observeLab } from "../lib/observe-lab";
 import { flushOutcomes,readOutcomes } from "../lib/sentinel-outcomes.mjs";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
@@ -7,7 +8,7 @@ import { writeFile } from "node:fs/promises";
 import { createCohort } from "../lib/cohort-lab.mjs";
 import { tokenHash,startLabRegistration } from "../lib/passkey-lab";
 import { enforceLabBudgets,spendLabBudget } from "../lib/lab-request-budget";
-import { accountWorkshopCheckpointAction,accountWorkshopPollAction,createAccountWorkshop,addAccountWorkshopMember } from "../lib/account-workshop-lab";
+import { accountWorkshopCheckpointAction,accountWorkshopPollAction,createAccountWorkshop } from "../lib/account-workshop-lab";
 import { operatorGuide } from "../lib/sentinel-guide.mjs";
 import { collectSentinelReport } from "../lib/sentinel.mjs";
 import { LAB_BUDGET_LIMITS } from "../lib/lab-budget-policy.mjs";
@@ -60,7 +61,12 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
  const members:Awaited<ReturnType<typeof fixture>>[]=[];for(let i=0;i<40;i++)members.push(await fixture(i));
  const a=members[0].secret,b=members[1].secret;
  const w=await createAccountWorkshop(db,a,frame);
- await addAccountWorkshopMember(db,a,w.id,members[1].handle);
+ async function join(member:typeof members[number]){
+  await sendWorkshopInvitation(db,a,w.id,{expectedHandle:members[0].handle,handle:member.handle});
+  const [invite]=await workshopInbox(db,member.secret,member.handle);
+  await respondToInvitation(db,member.secret,{action:"accept-invite",invitationId:invite.id,expectedHandle:member.handle});
+ }
+ await join(members[1]);
  const ordinary=await repeat(2,i=>enforceLabBudgets(db,members[i].secret,"workshop",w.id));
  expect(ordinary.outcomes).toEqual({200:2});
  expect((await snapshot("quiet-ordinary-traffic",ordinary)).findings).toEqual([]);
@@ -78,7 +84,7 @@ it("exercises bounded local adversarial and ordinary scenarios through real appl
  // The exact same observations are compatible with a legitimate flash crowd.
  scenarios.push({name:"legitimate-flash-crowd-indistinguishability",metrics:{sameAggregateAs:"many-individually-quiet-accounts",independentTraffic:false,intent:"indeterminate"},report:wide});
  await resetWindows();
- for(const member of members.slice(2,30))await addAccountWorkshopMember(db,a,w.id,member.handle);
+ for(const member of members.slice(2,30))await join(member);
  // Reaching the exact cap and refusing a subsequent request must remain distinct.
  const surgeStart=performance.now();
  const request=(i:number)=>enforceLabBudgets(db,members[i%30].secret,"workshop",w.id);

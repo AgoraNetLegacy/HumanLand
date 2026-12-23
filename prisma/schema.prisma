@@ -305,6 +305,11 @@ model PasskeyLabMembership {
   circles   LabCircle[]
   circleLinks LabCircleLink[]
   profile LabMemberProfile?
+  sentWorkshopInvites LabWorkshopInvitation[] @relation("Sender")
+  receivedWorkshopInvites LabWorkshopInvitation[] @relation("Recipient")
+  blocked LabMemberBlock[] @relation("Blocker")
+  blockedBy LabMemberBlock[] @relation("Blocked")
+  muted LabCircleMute[]
 }
 model PasskeyLabInvite {
   id               String @id
@@ -373,6 +378,7 @@ model PasskeyLabTurn {
 
 // Marker prevents lab authentication from accessing ordinary demo workshops.
 model PasskeyLabWorkshop {
+  invitations LabWorkshopInvitation[]
   workshopId String @id
   checkpointProvider String @default("OFF")
   checkpointSeed String?
@@ -463,6 +469,12 @@ model LabParticipationCheckpoint {
 
 // No relation to Workshop. A circle is a place to find questions, never an access grant.
 model LabCircle {
+  namedSteward Boolean @default(false)
+  revision Int @default(1)
+  rules String @default("Challenge ideas respectfully. Explain your reasoning and use fictional examples only.")
+  archivedAt DateTime?
+  history LabCircleRevision[]
+  mutes LabCircleMute[]
   id        String @id @default(cuid())
   name      String
   nameKey   String @unique
@@ -477,6 +489,11 @@ model LabCircle {
 }
 
 model LabCircleLink {
+  reviewRole String @default("MEMBER")
+  following Boolean @default(false)
+  postedAt DateTime?
+  questionKey String? @unique
+  review LabCircleReview?
   id           String @id @default(cuid())
   membershipId String
   circleId     String
@@ -499,4 +516,63 @@ model LabMemberProfile {
   shareAvatar Boolean @default(false)
   shareBio Boolean @default(false)
   shareInterests Boolean @default(false)
+}
+
+model LabWorkshopInvitation {
+  id String @id @default(cuid())
+  workshopId String
+  senderId String
+  recipientId String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  closedAt DateTime?
+  workshop PasskeyLabWorkshop @relation(fields:[workshopId], references:[workshopId], onDelete:Cascade)
+  sender PasskeyLabMembership @relation("Sender", fields:[senderId], references:[id], onDelete:Cascade)
+  recipient PasskeyLabMembership @relation("Recipient", fields:[recipientId], references:[id], onDelete:Cascade)
+  @@unique([workshopId,recipientId])
+  @@index([recipientId,closedAt,expiresAt])
+  @@index([senderId,createdAt])
+}
+
+model LabCircleRevision {
+  circleId String
+  revision Int
+  purpose String
+  rules String
+  replacedAt DateTime @default(now())
+  circle LabCircle @relation(fields:[circleId],references:[id],onDelete:Cascade)
+  @@id([circleId,revision])
+}
+
+model LabCircleMute {
+  membershipId String
+  circleId String
+  membership PasskeyLabMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  circle LabCircle @relation(fields:[circleId],references:[id],onDelete:Cascade)
+  @@id([membershipId,circleId])
+}
+
+model LabMemberBlock {
+  blockerId String
+  blockedId String
+  blocker PasskeyLabMembership @relation("Blocker",fields:[blockerId],references:[id],onDelete:Cascade)
+  blocked PasskeyLabMembership @relation("Blocked",fields:[blockedId],references:[id],onDelete:Cascade)
+  @@id([blockerId,blockedId])
+  @@index([blockedId])
+}
+
+// The report follows only the current question. Removing it erases review data.
+model LabCircleReview {
+  id String @id @default(cuid())
+  linkId String @unique
+  link LabCircleLink @relation(fields:[linkId], references:[id], onDelete:Cascade)
+  reporterId String
+  category String
+  reviewerId String?
+  decision String?
+  reason String?
+  appeal String?
+  appealReviewerId String?
+  outcome String?
+  explanation String?
 }

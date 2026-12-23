@@ -1,10 +1,11 @@
+import {sendWorkshopInvitation,respondToInvitation} from "@/lib/workshop-invitations";
 import { observeLab } from "@/lib/observe-lab";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig } from "@/lib/passkey-lab";
-import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,addAccountWorkshopMember,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
+import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { LAB_BUDGET_LIMITS } from "@/lib/lab-budget-policy.mjs";
 import { enforceLabBudgets,spendLabBudget,workshopBudgetScope } from "@/lib/lab-request-budget";
@@ -22,6 +23,10 @@ export async function POST(request:Request){
   const body=await readJsonLimited(request);
   await enforceLabBudgets(db,secret,workshopBudgetScope(body.action),body.workshopId);
   if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{expectedHandle:body.expectedHandle,title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success,participationChecks:body.participationChecks===true});return Response.json({ok:true,id:w.id})}
+  if(body.action==="accept-invite"||body.action==="decline-invite"||body.action==="block-inviter"){
+   const id=await respondToInvitation(db,secret,body);
+   return Response.json({ok:true,id},{headers:{"Cache-Control":"no-store"}});
+  }
   if(typeof body.workshopId!=="string")throw new WorkshopError("Workshop is required.");
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
   if(body.action==="submit" && (typeof body.body!=="string" || typeof body.requestId!=="string"))throw new WorkshopError("Contribution and request ID are required.");
@@ -30,7 +35,8 @@ export async function POST(request:Request){
    const check=()=>accountWorkshopCheckpointAction(db,secret,body.workshopId,body.action,body);
    return Response.json({ok:true,...await (body.action==="checkpoint-verify"?observeLab(db,"checkpoint-verify",check):check())},{headers:{"Cache-Control":"no-store"}});
   }
-  if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
+  if(body.action==="invite"||body.action==="withdraw-invite")await sendWorkshopInvitation(db,secret,body.workshopId,body);
+  else if(body.action==="add")throw new WorkshopError("Reload and invite the participant so they can choose whether to join.",409);
   else if(body.action==="submit")await observeLab(db,"submit",()=>submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId}));
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
   else if(body.action==="round-access-time"){

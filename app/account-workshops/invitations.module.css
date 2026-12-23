@@ -1,0 +1,8 @@
+.area {overflow-wrap:anywhere;scroll-margin-top:5rem}
+.inbox {background:#f2f9f1;border:1px solid #ccdeda;border-radius:16px;margin:20px 0;padding:clamp(15px,3vw,28px)}
+.inbox h2,.inbox h3,.area p {margin:0 0 8px}
+.inbox article {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid #ccdeda;padding-top:18px;margin-top:18px}
+.inbox article>div {min-width:0}
+.actions {display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.actions button {min-height:42px}
+.status:not(:empty) {padding:12px;background:#f1f6eb;border-radius:10px;color:#183c31;margin:12px 0}

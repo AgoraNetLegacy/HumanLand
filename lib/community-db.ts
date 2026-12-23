@@ -1,4 +1,4 @@
-import {hasCommunityModels} from "./community-models.mjs";
+import {hasCommunityModels,hasStewardshipModels} from "./community-models.mjs";
 import {Prisma, type PrismaClient} from "@prisma/client";
 import {WorkshopError} from "./workshop-error";
 
@@ -15,7 +15,7 @@ export async function communityTransaction<T>(
 ):Promise<T> {
   try {
     return await db.$transaction(async tx=>{
-      if(!hasCommunityModels(tx))throw new CommunityUpdateRequired();
+      if(!hasCommunityModels(tx)||!hasStewardshipModels(tx))throw new CommunityUpdateRequired();
       return work(tx);
     },options);
   } catch(error) {
