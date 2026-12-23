@@ -51,3 +51,13 @@ Only one challenge or approval can be active for a member and action. Starting t
 - [W3C WebAuthn Level 3](https://www.w3.org/TR/webauthn-3/) defines presence, verification, assertion validation and biometric privacy.
 - [RFC 9576, Privacy Pass Architecture](https://www.rfc-editor.org/rfc/rfc9576.html) describes attestation trust and unlinkability assumptions.
 - [W3C, Inaccessibility of CAPTCHA](https://www.w3.org/TR/turingtest/) surveys barriers and alternative approaches.
+
+## Extra time for a major poll
+
+A voter with an unused vote can select **Having trouble completing the check?** and **Request more voting time**. No successful checkpoint, contribution, ballot selection or personal explanation is required. A request alone does not change the deadline. Continue trying to complete the check if possible.
+
+The server authenticates the membership and groups requests into one flag on the poll. The flag contains no author, voter count, request timestamp or choice. The facilitator sees it on the next page load, including in **Your next actions** after they have voted. Other participants do not see pending requests. Operators can see backend activity and a small group might infer who asked.
+
+For an access problem that affects a major poll, the facilitator can select **Extend voting after a problem with checks** before the deadline, even if a participant cannot reach the request form. This adds 24 hours to the original deadline once. Every participant can see the extension time and both deadlines. The server prevents early closure afterward. No votes, eligibility records, passkey grants or other challenge expiry times change. The original checks still apply.
+
+This manual local policy does not detect an outage or guarantee relief. It cannot reopen a poll with visible results. Requests share the ordinary workshop budget, separate from the checkpoint budget. If the whole application is unavailable, the request cannot reach the server.

@@ -483,3 +483,74 @@ describe("scoped participation freshness",()=>{
   await expect(accountWorkshopCheckpointAction(db,sessions[0],w.id,"checkpoint-verify",{kind:"POLL",scopeId:p2.id,nonce:fresh.nonce,response:"20"})).rejects.toThrow("does not belong");
  });
 });
+
+describe("time to recover from a major poll check problem",()=>{
+ async function setup(major=true){
+  const w=await createAccountWorkshop(db,sessions[0],frame);
+  await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture2");
+  const act=(i:number,action:string,extra:Record<string,unknown>)=>accountWorkshopPollAction(db,sessions[i],w.id,action,extra);
+  const {id}=await act(0,"poll-create",{major,question:"More time?",options:["Yes","No"]}) as {id:string};
+  const view=async(i:number)=>(await getAccountWorkshop(db,sessions[i],w.id)).polls[0];
+  const run=(i:number,action:string)=>act(i,action,{pollId:id});
+  return {w,id,act,run,view};
+ }
+ it("groups repeated requests and keeps both the requester and ballot out of the facilitator reminder",async()=>{
+  const {run,view,w,id}=await setup();
+  await expect(run(3,"poll-request-time")).rejects.toThrow("Join this workshop");
+  await expect(run(1,"poll-extend")).rejects.toThrow("facilitator");
+  const participantBefore=await view(2);
+  const before=await db.labPoll.findUniqueOrThrow({where:{id}});
+  await Promise.all([run(1,"poll-request-time"),run(1,"poll-request-time"),run(2,"poll-request-time")]);
+  expect(await db.labPoll.findUniqueOrThrow({where:{id}})).toEqual({...before,extensionRequested:true});
+  expect(await view(2)).toEqual(participantBefore);
+  expect(await view(0)).toMatchObject({timeRequested:true,results:null});
+  expect((await listAccountWorkshops(db,sessions[0]))[0].reminders).toContainEqual({
+   kind:"poll-extension",label:"Review a request for extra voting time",dueAt:before.closesAt.toISOString()
+  });
+  await revokeLabMembership(db,sessions[1]);
+  await expect(run(1,"poll-request-time")).rejects.toThrow("active demo membership");
+  expect(await db.labPollVoter.count({where:{pollId:id,votedAt:{not:null}}})).toBe(0);
+  expect(await db.labParticipationCheckpoint.count({where:{workshopId:w.id}})).toBe(0);
+ });
+ it("adds one shared day without changing checks, ballots, electorate or exposing results",async()=>{
+  const {run,view,w,id,act}=await setup();
+  const old=await view(1);
+  const scope={kind:"POLL",scopeId:id};
+  const challenge=await accountWorkshopCheckpointAction(db,sessions[0],w.id,"checkpoint-start",scope) as {nonce:string;prompt:string};
+  const response=String(challenge.prompt.match(/\d+/g)!.map(Number).reduce((a,b)=>a+b,0));
+  await accountWorkshopCheckpointAction(db,sessions[0],w.id,"checkpoint-verify",{...scope,nonce:challenge.nonce,response});
+  const vote={pollId:id,choice:1,requestId:"vote-before-extension"};
+  await act(0,"poll-vote",vote);
+  await expect(run(0,"poll-request-time")).rejects.toThrow("unused vote");
+  await run(1,"poll-request-time");
+  expect((await listAccountWorkshops(db,sessions[0]))[0].reminders.map(r=>r.kind)).toContain("poll-extension");
+  const before=await db.labPollVoter.findMany({where:{pollId:id},orderBy:{memberId:"asc"}});
+  const attempts=await Promise.allSettled([run(0,"poll-extend"),run(0,"poll-extend")]);
+  expect(attempts.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  expect(await db.labPollVoter.findMany({where:{pollId:id},orderBy:{memberId:"asc"}})).toEqual(before);
+  const closesAt=new Date(Date.parse(old.closesAt)+86400000).toISOString();
+  for(const i of [0,1,2])expect(await view(i)).toMatchObject({extension:{from:old.closesAt},closesAt,timeRequested:false,voted:i===0,results:null});
+  expect((await listAccountWorkshops(db,sessions[0]))[0].reminders.map(r=>r.kind)).not.toContain("poll-extension");
+  expect((await listAccountWorkshops(db,sessions[1]))[0].reminders).toContainEqual(expect.objectContaining({kind:"poll",dueAt:closesAt}));
+  await expect(run(0,"poll-close")).rejects.toThrow("must remain open");
+  await expect(run(1,"poll-request-time")).rejects.toThrow("already been extended");
+  await expect(act(1,"poll-vote",vote)).rejects.toThrow("fresh participation check");
+  await expect(act(0,"poll-vote",{...vote,choice:0})).rejects.toThrow("already voted");
+ });
+ it("never extends an ordinary poll or reopens disclosed results",async()=>{
+  const ordinary=await setup(false);
+  await expect(ordinary.run(0,"poll-extend")).rejects.toThrow("only for major");
+  await expect(ordinary.run(1,"poll-request-time")).rejects.toThrow("only for major");
+  for(const early of [false,true]){
+   const {run,view,id}=await setup();
+   if(early)await run(0,"poll-close");
+   else await db.labPoll.update({where:{id},data:{closesAt:new Date(Date.now()-1000)}});
+   const closed=await view(1);
+   expect(closed.results).not.toBeNull();
+   await expect(run(0,"poll-extend")).rejects.toThrow("closed");
+   await expect(run(1,"poll-request-time")).rejects.toThrow("closed");
+   expect(await view(1)).toEqual(closed);
+  }
+ });
+});

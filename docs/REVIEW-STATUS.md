@@ -6,7 +6,9 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 The host reported completing a passkey-confirmed vote on a Mac. The poll form now keeps invalid input, highlights the field to fix and offers one confirmation policy at a time. A missing checkpoint policy stops the action and offers restart guidance.
 
-The [two-witness rehearsal](WITNESSED-ADMISSION.md) covers the pre-issuance portion of HL-07 and HL-12. Two assigned accounts report fictional attendance separately. A disagreement blocks release. The local isolated suite passed 170 tests, including simultaneous release attempts, role separation and withholding the target count. One operator can control both accounts. Human uniqueness, independent supervision, accessible dispute resolution, a post-release voting freeze and a real pilot remain open.
+The [two-witness rehearsal](WITNESSED-ADMISSION.md) covers the pre-issuance portion of HL-07 and HL-12. Two assigned accounts report fictional attendance separately. A disagreement blocks release. The local isolated suite passed 173 tests, including simultaneous release attempts, role separation and withholding the target count. One operator can control both accounts. Human uniqueness, independent supervision, accessible dispute resolution, a post-release voting freeze and a real pilot remain open.
+
+For HL-08, eligible voters can now flag a check problem without supplying a ballot choice or using a speaking turn. A facilitator can grant the same 24-hour extension to all eligible voters once, before the poll closes. Tests cover the deadline, hidden results, concurrent extensions, retained votes and continued check enforcement. This is manual relief. A system-wide outage, lack of facilitator response or a poll that has already closed still requires a separate process.
 
 ## Sentinel study update
 

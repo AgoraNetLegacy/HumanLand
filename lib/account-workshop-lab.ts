@@ -24,6 +24,7 @@ async function ensureMember(tx:Prisma.TransactionClient,accountId:string){
 }
 async function actor(tx:Prisma.TransactionClient,secret:unknown){return ensureMember(tx,await lockLabSession(tx,secret))}
 async function requireLabWorkshop(tx:Prisma.TransactionClient,id:string){
+ requireWorkshopClient();
  const policy=await tx.passkeyLabWorkshop.findUnique({where:{workshopId:id}});
  if(!policy)throw new WorkshopError("Lab workshop not found.",404);
  const provider=providerOrNull(policy.checkpointProvider);
@@ -31,8 +32,14 @@ async function requireLabWorkshop(tx:Prisma.TransactionClient,id:string){
   throw new WorkshopError("Checkpoint policy is unavailable.",503);
  return policy;
 }
+function requireWorkshopClient(){
+ const fields=Prisma.PasskeyLabWorkshopScalarFieldEnum;
+ if(!fields?.checkpointProvider || !fields.checkpointSeed || !Prisma.LabPollScalarFieldEnum?.extendedAt)
+  throw new WorkshopError("Workshop checks need a refreshed database client. Restart the server with npm run demo.",503);
+}
 export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
  passkeyLabConfig();
+ requireWorkshopClient();
  return db.$transaction(async tx=>{
   const memberId=await actor(tx,secret);
   const now=new Date();
@@ -41,7 +48,10 @@ export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
    rounds:{where:{state:"OPEN"},select:{phase:true,kind:true,closesAt:true,turns:{where:{memberId},select:{id:true}}}},
    reviews:{where:{status:"PENDING"},select:{phase:true,proposerId:true,challengeUntil:true,challenges:{where:{status:"OPEN"},select:{id:true}}}},
    publicationDrafts:{where:{status:"PENDING"},select:{authorId:true,consents:{select:{memberId:true,decision:true}}}},
-   labPolls:{where:{closedAt:null,closesAt:{gt:now},voters:{some:{memberId,votedAt:null}}},select:{id:true,closesAt:true}}
+   labPolls:{where:{closedAt:null,closesAt:{gt:now}},select:{
+    closesAt:true,extensionRequested:true,extendedAt:true,
+    voters:{where:{memberId,votedAt:null},select:{pollId:true}}
+   }}
   },orderBy:{createdAt:"desc"}});
   return workshops.map(({id,title,rounds,members,reviews,publicationDrafts,labPolls})=>{
    const round=rounds[0],facilitator=members[0]?.role==="facilitator",review=reviews[0],draft=publicationDrafts[0];
@@ -58,16 +68,17 @@ export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
     if(draft.consents.some(c=>c.memberId===memberId&&c.decision==="PENDING"))reminders.push({kind:"consent",label:"Review the proposed public record",dueAt:null});
     if(facilitator&&draft.authorId===memberId&&draft.consents.every(c=>c.decision==="CONSENTED"))reminders.push({kind:"publish",label:"The consented record is ready to publish",dueAt:null});
    }
-   if(labPolls.length)reminders.push({kind:"poll",label:labPolls.length===1?"One demo poll is open for your vote":labPolls.length+" demo polls are open for your vote",dueAt:new Date(Math.min(...labPolls.map(p=>p.closesAt.getTime()))).toISOString()});
+   const pendingVote=labPolls.find(p=>p.voters.length);
+   if(pendingVote)reminders.push({kind:"poll",label:pendingVote.extendedAt?"Voting extended for everyone — your vote is still available":"One demo poll is open for your vote",dueAt:pendingVote.closesAt.toISOString()});
+   const requested=labPolls.find(p=>p.extensionRequested&&!p.extendedAt);
+   if(facilitator&&requested)reminders.push({kind:"poll-extension",label:"Review a request for extra voting time",dueAt:requested.closesAt.toISOString()});
    return {id,title,turn,reminders};
   });
  });
 }
 export async function createAccountWorkshop(db:PrismaClient,secret:unknown,input:Parameters<typeof validateFrame>[0]&{participationChecks?:boolean}){
  passkeyLabConfig();const frame=validateFrame(input);
- const fields=Prisma.PasskeyLabWorkshopScalarFieldEnum;
- if(!fields?.checkpointProvider || !fields.checkpointSeed)
-  throw new WorkshopError("Restart the local demo with npm run demo to refresh workshop checks before creating a workshop.",503);
+ requireWorkshopClient();
  return db.$transaction(async tx=>{
   const memberId=await actor(tx,secret);
   return tx.workshop.create({data:{...frame,passkeyLabWorkshop:{create:input.participationChecks?{checkpointProvider:configuredCheckpointProvider(),checkpointSeed:newCheckpointSeed()}:{} },members:{create:{memberId,role:"facilitator"}},frames:{create:{solving:frame.solving,needToKnow:frame.needToKnow,success:frame.success}},rounds:{create:{phase:"Define the problem",cycleKey:randomUUID(),kind:"PRIMARY",closesAt:new Date(Date.now()+7*86400000)}}},select:{id:true}});
@@ -179,9 +190,28 @@ export async function accountWorkshopPollAction(db:PrismaClient,secret:unknown,w
   if(typeof input.pollId!=="string")throw new WorkshopError("Poll is required.");
   const poll=await tx.labPoll.findUnique({where:{id:input.pollId}});
   if(!poll||poll.workshopId!==workshopId)throw new WorkshopError("Poll not found.",404);
+  if(action==="poll-request-time" || action==="poll-extend"){
+   if(!providerOrNull(poll.checkpointProvider))throw new WorkshopError("Extra time is available only for major polls.",409);
+   if(poll.extendedAt)throw new WorkshopError("This poll has already been extended.",409);
+   if(action==="poll-request-time"){
+    const voter=await tx.labPollVoter.findUnique({where:{pollId_memberId:{pollId:poll.id,memberId}},select:{votedAt:true}});
+    if(!voter || voter.votedAt)throw new WorkshopError("Only an eligible voter with an unused vote can request time.",403);
+    if(poll.closedAt||poll.closesAt<=new Date())throw new WorkshopError("This poll is closed.",409);
+    // One shared signal regardless of retries. Never record who asked, why or how many times.
+    if(!poll.extensionRequested)await tx.labPoll.update({where:{id:poll.id},data:{extensionRequested:true}});
+    return {id:poll.id};
+   }
+   if(membership.role!=="facilitator")throw new WorkshopError("Only the facilitator can extend voting.",403);
+   const now=new Date();
+   if(poll.closedAt||poll.closesAt<=now)throw new WorkshopError("This poll is closed.",409);
+   // Never reopen a poll whose totals may already have been disclosed.
+   const closesAt=new Date(poll.closesAt.getTime()+86400000);
+   return tx.labPoll.update({where:{id:poll.id},data:{originalClosesAt:poll.closesAt,extendedAt:now,closesAt},select:{id:true}});
+  }
   if(action==="poll-close"){
    if(membership.role!=="facilitator")throw new WorkshopError("Only the facilitator can close the demo poll.",403);
    if(poll.closedAt||poll.closesAt<=new Date())throw new WorkshopError("This poll is already closed.",409);
+   if(poll.extendedAt)throw new WorkshopError("Extended voting must remain open until the new deadline.",409);
    return tx.labPoll.update({where:{id:poll.id},data:{closedAt:new Date()},select:{id:true}});
   }
   if(action!=="poll-vote")throw new WorkshopError("Unknown poll action.");
@@ -311,6 +341,17 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
   const reviewCycles=new Map(reviewRounds.map(r=>[r.id,r.cycleKey]));
   const used=round?!!await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId,kind:round.kind}}}):false;
   const roundCheck=round&&!used&&round.closesAt>new Date()?await checkpointState(tx,{workshopId,memberId,kind:"ROUND",scopeId:round.id},roundCheckpointProvider(policy,memberId,round.id),secret):null;
-  return {roundCheck,canChoosePasskey:policy.checkpointProvider==="OFF"&&(!process.env.HUMANLAND_CHECKPOINT_PROVIDER||process.env.HUMANLAND_CHECKPOINT_PROVIDER==="PUZZLE"),randomChecks:policy.checkpointProvider!=="OFF",id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey,closesAt:round.closesAt.toISOString(),expired:round.closesAt<=new Date(),extensions:round.extensions.map(e=>({id:e.id,reason:e.reason,previousClosesAt:e.previousClosesAt.toISOString(),closesAt:e.closesAt.toISOString(),by:w.members.find(m=>m.memberId===e.memberId)?.member.displayName||"Participant"}))}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||(m.appealStatus==="PENDING"&&![m.authorId,m.reporterId,m.reviewerId].includes(memberId)));return {id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,claimType:canView?c.claimType:"UNCLASSIFIED",sourceRole:canView?c.sourceRole:null,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,reviewerName:w.members.find(x=>x.memberId===m.reviewerId)?.member.displayName||null,appealStatus:m.appealStatus,appealReason:m.appealReason,appealReviewerName:w.members.find(x=>x.memberId===m.appealReviewerId)?.member.displayName||null,canReview:m.status==="OPEN"&&memberId!==m.authorId&&memberId!==m.reporterId,canAppeal:m.status==="RESOLVED"&&!m.appealStatus&&(m.disposition==="RESTRICT"?m.authorId:m.reporterId)===memberId,canDecideAppeal:m.appealStatus==="PENDING"&&![m.authorId,m.reporterId,m.reviewerId].includes(memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,cycleKey:reviewCycles.get(r.roundId)||null,status:r.status,summary:r.summary,dissent:r.dissent,evidenceIds:r.evidenceIds,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent,evidenceIds:x.evidenceIds}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:await Promise.all(w.labPolls.map(async p=>{const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];const closed=!!p.closedAt||p.closesAt<=new Date(),mine=p.voters.find(v=>v.memberId===memberId);const checkpoint=!closed&&mine&&!mine.votedAt?await checkpointState(tx,{workshopId,memberId,kind:"POLL",scopeId:p.id},providerOrNull(p.checkpointProvider),secret):null;return {checkpoint,major:p.checkpointProvider!=="OFF",id:p.id,question:p.question,options,closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,results:closed?{eligible:p.voters.length,votes:p.voters.filter(v=>v.votedAt).length,counts:options.map((_,i)=>p.voters.filter(v=>v.choice===i).length)}:null}}))};
+  return {roundCheck,canChoosePasskey:policy.checkpointProvider==="OFF"&&(!process.env.HUMANLAND_CHECKPOINT_PROVIDER||process.env.HUMANLAND_CHECKPOINT_PROVIDER==="PUZZLE"),randomChecks:policy.checkpointProvider!=="OFF",id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey,closesAt:round.closesAt.toISOString(),expired:round.closesAt<=new Date(),extensions:round.extensions.map(e=>({id:e.id,reason:e.reason,previousClosesAt:e.previousClosesAt.toISOString(),closesAt:e.closesAt.toISOString(),by:w.members.find(m=>m.memberId===e.memberId)?.member.displayName||"Participant"}))}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||(m.appealStatus==="PENDING"&&![m.authorId,m.reporterId,m.reviewerId].includes(memberId)));return {id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,claimType:canView?c.claimType:"UNCLASSIFIED",sourceRole:canView?c.sourceRole:null,kind:c.kind,cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,reviewerName:w.members.find(x=>x.memberId===m.reviewerId)?.member.displayName||null,appealStatus:m.appealStatus,appealReason:m.appealReason,appealReviewerName:w.members.find(x=>x.memberId===m.appealReviewerId)?.member.displayName||null,canReview:m.status==="OPEN"&&memberId!==m.authorId&&memberId!==m.reporterId,canAppeal:m.status==="RESOLVED"&&!m.appealStatus&&(m.disposition==="RESTRICT"?m.authorId:m.reporterId)===memberId,canDecideAppeal:m.appealStatus==="PENDING"&&![m.authorId,m.reporterId,m.reviewerId].includes(memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,cycleKey:reviewCycles.get(r.roundId)||null,status:r.status,summary:r.summary,dissent:r.dissent,evidenceIds:r.evidenceIds,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent,evidenceIds:x.evidenceIds}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(f=>({version:f.version,summary:f.summary,dissent:f.dissent,nextStep:f.nextStep,invalidatedAt:f.invalidatedAt?.toISOString()||null})),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:await Promise.all(w.labPolls.map(async p=>{
+   const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];
+   const closed=!!p.closedAt||p.closesAt<=new Date(),mine=p.voters.find(v=>v.memberId===memberId);
+   const checkpoint=!closed&&mine&&!mine.votedAt?await checkpointState(tx,{workshopId,memberId,kind:"POLL",scopeId:p.id},providerOrNull(p.checkpointProvider),secret):null;
+   return {
+    checkpoint,major:p.checkpointProvider!=="OFF",id:p.id,question:p.question,options,
+    closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,
+    timeRequested:membership.role==="facilitator"&&!closed&&!p.extendedAt&&p.extensionRequested,
+    extension:p.extendedAt&&p.originalClosesAt?{at:p.extendedAt.toISOString(),from:p.originalClosesAt.toISOString()}:null,
+    results:closed?{eligible:p.voters.length,votes:p.voters.filter(v=>v.votedAt).length,counts:options.map((_,i)=>p.voters.filter(v=>v.choice===i).length)}:null
+   };
+  }))};
  });
 }

@@ -384,6 +384,9 @@ model LabPoll {
   createdAt  DateTime @default(now())
   workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
   voters     LabPollVoter[]
+  extensionRequested Boolean @default(false)
+  originalClosesAt DateTime?
+  extendedAt DateTime?
   @@index([workshopId])
 }
 model LabPollVoter {

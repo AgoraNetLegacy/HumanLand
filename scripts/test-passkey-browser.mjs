@@ -296,6 +296,30 @@ try {
  await page.getByText("Your demo vote was recorded.",{exact:false}).waitFor();
  await page.getByRole("button",{name:"Close demo poll early"}).click();
  await page.getByText("Fictional B: 1",{exact:true}).waitFor();
+ // A voter can request time independently of a fresh check. A facilitator
+ // can extend the deadline once without revealing totals or removing checks.
+ await page.getByText("Create a demo poll").click();
+ await page.getByLabel("Poll question").fill("Fictional access issue?");
+ await page.getByLabel("Options, one per line").fill("Option X\nOption Y");
+ await page.getByLabel("Require passkey confirmation from every voter",{exact:false}).check();
+ await page.getByRole("button",{name:"Open demo poll"}).click();
+ const extendedPoll=page.locator("article").filter({has:page.getByRole("heading",{name:"Fictional access issue?"})}).last();
+ await extendedPoll.waitFor();
+ await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await extendedPoll.getByLabel("Option X").check();
+ await extendedPoll.getByText("Having trouble completing the check?").click();
+ const requestTime=page.waitForRequest(r=>r.url().endsWith("/api/demo/account-workshops")&&r.method()==="POST"&&r.postDataJSON().action==="poll-request-time");
+ await extendedPoll.getByRole("button",{name:"Request more voting time"}).click();
+ assert.deepEqual(Object.keys((await requestTime).postDataJSON()).sort(),["action","pollId","workshopId"]);
+ await extendedPoll.getByText("Request recorded.",{exact:false}).waitFor();
+ await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await extendedPoll.getByText("Extra voting time has been requested.",{exact:false}).waitFor();
+ await extendedPoll.getByText("Extend voting after a problem with checks").click();
+ await extendedPoll.getByRole("button",{name:"Extend voting by 24 hours"}).click();
+ await extendedPoll.getByText("Voting was extended by 24 hours",{exact:false}).waitFor();
+ assert.equal(await extendedPoll.getByRole("button",{name:"Close demo poll early"}).count(),0);
+ assert.equal(await extendedPoll.getByText(/Votes cast:/).count(),0);
+ await extendedPoll.getByRole("button",{name:"Start or renew check"}).waitFor();
  // Complete the remaining six phases and have each distinct fictional account consent.
  const remaining=["Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"];
  for(const [i,phase] of remaining.entries()){
