@@ -2,6 +2,14 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## HL-06 finding updates · 23 December 2026
+
+Account workshops now support corrections, follow-ups and revisions after reopening. The workshop lock protects the expected version and pending preview. Preparing a change starts a new unanimous consent round. Publishing takes the approved text and note from that preview. A correction preserves an existing review date even when overdue. Other tracked publications set a 30-day date. Active members see due reminders on refresh until follow-up or reopening.
+
+The anonymous reader and JSON export share an explicit public field list. The v3 verifier checks the full newest-first history, version links, note shape, reopening status and review dates. Earlier v2 entries can remain at the end of the history. Existing exports remain verifiable. A checksum alone cannot authenticate the operator, prove consent or establish unique participants. Readers still need an independently retained reference. A human reviewer must check the proposed text for sensitive information.
+
+The isolated tests cover conflicting editors, refusal and renewed consent, private preview exclusion, overdue corrections, follow-up and reopening. The Chrome scenario checks a pending correction from a separate signed-out context, then compares the two-version export after three fictional accounts consent. This exercise uses no real enrollment, notifications or transactions.
+
 ## HL-08 access windows · 23 December 2026
 
 The account workshop now allows one shared 24-hour extension per speaking round before expiry. A member with an unused turn can activate it without a checkpoint. The server protects extended initial and response rounds from early transitions while active members have unused turns. The major poll now also refuses early closure once a voter requests time. Neither feature verifies a person.
@@ -67,7 +75,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-03 | Workshop framing, required answers, revision history, a shared seven-phase guide and phase objectives | Real users' accessibility and comprehension |
 | HL-04 | Database-enforced turn use, request retries, pass, reveal/response and local drafts | Production scheduling and ledger integration |
 | HL-05 | Seven phases, author-selected claim types and source relationships, private round-scoped evidence references with revision history, local writing prompts and human review criteria, objections, preserved dissent, review and reopening | Richer source provenance and independent review of actual evidence |
-| HL-06 | Consented fictional publication, version history and offline/browser integrity checks | Authenticated independent reference distribution, follow-up tracking |
+| HL-06 | Consented publication, append-only corrections, 30-day follow-up reminders, reviewed revisions and v2/v3 offline and browser checks | Authenticated independent reference distribution, independent testing of actual follow-up |
 | HL-07 | Local passkeys, recovery, bounded code issuance, optional two-account count agreement and atomic account admission, membership revocation | Real no-KYC issuer, independent admission/recovery and revocation policy |
 | HL-08 | Separate admission, ordinary workshop and review fixed-window budgets, capped per account and workshop; reports and appeals with direct reminders, shared speaking extensions, expired round recovery and protected major-poll time requests | Production deployment resilience, load testing, background notification delivery, outage policy |
 | HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals; local scoped checks, one shared extension for open major polls and opt-in random turns | Independent validation; operator can read votes; external Turnstile adapter not tested live; no human uniqueness proof |

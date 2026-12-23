@@ -49,3 +49,34 @@ describe("browser-local verification",()=>{
   await expect(verifyPublicRecordInBrowser(original,"bad")).rejects.toThrow("Expected digest");
  });
 });
+
+describe("versioned finding history",()=>{
+ const original={...fixture().findings[0],tracking:{kind:"ORIGINAL",note:null,baseVersion:null,reviewAt:"2027-01-19T00:00:00.000Z"}};
+ const update={...original,version:2,publishedAt:"2026-12-22T00:00:00.000Z",
+  tracking:{kind:"CORRECTION",note:"Corrected the test date",baseVersion:1,reviewAt:original.tracking.reviewAt}};
+ it("keeps the legacy format and verifies corrections in both readers",async()=>{
+  expect(createPublicRecord(fixture()).format).toBe("humanland-public-record-v2");
+  const doc=createPublicRecord({...fixture(),findings:[update,original]});
+  expect(doc.format).toBe("humanland-public-record-v3");
+  expect(await verifyPublicRecordInBrowser(doc)).toEqual(verifyPublicRecord(doc));
+  expect(()=>verifyPublicRecord({...doc,format:"humanland-public-record-v2"})).toThrow("malformed");
+  const edited=structuredClone(doc);
+  edited.record.findings[0].tracking!.note="Replaced";
+  await expect(verifyPublicRecordInBrowser(edited)).rejects.toThrow("included digest");
+  expect(()=>verifyPublicRecord(edited)).toThrow("included digest");
+ });
+ it("accepts a new follow-up on a legacy record without rewriting the old version",async()=>{
+  const follow={...update,tracking:{...update.tracking,kind:"FOLLOW_UP",reviewAt:"2027-01-21T00:00:00.000Z"}};
+  const doc=createPublicRecord({...fixture(),findings:[follow,...fixture().findings]});
+  expect(doc.record.findings[1]).toEqual(fixture().findings[0]);
+  expect(await verifyPublicRecordInBrowser(doc)).toEqual(verifyPublicRecord(doc));
+ });
+ it("rejects missing or reordered versions, private fields and inconsistent review dates",()=>{
+  for(const findings of [[update],[original,update],[{...update,tracking:undefined},original]]){
+   expect(()=>createPublicRecord({...fixture(),findings})).toThrow();
+  }
+  for(const patch of [{baseVersion:2},{note:"  "},{note:"x".repeat(1001)},{vote:"Yes"},{kind:"REVISED"},{kind:"OTHER"},{reviewAt:"2027-01-21T00:00:00.000Z"}]){
+   expect(()=>createPublicRecord({...fixture(),findings:[{...update,tracking:{...update.tracking,...patch}},original]})).toThrow();
+  }
+ });
+});

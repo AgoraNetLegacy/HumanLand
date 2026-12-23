@@ -134,15 +134,40 @@ async function lockDraft(tx:Prisma.TransactionClient,draftId:string) {
  if(!draft || draft.status!=="PENDING") throw new WorkshopError("This publication draft is no longer open.",409);
  return draft;
 }
-export async function preparePublication(db:PrismaClient,input:{workshopId:string;memberId:string;summary:unknown;dissent:unknown;nextStep:unknown},guard?:PhaseGuard) {
+type PublicationInput={
+ workshopId:string; memberId:string; summary:unknown; dissent:unknown; nextStep:unknown;
+ expectedDraftId?:unknown; baseVersion?:unknown; changeKind?:unknown; changeNote?:unknown;
+};
+
+// Called under the same workshop lock as consent, reopening and publication.
+async function accountPublicationChange(tx:Prisma.TransactionClient,input:PublicationInput){
+ const where={workshopId:input.workshopId};
+ const latest=await tx.finding.findFirst({where,orderBy:{version:"desc"},select:{version:true,invalidatedAt:true}});
+ const pending=await tx.publicationDraft.findFirst({where:{...where,status:"PENDING"},select:{id:true}});
+ if((input.baseVersion??null)!==(latest?.version??null)||(input.expectedDraftId??null)!==(pending?.id??null))
+  throw new WorkshopError("The public version or preview changed. Refresh and review it before preparing a new preview.",409);
+ if(!latest){
+  if(input.changeKind!=null||input.changeNote!=null)throw new WorkshopError("Publish the original finding first.");
+  return {changeKind:"ORIGINAL",baseVersion:null,changeNote:null};
+ }
+ const {changeKind,changeNote}=input;
+ if(latest.invalidatedAt ? changeKind!=="REVISED" : changeKind!=="FOLLOW_UP"&&changeKind!=="CORRECTION")
+  throw new WorkshopError("Choose a valid update type for this finding.");
+ if(typeof changeNote!=="string"||!changeNote.trim()||changeNote.length>1000)
+  throw new WorkshopError("Describe the change for public readers in 1–1,000 characters.");
+ return {changeKind:String(changeKind),baseVersion:latest.version,changeNote:changeNote.trim()};
+}
+
+export async function preparePublication(db:PrismaClient,input:PublicationInput,guard?:PhaseGuard) {
  const summary=required(input.summary,"a public summary"), dissent=required(input.dissent,"a public account of disagreement"), nextStep=required(input.nextStep,"the next step");
  return db.$transaction(async tx=>{
   await lockWorkshop(tx,input.workshopId);if(guard)await guard(tx,input.workshopId);await member(tx,input.workshopId,input.memberId,true);
   if(await tx.phaseReview.count({where:{workshopId:input.workshopId,status:"APPROVED"}})!==PHASES.length || await tx.round.count({where:{workshopId:input.workshopId,state:"OPEN"}})) throw new WorkshopError("Complete all seven phase reviews before preparing a public record.",409);
   const members=await tx.workshopMember.findMany({where:{workshopId:input.workshopId},select:{memberId:true}});
   if(!members.length) throw new WorkshopError("No members are available to review the draft.");
+  const change=guard?await accountPublicationChange(tx,input):{};
   await tx.publicationDraft.updateMany({where:{workshopId:input.workshopId,status:"PENDING"},data:{status:"SUPERSEDED"}});
-  return tx.publicationDraft.create({data:{workshopId:input.workshopId,authorId:input.memberId,summary,dissent,nextStep,consents:{create:members.map(m=>({memberId:m.memberId}))}}});
+  return tx.publicationDraft.create({data:{...change,workshopId:input.workshopId,authorId:input.memberId,summary,dissent,nextStep,consents:{create:members.map(m=>({memberId:m.memberId}))}}});
  });
 }
 export async function decidePublication(db:PrismaClient,input:{draftId:string;memberId:string;agree:boolean},guard?:PhaseGuard) {
@@ -161,7 +186,15 @@ export async function publishFinding(db:PrismaClient,input:{draftId:string;membe
   if(!consents.length || consents.some(c=>c.decision!=="CONSENTED")) throw new WorkshopError("All members in this demonstration must consent to this exact draft before publication.",409);
   if(await tx.phaseReview.count({where:{workshopId:draft.workshopId,status:"APPROVED"}})!==PHASES.length || await tx.round.count({where:{workshopId:draft.workshopId,state:"OPEN"}})) throw new WorkshopError("Complete all seven phase reviews before publishing.",409);
   const last=await tx.finding.findFirst({where:{workshopId:draft.workshopId},orderBy:{version:"desc"}});
-  const finding=await tx.finding.create({data:{workshopId:draft.workshopId,version:(last?.version??0)+1,summary:draft.summary,dissent:draft.dissent,nextStep:draft.nextStep}});
+  if(draft.changeKind && draft.baseVersion!==(last?.version??null))
+   throw new WorkshopError("The finding changed. Prepare a fresh preview.",409);
+  const publishedAt=new Date();
+  // A correction cannot defer the original commitment, even if it is overdue.
+  const nextReview=new Date(publishedAt.getTime()+30*24*60*60*1000);
+  const reviewAt=!draft.changeKind?null:draft.changeKind==="CORRECTION"&&last?.reviewAt?last.reviewAt:nextReview;
+  const finding=await tx.finding.create({data:{
+   publishedAt,reviewAt,changeKind:draft.changeKind,changeNote:draft.changeNote,baseVersion:draft.baseVersion,
+   workshopId:draft.workshopId,version:(last?.version??0)+1,summary:draft.summary,dissent:draft.dissent,nextStep:draft.nextStep}});
   await tx.publicationDraft.update({where:{id:draft.id},data:{status:"PUBLISHED"}});
   return finding;
  });

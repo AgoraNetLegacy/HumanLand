@@ -403,6 +403,45 @@ try {
   assert.equal(verifyPublicRecord(record).digest,record.manifest.digest);
   assert.equal(record.record.findings[0].summary,"Consented public fictional conclusion.");
   assert.deepEqual(Object.keys(record.record).sort(),["findings","question","title"]);
+  assert.equal(record.format,"humanland-public-record-v3");
+  const original=record.record.findings[0];
+  assert.equal(original.tracking.kind,"ORIGINAL");
+  const readExport=async()=>publicPage.evaluate(async path=>{
+   const response=await fetch(path,{cache:"no-store"});
+   if(!response.ok)throw Error("Public record unavailable");
+   return response.json();
+  },"/api/finding?workshopId="+encodeURIComponent(id));
+
+  // A new preview must never replace the anonymous snapshot, even after partial consent.
+  const note="Corrected the trial month.",replacement="The fictional trial starts in June.";
+  assert.equal(await page.getByLabel("Public conclusion").inputValue(),original.summary);
+  await page.getByLabel("Update type").selectOption("CORRECTION");
+  await page.getByLabel("Public change note").fill(note);
+  await page.getByLabel("Public conclusion").fill(replacement);
+  await page.getByRole("button",{name:"Prepare public preview"}).click();
+  await page.getByRole("heading",{name:"Publication consent"}).waitFor();
+  await consent(alice);
+  assert.ok(await page.getByRole("button",{name:"Publish approved finding"}).isDisabled());
+  await publicPage.reload({waitUntil:"networkidle"});
+  for(const privateValue of [note,replacement])assert.ok(!(await publicPage.content()).includes(privateValue));
+  assert.deepEqual(await readExport(),record);
+  for(const reviewer of [ben,casey]){
+   await signOut();await signIn(reviewer);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+   await page.getByText(note,{exact:true}).waitFor();
+   await consent(reviewer);
+  }
+  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+  await page.getByRole("button",{name:"Publish approved finding"}).click();
+  await page.getByRole("heading",{name:"Published finding · version 2"}).waitFor();
+  await publicPage.reload({waitUntil:"networkidle"});
+  await publicPage.getByText(note,{exact:true}).waitFor();
+  await publicPage.getByText(original.summary,{exact:true}).waitFor();
+  assert.equal(await publicPage.getByRole("link",{name:"Compare with version 1"}).getAttribute("href"),"#finding-1");
+  const corrected=await readExport();
+  assert.equal(verifyPublicRecord(corrected).digest,corrected.manifest.digest);
+  assert.deepEqual(corrected.record.findings,[{...original,version:2,summary:replacement,
+   publishedAt:corrected.record.findings[0].publishedAt,
+   tracking:{kind:"CORRECTION",baseVersion:1,note,reviewAt:original.tracking.reviewAt}},original]);
  }finally{await publicContext.close()}
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});

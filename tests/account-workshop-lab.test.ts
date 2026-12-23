@@ -1,3 +1,5 @@
+import { readPublicRecord } from "../lib/public-finding";
+import { createPublicRecord } from "../lib/public-record.mjs";
 import {presenceFixture} from "./presence-fixture";
 import { afterAll,beforeAll,beforeEach,describe,expect,it,vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
@@ -144,6 +146,101 @@ describe("account-backed fictional workshop",()=>{
   await expect(submitAccountWorkshopContribution(db,sessions[1],{...submit,requestId:"account-race-2"})).rejects.toThrow("active demo membership");
   const account=await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId:accounts[1]}});expect(account.revokedAt).not.toBeNull();
   expect(await db.contribution.count({where:{workshopId:w.id}})).toBeLessThanOrEqual(1);
+ });
+ async function publicationFixture(){
+  const {id}=await createAccountWorkshop(db,sessions[0],frame);
+  await addAccountWorkshopMember(db,sessions[0],id,"labfixture1");
+  const {memberId}=await getAccountWorkshop(db,sessions[0],id);
+  await db.round.updateMany({where:{workshopId:id},data:{state:"CLOSED"}});
+  await db.phaseReview.createMany({data:PHASES.map((phase,i)=>({
+   workshopId:id,phase,roundId:"fictional-"+i,status:"APPROVED",summary:"Private review",dissent:"Private dissent",proposerId:memberId
+  }))});
+  const act=(who:number,action:string,input:Record<string,unknown>={})=>accountWorkshopPhaseAction(db,sessions[who],id,action,input);
+  const preview=async()=> (await getAccountWorkshop(db,sessions[0],id)).publication!;
+  const publish=async()=>{
+   const draftId=(await preview()).id;
+   for(const who of [0,1])await act(who,"consent",{draftId,agree:true});
+   await act(0,"publish",{draftId,changeNote:"Never copy fields at publish time"});
+  };
+  const text={summary:"Public result",dissent:"One open question",nextStep:"Check the date"};
+  await act(0,"prepare",text);
+  await publish();
+  return {id,act,preview,publish,update:{...text,baseVersion:1,changeKind:"CORRECTION",changeNote:"Fixed the date"}};
+ }
+ it("requires an explicit change and fresh consent while keeping previews out of public records",async()=>{
+  const {id,act,preview,publish,update}=await publicationFixture();
+  const before=await readPublicRecord(db,id);
+  expect(before?.findings[0].tracking?.kind).toBe("ORIGINAL");
+  await expect(act(1,"prepare",update)).rejects.toThrow("facilitator");
+  await expect(act(2,"prepare",update)).rejects.toThrow();
+  await expect(act(0,"prepare",{...update,baseVersion:null})).rejects.toThrow("changed");
+  await expect(act(0,"prepare",{...update,changeKind:"REVISED"})).rejects.toThrow("update type");
+  await expect(act(0,"prepare",{...update,changeNote:"   "})).rejects.toThrow("Describe");
+  const race=await Promise.allSettled([act(0,"prepare",update),act(0,"prepare",update)]);
+  expect(race.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+  const draftId=(await preview()).id;
+  await act(0,"consent",{draftId,agree:true});
+  await act(1,"consent",{draftId,agree:false});
+  await expect(act(0,"publish",{draftId})).rejects.toThrow("All members");
+  expect(await readPublicRecord(db,id)).toEqual(before);
+  await act(0,"prepare",{...update,changeNote:"Corrected the month",expectedDraftId:draftId});
+  expect((await preview()).consents.every(c=>c.decision==="PENDING")).toBe(true);
+  await expect(act(1,"consent",{draftId,agree:true})).rejects.toThrow("no longer open");
+  await publish();
+  const after=await readPublicRecord(db,id);
+  expect(after?.findings).toHaveLength(2);
+  expect(after?.findings[1]).toEqual(before?.findings[0]);
+  expect(after?.findings[0].tracking).toEqual({kind:"CORRECTION",baseVersion:1,note:"Corrected the month",reviewAt:before?.findings[0].tracking?.reviewAt});
+  expect(JSON.stringify(after)).not.toMatch(/Private|labfixture|Never copy|Fixed the date|fictional problem/);
+  await expect(act(0,"prepare",update)).rejects.toThrow("changed");
+ });
+ it("keeps overdue reminders through corrections, renews on follow-up and retires on reopening",async()=>{
+  const {id,act,publish,update,preview}=await publicationFixture();
+  const reminders=async()=> (await listAccountWorkshops(db,sessions[1]))[0].reminders.filter(r=>r.kind==="follow-up");
+  const overdue=async(version:number)=>db.finding.update({where:{workshopId_version:{workshopId:id,version}},
+   data:{publishedAt:new Date("2020-01-01T00:00:00Z"),reviewAt:new Date("2020-01-31T00:00:00Z")}});
+  expect(await reminders()).toEqual([]);
+  await overdue(1);
+  expect(await reminders()).toMatchObject([{target:"finding-1"}]);
+  await act(0,"prepare",update);await publish();
+  expect(await reminders()).toMatchObject([{target:"finding-2",dueAt:"2020-01-31T00:00:00.000Z"}]);
+  await act(0,"prepare",{...update,baseVersion:2,changeKind:"FOLLOW_UP",changeNote:"Trial started"});
+  expect(await reminders()).toHaveLength(1);
+  await publish();
+  const record=await readPublicRecord(db,id);
+  expect(createPublicRecord(record!).format).toBe("humanland-public-record-v3");
+  expect(record?.findings[0].tracking?.kind).toBe("FOLLOW_UP");
+  expect(await reminders()).toEqual([]);
+  await overdue(3);
+  expect(await reminders()).toMatchObject([{target:"finding-3"}]);
+  await act(0,"prepare",{...update,baseVersion:3,changeNote:"Private pending correction"});
+  const draftId=(await preview()).id;
+  await act(0,"reopen",{phase:PHASES[0],reason:"Private new evidence"});
+  expect(await reminders()).toEqual([]);
+  await expect(act(0,"publish",{draftId})).rejects.toThrow("no longer open");
+  expect((await readPublicRecord(db,id))?.findings.every(f=>f.invalidatedAt)).toBe(true);
+  expect(JSON.stringify(await readPublicRecord(db,id))).not.toContain("Private");
+ });
+ it("requires a reviewed revision after reopening and carries the invalidation into the export",async()=>{
+  const {id,act,publish,update}=await publicationFixture();
+  const phase=PHASES[PHASES.length-1];
+  await act(0,"reopen",{phase,reason:"Private reassessment"});
+  await expect(act(0,"prepare",update)).rejects.toThrow("seven");
+  const workshop=()=>getAccountWorkshop(db,sessions[0],id);
+  const round=(await workshop()).round!;
+  await submitAccountWorkshopContribution(db,sessions[0],{workshopId:id,roundId:round.id,body:"Private test change",requestId:"version-reconsidered"});
+  await advanceAccountWorkshop(db,sessions[0],id,round.id);
+  await act(0,"propose",{roundId:(await workshop()).round!.id,summary:"Revised proposal",dissent:"Uncertain"});
+  const reviewId=(await workshop()).reviews.find(r=>r.status==="PENDING")!.id;
+  await act(0,"finish-demo",{reviewId});
+  await act(1,"approve",{reviewId});
+  await expect(act(0,"prepare",update)).rejects.toThrow("update type");
+  await act(0,"prepare",{...update,changeKind:"REVISED",changeNote:"Reconsidered after review"});
+  await publish();
+  const {record}=createPublicRecord((await readPublicRecord(db,id))!);
+  expect(record.findings[0]).toMatchObject({invalidatedAt:null,tracking:{kind:"REVISED",baseVersion:1}});
+  expect(record.findings[1].invalidatedAt).toBeTruthy();
+  expect(JSON.stringify(record)).not.toContain("Private");
  });
  it("runs all phases with independent review, objections, consent, publication and reopening",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");

@@ -157,6 +157,10 @@ model PhaseChallenge {
   @@index([reviewId, status])
 }
 model Finding {
+  changeKind  String?
+  changeNote  String?
+  baseVersion Int?
+  reviewAt    DateTime?
   id          String @id @default(cuid())
   workshopId  String
   version     Int
@@ -182,6 +186,9 @@ model ReviewRevision {
 }
 
 model PublicationDraft {
+  changeKind  String?
+  changeNote  String?
+  baseVersion Int?
   id          String @id @default(cuid())
   workshopId  String
   authorId    String

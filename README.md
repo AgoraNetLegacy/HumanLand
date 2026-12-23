@@ -309,6 +309,16 @@ npm run build
 
 The integration tests clear data from the database named `humanland_test`. They refuse to run unless that name appears in `DATABASE_URL`. Never use a database containing real data. The tests check concurrent turns, transaction rollback, authorization, retries, source validation, all seven phases, timed review, reopening, version-specific consent, publication, public-record verification, scoped checkpoint replay/expiry, provider response binding, UTC traffic budgets and the Sentinel aggregate/model boundary. The PQ tests are separate so a runtime without native PQ support cannot silently count classical app tests as PQ tests.
 
+## Correct a finding or report progress
+
+In **My workshops**, finish the seven phase reviews, prepare the public preview, collect consent from each fictional participant and publish. The new finding shows a follow-up date 30 days after publication. Once due, a link appears for members under **Your next actions** on the next load or refresh. There is no scheduled message.
+
+The facilitator can then use **Update the public finding**. Choose **Follow-up** to report what happened and begin another 30-day period, or **Correction** to fix an error while keeping the existing deadline. Explain the change in the public note, check the full text including dissent and prepare a new preview. Keep names, ballots and confidential material out of these public fields. Participants must approve the entire new version again. A replaced preview loses its approvals. A stale editor must refresh.
+
+Reopening a phase puts the earlier findings under review and cancels the pending preview. Complete the affected phase reviews before preparing a revision. Published versions remain readable. The anonymous page and JSON include neither the private reopening reason nor pending previews.
+
+New account workshop exports use `humanland-public-record-v3`. The browser and offline verifier still accept v2 files, including the guided demo. Older findings and existing previews retain their original fields. Their first tracked update starts a review period if none existed. After pulling these changes, restart the local demonstration with `npm run demo` to apply the migration and regenerate the database client.
+
 ## Check a public record
 
 After publishing a finding, use **Download public record (JSON)**. The export contains public fields only and includes a SHA-256 checksum. From the project directory, check a downloaded file:

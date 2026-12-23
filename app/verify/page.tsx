@@ -22,7 +22,7 @@ export default function VerifyPage(){
     <div><dt>Equal opportunity</dt><dd>One recorded contribution or pass per round per active account-backed demo membership. Initial contributions are kept private until the facilitator opens responses. Responses have their own allowance. Likes do not buy turns.</dd></div>
     <div><dt>Independent review</dt><dd>Another participant must approve a proposed phase finding after the challenge window and after open objections are addressed. The demo has an explicit early-end control for testing.</dd></div>
     <div><dt>Moderation and appeals</dt><dd>Reports and appeals use a separate human-review workflow. Restricted material is not automatically public. The operator can inspect the local database; this is not an anonymous or confidential hosting guarantee.</dd></div>
-    <div><dt>Publication</dt><dd>Every workshop member must consent to the exact public draft. Only the separately composed finding is published, not the full internal conversation. Reopening a phase marks earlier conclusions under review.</dd></div>
+    <div><dt>Publication</dt><dd>Every workshop member must consent to the exact public draft. Account workshops append corrections and follow-ups as new versions with a public change note. Every new preview requires fresh consent. Reopening a phase marks earlier conclusions under review.</dd></div>
     <div><dt>Automation and Midnight</dt><dd>The intended rule is human-controlled participation and decisions. No AI decision agent is implemented; the demo does not prove that accounts are operated by humans. The scoped Midnight experiment is separate from the platform. No verified-human, public testnet or bot-proof claim is made.</dd></div>
    </dl>
   </section>
