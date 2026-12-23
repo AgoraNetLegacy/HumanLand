@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:generate
+      - name: Compare fictional admission methods against recorded outcomes
+        run: npm --silent run admission:trial
       - run: npm --silent run sentinel:trial
       - run: npm --silent run sentinel:benchmark
       - run: npm --silent run sentinel:patterns

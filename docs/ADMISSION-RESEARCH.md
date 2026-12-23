@@ -1,6 +1,6 @@
 # HumanLand: no-KYC human admission research
 
-Status: 21 December 2026. Findings below are design research, not product certification or a selection of a live provider. The application is still a local fictional demonstration.
+Updated 23 December 2026. See the [reproducible admission comparison](ADMISSION-TRIAL.md) for results from 32 fictional runs. Findings below are design research, not product certification or a selection of a live provider. The application is still a local fictional demonstration.
 
 ## What the mission requires
 

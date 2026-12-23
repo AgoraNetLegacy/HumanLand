@@ -2,6 +2,12 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## HL-12 admission comparison · 23 December 2026
+
+The [reproducible admission trial](ADMISSION-TRIAL.md) compares 13 cases under ordinary and witnessed seals, plus six separate peer-review cases. All 26 invitation runs reconciled. One controller with two accounts and two valid codes could still take two turns. Missing or inconsistent reports blocked the whole witnessed batch. An objection by the second peer left no uninvolved appeal reviewer in a three-account group.
+
+The demo now exposes the recorded results at `/labs/admission`. The runner uses synthetic sessions and no live identity provider. Keep cohorts separate and claims limited to account control and bounded membership. Independent review, inclusion measurements, recovery and cross-cohort duplicate evaluation remain open.
+
 ## HL-06 finding updates · 23 December 2026
 
 Account workshops now support corrections, follow-ups and revisions after reopening. The workshop lock protects the expected version and pending preview. Preparing a change starts a new unanimous consent round. Publishing takes the approved text and note from that preview. A correction preserves an existing review date even when overdue. Other tracked publications set a 30-day date. Active members see due reminders on refresh until follow-up or reopening.
@@ -81,7 +87,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-09 | Optional one-choice poll, frozen electorate, hidden interim totals; local scoped checks, one shared extension for open major polls and opt-in random turns | Independent validation; operator can read votes; external Turnstile adapter not tested live; no human uniqueness proof |
 | HL-10 | Verify page, code repository, local container startup, automated restore drill | Independent host and release/source offer; secure backups, operational review |
 | HL-11 | Fictional end-to-end test scenario | Actual hosted workshop, consented debrief and follow-up require independent volunteers and approval |
-| HL-12 | [Admission-method research](ADMISSION-RESEARCH.md) and [witnessed admission rehearsal](WITNESSED-ADMISSION.md) | Real comparative validation; no provider selected, no verified-human label |
+| HL-12 | [Admission-method research](ADMISSION-RESEARCH.md) and [isolated comparison](ADMISSION-TRIAL.md) of ordinary, witnessed and peer rules | Real comparative validation; no provider selected, no verified-human label |
 | HL-13 | Compact compile/runtime checks and isolated Midnight devnet exercise | Public testnet wallet sync failure; no public deployment |
 | HL-14 | Fictional receipt and versioned scope-map consistency checks; public-record verifier | Real app-to-ledger receipt binding, recovery after confirmation, independent reproduction and privacy review |
 | HL-15 | Local walkthrough and draft [review invitation](#draft-review-invitation) | Public outreach forbidden until owner approves; showcase gate depends on HL-13 and HL-14 |

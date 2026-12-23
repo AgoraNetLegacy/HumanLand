@@ -11,9 +11,9 @@ const cwd=fileURLToPath(new URL("../",import.meta.url));
 // Fixed entry points only. Neither the database name nor the test command
 // comes from the caller's environment, a connection string or a CLI flag.
 export async function runIsolatedSuite(suite){
- if(process.argv.length!==2||!["sentinel","platform"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
- const sentinel=suite==="sentinel";
- const database=sentinel?"humanland_sentinel_test":"humanland_test";
+ if(process.argv.length!==2||!["sentinel","platform","admission"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
+ const sentinel=suite==="sentinel",admission=suite==="admission";
+ const database=admission?"humanland_admission_test":sentinel?"humanland_sentinel_test":"humanland_test";
  const dir=await mkdtemp(join(tmpdir(),"humanland-trial-"));
  const password=randomBytes(24).toString("hex");
  let pg,started=false;
@@ -24,6 +24,7 @@ export async function runIsolatedSuite(suite){
  const report=join(dir,"report.json");
  // Never read .env or use the developer's normal database, secrets or provider.
  const env={...process.env,CHECKPOINT_DISABLE:"1",NODE_ENV:"test",DEMO_MODE:"true",DATABASE_URL:`postgresql://humanland:${password}@127.0.0.1:${port}/${database}?schema=public`,
+  HUMANLAND_ADMISSION_TRIAL_OUTPUT:admission?report:"",
   DIRECT_URL:"",HUMANLAND_PASSKEY_LAB_ORIGIN:"http://localhost:3000",HUMANLAND_CHECKPOINT_PROVIDER:"PUZZLE",
   HUMANLAND_TURNSTILE_SITE_KEY:"",HUMANLAND_TURNSTILE_SECRET_KEY:"",HUMANLAND_SENTINEL_TRIAL:sentinel?"1":"",HUMANLAND_SENTINEL_TRIAL_OUTPUT:sentinel?report:""};
  function run(args,workingDir=cwd){
@@ -37,8 +38,8 @@ export async function runIsolatedSuite(suite){
   await pg.initialise();await pg.start();started=true;await pg.createDatabase(database);
   await cp(join(cwd,"prisma"),join(dir,"prisma"),{recursive:true});
   await run([join(cwd,"node_modules/prisma/build/index.js"),"migrate","deploy","--schema","prisma/schema.prisma"],dir);
-  await run(["node_modules/vitest/vitest.mjs","run",...(sentinel?["--config","sentinel-trial.config.mjs"]:[]),"--maxWorkers=1"]);
-  if(sentinel)console.log(await readFile(report,"utf8"));
+  await run(["node_modules/vitest/vitest.mjs","run",...(admission||sentinel?["--config",suite+"-trial.config.mjs"]:[]),"--maxWorkers=1"]);
+  if(sentinel||admission)console.log(await readFile(report,"utf8"));
  }finally{
   try{if(started)await pg.stop()}finally{await rm(dir,{recursive:true,force:true})}
  }
