@@ -1,3 +1,5 @@
+import {boardProfile} from "./profile-fields";
+import {profileFields} from "./member-profile";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { getLabSession, lockLabSession, passkeyLabConfig } from "./passkey-lab";
 import { WorkshopError } from "./workshop";
@@ -29,11 +31,11 @@ export async function circleDirectory(db:PrismaClient,secret:unknown,selected?:u
     const chosen=items.find(c=>c.id===selected);
     const posts=chosen?.joined ? await tx.labCircleLink.findMany({
       where:{circleId:chosen.id,joinedAt:{not:null},question:{not:null},membership:{revokedAt:null}},
-      select:{id:true,question:true,membership:{select:{account:{select:{handle:true}}}}},
+      select:{id:true,question:true,membership:{select:{profile:{select:profileFields},account:{select:{handle:true}}}}},
       orderBy:[{joinedAt:"asc"},{id:"asc"}]
     }) : [];
     return {items,active,handle,chosen,questions:posts.map(p=>({
-      id:p.id,text:p.question!,author:p.membership.account.handle
+      id:p.id,text:p.question!,author:p.membership.account.handle,...boardProfile(p.membership.profile)
     }))};
   },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
 }

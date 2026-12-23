@@ -1,15 +1,19 @@
 "use client";
+import {returnCircle} from "@/lib/profile-fields";
+import styles from "../profile/member.module.css";
 import { useEffect,useState } from "react";
 import { clearAccountDrafts } from "@/lib/workshop-drafts";
 import { useRouter } from "next/navigation";
 import { startRegistration,startAuthentication } from "@simplewebauthn/browser";
 type Reconciliation={witness:{observed:number|null}|null;held:boolean;issued:number;redeemed:number;revoked:number;expired:number;available:number;closed:number;cohort:{capacity:number|null;closed:boolean}|null;memberships:number;revokedMemberships:number;discrepancies:number};
-export default function PasskeyLab({session,reconciliation,turn,cohort}:{cohort:{capacity:number|null;closed:boolean}|null;session:{handle:string;labMembership:"ACTIVE"|"REVOKED"|null}|null;reconciliation:Reconciliation|null;turn:{body:string}|null}){
+export default function PasskeyLab({session,reconciliation,turn,cohort,guided,circleId}:{guided:boolean;circleId?:string;cohort:{capacity:number|null;closed:boolean}|null;session:{handle:string;labMembership:"ACTIVE"|"REVOKED"|null}|null;reconciliation:Reconciliation|null;turn:{body:string}|null}){
+ const circle=returnCircle(circleId);
+ const [registered,setRegistered]=useState(false);
  const router=useRouter();const [ready,setReady]=useState(false);const [handle,setHandle]=useState("");const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);const [code,setCode]=useState("");const [issued,setIssued]=useState("");const [recovery,setRecovery]=useState("");const [recoveryInput,setRecoveryInput]=useState("");const [turnBody,setTurnBody]=useState("");const [turnRequestId,setTurnRequestId]=useState("");
  useEffect(()=>{setReady(true)},[]);
  useEffect(()=>{setTurnBody("");setTurnRequestId(crypto.randomUUID())},[session?.handle]);
  async function post(body:object){const r=await fetch("/api/demo/passkey",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw new Error(data.error||"The request could not be completed.");return data}
- async function register(){setBusy(true);setNotice("");try{const {options}=await post({action:"register-start",handle,code:code.trim()});const response=await startRegistration({optionsJSON:options});await post({action:"register-finish",response});setCode("");setNotice("Passkey registered. You can now sign in using this demo handle.");}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function register(){setBusy(true);setNotice("");try{const {options}=await post({action:"register-start",handle,code:code.trim()});const response=await startRegistration({optionsJSON:options});await post({action:"register-finish",response});setCode("");setRegistered(true);setNotice("Passkey registered. You can now sign in using this demo handle.");}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function login(){setBusy(true);setNotice("");try{const {options}=await post({action:"login-start",handle});const response=await startAuthentication({optionsJSON:options});await post({action:"login-finish",response});setNotice("Signed in to the local passkey lab.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function logout(){setBusy(true);setNotice("");try{await post({action:"logout"});if(session)try{clearAccountDrafts(sessionStorage,session.handle)}catch{}setIssued("");setCode("");setRecovery("");setRecoveryInput("");router.refresh();setNotice("Signed out of the local passkey lab.")}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function issueRecovery(){setBusy(true);setNotice("");try{const result=await post({action:"issue-recovery"});setRecovery(result.code);setNotice("A fictional recovery code was created. Any previous code was invalidated.")}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
@@ -30,10 +34,44 @@ export default function PasskeyLab({session,reconciliation,turn,cohort}:{cohort:
  async function submitTurn(e:React.FormEvent){e.preventDefault();setBusy(true);setNotice("");try{const result=await post({action:"submit-turn",body:turnBody,requestId:turnRequestId});setNotice(result.replayed?"This fictional turn was already recorded.":"Fictional turn recorded.");setTurnBody("");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function revokeMembership(){setBusy(true);setNotice("");try{await post({action:"revoke-membership"});setNotice("Demo membership revoked. The record remains to prevent automatic re-enrollment.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function redeem(e:React.FormEvent){e.preventDefault();setBusy(true);setNotice("");try{const result=await post({action:"redeem-invite",code:code.trim()});setCode("");setNotice(result.replayed?"This demo invitation was already redeemed by this account.":"Demo membership created. This is not human verification.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function activate(){
+  if(!session)return;
+  setBusy(true);setNotice("");
+  try{
+    await post({action:"activate-demo",handle:session.handle});
+    window.location.assign("/profile?start=1"+(circle?"&circle="+circle.id:""));
+  }catch(e){setNotice((e as Error).message);setBusy(false)}
+ }
+ if(guided&&!cohort&&session?.labMembership!=="REVOKED")return <main className={"content product-content "+styles.welcome}>
+  <div className={styles.intro}>
+    <img alt="" src="/flower-of-life.svg" width="70" height="70"/>
+    <p className={styles.kicker}>Local demo · {session?"Step 2 of 3":"Step 1 of 3"}</p>
+    <h1>{circle?"Explore "+circle.name:"Join HumanLand"}</h1>
+    <p>{circle?circle.starter:"Choose a question, investigate the evidence and help design a better institution."}</p>
+  </div>
+  <section className={styles.card}>
+   {session?<><h2>Activate your demo membership</h2>
+    <p>Signed in as <strong>{session.handle}</strong>. This creates and redeems one fictional invitation for you. It grants access to Circles and private workshop creation.</p>
+    <button className={styles.primary} disabled={!ready||busy} onClick={activate}>Activate demo membership →</button>
+    <button className={styles.quiet} disabled={busy} onClick={logout}>Sign out</button>
+   </>:<>
+    <h2>{registered?"Confirm your new passkey":"Choose a fictional handle"}</h2>
+    <label className={styles.field}>Fictional handle<input value={handle} autoComplete="username webauthn" placeholder="cedar_demo" maxLength={24} disabled={busy} onChange={e=>{setHandle(e.target.value);setRegistered(false);setNotice("")}}/></label>
+    <p>Use 3–24 lowercase letters, numbers, underscores or hyphens. This handle will appear beside your questions.</p>
+    {!registered&&<button className={styles.primary} disabled={!ready||busy||!handle.trim()} onClick={register}>Create account with a passkey</button>}
+    <button className={registered?styles.primary:styles.quiet} disabled={!ready||busy||!handle.trim()} onClick={login}>{registered?"Confirm and sign in →":"Sign in with existing passkey"}</button>
+   </>}
+   <p role="status">{busy?"Working…":notice}</p>
+   <p className={styles.help}>Use fictional details only. Passkeys confirm account control. They cannot establish a unique person.</p>
+   <a href="/passkeys">Membership settings and recovery</a>
+  </section>
+ </main>;
  return <main className="content product-content membership-content"><div className="page-intro"><h1>Membership</h1><p>Try pseudonymous access to HumanLand without a legal name, email, phone number or government ID.</p></div>
  <div className="preview-status"><span className="preview-dot"/><div><strong>Fictional onboarding only</strong><p>Passkey access and invitations are implemented; unique-human verification is not. Use a fictional handle, not real information.</p></div><a href="/verify#rules">Read participation rules →</a></div>
  <ol className="onboarding-steps" aria-label="Membership progress"><li className={session?"complete":"current"}><span>1</span><div><strong>Account access</strong><small>{session?"Signed in":"Create a passkey or sign in"}</small></div></li><li className={session?.labMembership==="ACTIVE"?"complete":session?"current":""}><span>2</span><div><strong>Demo membership</strong><small>{session?.labMembership==="ACTIVE"?"Active fictional membership":session?.labMembership==="REVOKED"?"Membership revoked":"Use a demo invitation"}</small></div></li><li className={session?.labMembership==="ACTIVE"?"current":""}><span>3</span><div><strong>Participate</strong><small>Open your private workshops</small></div></li></ol>
  {notice&&<p role="status" className="notice">{notice}</p>}
+ {!session?.labMembership&&!cohort&&<p><a className="primary button-link" href="/passkeys?start=1">{session?"Continue account setup →":"Guided account setup →"}</a></p>}
+ {session?.labMembership==="ACTIVE"&&<p><a className="primary button-link" href="/profile">Edit my profile →</a></p>}
  {session?<><section className="review-box"><p>Signed in to this lab as <strong>{session.handle}</strong>.</p><button className="outline" disabled={!ready||busy} onClick={logout}>Sign out</button></section>{session.labMembership==="ACTIVE"&&<section className="membership-next"><div><h2>You're ready to try a workshop.</h2><p>Access is based on a fictional membership, not proof of humanity.</p></div><a className="primary button-link" href="/account-workshops">Open the account-backed workshop experiment →</a></section>}
  {reconciliation?.witness?<section className="review-box">
   <h2>Witness attendance</h2>

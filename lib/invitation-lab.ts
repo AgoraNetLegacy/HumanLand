@@ -155,3 +155,23 @@ export async function getLabTurn(db:PrismaClient,session:unknown){
   return turn?{body:turn.body}:null;
  });
 }
+
+// The guided local flow issues and redeems one fictional invitation in a
+// single transaction. No transferable code or additional account is created.
+export async function activateDemoMembership(db:PrismaClient,session:unknown,handle:unknown) {
+ passkeyLabConfig();
+ return db.$transaction(async tx=>{
+  if(await lockAdmission(tx))throw new WorkshopError("This cohort requires organizer admission.",403);
+  const accountId=await lockLabSession(tx,session);
+  const account=await tx.passkeyLabAccount.findUnique({where:{id:accountId},
+   select:{handle:true,membership:{select:{revokedAt:true}}}});
+  if(!account || account.handle!==handle)throw new WorkshopError("Account changed. Reload before continuing.",409);
+  if(account.membership?.revokedAt)throw new WorkshopError("This demo membership was revoked.",403);
+  if(account.membership)return {replayed:true};
+  const now=new Date();
+  const membership=await tx.passkeyLabMembership.create({data:{accountId}});
+  await tx.passkeyLabInvite.create({data:{id:tokenHash(randomBytes(32).toString("base64url")),issuedById:accountId,
+   expiresAt:new Date(now.getTime()+86400000),usedAt:now,membershipId:membership.id}});
+  return {replayed:false};
+ });
+}

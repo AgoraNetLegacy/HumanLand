@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type Destination = "explore" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided";
+export type Destination = "explore" | "profile" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided";
 
 const links: { key: Destination; href: string; icon: string; label: string }[] = [
   { key: "explore", href: "/", icon: "◎", label: "Explore" },
@@ -34,7 +34,7 @@ export function WorkspaceFrame({ active, title, account, children }: { active:De
         <div className="breadcrumb">{title}</div>
         <div className="topright">
           <span className="demo-badge"><i/>Local preview</span>
-          {account ? <a className="account-chip" href="/passkeys"><span className="avatar">{account[0].toUpperCase()}</span><span>{account}</span></a> : <a className="text-button" href="/passkeys">Membership →</a>}
+          {account ? <a className="account-chip" href="/profile" title="My profile"><span className="avatar">{account[0].toUpperCase()}</span><span>{account}</span></a> : <a className="text-button" href="/passkeys">Membership →</a>}
         </div>
       </header>
       {children}

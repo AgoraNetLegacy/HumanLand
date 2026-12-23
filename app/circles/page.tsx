@@ -7,16 +7,16 @@ import { WorkspaceFrame } from "../components/navigation";
 import Circles from "./circles";
 
 export const dynamic="force-dynamic";
-export default async function Page({searchParams}:{searchParams:Promise<{c?:string}>}) {
+export default async function Page({searchParams}:{searchParams:Promise<{c?:string;view?:string}>}) {
   if(!demoEnabled()) return <main className="disabled"><h1>Circles</h1><p>Only available in local development.</p></main>;
   const local=(await headers()).get("host")===new URL(passkeyLabConfig().origin).host;
   const secret=local?(await cookies()).get("humanland-passkey-lab-session")?.value:undefined;
-  const {c}=await searchParams;
+  const {c,view:filter}=await searchParams;
   const view=await circleDirectory(db,secret,c);
   return <WorkspaceFrame active="circles" title="CIRCLES" account={view.handle}>
     <main className="content product-content">
       {c!==undefined && !view.chosen ? <><h1>Circle unavailable</h1><a href="/circles">Browse circles</a></> :
-        <Circles key={view.chosen?.id+"-"+view.handle} view={view}/>}
+        <Circles key={view.chosen?.id+"-"+view.handle} view={view} initialFilter={view.active&&(filter==="Saved"||filter==="Joined")?filter:"All"}/>}
     </main>
   </WorkspaceFrame>;
 }

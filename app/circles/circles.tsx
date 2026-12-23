@@ -1,4 +1,5 @@
 "use client";
+import {Identity} from "../profile/avatar";
 import {useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import type {CircleView} from "@/lib/circles";
@@ -6,10 +7,10 @@ import {topics} from "@/lib/circle-topics.mjs";
 import {Cards,Landscape} from "./cards";
 import s from "./circles.module.css";
 
-export default function Circles({view}:{view:CircleView}) {
+export default function Circles({view,initialFilter}:{view:CircleView;initialFilter:string}) {
   const {items,chosen,questions,handle,active}=view;
   const [query,setQuery]=useState("");
-  const [filter,setFilter]=useState("All");
+  const [filter,setFilter]=useState(initialFilter);
   const [notice,setNotice]=useState("");
   const [busy,start]=useTransition();
   const router=useRouter();
@@ -33,7 +34,7 @@ export default function Circles({view}:{view:CircleView}) {
     });
   }
   const status=<div role="status" className={s.status}>{busy?"Updating…":notice}</div>;
-  const membership=<a className={s.button} href="/passkeys">Try membership to join or start a circle →</a>;
+  const membership=<a className={s.button} href={"/passkeys?start=1"+(chosen?"&circle="+encodeURIComponent(chosen.id):"")}>Create account or sign in →</a>;
   if(!chosen) return <div className={s.area}>
     <div className="page-intro"><h1>Circles</h1>
       <p>Meet around a shared purpose. Bring one question, compare ideas and take one into a private workshop. Use fictional details only.</p>
@@ -80,7 +81,7 @@ export default function Circles({view}:{view:CircleView}) {
     </section>
     {chosen.joined&&<section className={s.box}>
       <h2>Question board</h2>
-      <p>Anyone with active demo membership can join. Members can see your handle and reuse your question in a separate workshop. Use fictional examples only.</p>
+      <p>Anyone with active demo membership can join. Members can see your handle, any <a href="/profile">profile details you share</a> and reuse your question in a separate workshop. Use fictional examples only.</p>
       <form method="post" onSubmit={e=>{e.preventDefault();act("ask",e.currentTarget)}}>
         <label>Your question<textarea key={own?.text||"empty"} name="question" minLength={8} maxLength={240} required defaultValue={own?.text} placeholder="Which assumption should we test first?"/></label>
         <div className={s.tools}>
@@ -89,7 +90,7 @@ export default function Circles({view}:{view:CircleView}) {
         </div>
       </form>
       {questions.map(q=><article key={q.id} className={s.post}>
-        <strong>{q.author}</strong>
+        <Identity handle={q.author} avatar={q.avatar} bio={q.bio} interests={q.interests}/>
         <h3>{q.text}</h3>
         <a href={workshop+"&idea="+encodeURIComponent(q.id)}>Use this question in a private workshop →</a>
       </article>)}

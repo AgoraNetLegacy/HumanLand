@@ -52,6 +52,7 @@ try{
   await page.getByRole("button",{name:"Submit final count"}).click();
   await page.getByText("Your submitted count: 3",{exact:true}).waitFor();
   assert.equal(await action({action:"witness-count",observed:4}),409);
+  assert.equal(await action({action:"activate-demo",handle:name}),403);
   await page.getByRole("button",{name:"Sign out"}).click();
   await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
  }

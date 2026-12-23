@@ -2,9 +2,15 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V2-02 · Welcome, profile and private home · 23 December 2026
+
+[Guided setup and profile controls](HumanLand-Implementation-Plan-v2.md#v2-02--welcome-profile-and-private-home--local-implementation) are available locally. A member can skip every field, selectively show details with board questions, clear those fields and return to their saved circles and next turn. Profile information is stored on the membership. A passkey proves control of an account. Membership and profile personalization confer no verified-human status, voting weight or extra turns.
+
+Independent usability and accessibility studies, moderation of profile content, operational privacy and real no-KYC admission remain open. The next planned milestone is V2-03 group stewardship.
+
 ## V2-01 · Circles · 23 December 2026
 
-The [v2 plan](HumanLand-Implementation-Plan-v2.md) extends the workshop with a local topic directory, private saves, circle formation, a member question board and editable workshop prompts. Circle membership never grants workshop access. The [database tests](../tests/circles.test.ts) cover anonymous projections, session changes, concurrent writes, revocation and template access. Circle moderation, profile design, follows and projects remain open.
+The [v2 plan](HumanLand-Implementation-Plan-v2.md) extends the workshop with a local topic directory, private saves, circle formation, a member question board and editable workshop prompts. Circle membership never grants workshop access. The [database tests](../tests/circles.test.ts) cover anonymous projections, session changes, concurrent writes, revocation and template access. Circle moderation, follows and projects remain open.
 
 ## Workshop hardening · 23 December 2026
 

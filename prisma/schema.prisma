@@ -304,6 +304,7 @@ model PasskeyLabMembership {
   turns     PasskeyLabTurn[]
   circles   LabCircle[]
   circleLinks LabCircleLink[]
+  profile LabMemberProfile?
 }
 model PasskeyLabInvite {
   id               String @id
@@ -486,4 +487,16 @@ model LabCircleLink {
   circle       LabCircle @relation(fields:[circleId], references:[id], onDelete:Cascade)
   @@unique([membershipId,circleId])
   @@index([circleId,joinedAt])
+}
+
+model LabMemberProfile {
+  membershipId String @id
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  revision String
+  avatar String
+  bio String
+  interests String[]
+  shareAvatar Boolean @default(false)
+  shareBio Boolean @default(false)
+  shareInterests Boolean @default(false)
 }

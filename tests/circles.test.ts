@@ -1,3 +1,6 @@
+import {memberHome,saveProfile} from "../lib/member-profile";
+import {returnCircle,emptyProfile} from "../lib/profile-fields";
+import {activateDemoMembership} from "../lib/invitation-lab";
 import {createAccountWorkshop,getAccountWorkshop} from "../lib/account-workshop-lab";
 import {beforeAll,afterAll,beforeEach,describe,it,expect} from "vitest";
 import {PrismaClient} from "@prisma/client";
@@ -119,5 +122,80 @@ describe("Local circles",()=>{
     await db.passkeyLabSession.update({where:{id:tokenHash(second)},data:{expiresAt:new Date(0)}});
     expect((await circleDirectory(db,second,"water")).active).toBe(false);
     await expect(act(second,"save")).rejects.toMatchObject({status:401});
+  });
+});
+
+describe("Private member home and optional profile",()=>{
+  const fields={...emptyProfile,bio:"My fictional bio",avatar:"Tide",interests:["Water","Housing"]};
+  const firstSave={handle:"circle_i",revision:null,profile:fields};
+  it("activates once under concurrent requests, checks the session and honors revocation",async()=>{
+    await expect(activateDemoMembership(db,pending,"circle_i")).rejects.toMatchObject({status:409});
+    const results=await Promise.all([1,2].map(()=>activateDemoMembership(db,pending,"circle_k")));
+    expect(results.map(r=>r.replayed).sort()).toEqual([false,true]);
+    const links=await db.passkeyLabInvite.findMany({where:{issuedBy:{handle:"circle_k"}}});
+    expect(links).toHaveLength(1);
+    expect(links[0].usedAt).toBeTruthy();
+    expect(links[0].membershipId).toBeTruthy();
+    await revokeLabMembership(db,pending);
+    await expect(activateDemoMembership(db,pending,"circle_k")).rejects.toMatchObject({status:403});
+  });
+  it("permits only local example destinations and leaves optional fields empty",async()=>{
+    expect(returnCircle("water")?.name).toBe("Water commons");
+    for(const value of ["//external.invalid","?c=water",["water"],"private",null])expect(returnCircle(value)).toBeUndefined();
+    expect((await memberHome(db,first))?.profile).toEqual({...emptyProfile,revision:null});
+    expect(await memberHome(db,pending)).toBeNull();
+    expect(await memberHome(db,undefined)).toBeNull();
+  });
+  it("never exports unshared fields to peers and removes prior sharing on clear",async()=>{
+    await act(first,"join");
+    await act(second,"join");
+    await act(first,"ask",{question:ask});
+    const initial=await saveProfile(db,first,firstSave);
+    const read=async()=> (await circleDirectory(db,second,"water")).questions[0];
+    expect(Object.keys(await read()).sort()).toEqual(["author","id","text"]);
+    const shared=await saveProfile(db,first,{...firstSave,revision:initial.revision,profile:{...fields,shareBio:true,shareAvatar:true}});
+    expect(await read()).toEqual({author:"circle_i",id:expect.any(String),text:ask,avatar:"Tide",bio:fields.bio});
+    expect((await memberHome(db,second))?.profile.interests).toEqual([]);
+    const more=await saveProfile(db,first,{...firstSave,revision:shared.revision,profile:{...fields,shareInterests:true}});
+    expect(await read()).toEqual({author:"circle_i",id:expect.any(String),text:ask,interests:fields.interests});
+    await saveProfile(db,first,{...firstSave,revision:more.revision,profile:emptyProfile});
+    await expect(saveProfile(db,first,{...firstSave,revision:more.revision,profile:shared})).rejects.toMatchObject({status:409});
+    expect(Object.keys(await read()).sort()).toEqual(["author","id","text"]);
+    expect((await memberHome(db,first))?.profile).toMatchObject(emptyProfile);
+  });
+  it("rejects malformed settings, stale tabs, expired sessions and inactive members",async()=>{
+    for(const changes of [{avatar:"https://example.org/avatar"},{bio:"x".repeat(181)},{shareBio:"true"},
+      {interests:["Water","Water"]},{interests:["invalid"]},{interests:[{}]}])
+      await expect(saveProfile(db,first,{...firstSave,profile:{...fields,...changes}})).rejects.toMatchObject({status:400});
+    await expect(saveProfile(db,second,firstSave)).rejects.toMatchObject({status:409});
+    await expect(saveProfile(db,pending,firstSave)).rejects.toMatchObject({status:403});
+    const results=await Promise.allSettled([1,2].map(()=>saveProfile(db,first,firstSave)));
+    expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+    await revokeLabMembership(db,first);
+    expect(await memberHome(db,first)).toBeNull();
+    await expect(saveProfile(db,first,firstSave)).rejects.toMatchObject({status:403});
+    await db.passkeyLabSession.update({where:{id:tokenHash(second)},data:{expiresAt:new Date(0)}});
+    expect(await memberHome(db,second)).toBeNull();
+    await expect(saveProfile(db,second,firstSave)).rejects.toMatchObject({status:401});
+  });
+  it("shows the earliest unused private turn and personal saves to the owner only",async()=>{
+    const frame={solving:"Private framing marker",success:"Measured",needToKnow:"What is known?",question:ask};
+    await act(first,"save");
+    const a=await createAccountWorkshop(db,first,{...frame,title:"Private workshop A"});
+    const b=await createAccountWorkshop(db,first,{...frame,title:"Private workshop B"});
+    try {
+      await db.round.updateMany({where:{workshopId:b.id},data:{closesAt:new Date(Date.now()+600000)}});
+      const me=await memberHome(db,first);
+      expect(me?.turn?.id).toBe(b.id);
+      expect(JSON.stringify(me)).not.toContain(frame.solving);
+      expect(me?.circles[0]).toMatchObject({id:"water",saved:true,joined:false});
+      expect(await memberHome(db,second)).toMatchObject({turn:null,circles:[]});
+      const round=await db.round.findFirstOrThrow({where:{workshopId:b.id}});
+      const member=await db.workshopMember.findFirstOrThrow({where:{workshopId:b.id}});
+      await db.turnUse.create({data:{memberId:member.memberId,roundId:round.id,kind:round.kind,requestId:"fictional-profile-turn"}});
+      expect((await memberHome(db,first))?.turn?.id).toBe(a.id);
+      await db.round.updateMany({where:{workshopId:a.id},data:{closesAt:new Date(0)}});
+      expect((await memberHome(db,first))?.turn).toBeNull();
+    } finally {await db.workshop.deleteMany({where:{id:{in:[a.id,b.id]}}})}
   });
 });

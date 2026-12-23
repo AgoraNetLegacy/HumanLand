@@ -136,6 +136,7 @@ jobs:
           npm run db:seed
           node scripts/test-study-browser.mjs
           npm run test:passkey-browser || { tail -100 /tmp/humanland-browser-ci.log; exit 1; }
+          node scripts/test-profile-browser.mjs
           npm --silent run sentinel:lab -- scan
 
       - name: Test the sealed fictional cohort in Chrome

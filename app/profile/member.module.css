@@ -1,0 +1,55 @@
+.wrap,.welcome,.personal {color:#234739;overflow-wrap:anywhere}
+.wrap,.welcome {max-width:1080px;margin:auto}
+.welcome,.split,.banner {display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+.split {margin:25px 0}
+.welcome {align-items:center;min-height:72vh;gap:40px}
+.intro {background:linear-gradient(135deg,#d9ebde,#f2f6dd);padding:clamp(24px,4vw,54px);border:1px solid #d1e3d3;border-radius:20px}
+.intro img {margin-bottom:35px}
+.wrap h1,.welcome h1,.banner h1 {font:600 clamp(28px,3vw,40px)/1.1 Georgia,serif;margin:8px 0;letter-spacing:-1px}
+.wrap h2,.welcome h2,.personal h2 {font:600 25px/1.2 Georgia,serif;margin:0}
+.wrap p,.welcome p,.personal .turn p {color:#4e685a}
+.wrap a,.welcome a,.personal .header a,.banner a {font-size:13px;font-weight:650;color:#256147;text-underline-offset:3px}
+.kicker,.welcome .kicker,.wrap .kicker {font-size:11px;letter-spacing:1.6px;font-weight:700;text-transform:uppercase;color:#356249;margin:0 0 8px}
+.header,.greeting,.identity,.pills,.tags,.links,.avatars {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.header {justify-content:space-between}
+.card,.turn {background:white;padding:clamp(20px,2.1vw,28px);border:1px solid #d8e4db;border-radius:16px;min-width:0}
+.field {display:block;margin:22px 0 8px;font-weight:650;font-size:15px}
+.field textarea,.field input {display:block;margin-top:10px;width:100%;background:#fafcf9;border:1px solid #bdcfc3;font-size:15px;font-weight:400;line-height:1.5;color:#234739;padding:12px;border-radius:9px}
+.field textarea {resize:vertical}
+.card fieldset {border:0;padding:0;margin:22px 0 0;min-width:0}
+.card fieldset:first-child {margin:0}
+.card legend {font:600 20px Georgia,serif;padding:0}
+.avatars {gap:12px;margin-top:16px}
+.avatar {flex:none;display:block}
+.avatars label {position:relative;display:grid;justify-items:center;gap:6px;font-size:12px;cursor:pointer}
+.avatars input {position:absolute;opacity:0;width:1px;height:1px}
+.avatars input:checked+svg {outline:2px solid #236149;outline-offset:2px;border-radius:50%}
+.avatars input:focus-visible+svg {outline:3px dashed #234b91;outline-offset:3px;border-radius:50%}
+.choices label {display:flex;align-items:center;gap:10px;margin:14px 0;cursor:pointer}
+.choices input {width:18px;height:18px;accent-color:#22664a;margin:0}
+.pills,.tags,.links {gap:7px}
+.pills button,.links a,.tags span {border-radius:24px;background:#f6faf6;border:1px solid #d1e3d3;text-decoration:none;color:#285a43;font-size:13px;padding:9px 14px}
+.pills button[aria-pressed=true],.primary {background:#236149;color:white}
+.pills button:hover,.links a:hover {border-color:#236149}
+.preview {background:#f4f8f3;border-radius:12px;padding:18px;margin:19px 0}
+.preview p {font-size:13px;margin:8px 0 0}
+.identity {flex-wrap:nowrap;align-items:flex-start;overflow-wrap:anywhere}
+.identity>div {min-width:0;align-self:center}
+.identity p {white-space:pre-line;margin:5px 0;font-size:14px}
+.tags {margin-top:7px}
+.tags span {padding:4px 9px;background:#e5f2e6;border:0;font-size:12px}
+.primary,.quiet {border-radius:8px;padding:13px 16px;font-size:13px;font-weight:650;margin:4px 8px 4px 0;border:1px solid transparent}
+.quiet {background:#fff;color:#26543d;border-color:#c9ddce}
+.primary:hover {background:#193f31}
+.help {padding-top:16px;border-top:1px solid #d1e3d3;font-size:13px}
+.notice:not(:empty) {padding:12px;border-radius:8px;background:#f0f6e8}
+.personal {margin-bottom:26px}
+.banner {align-items:center;padding:26px;background:linear-gradient(108deg,#dceee0,#edf2dd);border:1px solid #dbe7d4;border-radius:18px;margin-bottom:26px}
+.greeting {gap:18px}
+.greeting>div {flex:1 1 200px;min-width:0}
+.banner h1 {font-size:clamp(25px,2.4vw,36px);margin:6px 0 12px}
+.turn h2 {font-size:22px;margin:8px 0}
+.turn p {font-size:13px;margin:6px 0 10px}
+.links {margin:14px 0;font-size:13px;color:#456753}
+@media(max-width:1024px){.split,.banner,.welcome {grid-template-columns:1fr}.welcome{gap:18px}.intro img{margin-bottom:5px}.banner{padding:18px}.greeting{gap:12px}}
+@media(max-width:550px){.greeting .avatar{width:52px;height:52px}.greeting>div{flex-basis:140px}.avatars{display:grid;grid-template-columns:repeat(3,1fr)}.header h2{font-size:23px}.turn{padding:16px}.primary,.quiet{width:100%}}

@@ -4,7 +4,7 @@
 
 **Product decision.** Make it easy to find people who care about the same problem, investigate it together and come back to see what changed. HumanLand is free to use and open source. A person can read a finding without signing in. Participation uses one pseudonymous handle per account. No legal identity, dual faces, mandatory wallet, fees, balances, advertising, paid reach, tokens, registration grants or rewards.
 
-This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 below is implemented for local review. Everything from V2-02 onward is proposed. No dates imply a release.
+This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 and V2-02 are implemented for local review. Everything from V2-03 onward is proposed. No dates imply a release.
 
 ## A first visit and a reason to return
 
@@ -59,11 +59,22 @@ Stop the old demo, run `git pull --ff-only` on `work/passkey-lab`, then `npm run
 4. In a second browser profile, use a different active fictional account. Verify that the save is invisible, the board requires joining and the workshop remains inaccessible. Leave with the first account and refresh the second. The question should disappear.
 5. Reproduce with `npm run test:isolated`, `npm run test:reads`, `npm run typecheck` and `npm run build`. The [browser exercise](../scripts/test-passkey-browser.mjs) must use a disposable local demo with virtual credentials. Never point it at a personal database.
 
-## Delivery order after V2-01
+## V2-02 · Welcome, profile and private home · local implementation
+
+**Entry.** Choose an example circle before sign-in or start at [guided account setup](http://localhost:3000/passkeys?start=1). Register a fictional handle and confirm the passkey. In an unrestricted local demo, an explicit activation issues and consumes one fictional invitation atomically. A sealed cohort keeps its existing organizer and witness rules. Recovery preserves the membership and its profile. The advanced lab controls remain under Membership.
+
+**Choice.** Skip the profile or select a built-in avatar, a 180-character introduction and interests. Initials and the existing handle are the default board identity. Each extra field is private by default. The same projection drives the live preview and the attributed question. Opting in affects existing and future questions on every joined board. Any active member can join, so treat shared details as widely visible. The database operator can read stored data. No file upload, profile directory, contact discovery or alternate identity is introduced.
+
+**Return.** The guided flow accepts a known fictional circle ID and builds the destination internally. Skipping or saving returns the member there without joining automatically. Explore shows the earliest unspent turn in an open account workshop plus links to private saves and joined groups. Cards prioritize saved and joined circles, fill vacancies from matching starter topics and then use the original example order. No behaviour tracking or popularity scores. The home view does not request drafts, ballot choices or contribution text.
+
+**Control.** Open the handle at top right or choose Edit my profile. Clearing removes the optional values and sharing choices while retaining a version marker, handle and questions. Stale tabs must reload before overwriting later privacy changes. Changes take effect on subsequent reads. Previously viewed or copied content cannot be recalled. This remains a local experiment with no proof of unique humanity.
+
+**Checks.** The [isolated cases](../tests/circles.test.ts) exercise simultaneous activation and saves, profile projection, invalid settings, revoked and expired sessions, and personal turn selection. The [mobile browser walkthrough](../scripts/test-profile-browser.mjs) covers the passkey flow, skipping, sharing, a workshop handoff, recovery and clearing. The [sealed cohort exercise](../scripts/test-cohort-browser.mjs) checks that witnesses cannot self-activate. Use isolated fictional data only.
+
+## Delivery order after V2-02
 
 | Milestone | Visible experience | Acceptance check |
 | --- | --- | --- |
-| V2-02 · Welcome and profile | One “Create account” flow, optional built-in avatar, short bio, interests and an audience preview. Pick a circle and return there after sign-in. Offer a private home with next turn and saved items. | Skip every optional field. Recover the same membership. Another account sees only deliberately shared fields. No profile search by contact information. |
 | V2-03 · Group stewardship | Version the purpose, explain rules before joining, archive circles, name a steward and provide mute, block, report and independent appeal. Allow a workshop facilitator to issue an explicit invitation with recipient consent. | A founder cannot read another member's workshop. Leaving or blocking withdraws future suggestions. Appeals remain available when speaking turns are spent. Test revocation, outage recovery and keyboard use. |
 | V2-04 · Following and inbox | Follow topics, groups and approved findings. Offer chronological “Following”, upcoming turns and a private reading list. Bundle reminders and corrections. Add read, mute, unfollow and clear controls. | A correction generates one notice per subscriber. Recheck access at read time. Removed content leaves no preview. No email, phone, contact import or automatic subscription. |
 | V2-05 · Find a useful contribution | Browse “Needs evidence”, “Question an assumption” and “Ready for a test”. Let members acknowledge a source or a clarifying objection. Compare two arguments in the reasoning map. | A thousand repeated acknowledgements change no ballot, placement, turn budget or finding. Include an accessible list alternative and preserve minority reasoning. |
