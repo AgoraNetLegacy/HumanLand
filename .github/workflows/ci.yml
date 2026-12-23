@@ -5,6 +5,40 @@ on:
 env:
   CHECKPOINT_DISABLE: "1"
 jobs:
+  midnight-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: midnight-demo/package-lock.json
+      - name: Check both dependency trees
+        run: |
+          npm audit --audit-level=moderate
+          npm audit --prefix midnight-demo --audit-level=moderate
+      - run: npm ci --prefix midnight-demo
+      - name: Rebuild and compare the fictional contract
+        run: |
+          set -eu
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/compactc.zip" https://github.com/midnightntwrk/compact/releases/download/compactc-v0.37.0/compactc_v0.37.0_x86_64-unknown-linux-musl.zip
+          printf '%s  %s\n' 883166d4f9aff4eca22173728335d6697dc5ff00ca447892905b57d903391f27 "$RUNNER_TEMP/compactc.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/compactc"
+          unzip -oq "$RUNNER_TEMP/compactc.zip" -d "$RUNNER_TEMP/compactc"
+          chmod +x "$RUNNER_TEMP/compactc/compactc" "$RUNNER_TEMP/compactc/compactc.bin" "$RUNNER_TEMP/compactc/zkir-v3"
+          cd midnight-demo
+          "$RUNNER_TEMP/compactc/compactc" contracts/fictional-turn.compact managed/fictional-turn
+          test -s managed/fictional-turn/compiler/contract-manifest.json
+          diff -u generated/contract/index.js managed/fictional-turn/contract/index.js
+          diff -u generated/contract/index.d.ts managed/fictional-turn/contract/index.d.ts
+      - name: Test the fictional model and require SDK artifact loading
+        env:
+          HUMANLAND_REQUIRE_ARTIFACTS: "1"
+        run: npm test --prefix midnight-demo
   post-quantum-lab:
     runs-on: ubuntu-latest
     steps:
@@ -81,10 +115,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Test the fictional Midnight model
-        run: |
-          npm ci --prefix midnight-demo
-          npm test --prefix midnight-demo
       - name: Test the local passkey workshop in Chrome
         env:
           HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3001
