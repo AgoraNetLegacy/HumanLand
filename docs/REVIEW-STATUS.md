@@ -6,7 +6,7 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 The account workshop now allows one shared 24-hour extension per speaking round before expiry. A member with an unused turn can activate it without a checkpoint. The server protects extended initial and response rounds from early transitions while active members have unused turns. The major poll now also refuses early closure once a voter requests time. Neither feature verifies a person.
 
-The isolated suite passed 180 tests. New cases cover concurrent grants, a reveal racing an extension, active and revoked membership, expired rounds, private contributions, response review and phase reopening. Actual accessibility with assistive technology, host-wide failure and recovery after final closure remain open.
+The isolated suite passed 183 tests. Session expiry now uses the same UTC deadline for reads, workshop actions and recovery code issuance. The tests check live and expired sessions under Vancouver, UTC and Tokyo database time zones. New cases cover concurrent grants, a reveal racing an extension, active and revoked membership, expired rounds, private contributions, response review and phase reopening. Actual accessibility with assistive technology, host-wide failure and recovery after final closure remain open.
 
 ## Workshop and admission update
 

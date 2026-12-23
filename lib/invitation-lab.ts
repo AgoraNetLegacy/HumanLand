@@ -1,20 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
-import { passkeyLabConfig,tokenHash } from "./passkey-lab";
+import { lockLabSession,passkeyLabConfig,tokenHash } from "./passkey-lab";
 import { WorkshopError } from "./workshop";
 import { lockAdmission } from "./cohort-lab.mjs";
 
 // Fictional admission only. Self-issued invitations are disabled permanently in a sealed cohort.
-export async function lockLabSession(tx:Prisma.TransactionClient,secret:unknown){
- if(typeof secret!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(secret)) throw new WorkshopError("Sign in to the local lab first.",401);
- const id=tokenHash(secret);
- const sessions=await tx.$queryRaw<Array<{accountId:string}>>`SELECT "accountId" FROM "PasskeyLabSession" WHERE "id"=${id} AND "expiresAt">NOW() FOR UPDATE`;
- if(!sessions.length)throw new WorkshopError("Your local lab session expired. Sign in again.",401);
- const accountId=sessions[0].accountId;
- const accounts=await tx.$queryRaw<Array<{id:string}>>`SELECT "id" FROM "PasskeyLabAccount" WHERE "id"=${accountId} FOR UPDATE`;
- if(!accounts.length)throw new WorkshopError("Lab account not found.",401);
- return accountId;
-}
 export async function issueLabInvite(db:PrismaClient,session:unknown){
  passkeyLabConfig();
  const code=`demo_${randomBytes(24).toString("base64url")}`;

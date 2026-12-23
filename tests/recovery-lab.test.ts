@@ -2,7 +2,7 @@ import { afterAll,beforeAll,beforeEach,describe,expect,it,vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import type { AuthenticationResponseJSON,RegistrationResponseJSON } from "@simplewebauthn/server";
 import { verifyAuthenticationResponse,verifyRegistrationResponse } from "@simplewebauthn/server";
-import { issueLabRecoveryCode,startLabRecovery,finishLabRecovery,startLabAuthentication,finishLabAuthentication,tokenHash } from "../lib/passkey-lab";
+import { lockLabSession,getLabSession,issueLabRecoveryCode,startLabRecovery,finishLabRecovery,startLabAuthentication,finishLabAuthentication,tokenHash } from "../lib/passkey-lab";
 import { revokeLabMembership } from "../lib/invitation-lab";
 import { createAccountWorkshop,getAccountWorkshop,submitAccountWorkshopContribution } from "../lib/account-workshop-lab";
 
@@ -24,6 +24,19 @@ beforeEach(async()=>{
 });
 afterAll(async()=>{await db.$disconnect()});
 describe("local passkey recovery",()=>{
+ it.each(["America/Vancouver","UTC","Asia/Tokyo"])("uses the same session deadline for reads and writes in %s",async zone=>{
+  const lock=(secret:string)=>db.$transaction(async tx=>{
+   await tx.$queryRaw`SELECT set_config('TimeZone',${zone},true)`;
+   return lockLabSession(tx,secret);
+  });
+  await db.passkeyLabSession.update({where:{id:tokenHash(otherSession)},data:{expiresAt:new Date(Date.now()-60000)}});
+  expect(await getLabSession(db,session)).toMatchObject({handle:"recoverydemo"});
+  expect(await lock(session)).toBe(accountId);
+  expect(await getLabSession(db,otherSession)).toBeNull();
+  await expect(lock(otherSession)).rejects.toMatchObject({status:401});
+  await expect(issueLabRecoveryCode(db,otherSession)).rejects.toMatchObject({status:401});
+  expect(await db.passkeyLabRecoveryCode.count({where:{accountId}})).toBe(0);
+ });
  it("replaces a recovery code and rejects old, malformed and expired codes",async()=>{
   await expect(issueLabRecoveryCode(db,"not-a-session")).rejects.toThrow("Sign in");
   const first=await issueLabRecoveryCode(db,session),second=await issueLabRecoveryCode(db,session);

@@ -114,17 +114,29 @@ export async function endLabSession(db:PrismaClient,secret:unknown){
  if(typeof secret==="string" && /^[A-Za-z0-9_-]{43}$/.test(secret)) await db.passkeyLabSession.deleteMany({where:{id:tokenHash(secret)}});
 }
 
+// Prisma stores UTC in a PostgreSQL timestamp without a time zone. Read
+// it as a Date like getLabSession instead of coercing it through the
+// database connection's local time zone. Check again after lock waits.
+export async function lockLabSession(tx:Prisma.TransactionClient,secret:unknown){
+ if(typeof secret!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(secret))
+  throw new WorkshopError("Sign in to the local lab first.",401);
+ const [session]=await tx.$queryRaw<Array<{accountId:string;expiresAt:Date}>>`
+  SELECT "accountId","expiresAt" FROM "PasskeyLabSession"
+  WHERE "id"=${tokenHash(secret)} FOR UPDATE`;
+ if(!session || !(session.expiresAt>new Date()))throw new WorkshopError("Your local lab session expired. Sign in again.",401);
+ const accounts=await tx.$queryRaw<Array<{id:string}>>`
+  SELECT "id" FROM "PasskeyLabAccount" WHERE "id"=${session.accountId} FOR UPDATE`;
+ if(!accounts.length)throw new WorkshopError("Lab account not found.",401);
+ if(!(session.expiresAt>new Date()))throw new WorkshopError("Your local lab session expired. Sign in again.",401);
+ return session.accountId;
+}
+
 /** One local recovery code per account; it is unrelated to human verification. */
 export async function issueLabRecoveryCode(db:PrismaClient,session:unknown){
  passkeyLabConfig();
- if(typeof session!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(session))throw new WorkshopError("Sign in to the local lab first.",401);
- const sessionId=tokenHash(session), code=`recovery_${randomBytes(24).toString("base64url")}`;
+ const code=`recovery_${randomBytes(24).toString("base64url")}`;
  await db.$transaction(async tx=>{
-  const rows=await tx.$queryRaw<Array<{accountId:string}>>`SELECT "accountId" FROM "PasskeyLabSession" WHERE "id"=${sessionId} AND "expiresAt">NOW() FOR UPDATE`;
-  if(!rows.length)throw new WorkshopError("Your local lab session expired. Sign in again.",401);
-  const accountId=rows[0].accountId;
-  const accounts=await tx.$queryRaw<Array<{id:string}>>`SELECT "id" FROM "PasskeyLabAccount" WHERE "id"=${accountId} FOR UPDATE`;
-  if(!accounts.length)throw new WorkshopError("Lab account not found.",401);
+  const accountId=await lockLabSession(tx,session);
   await tx.passkeyLabRecoveryCode.upsert({where:{accountId},create:{id:tokenHash(code),accountId,expiresAt:new Date(Date.now()+30*86400000)},update:{id:tokenHash(code),expiresAt:new Date(Date.now()+30*86400000)}});
  });
  return code;
