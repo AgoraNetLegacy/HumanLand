@@ -30,6 +30,7 @@
     "sentinel:qwen": "node scripts/sentinel-patterns.mjs --qwen",
     "sentinel:sweep": "node scripts/sentinel-sweep.mjs",
     "sentinel:study": "node scripts/sentinel-study.mjs",
+    "sentinel:pressure": "node scripts/sentinel-pressure.mjs",
     "sentinel:blind": "node scripts/sentinel-blind.mjs",
     "sentinel:replay": "node scripts/sentinel-replay.mjs",
     "sentinel:review": "node scripts/sentinel-review.mjs",

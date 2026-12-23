@@ -23,6 +23,8 @@ describe exactly which data can reach a local model.
   those account buckets are individually near their limit. This is a
   coordination hypothesis, not evidence of malicious intent.
 
+- **Repeated demand across accounts** appears when at least 20 active account buckets in the same broad scope each record four or more requests. Watch mode also checks whether the pattern spans a minute. The [pressure study and operator exercise](SENTINEL-PRESSURE.md) explain the false warnings, missing cases and data boundary.
+
 These thresholds are experimental heuristics, not calibrated by live traffic.
 The fixed-window budgets have staggered expirations, count different stages
 of a request, saturate at limit + 1, and cannot be summed across layers. An

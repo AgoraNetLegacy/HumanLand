@@ -32,6 +32,7 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 | Deterministic advisory benchmark (optional local model comparison) | `npm run sentinel:benchmark` |
 | Outcome triage and synthetic sensitivity study | `npm run sentinel:patterns` and `npm run sentinel:sweep` |
 | Compare a loaded Qwen 35B locally (Ollama, LM Studio or llama.cpp) | `npm run sentinel:qwen` |
+| Shared demand and timed operator practice | `npm run sentinel:pressure` |
 | Blinded 400-case evaluation and capacity checks | `npm run sentinel:blind` |
 | Offline Sentinel forecast, HTML and JSON reports | `npm run sentinel:study` |
 | Include a three-prompt comparison with local llama.cpp on port 8085 | `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:study -- --qwen` |
@@ -119,6 +120,10 @@ The [400-case blinded evaluation](https://github.com/AgoraNetLegacy/HumanLand/bl
 All 20 simulated overloads still showed healthy completions, even when other participants were turned away. The independent budget indicator flagged all 20 and none of the 20 exact-cap controls. The guide shows confirmed refusals before a healthy surge message. To include local Qwen in the comparison, run `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:blind -- --qwen`.
 
 Use `npm run sentinel:review -- ABC123` with the six-character suffix from a saved study directory to compare all wrong answers offline without repeating inference. For a blinded run, use `npm run sentinel:review -- --blind ABC123` to see the evidence behind each disagreement.
+
+**Can we warn before someone loses access?** In [240 fictional episodes](docs/SENTINEL-PRESSURE.md), a broad activity warning caught 96 of 120 later refusals and gave 120 false warnings. Requiring sustained repeat requests caught 48 and gave 48 false warnings. The narrower signal missed too many incidents to replace existing warnings. The watch command shows it as extra context. No account receives a score or a new restriction.
+
+**Try a timed exercise.** Run `npm run sentinel:pressure` for guide-only practice or `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:pressure -- --qwen` for a paired comparison. Open the printed local file and make 16 decisions. Eight of the paired tasks get a local suggestion. This measures the operator’s first check, missed refusals and decision time. Real Qwen assistance and recovery time remain unmeasured until tested.
 
 [Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
 

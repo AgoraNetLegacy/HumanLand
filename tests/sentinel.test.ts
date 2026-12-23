@@ -24,6 +24,25 @@ describe("read-only Sentinel",()=>{
   expect(()=>buildSentinelReport([row("account","checkpoint",1,0,1)])).toThrow("Inconsistent");
   expect(()=>buildSentinelReport([row("global","admission",2)])).toThrow("Inconsistent");
  });
+ it("exposes the repeat threshold with no account keys, ignoring expired and unrelated buckets",async()=>{
+  await db.labRequestBudget.deleteMany();
+  const expiresAt=new Date(Date.now()+60000);
+  const buckets=Array.from({length:20},(_,i)=>({id:"lab:account:workshop:private-key-"+i,count:i===19?3:4,expiresAt}));
+  try{
+   await db.labRequestBudget.createMany({data:[...buckets,
+    {id:"lab:global:workshop",count:240,expiresAt},
+    {id:"lab:account:workshop:expired",count:4,expiresAt:new Date(0)},
+    {id:"lab:account:review:private-key-other",count:4,expiresAt}
+   ]});
+   const first=await collectSentinelReport(db);
+   expect(first.repeatScopes).toEqual([]);
+   await db.labRequestBudget.update({where:{id:buckets[19].id},data:{count:4}});
+   const next=await collectSentinelReport(db);
+   expect(next.repeatScopes).toEqual(["workshop"]);
+   expect(next.groups).toEqual(first.groups);
+   expect(JSON.stringify(next)).not.toContain("private-key");
+  }finally{await db.labRequestBudget.deleteMany()}
+ });
  it("queries only current known budget groups without disclosing identifiers or mutating data",async()=>{
   // Isolated database fixture. Other suite files run sequentially.
   await db.labRequestBudget.deleteMany();
