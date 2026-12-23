@@ -42,7 +42,24 @@ export default function Panel({handle,workshops,current}:{handle:string;workshop
  async function pass(){if(!current?.round||!requestId||!window.confirm("Pass your turn in this round? You cannot submit a contribution in this round afterward."))return;setBusy(true);setNotice("");try{await post({action:"pass",workshopId:current.id,roundId:current.round.id,requestId:"pass-"+requestId});setNotice("Your demo turn was passed.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function advance(){if(!current?.round)return;setBusy(true);setNotice("");try{await post({action:"advance",workshopId:current.id,roundId:current.round.id});setNotice("Responses are open.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function phaseAction(e:React.FormEvent<HTMLFormElement>,action:string,extra:Record<string,unknown>={}){e.preventDefault();if(!current)return;const form=e.currentTarget;setBusy(true);setNotice("");try{const values=new FormData(form);await post({action,workshopId:current.id,...Object.fromEntries(values.entries()),...((action==="propose"||action==="revise")?{evidenceIds:values.getAll("evidenceId")}:{}),...extra});if(action!=="revise")form.reset();setNotice("Workshop action recorded.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
- async function pollAction(e:React.FormEvent<HTMLFormElement>,action:string,pollId?:string){e.preventDefault();if(!current||(action==="poll-vote"&&voteRetry.waiting))return;const form=e.currentTarget,values=new FormData(form);setBusy(true);setNotice("");try{let data:Record<string,unknown>={action,workshopId:current.id,pollId};if(action==="poll-create")data={...data,question:values.get("question"),major:values.get("major")==="on",passkeyPresence:values.get("passkeyPresence")==="on",options:String(values.get("options")||"").split("\n").map(x=>x.trim()).filter(Boolean)};if(action==="poll-vote"){const key=`humanland:poll-request:${handle}:${current.id}:${pollId}`;let id="";try{id=localStorage.getItem(key)||"";if(!id){id=crypto.randomUUID();localStorage.setItem(key,id)}}catch{id=crypto.randomUUID()}data={...data,choice:Number(values.get("choice")),requestId:id}}await post(data,action==="poll-vote"?voteRetry:undefined);form.reset();setNotice("Demo poll action recorded.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function pollAction(data:{action:string;pollId?:string}){
+  if(!current||(data.action==="poll-vote"&&voteRetry.waiting))return;
+  setBusy(true);
+  setNotice("");
+  try{
+   const vote=data.action==="poll-vote";
+   let requestId;
+   if(vote){
+    const key=`humanland:poll-request:${handle}:${current.id}:${data.pollId}`;
+    try{
+     requestId=localStorage.getItem(key);
+     if(!requestId){requestId=crypto.randomUUID();localStorage.setItem(key,requestId)}
+    }catch{requestId=crypto.randomUUID()}
+   }
+   await post({...data,workshopId:current.id,requestId},vote?voteRetry:undefined);
+   router.refresh();
+  }finally{setBusy(false)}
+ }
  const pending=current?.reviews.find(r=>r.status==="PENDING");
  const completed=current?.reviews.filter(r=>r.status==="APPROVED").map(r=>r.phase)||[];
  return <main className="content product-content account-content">
@@ -63,7 +80,7 @@ export default function Panel({handle,workshops,current}:{handle:string;workshop
   {current.round&&!current.used&&<button className="outline" disabled={!ready||busy||!requestId} onClick={pass}>Pass this round</button>}
   {current.role==="facilitator"&&current.round?.kind==="PRIMARY"&&<button className="outline" onClick={advance} disabled={!ready||busy}>Open responses</button>}
   </section>
-  <PhasePanel current={current} disabled={!ready||busy} act={phaseAction}/><PollPanel current={current} disabled={!ready||busy} act={pollAction} retry={voteRetry.current}/></div>
+  <PhasePanel current={current} disabled={!ready||busy} act={phaseAction}/><PollPanel key={current.id} current={current} disabled={!ready||busy} act={pollAction} retry={voteRetry.current}/></div>
   <aside className="account-context"><PhasePath current={current.round?.phase||pending?.phase||null} completed={completed}/>
   <section className="framing-card"><h3>Before we begin</h3><div><small>WHAT ARE WE SOLVING?</small><p>{current.solving}</p></div><div><small>WHAT DO WE NEED TO KNOW?</small><p>{current.needToKnow}</p></div><div><small>WHAT DOES SUCCESS LOOK LIKE?</small><p>{current.success}</p></div></section></aside></div>}
  </main>;

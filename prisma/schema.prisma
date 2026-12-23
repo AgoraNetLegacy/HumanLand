@@ -257,6 +257,7 @@ model PasskeyLabAccount {
   membership   PasskeyLabMembership?
   issuedInvites PasskeyLabInvite[] @relation("PilotIssuer")
   recoveryCode PasskeyLabRecoveryCode?
+  witnessSeats LabAttendanceWitness[]
 }
 model PasskeyLabChallenge {
   id        String @id
@@ -313,6 +314,21 @@ model LabAdmissionCohort {
   createdAt DateTime @default(now())
   closedAt  DateTime?
   invites   PasskeyLabInvite[]
+  witnessed Boolean @default(false)
+  releasedAt DateTime?
+  witnesses LabAttendanceWitness[]
+}
+
+model LabAttendanceWitness {
+  cohortId String
+  accountId String
+  seat Int
+  observed Int?
+  submittedAt DateTime?
+  cohort LabAdmissionCohort @relation(fields:[cohortId], references:[id], onDelete:Cascade)
+  account PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Restrict)
+  @@id([cohortId,accountId])
+  @@unique([cohortId,seat])
 }
 
 model PasskeyLabRecoveryCode {

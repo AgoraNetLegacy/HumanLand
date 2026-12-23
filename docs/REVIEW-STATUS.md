@@ -2,6 +2,12 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## Workshop and admission update
+
+The host reported completing a passkey-confirmed vote on a Mac. The poll form now keeps invalid input, highlights the field to fix and offers one confirmation policy at a time. A missing checkpoint policy stops the action and offers restart guidance.
+
+The [two-witness rehearsal](WITNESSED-ADMISSION.md) covers the pre-issuance portion of HL-07 and HL-12. Two assigned accounts report fictional attendance separately. A disagreement blocks release. The local isolated suite passed 170 tests, including simultaneous release attempts, role separation and withholding the target count. One operator can control both accounts. Human uniqueness, independent supervision, accessible dispute resolution, a post-release voting freeze and a real pilot remain open.
+
 ## Sentinel study update
 
 The [offline study](SENTINEL-TRAINING.md) and operator guide passed the local build, type check and 136 application tests. The isolated trial, 32 Midnight checks and seven cryptography tests passed. The initial Qwen run matched 12 of 19 expectations and missed two outages. The subsequent host comparison returned 126 valid answers. Worked examples matched 30 of 42 policy decisions but missed two outages. Independent real-world evaluation remains open. Forecasts stay offline.

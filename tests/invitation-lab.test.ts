@@ -1,8 +1,8 @@
 import { afterAll,afterEach,beforeAll,beforeEach,describe,expect,it,vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
-import { issueLabInvite,redeemLabInvite,revokeLabInvite,revokeLabMembership,reconcileLabInvitations,submitLabTurn,getLabTurn } from "../lib/invitation-lab";
-import { createCohort,closeCohort,cancelCohortSlot } from "../lib/cohort-lab.mjs";
-import { tokenHash } from "../lib/passkey-lab";
+import { recordAttendance,issueLabInvite,redeemLabInvite,revokeLabInvite,revokeLabMembership,reconcileLabInvitations,submitLabTurn,getLabTurn } from "../lib/invitation-lab";
+import { prepareWitnessedCohort,releaseWitnessedCohort,createCohort,closeCohort,cancelCohortSlot } from "../lib/cohort-lab.mjs";
+import { startLabRegistration,tokenHash } from "../lib/passkey-lab";
 const db=new PrismaClient();
 const sessions=["a".repeat(43),"b".repeat(43),"c".repeat(43)];
 let accounts:string[]=[];
@@ -184,5 +184,70 @@ describe("bounded fictional cohort",()=>{
  it("refuses local organizer actions in production",async()=>{
   vi.stubEnv("NODE_ENV","production");
   try{await expect(createCohort(db,1)).rejects.toThrow("local demo mode")}finally{vi.unstubAllEnvs()}
+ });
+});
+
+describe("two-account fictional witness review",()=>{
+ const prepare=()=>prepareWitnessedCohort(db,3,["fixture0","fixture1"]);
+ const submit=(i:number,count:unknown)=>recordAttendance(db,sessions[i],count);
+
+ it("requires distinct registered accounts and never issues on preparation",async()=>{
+  await expect(prepareWitnessedCohort(db,3,["fixture0","fixture0"])).rejects.toThrow("different");
+  await expect(prepareWitnessedCohort(db,3,["fixture0","missing"])).rejects.toThrow("registered");
+  await expect(prepareWitnessedCohort(db,0,["fixture0","fixture1"])).rejects.toThrow("capacity");
+  await prepare();
+  await expect(createCohort(db,3)).rejects.toThrow("sealed");
+  await expect(issueLabInvite(db,sessions[2])).rejects.toThrow("self-issued");
+  await expect(startLabRegistration(db,"other","demo_"+"x".repeat(32))).rejects.toThrow("on hold");
+  await expect(redeemLabInvite(db,sessions[2],"demo_"+"x".repeat(32))).rejects.toThrow("on hold");
+  await expect(releaseWitnessedCohort(db)).rejects.toThrow("pending");
+  expect(await db.passkeyLabInvite.count()).toBe(0);
+ });
+ it("protects the target and other reports, rejects outsiders and freezes the first count",async()=>{
+  await prepare();
+  await expect(recordAttendance(db,"invalid",3)).rejects.toThrow("Sign in");
+  await expect(submit(2,3)).rejects.toThrow("assigned");
+  for(const value of ["3",false,null,1.5,-1,101,NaN])await expect(submit(0,value)).rejects.toThrow("whole number");
+  const both=await Promise.all([submit(0,0),submit(0,0)]);
+  expect(both.map(v=>v.replayed).sort()).toEqual([false,true]);
+  await expect(submit(0,3)).rejects.toThrow("cannot be changed");
+  expect(await reconcileLabInvitations(db,sessions[0])).toMatchObject({witness:{observed:0}});
+  for(const i of [1,2]){
+   const summary=await reconcileLabInvitations(db,sessions[i]);
+   expect(summary).toMatchObject({cohort:{capacity:null},issued:0,available:0,discrepancies:0,held:true});
+   expect(summary.witness).toEqual(i===1?{observed:null}:null);
+   for(const id of accounts)expect(JSON.stringify(summary)).not.toContain(id);
+  }
+  await expect(releaseWitnessedCohort(db)).rejects.toThrow("pending");
+ });
+ it.each([[2,3],[2,2]])("keeps disputed counts %i and %i sealed even when both report the same wrong count",async(a,b)=>{
+  await prepare();
+  await Promise.all([submit(0,a),submit(1,b)]);
+  await expect(releaseWitnessedCohort(db)).rejects.toThrow("disputed");
+  await expect(prepare()).rejects.toThrow("sealed");
+  expect(await db.passkeyLabInvite.count()).toBe(0);
+ });
+ it("releases exactly once under contention, with participant and witness roles separated",async()=>{
+  await prepare();
+  await Promise.all([submit(0,3),submit(1,3)]);
+  const results=await Promise.allSettled([releaseWitnessedCohort(db),releaseWitnessedCohort(db)]);
+  const successes=results.flatMap(r=>r.status==="fulfilled"?[r.value]:[]);
+  expect(successes).toHaveLength(1);
+  const codes=successes[0];
+  expect(codes.map(x=>x.slot)).toEqual([1,2,3]);
+  const stored=await db.passkeyLabInvite.findMany();
+  expect(stored).toHaveLength(3);
+  for(const {code} of codes)expect(JSON.stringify(stored)).not.toContain(code);
+  for(const i of [0,1])await expect(redeemLabInvite(db,sessions[i],codes[0].code)).rejects.toThrow("cannot claim");
+  await redeemLabInvite(db,sessions[2],codes[0].code);
+  expect(await reconcileLabInvitations(db,sessions[2])).toMatchObject({cohort:{capacity:3},held:false,witness:null,issued:3,available:2,redeemed:1,discrepancies:0});
+ });
+ it("closes before release and cannot be overridden by later reports",async()=>{
+  await prepare();
+  await submit(0,3);
+  await closeCohort(db);
+  await expect(submit(1,3)).rejects.toThrow("closed");
+  await expect(releaseWitnessedCohort(db)).rejects.toThrow("closed");
+  expect(await db.passkeyLabInvite.count()).toBe(0);
  });
 });

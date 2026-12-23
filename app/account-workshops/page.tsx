@@ -17,5 +17,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
   const list=await listAccountWorkshops(db,secret),query=await searchParams;
   const current=query.w?await getAccountWorkshop(db,secret,query.w):null;
   return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><Panel handle={session.handle} workshops={list} current={current}/></WorkspaceFrame>;
- }catch(e){if(e instanceof WorkshopError && (e.status===401||e.status===403||e.status===404))return <WorkspaceFrame active="workshops" title="MY WORKSHOPS"><main className="content product-content"><h1>Workshop unavailable</h1><p>{e.message}</p><a href="/account-workshops">Return to my workshops</a></main></WorkspaceFrame>;throw e}
+ }catch(e){if(e instanceof WorkshopError && (e.status===401||e.status===403||e.status===404||e.status===503))return <WorkspaceFrame active="workshops" title="MY WORKSHOPS"><main className="content product-content"><h1>Workshop unavailable</h1><p role="alert">{e.message}</p>{e.status===503&&<p>If you recently updated HumanLand, stop the local server and restart it with <code>npm run demo</code>. Then reopen the existing workshop. You don’t need to create it again.</p>}<a href="/account-workshops">Return to my workshops</a></main></WorkspaceFrame>;throw e}
 }

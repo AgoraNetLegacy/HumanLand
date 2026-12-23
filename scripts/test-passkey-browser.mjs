@@ -232,6 +232,14 @@ try {
  await page.getByText("Turn open; see available actions",{exact:false}).waitFor();
  await page.getByText("Create a demo poll").click();
  await page.getByLabel("Poll question").fill("Which fictional next step?");
+ const choices=page.getByLabel("Options, one per line");
+ for(const [value,message] of [["How important is this?",/Enter 2 to 6 choices/],["Yes\n YES ",/must be distinct/]]){
+  await choices.fill(value);
+  await page.getByRole("button",{name:"Open demo poll"}).click();
+  await page.locator(".workshop-polls").getByRole("alert").filter({hasText:message}).waitFor();
+  assert.equal(await choices.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await page.getByLabel("Poll question").inputValue(),"Which fictional next step?");
+ }
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");
  await page.getByLabel("Major decision — require a fresh participation check from every voter").check();
  await page.getByRole("button",{name:"Open demo poll"}).click();

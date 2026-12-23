@@ -39,7 +39,9 @@ async function consumeChallenge(db:PrismaClient,secret:unknown,purpose:string){
  });
 }
 /** Admission lock must already be held by the caller. */
-async function availableRegistrationInvite(tx:Prisma.TransactionClient,cohortId:string,closedAt:Date|null,hash:string|null){
+async function availableRegistrationInvite(tx:Prisma.TransactionClient,cohort:NonNullable<Awaited<ReturnType<typeof lockAdmission>>>,hash:string|null){
+ const {id:cohortId,closedAt}=cohort;
+ if(cohort.witnessed&&!cohort.releasedAt&&!closedAt)throw new WorkshopError("Enrollment is on hold for witness review.",409);
  if(closedAt)throw new WorkshopError("Fictional cohort enrollment is closed.",409);
  if(!hash)throw new WorkshopError("A valid bounded cohort invitation is required to register.",403);
  const invite=await tx.passkeyLabInvite.findUnique({where:{id:hash}});
@@ -51,7 +53,7 @@ export async function startLabRegistration(db:PrismaClient,rawHandle:unknown,raw
  return db.$transaction(async tx=>{
   const cohort=await lockAdmission(tx);
   const hash=cohort&&typeof rawCode==="string"&&/^demo_[A-Za-z0-9_-]{32}$/.test(rawCode)?tokenHash(rawCode):null;
-  if(cohort)await availableRegistrationInvite(tx,cohort.id,cohort.closedAt,hash);
+  if(cohort)await availableRegistrationInvite(tx,cohort,hash);
   if(await tx.passkeyLabAccount.findUnique({where:{handle}}))throw new WorkshopError("That demo handle is already in use.",409);
   const options=await generateRegistrationOptions({rpName:"HumanLand local passkey lab",rpID,userName:handle,userID:new TextEncoder().encode(randomUUID()),attestationType:"none",authenticatorSelection:{residentKey:"preferred",userVerification:"required"}});
   // One outstanding registration challenge per bounded slot; retry rotates the old challenge.
@@ -68,7 +70,7 @@ export async function finishLabRegistration(db:PrismaClient,secret:unknown,respo
  const c=v.registrationInfo.credential;
  try {await db.$transaction(async tx=>{
   const cohort=await lockAdmission(tx);
-  const invite=cohort?await availableRegistrationInvite(tx,cohort.id,cohort.closedAt,challenge.invitationHash):null;
+  const invite=cohort?await availableRegistrationInvite(tx,cohort,challenge.invitationHash):null;
   if(!cohort&&challenge.invitationHash)throw new WorkshopError("This bounded registration is no longer available.",409);
   const account=await tx.passkeyLabAccount.create({data:{handle:challenge.handle,credentialId:c.id,publicKey:Buffer.from(c.publicKey),counter:BigInt(c.counter),transports:c.transports||[]}});
   if(invite){

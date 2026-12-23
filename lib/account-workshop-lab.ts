@@ -1,3 +1,4 @@
+import { parsePollOptions } from "./poll-options";
 import { CheckpointFailure,CheckpointCooldown } from "./observe-lab";
 import { completePresence, checkpointState, configuredCheckpointProvider, grantCheckpoint, issueCheckpoint, newCheckpointSeed, pendingCheckpoint, providerOrNull, requireCheckpoint, roundCheckpointProvider, verifyPuzzle, verifyTurnstile, type CheckpointKind, type CheckpointScope } from "./participation-checkpoints";
 import { randomUUID } from "node:crypto";
@@ -25,6 +26,9 @@ async function actor(tx:Prisma.TransactionClient,secret:unknown){return ensureMe
 async function requireLabWorkshop(tx:Prisma.TransactionClient,id:string){
  const policy=await tx.passkeyLabWorkshop.findUnique({where:{workshopId:id}});
  if(!policy)throw new WorkshopError("Lab workshop not found.",404);
+ const provider=providerOrNull(policy.checkpointProvider);
+ if(provider && (!policy.checkpointSeed || !/^[a-f0-9]{64}$/.test(policy.checkpointSeed)))
+  throw new WorkshopError("Checkpoint policy is unavailable.",503);
  return policy;
 }
 export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
@@ -61,6 +65,9 @@ export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
 }
 export async function createAccountWorkshop(db:PrismaClient,secret:unknown,input:Parameters<typeof validateFrame>[0]&{participationChecks?:boolean}){
  passkeyLabConfig();const frame=validateFrame(input);
+ const fields=Prisma.PasskeyLabWorkshopScalarFieldEnum;
+ if(!fields?.checkpointProvider || !fields.checkpointSeed)
+  throw new WorkshopError("Restart the local demo with npm run demo to refresh workshop checks before creating a workshop.",503);
  return db.$transaction(async tx=>{
   const memberId=await actor(tx,secret);
   return tx.workshop.create({data:{...frame,passkeyLabWorkshop:{create:input.participationChecks?{checkpointProvider:configuredCheckpointProvider(),checkpointSeed:newCheckpointSeed()}:{} },members:{create:{memberId,role:"facilitator"}},frames:{create:{solving:frame.solving,needToKnow:frame.needToKnow,success:frame.success}},rounds:{create:{phase:"Define the problem",cycleKey:randomUUID(),kind:"PRIMARY",closesAt:new Date(Date.now()+7*86400000)}}},select:{id:true}});
@@ -157,8 +164,9 @@ export async function accountWorkshopPollAction(db:PrismaClient,secret:unknown,w
   if(action==="poll-create"){
    if(membership.role!=="facilitator")throw new WorkshopError("Only the facilitator can create a poll.",403);
    if(typeof input.question!=="string"||!input.question.trim()||input.question.length>400)throw new WorkshopError("Add a poll question of up to 400 characters.");
-   if(!Array.isArray(input.options)||input.options.length<2||input.options.length>6||input.options.some(v=>typeof v!=="string"||!v.trim()||v.trim().length>200))throw new WorkshopError("Add two to six poll options, each up to 200 characters.");
-   const options=(input.options as string[]).map(v=>v.trim());if(new Set(options.map(v=>v.toLowerCase())).size!==options.length)throw new WorkshopError("Poll options must be distinct.");
+   const parsed=parsePollOptions(input.options);
+   if("error" in parsed)throw new WorkshopError(parsed.error);
+   const {options}=parsed;
    if(await tx.labPoll.count({where:{workshopId,closedAt:null,closesAt:{gt:new Date()}}}))throw new WorkshopError("Close the current poll before opening another.",409);
    const members=await tx.workshopMember.findMany({where:{workshopId},select:{memberId:true}});
    // Opt in only at creation. Never replace a frozen workshop policy or a configured external provider.

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { checkOrigin, errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { passkeyLabConfig, startLabRegistration, finishLabRegistration, startLabAuthentication, finishLabAuthentication, endLabSession, issueLabRecoveryCode, startLabRecovery, finishLabRecovery } from "@/lib/passkey-lab";
-import { issueLabInvite, redeemLabInvite, revokeLabInvite, revokeLabMembership, submitLabTurn } from "@/lib/invitation-lab";
+import { recordAttendance, issueLabInvite, redeemLabInvite, revokeLabInvite, revokeLabMembership, submitLabTurn } from "@/lib/invitation-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { enforceLabBudgets } from "@/lib/lab-request-budget";
 const challengeCookie="humanland-passkey-lab-challenge",sessionCookie="humanland-passkey-lab-session";
@@ -42,6 +42,10 @@ export async function POST(request:Request) {
   }
   if(body.action==="submit-turn") {
    const result=await submitLabTurn(db,jar.get(sessionCookie)?.value,body.body,body.requestId);return Response.json({ok:true,replayed:result.replayed});
+  }
+  if(body.action==="witness-count"){
+   const result=await recordAttendance(db,jar.get(sessionCookie)?.value,body.observed);
+   return Response.json({ok:true,replayed:result.replayed});
   }
   if(body.action==="issue-invite") {
    const code=await issueLabInvite(db,jar.get(sessionCookie)?.value);return Response.json({ok:true,code});

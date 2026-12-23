@@ -25,6 +25,26 @@ export async function issueLabInvite(db:PrismaClient,session:unknown){
  });
  return code;
 }
+// A passkey session identifies the assigned account. Counts are immutable.
+// Never accept a witness ID, expected count or release instruction from the form.
+export async function recordAttendance(db:PrismaClient,session:unknown,observed:unknown){
+ passkeyLabConfig();
+ if(typeof observed!=="number" || !Number.isSafeInteger(observed) || observed<0 || observed>100)
+  throw new WorkshopError("Enter a whole number from 0 to 100.");
+ return db.$transaction(async tx=>{
+  const cohort=await lockAdmission(tx);
+  const accountId=await lockLabSession(tx,session);
+  if(!cohort?.witnessed)throw new WorkshopError("No witness review is active.",409);
+  const where={cohortId_accountId:{cohortId:cohort.id,accountId}};
+  const witness=await tx.labAttendanceWitness.findUnique({where});
+  if(!witness)throw new WorkshopError("Only an assigned witness can submit a count.",403);
+  if(witness.observed===observed)return {replayed:true};
+  if(witness.observed!==null)throw new WorkshopError("The submitted count cannot be changed.",409);
+  if(cohort.closedAt || cohort.releasedAt)throw new WorkshopError("Witness review is closed.",409);
+  await tx.labAttendanceWitness.update({where,data:{observed,submittedAt:new Date()}});
+  return {replayed:false};
+ });
+}
 export async function redeemLabInvite(db:PrismaClient,session:unknown,code:unknown){
  passkeyLabConfig();
  if(typeof code!=="string" || !/^demo_[A-Za-z0-9_-]{32}$/.test(code))throw new WorkshopError("Enter a valid demo invitation.");
@@ -32,6 +52,11 @@ export async function redeemLabInvite(db:PrismaClient,session:unknown,code:unkno
  return db.$transaction(async tx=>{
   const cohort=await lockAdmission(tx);
   const accountId=await lockLabSession(tx,session);
+  if(cohort?.witnessed){
+   if(!cohort.releasedAt)throw new WorkshopError("Enrollment is on hold for witness review.",409);
+   if(await tx.labAttendanceWitness.findUnique({where:{cohortId_accountId:{cohortId:cohort.id,accountId}}}))
+    throw new WorkshopError("Witness accounts cannot claim participant slots.",403);
+  }
   const invites=await tx.$queryRaw<Array<{id:string;cohortId:string|null;membershipId:string|null;usedAt:Date|null;revokedAt:Date|null;expiresAt:Date}>>`SELECT "id", "cohortId", "membershipId", "usedAt", "revokedAt", "expiresAt" FROM "PasskeyLabInvite" WHERE "id"=${id} FOR UPDATE`;
   const invite=invites[0];
   if(!invite || invite.cohortId!==(cohort?.id??null))throw new WorkshopError("This demo invitation is invalid or expired.",409);
@@ -83,7 +108,7 @@ export async function revokeLabMembership(db:PrismaClient,session:unknown){
 export async function reconcileLabInvitations(db:PrismaClient,session:unknown){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
-  await lockLabSession(tx,session);
+  const accountId=await lockLabSession(tx,session);
   const now=new Date();
   const [invites,memberships,cohort]=await Promise.all([
    tx.passkeyLabInvite.findMany({select:{membershipId:true,usedAt:true,revokedAt:true,expiresAt:true,cohortId:true,slot:true}}),
@@ -91,7 +116,11 @@ export async function reconcileLabInvitations(db:PrismaClient,session:unknown){
    tx.labAdmissionCohort.findUnique({where:{id:"bounded-fictional"}})
   ]);
   let redeemed=0,revoked=0,expired=0,available=0,closed=0,discrepancies=0;
-  if(cohort && invites.length!==cohort.capacity)discrepancies++;
+  const held=!!cohort?.witnessed && !cohort.releasedAt;
+  const witness=cohort?.witnessed?await tx.labAttendanceWitness.findUnique({
+   where:{cohortId_accountId:{cohortId:cohort.id,accountId}},select:{observed:true}
+  }):null;
+  if(cohort && invites.length!==(held?0:cohort.capacity))discrepancies++;
   const linked=new Set<string>();
   for(const i of invites){
    if(i.usedAt){redeemed++;if(i.membershipId)linked.add(i.membershipId)}
@@ -103,7 +132,7 @@ export async function reconcileLabInvitations(db:PrismaClient,session:unknown){
    if((i.usedAt && i.revokedAt) || (!!i.usedAt!==!!i.membershipId))discrepancies++;
   }
   for(const m of memberships)if(!linked.has(m.id))discrepancies++;
-  return {issued:invites.length,redeemed,revoked,expired,available,closed,cohort:cohort?{capacity:cohort.capacity,closed:!!cohort.closedAt}:null,memberships:memberships.length,revokedMemberships:memberships.filter(m=>m.revokedAt).length,discrepancies};
+  return {witness,held,issued:invites.length,redeemed,revoked,expired,available,closed,cohort:cohort?{capacity:held?null:cohort.capacity,closed:!!cohort.closedAt}:null,memberships:memberships.length,revokedMemberships:memberships.filter(m=>m.revokedAt).length,discrepancies};
  },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
 }
 

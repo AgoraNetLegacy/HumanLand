@@ -20,10 +20,6 @@ function operator(...args){
  assert.equal(r.status,0,"Local cohort tool failed");
  return r.stdout;
 }
-const codes=Array.from(operator("create","3").matchAll(/Slot \d+: (demo_[A-Za-z0-9_-]{32})/g),m=>m[1]);
-assert.equal(codes.length,3);
-operator("cancel","2");
-assert.doesNotMatch(operator("status"),/demo_[A-Za-z0-9_-]{32}/);
 const browser=await chromium.launch({executablePath,headless:true,args});
 try{
  const context=await browser.newContext(),page=await context.newPage();
@@ -31,6 +27,40 @@ try{
  await cdp.send("WebAuthn.enable");
  await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{protocol:"ctap2",transport:"internal",hasResidentKey:true,hasUserVerification:true,isUserVerified:true}});
  const handle="cohort"+randomBytes(5).toString("hex");
+ // One virtual authenticator can hold both credentials. This exercises
+ // separation of accounts without implying independent people or devices.
+ const witnesses=["oak","pine"];
+ for(const name of witnesses){
+  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
+  await page.getByLabel("Fictional handle").fill(name);
+  await page.getByRole("button",{name:"Create demo passkey"}).click();
+  await page.getByText("Passkey registered.",{exact:false}).waitFor();
+ }
+ operator("prepare","3",...witnesses);
+ for(const name of witnesses){
+  assert.match(operator("status"),/Witness review: pending/);
+  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
+  await page.getByText("Enrollment is on hold",{exact:false}).waitFor();
+  assert.ok(await page.getByRole("button",{name:"Create demo passkey"}).isDisabled());
+  assert.equal(await page.getByText(/3 numbered slots/).count(),0);
+  await page.getByLabel("Fictional handle").fill(name);
+  await page.getByRole("button",{name:"Sign in with demo passkey"}).click();
+  await page.getByRole("heading",{name:"Witness attendance"}).waitFor();
+  assert.equal(await page.getByText(/Your submitted count/).count(),0);
+  assert.equal(await page.getByRole("button",{name:"Redeem demo invitation"}).count(),0);
+  await page.getByLabel("Attendees you counted").fill("3");
+  await page.getByRole("button",{name:"Submit final count"}).click();
+  await page.getByText("Your submitted count: 3",{exact:true}).waitFor();
+  assert.equal(await action({action:"witness-count",observed:4}),409);
+  await page.getByRole("button",{name:"Sign out"}).click();
+  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
+ }
+ assert.match(operator("status"),/Witness review: ready/);
+ assert.doesNotMatch(operator("status"),/oak|pine|demo_[A-Za-z0-9_-]{32}/);
+ const codes=Array.from(operator("release").matchAll(/Slot \d+: (demo_[A-Za-z0-9_-]{32})/g),m=>m[1]);
+ assert.equal(codes.length,3);
+ operator("cancel","2");
+ assert.doesNotMatch(operator("status"),/demo_[A-Za-z0-9_-]{32}/);
  async function register(){
   await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
   await page.getByLabel("Fictional handle").fill(handle);

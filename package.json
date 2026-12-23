@@ -20,6 +20,7 @@
     "cohort:lab": "node --env-file-if-exists=.env scripts/cohort-lab.mjs",
     "check": "npm run typecheck && npm test && npm run build",
     "test:passkey-browser": "node scripts/test-passkey-browser.mjs",
+    "test:isolated": "node scripts/test-isolated.mjs",
     "test:cohort-browser": "node scripts/test-cohort-browser.mjs",
     "sentinel:lab": "node --env-file-if-exists=.env scripts/sentinel-lab.mjs",
     "pq:lab": "node pq-demo/run.mjs",
