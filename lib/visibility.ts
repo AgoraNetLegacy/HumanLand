@@ -1,3 +1,10 @@
+import type { Prisma } from "@prisma/client";
+
+// Restrict the query itself as well as the final viewer projection.
+export function readableContributions(memberId:string):Prisma.ContributionWhereInput{
+ return {OR:[{memberId},{kind:"RESPONSE"},{round:{state:"CLOSED"}}]};
+}
+
 /** Initial contributions are private until their round is explicitly revealed. */
 export function canSeeContribution(contribution:{kind:string;memberId:string;round:{state:string}},viewerId:string){
  return contribution.memberId===viewerId || contribution.kind!=="PRIMARY" || contribution.round.state==="CLOSED";

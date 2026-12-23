@@ -2,6 +2,10 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## Workshop hardening · 23 December 2026
+
+[Review and reproduction instructions](WORKSHOP-HARDENING.md) cover database indexes, withdrawal of unnecessary vote data from the reading path, scoped drafts, map rendering and dependency checks. The automated checks verify the generated Compact artifacts and audit both dependency trees. The earlier results below are historical checkpoints. No real enrollment or public network demonstration is claimed.
+
 ## HL-05 reasoning map · 23 December 2026
 
 The [reasoning map and facilitator lab](REASONING-MAP.md) add reversible, local comparison suggestions to both workshop views. All 500 fictional originals remain reachable. Ten of ten curated disputes and nine of ten paraphrases were linked. The template audit exposed 56 links among 4,320 cross-topic district pairs. Check the actual wording before interpreting a link.

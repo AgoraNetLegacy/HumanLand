@@ -106,7 +106,7 @@ export async function finishLabAuthentication(db:PrismaClient,secret:unknown,res
 export async function getLabSession(db:PrismaClient,secret:unknown){
  passkeyLabConfig();
  if(typeof secret!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(secret)) return null;
- const session=await db.passkeyLabSession.findUnique({where:{id:tokenHash(secret)},include:{account:{include:{membership:true}}}});
+ const session=await db.passkeyLabSession.findUnique({where:{id:tokenHash(secret)},select:{expiresAt:true,account:{select:{handle:true,membership:{select:{revokedAt:true}}}}}});
  return session && session.expiresAt>new Date()?{handle:session.account.handle,labMembership:session.account.membership?(session.account.membership.revokedAt?"REVOKED" as const:"ACTIVE" as const):null}:null;
 }
 export async function endLabSession(db:PrismaClient,secret:unknown){

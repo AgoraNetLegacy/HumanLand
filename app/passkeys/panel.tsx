@@ -1,5 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
+import { clearAccountDrafts } from "@/lib/workshop-drafts";
 import { useRouter } from "next/navigation";
 import { startRegistration,startAuthentication } from "@simplewebauthn/browser";
 type Reconciliation={witness:{observed:number|null}|null;held:boolean;issued:number;redeemed:number;revoked:number;expired:number;available:number;closed:number;cohort:{capacity:number|null;closed:boolean}|null;memberships:number;revokedMemberships:number;discrepancies:number};
@@ -10,7 +11,7 @@ export default function PasskeyLab({session,reconciliation,turn,cohort}:{cohort:
  async function post(body:object){const r=await fetch("/api/demo/passkey",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw new Error(data.error||"The request could not be completed.");return data}
  async function register(){setBusy(true);setNotice("");try{const {options}=await post({action:"register-start",handle,code:code.trim()});const response=await startRegistration({optionsJSON:options});await post({action:"register-finish",response});setCode("");setNotice("Passkey registered. You can now sign in using this demo handle.");}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function login(){setBusy(true);setNotice("");try{const {options}=await post({action:"login-start",handle});const response=await startAuthentication({optionsJSON:options});await post({action:"login-finish",response});setNotice("Signed in to the local passkey lab.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
- async function logout(){setBusy(true);setNotice("");try{await post({action:"logout"});setIssued("");setCode("");setRecovery("");setRecoveryInput("");router.refresh();setNotice("Signed out of the local passkey lab.")}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function logout(){setBusy(true);setNotice("");try{await post({action:"logout"});if(session)try{clearAccountDrafts(sessionStorage,session.handle)}catch{}setIssued("");setCode("");setRecovery("");setRecoveryInput("");router.refresh();setNotice("Signed out of the local passkey lab.")}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function issueRecovery(){setBusy(true);setNotice("");try{const result=await post({action:"issue-recovery"});setRecovery(result.code);setNotice("A fictional recovery code was created. Any previous code was invalidated.")}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function recover(e:React.FormEvent){e.preventDefault();setBusy(true);setNotice("");try{const {options}=await post({action:"recovery-start",handle,code:recoveryInput.trim()});const response=await startRegistration({optionsJSON:options});await post({action:"recovery-finish",response});setRecoveryInput("");setNotice("Demo passkey replaced. Existing lab sessions were signed out. Sign in with the replacement passkey.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function attest(e:React.FormEvent<HTMLFormElement>){

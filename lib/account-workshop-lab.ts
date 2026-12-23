@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { lockLabSession,passkeyLabConfig } from "./passkey-lab";
 import { lockWorkshop } from "./locking";
-import { canSeeContribution, restrictedCase, moderationPermissions } from "./visibility";
+import { readableContributions, canSeeContribution, restrictedCase, moderationPermissions } from "./visibility";
 import { advanceRound,passRound,reviseContribution,submitContribution,validateFrame,WorkshopError } from "./workshop";
 import { addChallenge,approveReview,decidePublication,finishChallengeDemo,preparePublication,proposeReview,publishFinding,reopenPhase,resolveChallenge,reviseReview } from "./phases";
 
@@ -384,7 +384,36 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
   const policy=await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
   const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
   if(!membership)throw new WorkshopError("This lab account is not a workshop participant.",403);
-  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{members:{include:{member:true}},rounds:{where:{state:"OPEN"},include:{extensions:{orderBy:{createdAt:"asc"}}}},contributions:{include:{author:true,round:true,revisions:{orderBy:{createdAt:"asc"}},labModerationCases:true},orderBy:{createdAt:"asc"}},reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"}},findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}},labPolls:{include:{voters:true},orderBy:{createdAt:"desc"}}}});
+  const asOf=new Date();
+  const w=await tx.workshop.findUniqueOrThrow({where:{id:workshopId},include:{
+   members:{include:{member:{select:{displayName:true}}}},
+   rounds:{where:{state:"OPEN"},include:{extensions:{orderBy:{createdAt:"asc"}}}},
+   contributions:{where:readableContributions(memberId),include:{
+    author:{select:{displayName:true}},round:{select:{kind:true,state:true,phase:true,cycleKey:true,closesAt:true}},
+    revisions:{orderBy:{createdAt:"asc"},select:{id:true,kind:true,body:true}},labModerationCases:true
+   },orderBy:{createdAt:"asc"}},
+   reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},
+   publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"},take:1},
+   findings:{orderBy:{version:"desc"}},reopenings:{orderBy:{createdAt:"asc"}},
+   labPolls:{include:{voters:{where:{memberId},select:{votedAt:true}}},orderBy:{createdAt:"desc"}}
+  }});
+  // Open polls never need choices, request IDs or other voters' rows.
+  // Aggregate closed history in one query, retaining abstentions in eligibility.
+  const closedIds=w.labPolls.filter(p=>p.closedAt||p.closesAt<=asOf).map(p=>p.id);
+  const tallies=new Map<string,{eligible:number;votes:number;counts:number[]}>();
+  if(closedIds.length){
+   const buckets=await tx.labPollVoter.groupBy({
+    by:["pollId","choice"],where:{pollId:{in:closedIds},poll:{workshopId,OR:[{closedAt:{not:null}},{closesAt:{lte:asOf}}]}},
+    _count:{_all:true,votedAt:true}
+   });
+   for(const {pollId,choice,_count} of buckets){
+    const tally=tallies.get(pollId)??{eligible:0,votes:0,counts:[] as number[]};
+    tally.eligible+=_count._all;
+    tally.votes+=_count.votedAt;
+    if(choice!==null)tally.counts[choice]=_count.votedAt;
+    tallies.set(pollId,tally);
+   }
+  }
   const round=w.rounds[0]||null;
   const contributions=w.contributions.filter(c=>canSeeContribution(c,memberId));
   const reviewRounds=await tx.round.findMany({where:{workshopId,id:{in:w.reviews.map(r=>r.roundId)}},select:{id:true,cycleKey:true}});
@@ -397,14 +426,14 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
   }:null;
   return {roundCheck,canChoosePasskey:policy.checkpointProvider==="OFF"&&(!process.env.HUMANLAND_CHECKPOINT_PROVIDER||process.env.HUMANLAND_CHECKPOINT_PROVIDER==="PUZZLE"),randomChecks:policy.checkpointProvider!=="OFF",id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{accessWindow,waitingForTurns,id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey,closesAt:round.closesAt.toISOString(),expired:round.closesAt<=new Date(),extensions:round.extensions.map(e=>({id:e.id,reason:e.reason,previousClosesAt:e.previousClosesAt.toISOString(),closesAt:e.closesAt.toISOString(),by:w.members.find(m=>m.memberId===e.memberId)?.member.displayName||"Participant"}))}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||moderationPermissions(m,memberId).canDecideAppeal);return {id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,claimType:canView?c.claimType:"UNCLASSIFIED",sourceRole:canView?c.sourceRole:null,kind:c.kind,phase:c.round.phase,shared:c.kind==="RESPONSE"||c.round.state==="CLOSED",cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,reviewerName:w.members.find(x=>x.memberId===m.reviewerId)?.member.displayName||null,appealStatus:m.appealStatus,appealReason:m.appealReason,appealReviewerName:w.members.find(x=>x.memberId===m.appealReviewerId)?.member.displayName||null,...moderationPermissions(m,memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,cycleKey:reviewCycles.get(r.roundId)||null,status:r.status,summary:r.summary,dissent:r.dissent,evidenceIds:r.evidenceIds,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent,evidenceIds:x.evidenceIds}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,baseVersion:w.publicationDrafts[0].baseVersion,changeKind:w.publicationDrafts[0].changeKind,changeNote:w.publicationDrafts[0].changeNote,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(publicFinding),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:await Promise.all(w.labPolls.map(async p=>{
    const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];
-   const closed=!!p.closedAt||p.closesAt<=new Date(),mine=p.voters.find(v=>v.memberId===memberId);
+   const closed=!!p.closedAt||p.closesAt<=asOf,mine=p.voters[0],tally=tallies.get(p.id);
    const checkpoint=!closed&&mine&&!mine.votedAt?await checkpointState(tx,{workshopId,memberId,kind:"POLL",scopeId:p.id},providerOrNull(p.checkpointProvider),secret):null;
    return {
     checkpoint,major:p.checkpointProvider!=="OFF",id:p.id,question:p.question,options,
     closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,
     timeRequested:membership.role==="facilitator"&&!closed&&!p.extendedAt&&p.extensionRequested,
     extension:p.extendedAt&&p.originalClosesAt?{at:p.extendedAt.toISOString(),from:p.originalClosesAt.toISOString()}:null,
-    results:closed?{eligible:p.voters.length,votes:p.voters.filter(v=>v.votedAt).length,counts:options.map((_,i)=>p.voters.filter(v=>v.choice===i).length)}:null
+    results:closed&&tally?{eligible:tally.eligible,votes:tally.votes,counts:options.map((_,i)=>tally.counts[i]??0)}:null
    };
   }))};
  });

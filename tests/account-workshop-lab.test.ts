@@ -332,6 +332,30 @@ describe("account-backed fictional workshop",()=>{
   view=await getAccountWorkshop(db,sessions[0],w.id);expect(view.polls[0].results?.eligible).toBe(2);expect(view.polls[0].results?.votes).toBe(2);expect(view.polls[0].results?.counts.reduce((a,b)=>a+b,0)).toBe(2);
   await expect(poll(1,"poll-vote",{pollId:id,choice:0,requestId:"late-vote"})).rejects.toThrow("already voted");
  });
+ it("reads only the current voter status and separates closed aggregates from the next poll",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);
+  await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const act=(action:string,input:Record<string,unknown>)=>accountWorkshopPollAction(db,sessions[0],w.id,action,input);
+  const create=()=>act("poll-create",{question:"Which proposal?",options:["A","B","C"]});
+  await create();
+  const pollId=(await getAccountWorkshop(db,sessions[0],w.id)).polls[0].id;
+  await act("poll-vote",{pollId,choice:1,requestId:"never-return-to-browser"});
+  const logs:string[]=[];
+  const observed=new PrismaClient({log:[{level:"query",emit:"event"}]});
+  observed.$on("query",event=>{if(event.query.includes("LabPollVoter"))logs.push(event.query)});
+  try{
+   const open=await getAccountWorkshop(observed,sessions[1],w.id);
+   expect(open.polls[0]).toMatchObject({eligible:true,voted:false,results:null});
+   expect(logs.length).toBeGreaterThan(0);
+   expect(logs.join(" ")).not.toMatch(/"choice"|"requestId"/);
+   await act("poll-close",{pollId});
+   await create();
+   const view=await getAccountWorkshop(observed,sessions[1],w.id);
+   expect(view.polls.find(p=>p.id===pollId)?.results).toEqual({eligible:2,votes:1,counts:[0,1,0]});
+   expect(view.polls.find(p=>p.id!==pollId)?.results).toBeNull();
+   expect(JSON.stringify(view)).not.toContain("never-return-to-browser");
+  }finally{await observed.$disconnect()}
+ });
  it("rejects late votes and references to another lab workshop's poll",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame),other=await createAccountWorkshop(db,sessions[0],frame);
   await accountWorkshopPollAction(db,sessions[0],w.id,"poll-create",{question:"Question?",options:["Yes","No"]});

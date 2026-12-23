@@ -1,6 +1,6 @@
 import { describe,expect,it } from "vitest";
 import { groupIdeas, type IdeaInput } from "../lib/idea-map";
-import { branches, compareText, connections } from "../lib/reasoning";
+import { branches, compareText, connections, createReader } from "../lib/reasoning";
 import { waterTrial } from "../lib/water-trial";
 import { measureTrial } from "../lib/facilitator-trial.mjs";
 import { runFacilitator } from "../lib/facilitator-qwen.mjs";
@@ -42,6 +42,15 @@ describe("workshop reasoning links",()=>{
     expect(branches(groups[1])).toContain("Questions");
     expect(connections(groups[0],groups)[0].label).toBe("Direct reply");
     expect(connections(groups[1],groups)[0].label).toBe("Responds to");
+  });
+  it("reuses features across reads but invalidates updated text and keeps all 499 suggestions reachable",()=>{
+    const nodes=groupIdeas(Array.from({length:500},(_,i)=>entry(String(i),{body:other+" Site "+i})));
+    const read=createReader(nodes);
+    expect(read(nodes[0])).toHaveLength(499);
+    expect(read(nodes[1]).map(x=>x.idea)).toEqual(nodes.filter(n=>n!==nodes[1]));
+    nodes[2].first.body="Entirely different topic.";
+    expect(read(nodes[0])).toHaveLength(498);
+    expect(read(nodes[2])).toEqual([]);
   });
   it("never infers an edge via a third idea",()=>{
     const groups=groupIdeas(["Housing supply","Housing supply pump fees","Pump fees"].map((body,i)=>entry(String(i),{body})));

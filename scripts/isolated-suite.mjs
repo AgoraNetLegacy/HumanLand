@@ -11,9 +11,9 @@ const cwd=fileURLToPath(new URL("../",import.meta.url));
 // Fixed entry points only. Neither the database name nor the test command
 // comes from the caller's environment, a connection string or a CLI flag.
 export async function runIsolatedSuite(suite){
- if(process.argv.length!==2||!["sentinel","platform","admission"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
+ if(process.argv.length!==2||!["sentinel","platform","admission","reads"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
  const sentinel=suite==="sentinel",admission=suite==="admission";
- const database=admission?"humanland_admission_test":sentinel?"humanland_sentinel_test":"humanland_test";
+ const database=suite==="reads"?"humanland_read_test":admission?"humanland_admission_test":sentinel?"humanland_sentinel_test":"humanland_test";
  const dir=await mkdtemp(join(tmpdir(),"humanland-trial-"));
  const password=randomBytes(24).toString("hex");
  let pg,started=false;
@@ -38,6 +38,14 @@ export async function runIsolatedSuite(suite){
   await pg.initialise();await pg.start();started=true;await pg.createDatabase(database);
   await cp(join(cwd,"prisma"),join(dir,"prisma"),{recursive:true});
   await run([join(cwd,"node_modules/prisma/build/index.js"),"migrate","deploy","--schema","prisma/schema.prisma"],dir);
+  if(suite==="reads"){
+   await run([join(cwd,"node_modules/prisma/build/index.js"),"migrate","diff","--from-schema-datasource","prisma/schema.prisma","--to-schema-datamodel","prisma/schema.prisma","--exit-code"],dir);
+   const {checkWorkshopReads}=await import("./check-workshop-reads.mjs");
+   const client=pg.getPgClient(database);
+   await client.connect();
+   try{await checkWorkshopReads(client)}finally{await client.end()}
+   return;
+  }
   await run(["node_modules/vitest/vitest.mjs","run",...(admission||sentinel?["--config",suite+"-trial.config.mjs"]:[]),"--maxWorkers=1"]);
   if(sentinel||admission)console.log(await readFile(report,"utf8"));
  }finally{

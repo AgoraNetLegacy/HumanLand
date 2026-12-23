@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
-import { branches, connections } from "@/lib/reasoning";
+import { branches, createReader } from "@/lib/reasoning";
 import styles from "./reasoning-map.module.css";
 
 type Entry=IdeaInput & {alias?:string};
@@ -36,15 +36,25 @@ function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
   const [branch,setBranch]=useState(all);
   const [selected,select]=useState("");
   const [disputed,setDisputed]=useState(new Set<string>());
-  const categories=new Map<string,Node[]>([[all,nodes]]);
+  const [limit,setLimit]=useState(8);
+  const categories=useMemo(()=>{
+   const categories=new Map<string,Node[]>([[all,nodes]]);
   for(const node of nodes)for(const key of branches(node)){
     if(!categories.has(key))categories.set(key,[]);
     categories.get(key)!.push(node);
   }
+   return categories;
+  },[nodes]);
   const current=categories.has(branch)?branch:all;
   const list=categories.get(current)!;
   const focus=list.find(n=>n.first.id===selected)??list[0];
-  const links=connections(focus,nodes);
+  const compare=useMemo(()=>createReader(nodes),[nodes]);
+  const links=useMemo(()=>compare(focus),[compare,focus]);
+  function navigate(branchName:string,id:string){
+    setLimit(8);
+    setBranch(branchName);
+    select(id);
+  }
   function toggle(key:string){
     setDisputed(previous=>{
       const next=new Set(previous);
@@ -55,10 +65,10 @@ function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
   return <>
     <div className={styles.tree} role="group" aria-label="Browse by reasoning role">
       {[...categories].map(([key,entries])=><button type="button" key={key} aria-pressed={current===key}
-        onClick={()=>{setBranch(key);select("")}}>{key} <span>{entries.length}</span></button>)}
+        onClick={()=>navigate(key,"")}>{key} <span>{entries.length}</span></button>)}
     </div>
     <label>Explore a statement
-      <select value={focus.first.id} onChange={e=>select(e.target.value)}>
+      <select value={focus.first.id} onChange={e=>navigate(current,e.target.value)}>
         {list.map(({first:c},i)=><option value={c.id} key={c.id}>{i+1}. {c.body.slice(0,100)}{c.body.length>100?"…":""}</option>)}
       </select>
     </label>
@@ -68,7 +78,8 @@ function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
     <p>Follow replies or compare shared terms. A suggested link can connect opposite claims. Challenges affect only this view and reset when you leave this round or close the map.</p>
     {!links.length&&<p role="status">No direct replies or suggested links here. Explore another statement or check the questions and challenges.</p>}
     <div className={styles.links}>
-      {links.map(({idea,label,hint})=>{
+      {links.length>8&&<p role="status">Showing {Math.min(limit,links.length)} of {links.length} connections in discussion order.</p>}
+      {links.slice(0,limit).map(({idea,label,hint})=>{
         const key=JSON.stringify([focus.first.id,idea.first.id].sort());
         const challenged=hint&&disputed.has(key);
         return <div key={key} className={styles.edge} data-challenged={!!challenged}>
@@ -78,23 +89,27 @@ function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
           </div>}
           <Point idea={idea} lab={lab}/>
           <div className={styles.actions}>
-            <button type="button" onClick={()=>{setBranch(all);select(idea.first.id)}}>Explore this idea</button>
+            <button type="button" onClick={()=>navigate(all,idea.first.id)}>Explore this idea</button>
             {hint&&<button type="button" onClick={()=>toggle(key)}>{challenged?"Restore suggestion":"Challenge link"}</button>}
           </div>
         </div>;
       })}
+      {links.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+8)}>Show more connections</button>}
     </div>
   </>;
 }
 
-export function ReasoningMap({items,question,lab=false}:{items:Entry[];question:string;lab?:boolean}){
+export const ReasoningMap=memo(function ReasoningMap({items,question,lab=false}:{items:Entry[];question:string;lab?:boolean}){
   const [round,setRound]=useState("");
+  const scopes=useMemo(()=>{
   const scopes=new Map<string,Node[]>();
   for(const node of groupIdeas(items)){
     const key=JSON.stringify([node.first.phase,node.first.cycleKey]);
     if(!scopes.has(key))scopes.set(key,[]);
     scopes.get(key)!.push(node);
   }
+  return scopes;
+  },[items]);
   if(!scopes.size)return null;
   const scope=scopes.has(round)?round:[...scopes.keys()][lab?0:scopes.size-1];
   const nodes=scopes.get(scope)!;
@@ -109,4 +124,4 @@ export function ReasoningMap({items,question,lab=false}:{items:Entry[];question:
     <div className={styles.root}>{question}</div>
     <Branches nodes={nodes} key={scope} lab={lab}/>
   </section>;
-}
+});

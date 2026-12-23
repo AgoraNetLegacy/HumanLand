@@ -67,11 +67,25 @@ export function branches<T extends IdeaInput>(idea:Idea<T>){
   return labels.length?labels:["Other ideas"];
 }
 
+// The cache belongs to one authorized round, never a global text index.
+// Keep the original text alongside the derived features to detect changed input.
+export function createReader<T extends IdeaInput>(groups:Idea<T>[]){
+  const cache=new WeakMap<T,{body:string;features:ReturnType<typeof signals>}>();
+  function read(c:T){
+    const previous=cache.get(c);
+    if(previous?.body===c.body)return previous.features;
+    const features=signals(c.body);
+    cache.set(c,{body:c.body,features});
+    return features;
+  }
+  return (focus:Idea<T>)=>connections(focus,groups,read);
+}
+
 // One selected node at a time. Replies retain their explicit edges even when
 // corrected. Never propagate a suggestion through a third statement.
-export function connections<T extends IdeaInput>(focus:Idea<T>,groups:Idea<T>[]){
+export function connections<T extends IdeaInput>(focus:Idea<T>,groups:Idea<T>[],read:(c:T)=>ReturnType<typeof signals>=c=>signals(c.body)){
   const a=focus.first;
-  const base=signals(a.body);
+  const base=read(a);
   const parentIds=new Set(focus.originals.map(c=>c.id));
   const corrected=(c:T)=>c.revisions.some(r=>r.kind==="CORRECTION");
   const links=[];
@@ -82,7 +96,7 @@ export function connections<T extends IdeaInput>(focus:Idea<T>,groups:Idea<T>[])
       b.replyToId&&parentIds.has(b.replyToId)?"Direct reply":null;
     if(label){links.push({idea,label,hint:null});continue}
     if(a.kind!==b.kind||a.replyToId!==b.replyToId||corrected(a)||corrected(b))continue;
-    const hint=compareSignals(base,signals(b.body));
+    const hint=compareSignals(base,read(b));
     if(hint.related)links.push({idea,label:"Possibly related",hint});
   }
   return links;

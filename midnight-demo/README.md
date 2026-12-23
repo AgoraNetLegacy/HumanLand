@@ -28,6 +28,10 @@ npm test
 
 Compilation creates `managed/fictional-turn`, including generated keys and code, and refreshes `generated/contract`. The larger managed directory is intentionally not included. Test code is designed for the matching runtime in `package-lock.json`. The local test executes `useTurn` through the generated JavaScript implementation; passing is not equivalent to generating or verifying a zero-knowledge proof.
 
+### Required CI verification
+
+The Checks workflow rebuilds the contract with the pinned Compact 0.37.0 binary and compares its JavaScript and declarations with the checked-in files. It sets `HUMANLAND_REQUIRE_ARTIFACTS=1` so the SDK test fails if the manifest is absent. To require all checks locally, run `npm run compile` and then `HUMANLAND_REQUIRE_ARTIFACTS=1 npm test`. Ordinary local tests without generated assets skip one SDK check. The dependency refresh retains the pinned direct SDK versions. CI checks both lockfiles with `npm audit --audit-level=moderate`.
+
 ## Path to the planned testnet showcase
 
 HL-13 and HL-14 are **not complete**. The Midnight.js 6 harness passed one isolated local devnet exercise; it has not yet been validated on a public testnet. It needs a compatible wallet, local proof server, testnet indexer and funded testnet wallet. The public Preprod network is a candidate; use only fictional data and test tokens. Record the exact network, contract source revision, compiler and SDK versions, scope definition, deployment address, transaction IDs, outcomes and confirmation policy. Test duplicate use across independent sessions and verify the results against the network.

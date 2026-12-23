@@ -61,6 +61,20 @@ try {
   await guidePage.waitForLoadState("networkidle");
   await guidePage.locator("#participant").selectOption("alice");
   await guidePage.getByText("Share your perspective").waitFor();
+  const editor=guidePage.getByLabel("Your contribution");
+  const memory=guidePage.getByRole("checkbox",{name:"Keep this draft in memory only"});
+  await memory.check();
+  await editor.fill("Ephemeral fictional text");
+  assert.ok(await guidePage.evaluate(()=>![JSON.stringify(localStorage),JSON.stringify(sessionStorage)].join("").includes("Ephemeral fictional text")));
+  await guidePage.reload({waitUntil:"networkidle"});
+  assert.equal(await editor.inputValue(),"");
+  await editor.fill("Discarded fictional text");
+  const savedDraft=()=>guidePage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("humanland:draft:v2:guided:")));
+  assert.equal((await savedDraft()).length,1);
+  guidePage.once("dialog",dialog=>dialog.accept());
+  await guidePage.getByRole("button",{name:"Discard draft"}).click();
+  assert.equal(await editor.inputValue(),"");
+  assert.equal((await savedDraft()).length,0);
   await guidePage.getByLabel("Your contribution").fill("A fictional guided contribution.");
   await guidePage.getByRole("button",{name:"Share contribution"}).click();
   await guidePage.getByRole("button",{name:/Turn used/}).waitFor();
@@ -100,6 +114,10 @@ try {
   await map.getByRole("button",{name:"Explore this idea"}).first().click();
   await map.getByRole("button",{name:"Restore suggestion"}).click();
   assert.equal(await map.getByText("Link challenged",{exact:true}).count(),0);
+  await map.getByLabel("Explore a statement").selectOption({index:15});
+  await map.getByText("Showing 8 of 11 connections",{exact:false}).waitFor();
+  await map.getByRole("button",{name:"Show more connections"}).click();
+  await map.getByText("Showing 11 of 11 connections",{exact:false}).waitFor();
   await map.getByRole("button",{name:/Challenges/}).click();
   await map.getByLabel("Explore a statement").selectOption({index:2});
   await map.getByText("Originals and sources (26)",{exact:true}).click();
@@ -194,8 +212,13 @@ try {
  await page.getByLabel("Add another active fictional lab handle").fill(casey);
  await page.getByRole("button",{name:"Add lab participant"}).click();
  await page.getByText(new RegExp(`Participants:.*${casey}`)).waitFor();
+ await page.getByLabel("Fictional contribution").fill("Clear this on sign-out.");
+ const accountDraftKeys=()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("humanland:draft:v2:account:")));
+ assert.equal((await accountDraftKeys()).length,1);
+ await signOut();
+ assert.equal((await accountDraftKeys()).length,0);
  // The second account contributes; the facilitator cannot see it until reveal.
- await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
  await page.getByLabel("Contribution type").selectOption("EVIDENCE");
  await page.getByText("Add a source, describe a firsthand observation, or explain the evidence gap.",{exact:true}).waitFor();
@@ -217,6 +240,7 @@ try {
  assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
  await checkManualRetry("submit","Submit demo contribution","contribution");
  await page.getByText("Fictional contribution recorded.").waitFor();
+ assert.equal((await accountDraftKeys()).length,0);
  await page.getByText("Edit before reveal").click();
  await page.getByLabel("Revised contribution").fill("A revised private workshop contribution.");
  await page.getByRole("button",{name:"Save revision"}).click();

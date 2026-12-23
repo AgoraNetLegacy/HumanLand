@@ -46,6 +46,7 @@ model WorkshopMember {
   member     Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
   checkpoints LabParticipationCheckpoint[]
   @@id([workshopId, memberId])
+  @@index([memberId, workshopId])
 }
 model FrameRevision {
   id         String @id @default(cuid())
@@ -116,6 +117,7 @@ model Contribution {
   replies     Contribution[] @relation("Replies")
   revisions   ContributionRevision[]
   labModerationCases LabModerationCase[]
+  @@index([workshopId, createdAt])
 }
 model ContributionRevision {
   id             String @id @default(cuid())
@@ -124,6 +126,7 @@ model ContributionRevision {
   kind           String @default("EDIT")
   createdAt      DateTime @default(now())
   contribution   Contribution @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  @@index([contributionId, createdAt])
 }
 model PhaseReview {
   id          String @id @default(cuid())

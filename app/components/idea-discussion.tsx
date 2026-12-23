@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, ideaThreads, type Idea, type IdeaInput } from "@/lib/idea-map";
 import { ReasoningMap } from "./reasoning-map";
@@ -48,7 +48,7 @@ export function IdeaDiscussion<T extends Entry>({items,question,renderOriginal}:
     return ()=>window.removeEventListener("hashchange",reveal);
   },[items,chronological]);
 
-  const threads=ideaThreads(items);
+  const threads=useMemo(()=>ideaThreads(items),[items]);
   if(!threads.length)return <>{items.map(renderOriginal)}</>;
   return <div className={styles.discussion}>
     <div role="group" aria-label="Discussion view" className={styles.tabs}>

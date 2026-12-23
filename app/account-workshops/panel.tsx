@@ -1,7 +1,7 @@
 "use client";
 import { useEffect,useState } from "react";
 import { useRouter } from "next/navigation";
-import { CLAIM_TYPES,SOURCE_ROLES,isClaimType,isSourceRole,type ClaimType,type SourceRole } from "@/lib/claim-types";
+import { CLAIM_TYPES,SOURCE_ROLES,isClaimType,isSourceRole } from "@/lib/claim-types";
 import type { getAccountWorkshop,listAccountWorkshops } from "@/lib/account-workshop-lab";
 import {useRetryWindow,RetryNotice} from "./retry";
 import PhasePanel from "./phase-panel";
@@ -9,24 +9,17 @@ import CheckpointPanel from "./checkpoint-panel";
 import RoundTime from "./round-time";
 import PollPanel from "./poll-panel";
 import ModerationPanel from "./moderation-panel";
+import { useWorkshopDraft } from "../components/workshop-draft";
 import { IdeaDiscussion } from "../components/idea-discussion";
 import { PhasePath } from "../components/phase-path";
 import { LocalTime } from "../components/local-time";
 import { DraftCoach } from "../components/discussion-coach";
 export type Workshop=Awaited<ReturnType<typeof getAccountWorkshop>>;
 export default function Panel({handle,workshops,current}:{handle:string;workshops:Awaited<ReturnType<typeof listAccountWorkshops>>;current:Workshop|null}){
- const router=useRouter();const [ready,setReady]=useState(false);const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);const [body,setBody]=useState("");const [sourceUrl,setSourceUrl]=useState("");const [reply,setReply]=useState("");const [claimType,setClaimType]=useState<ClaimType>("UNCLASSIFIED");const [sourceRole,setSourceRole]=useState<SourceRole|"">("");const [requestId,setRequestId]=useState("");
+ const router=useRouter();const [ready,setReady]=useState(false);const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);
  useEffect(()=>{setReady(true)},[]);
- const draftKey=current?.round?`humanland:account-workshop:${handle}:${current.id}:${current.round.id}`:null;
- useEffect(()=>{
-  let saved:{body?:unknown;sourceUrl?:unknown;reply?:unknown;requestId?:unknown;claimType?:unknown;sourceRole?:unknown}={};
-  try{if(draftKey)saved=JSON.parse(localStorage.getItem(draftKey)||"{}")||{}}catch{}
-  setBody(typeof saved.body==="string"?saved.body.slice(0,4000):"");setSourceUrl(typeof saved.sourceUrl==="string"?saved.sourceUrl.slice(0,2048):"");setReply(typeof saved.reply==="string"?saved.reply:"");
-  setClaimType(isClaimType(saved.claimType)?saved.claimType:"UNCLASSIFIED");setSourceRole(isSourceRole(saved.sourceRole)?saved.sourceRole:"");
-  setRequestId(typeof saved.requestId==="string"&&/^[a-f0-9-]{36}$/.test(saved.requestId)?saved.requestId:crypto.randomUUID());
- },[draftKey]);
- function saveDraft(next:{body:string;sourceUrl:string;reply:string;claimType?:ClaimType;sourceRole?:SourceRole|""}){try{if(draftKey)localStorage.setItem(draftKey,JSON.stringify({claimType,sourceRole,...next,requestId}))}catch{}}
-
+ const draft=useWorkshopDraft("account",handle,current?.id,current?.round?.id);
+ const {key:draftKey,body,sourceUrl,reply,claimType,sourceRole,requestId}=draft;
  const contributionRetry=useRetryWindow(draftKey??undefined);
  const openPoll=current?.polls.find(p=>!p.closed&&p.eligible&&!p.voted);
  const voteRetry=useRetryWindow(openPoll?handle+":"+openPoll.id:undefined);
@@ -40,8 +33,8 @@ export default function Panel({handle,workshops,current}:{handle:string;workshop
  }
  async function create(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setNotice("");const form=e.currentTarget;try{const x=await post({action:"create",...Object.fromEntries(new FormData(form).entries()),participationChecks:new FormData(form).get("participationChecks")==="on"});router.push("/account-workshops?w="+encodeURIComponent(x.id));router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function add(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!current)return;setBusy(true);setNotice("");const form=e.currentTarget;try{await post({action:"add",workshopId:current.id,handle:new FormData(form).get("handle")});form.reset();setNotice("Fictional account added.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
- async function submit(e:React.FormEvent){e.preventDefault();if(!current?.round||contributionRetry.waiting)return;setBusy(true);setNotice("");try{await post({action:"submit",workshopId:current.id,roundId:current.round.id,body,sourceUrl:sourceUrl||null,claimType,sourceRole:sourceUrl.trim()?sourceRole||null:null,replyToId:reply||null,requestId},contributionRetry);try{if(draftKey)localStorage.removeItem(draftKey)}catch{}setBody("");setSourceUrl("");setReply("");setClaimType("UNCLASSIFIED");setSourceRole("");setNotice("Fictional contribution recorded.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
- async function pass(){if(!current?.round||!requestId||!window.confirm("Pass your turn in this round? You cannot submit a contribution in this round afterward."))return;setBusy(true);setNotice("");try{await post({action:"pass",workshopId:current.id,roundId:current.round.id,requestId:"pass-"+requestId});setNotice("Your demo turn was passed.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function submit(e:React.FormEvent){e.preventDefault();if(!current?.round||contributionRetry.waiting)return;setBusy(true);setNotice("");try{await post({action:"submit",workshopId:current.id,roundId:current.round.id,body,sourceUrl:sourceUrl||null,claimType,sourceRole:sourceUrl.trim()?sourceRole||null:null,replyToId:reply||null,requestId},contributionRetry);draft.clear();setNotice("Fictional contribution recorded.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function pass(){if(!current?.round||!requestId||!window.confirm("Pass your turn in this round? You cannot submit a contribution in this round afterward."))return;setBusy(true);setNotice("");try{await post({action:"pass",workshopId:current.id,roundId:current.round.id,requestId:"pass-"+requestId});draft.clear();setNotice("Your demo turn was passed.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function addTime(){
   if(!current?.round)return;
   setBusy(true);
@@ -60,14 +53,16 @@ export default function Panel({handle,workshops,current}:{handle:string;workshop
   try{
    const vote=data.action==="poll-vote";
    let requestId;
+   let key;
    if(vote){
-    const key=`humanland:poll-request:${handle}:${current.id}:${data.pollId}`;
+    key=`humanland:poll-request:${handle}:${current.id}:${data.pollId}`;
     try{
-     requestId=localStorage.getItem(key);
-     if(!requestId){requestId=crypto.randomUUID();localStorage.setItem(key,requestId)}
+     requestId=sessionStorage.getItem(key);
+     if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId)}
     }catch{requestId=crypto.randomUUID()}
    }
    await post({...data,workshopId:current.id,requestId},vote?voteRetry:undefined);
+   if(key)try{sessionStorage.removeItem(key)}catch{}
    router.refresh();
   }finally{setBusy(false)}
  }
@@ -87,7 +82,7 @@ export default function Panel({handle,workshops,current}:{handle:string;workshop
   <p>Reports and appeals here are a fictional human-review experiment. They do not provide an emergency response or real-world moderation.</p><h3>Ideas and responses</h3>{current.contributions.length?<IdeaDiscussion question={current.question} key={current.id} items={current.contributions} renderOriginal={c=><article className="challenge" id={"contribution-"+c.id} key={c.id}><strong>{c.author} · {c.kind.toLowerCase()}</strong><p>{c.body}</p>{isClaimType(c.claimType)&&c.claimType!=="UNCLASSIFIED"&&<p><strong>Author label:</strong> {CLAIM_TYPES[c.claimType]}</p>}{c.sourceUrl&&<p><a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">View source</a>{isSourceRole(c.sourceRole)&&<> · {SOURCE_ROLES[c.sourceRole]}</>}</p>}{c.revisions.filter(r=>r.kind==="CORRECTION").map(r=><p key={r.id}><strong>Author correction:</strong> {r.body}</p>)}{c.revisions.some(r=>r.kind==="EDIT")&&<details><summary>Earlier wording</summary>{c.revisions.filter(r=>r.kind==="EDIT").map(r=><p key={r.id}>{r.body}</p>)}</details>}{c.authorId===current.memberId&&<details><summary>{c.canEdit?"Edit before reveal":"Add a correction"}</summary><form method="post" onSubmit={e=>phaseAction(e,"revise-contribution",{contributionId:c.id})}><label>{c.canEdit?"Revised contribution":"Correction"}<textarea name="body" required maxLength={4000} defaultValue={c.canEdit?c.body:""}/></label><button disabled={!ready||busy}>{c.canEdit?"Save revision":"Add correction"}</button></form></details>}<ModerationPanel contribution={c} current={current} disabled={!ready||busy} act={phaseAction}/></article>}/>:<p>No visible contributions yet. Initial contributions remain private until responses open.</p>}
   {current.randomChecks&&<p>Random participation checks are enabled for this workshop. Passing a check does not establish unique humanity.</p>}
   {current.round&&current.roundCheck&&<CheckpointPanel key={current.round.id} state={current.roundCheck} workshopId={current.id} kind="ROUND" scopeId={current.round.id} disabled={!ready||busy}/>}
-  {current.round&&<form method="post" onSubmit={submit}>{current.round.kind==="RESPONSE"&&<label>Respond to<select value={reply} onChange={e=>{setReply(e.target.value);saveDraft({body,sourceUrl,reply:e.target.value})}} required><option value="">Choose a contribution</option>{current.contributions.filter(c=>c.kind==="PRIMARY"&&!c.restricted&&c.cycleKey===current.round?.cycleKey).map(c=><option key={c.id} value={c.id}>{c.author}: {c.body.slice(0,70)}</option>)}</select></label>}<p>Unsent drafts are stored in this browser when available and can be read by anyone using this browser profile.</p><label>Fictional contribution<textarea value={body} onChange={e=>{setBody(e.target.value);saveDraft({body:e.target.value,sourceUrl,reply})}} maxLength={4000} rows={3} required/></label><label>Contribution type<select value={claimType} onChange={e=>{if(isClaimType(e.target.value)){setClaimType(e.target.value);saveDraft({body,sourceUrl,reply,claimType:e.target.value})}}}>{Object.entries(CLAIM_TYPES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><p>Labels are selected by the author, not a fact-check.</p><label>Source URL (optional)<input type="url" value={sourceUrl} onChange={e=>{setSourceUrl(e.target.value);saveDraft({body,sourceUrl:e.target.value,reply})}} maxLength={2048}/></label>{sourceUrl.trim()&&<label>How the source relates<select value={sourceRole} onChange={e=>{const value=e.target.value;if(value===""||isSourceRole(value)){setSourceRole(value);saveDraft({body,sourceUrl,reply,sourceRole:value})}}}><option value="">Not specified</option>{Object.entries(SOURCE_ROLES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>}<DraftCoach draft={{body,claimType,sourceUrl,sourceRole,response:current.round.kind==="RESPONSE"}} visibleContributions={current.contributions.filter(c=>c.phase===current.round?.phase&&c.cycleKey===current.round?.cycleKey&&c.shared&&c.canView&&!c.restricted).map(c=>c.body)}/>{!current.used&&<RetryNotice pause={contributionRetry.current} action="contribution"/>}<button className="primary" disabled={!ready||busy||current.used||!requestId||contributionRetry.waiting}>{current.used?"Demo turn already used":"Submit demo contribution"}</button></form>}
+  {current.round&&<form method="post" onSubmit={submit}>{current.round.kind==="RESPONSE"&&<label>Respond to<select value={reply} onChange={e=>{draft.update({reply:e.target.value})}} required><option value="">Choose a contribution</option>{current.contributions.filter(c=>c.kind==="PRIMARY"&&!c.restricted&&c.cycleKey===current.round?.cycleKey).map(c=><option key={c.id} value={c.id}>{c.author}: {c.body.slice(0,70)}</option>)}</select></label>}{draft.controls(busy)}<label>Fictional contribution<textarea value={body} onChange={e=>{draft.update({body:e.target.value})}} maxLength={4000} rows={3} required/></label><label>Contribution type<select value={claimType} onChange={e=>{if(isClaimType(e.target.value)){draft.update({claimType:e.target.value})}}}>{Object.entries(CLAIM_TYPES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><p>Labels are selected by the author, not a fact-check.</p><label>Source URL (optional)<input type="url" value={sourceUrl} onChange={e=>{draft.update({sourceUrl:e.target.value})}} maxLength={2048}/></label>{sourceUrl.trim()&&<label>How the source relates<select value={sourceRole} onChange={e=>{const value=e.target.value;if(value===""||isSourceRole(value)){draft.update({sourceRole:value})}}}><option value="">Not specified</option>{Object.entries(SOURCE_ROLES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>}<DraftCoach draft={{body,claimType,sourceUrl,sourceRole,response:current.round.kind==="RESPONSE"}} visibleContributions={current.contributions.filter(c=>c.phase===current.round?.phase&&c.cycleKey===current.round?.cycleKey&&c.shared&&c.canView&&!c.restricted).map(c=>c.body)}/>{!current.used&&<RetryNotice pause={contributionRetry.current} action="contribution"/>}<button className="primary" disabled={!ready||busy||current.used||!requestId||contributionRetry.waiting}>{current.used?"Demo turn already used":"Submit demo contribution"}</button></form>}
   {current.round&&!current.used&&<button className="outline" disabled={!ready||busy||!requestId} onClick={pass}>Pass this round</button>}
   {current.role==="facilitator"&&current.round?.kind==="PRIMARY"&&<button className="outline" onClick={advance} disabled={!ready||busy||current.round.waitingForTurns}>Open responses</button>}
   </section>
