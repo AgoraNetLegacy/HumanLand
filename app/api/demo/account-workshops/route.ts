@@ -21,7 +21,7 @@ export async function POST(request:Request){
   // ordinary workshop budgets. Apply limits before workshop mutations.
   const body=await readJsonLimited(request);
   await enforceLabBudgets(db,secret,workshopBudgetScope(body.action),body.workshopId);
-  if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success,participationChecks:body.participationChecks===true});return Response.json({ok:true,id:w.id})}
+  if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{expectedHandle:body.expectedHandle,title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success,participationChecks:body.participationChecks===true});return Response.json({ok:true,id:w.id})}
   if(typeof body.workshopId!=="string")throw new WorkshopError("Workshop is required.");
   if((body.action==="submit" || body.action==="advance") && typeof body.roundId!=="string")throw new WorkshopError("Round is required.");
   if(body.action==="submit" && (typeof body.body!=="string" || typeof body.requestId!=="string"))throw new WorkshopError("Contribution and request ID are required.");

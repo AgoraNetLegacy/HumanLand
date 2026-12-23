@@ -2,6 +2,10 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V2-01 · Circles · 23 December 2026
+
+The [v2 plan](HumanLand-Implementation-Plan-v2.md) extends the workshop with a local topic directory, private saves, circle formation, a member question board and editable workshop prompts. Circle membership never grants workshop access. The [database tests](../tests/circles.test.ts) cover anonymous projections, session changes, concurrent writes, revocation and template access. Circle moderation, profile design, follows and projects remain open.
+
 ## Workshop hardening · 23 December 2026
 
 [Review and reproduction instructions](WORKSHOP-HARDENING.md) cover database indexes, withdrawal of unnecessary vote data from the reading path, scoped drafts, map rendering and dependency checks. The automated checks verify the generated Compact artifacts and audit both dependency trees. The earlier results below are historical checkpoints. No real enrollment or public network demonstration is claimed.

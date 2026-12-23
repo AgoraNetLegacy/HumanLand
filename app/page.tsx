@@ -1,3 +1,6 @@
+import { FeaturedCircles } from "./circles/cards";
+import { examples } from "@/lib/circle-topics.mjs";
+import { circleDirectory } from "@/lib/circles";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { demoEnabled } from "@/lib/demo";
@@ -20,11 +23,12 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
     host===new URL(passkeyLabConfig().origin).host ? getLabSession(db,secret) : null,
   ]);
   const active=session?.labMembership==="ACTIVE";
+  const personal=active?(await circleDirectory(db,secret)).items.filter(c=>c.joined||c.saved):[];
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
       <section className="discovery-hero">
         <div>
-          <h1>What could we<br/><em>solve together?</em></h1>
+          <h1>What could we <em>solve together?</em></h1>
           <p>Trace a shared problem to its causes. Compare evidence, challenge assumptions and design a solution worth testing.</p>
           <div className="hero-actions">
             <a className="primary" href={active?"/account-workshops":"/workshop"}>{active?"My workshops":"Try the guided workshop"} <span aria-hidden="true">→</span></a>
@@ -33,6 +37,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
         </div>
         <img src="/flower-of-life.svg" alt="" className="hero-mark" aria-hidden="true"/>
       </section>
+      <FeaturedCircles items={(personal.length?personal:examples).slice(0,3)}/>
       <div className="preview-status"><span className="preview-dot" aria-hidden="true"/><div><strong>Local development preview</strong><p>Use fictional data only. Passkey access is working; unique-human verification and live Midnight integration are not yet enabled.</p></div><a href="/labs">Explore the research →</a></div>
       <div className="discovery-layout">
         <DiscoveryList guide={guide} records={records}/>

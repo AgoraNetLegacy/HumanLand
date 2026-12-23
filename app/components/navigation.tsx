@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-export type Destination = "explore" | "workshops" | "membership" | "verify" | "labs" | "guided";
+export type Destination = "explore" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided";
 
 const links: { key: Destination; href: string; icon: string; label: string }[] = [
   { key: "explore", href: "/", icon: "◎", label: "Explore" },
+  { key: "circles", href: "/circles", icon: "◉", label: "Circles" },
   { key: "workshops", href: "/account-workshops", icon: "◈", label: "My workshops" },
   { key: "membership", href: "/passkeys", icon: "✧", label: "Membership" },
   { key: "verify", href: "/verify", icon: "◇", label: "Verify a record" },
@@ -19,7 +20,7 @@ export function Sidebar({ active }: { active: Destination }) {
       {links.map(({ key, href, icon, label }) => <a key={key} href={href} className={"nav-item" +(active===key?" active":"")} aria-current={active===key?"page":undefined}><span aria-hidden="true">{icon}</span><span className="nav-text">{label}</span></a>)}
     </nav>
     <nav aria-label="Development tools" className="product-nav product-labs-nav">
-      <a href="/labs" className={"nav-item"+(["labs","guided"].includes(active)?" active":"")} aria-current={active==="labs"?"page":undefined}><span aria-hidden="true">◉</span><span className="nav-text">Demo &amp; research</span></a>
+      <a href="/labs" className={"nav-item"+(["labs","guided"].includes(active)?" active":"")} aria-current={active==="labs"?"page":undefined}><span aria-hidden="true">✳</span><span className="nav-text">Demo &amp; research</span></a>
     </nav>
     <div className="sidebar-bottom"><p>Human-led discussion.<br/>No KYC.</p><span>LOCAL PREVIEW</span></div>
   </aside>;

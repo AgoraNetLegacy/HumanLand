@@ -302,6 +302,8 @@ model PasskeyLabMembership {
   account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
   invite    PasskeyLabInvite?
   turns     PasskeyLabTurn[]
+  circles   LabCircle[]
+  circleLinks LabCircleLink[]
 }
 model PasskeyLabInvite {
   id               String @id
@@ -456,4 +458,32 @@ model LabParticipationCheckpoint {
   retryAt DateTime?
   participant WorkshopMember @relation(fields:[workshopId,memberId], references:[workshopId,memberId], onDelete:Cascade)
   @@id([workshopId,memberId,kind,scopeId])
+}
+
+// No relation to Workshop. A circle is a place to find questions, never an access grant.
+model LabCircle {
+  id        String @id @default(cuid())
+  name      String
+  nameKey   String @unique
+  topic     String
+  purpose   String
+  starter   String
+  createdAt DateTime @default(now())
+  ownerId   String?
+  owner     PasskeyLabMembership? @relation(fields:[ownerId], references:[id], onDelete:Cascade)
+  links     LabCircleLink[]
+  @@index([ownerId])
+}
+
+model LabCircleLink {
+  id           String @id @default(cuid())
+  membershipId String
+  circleId     String
+  saved        Boolean @default(false)
+  joinedAt     DateTime?
+  question     String?
+  membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  circle       LabCircle @relation(fields:[circleId], references:[id], onDelete:Cascade)
+  @@unique([membershipId,circleId])
+  @@index([circleId,joinedAt])
 }

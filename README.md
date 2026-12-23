@@ -8,6 +8,10 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
+## HumanLand v2 · Circles
+
+[Read the v2 plan and AgoraNet code review](docs/HumanLand-Implementation-Plan-v2.md). Try [Circles](http://localhost:3000/circles) in the local demo. Explore six fictional topics, start a circle, save privately, share one question and use it to frame a separate private workshop. Anyone with active demo membership can join. Use fictional content only.
+
 ## Quick start
 
 Requires Node.js 22.12+ or current Node.js 24, npm, and local PostgreSQL (embedded PostgreSQL is included for the demo). The post-quantum lab additionally requires Node 24.8+ and an `openssl` command.

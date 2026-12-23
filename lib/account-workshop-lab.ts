@@ -98,11 +98,16 @@ export async function listAccountWorkshops(db:PrismaClient,secret:unknown){
   });
  });
 }
-export async function createAccountWorkshop(db:PrismaClient,secret:unknown,input:Parameters<typeof validateFrame>[0]&{participationChecks?:boolean}){
+export async function createAccountWorkshop(db:PrismaClient,secret:unknown,input:Parameters<typeof validateFrame>[0]&{participationChecks?:boolean;expectedHandle?:string}){
  passkeyLabConfig();const frame=validateFrame(input);
  requireWorkshopClient();
  return db.$transaction(async tx=>{
-  const memberId=await actor(tx,secret);
+  const accountId=await lockLabSession(tx,secret);
+  if(input.expectedHandle!==undefined){
+   const account=await tx.passkeyLabAccount.findUnique({where:{id:accountId},select:{handle:true}});
+   if(input.expectedHandle!==account?.handle)throw new WorkshopError("Account changed. Reload before creating a workshop.",409);
+  }
+  const memberId=await ensureMember(tx,accountId);
   return tx.workshop.create({data:{...frame,passkeyLabWorkshop:{create:input.participationChecks?{checkpointProvider:configuredCheckpointProvider(),checkpointSeed:newCheckpointSeed()}:{} },members:{create:{memberId,role:"facilitator"}},frames:{create:{solving:frame.solving,needToKnow:frame.needToKnow,success:frame.success}},rounds:{create:{phase:"Define the problem",cycleKey:randomUUID(),kind:"PRIMARY",closesAt:new Date(Date.now()+7*86400000)}}},select:{id:true}});
  });
 }

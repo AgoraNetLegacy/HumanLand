@@ -1,3 +1,4 @@
+import { circleTemplate } from "@/lib/circles";
 import { cookies,headers } from "next/headers";
 import { db } from "@/lib/db";
 import { demoEnabled } from "@/lib/demo";
@@ -7,7 +8,7 @@ import { WorkshopError } from "@/lib/workshop";
 import Panel from "./panel";
 import { WorkspaceFrame } from "../components/navigation";
 export const dynamic="force-dynamic";
-export default async function Page({searchParams}:{searchParams:Promise<{w?:string}>}){
+export default async function Page({searchParams}:{searchParams:Promise<{w?:string;circle?:string;idea?:string}>}){
  if(!demoEnabled())return <main className="disabled"><h1>Account workshop</h1><p>Available only in local development.</p></main>;
  const {origin}=passkeyLabConfig(),host=(await headers()).get("host");
  if(host!==new URL(origin).host)return <main className="disabled"><h1>Account workshop</h1><p>Open this experiment at <a href={origin+"/account-workshops"}>{origin}/account-workshops</a>.</p></main>;
@@ -15,7 +16,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
  if(!session || session.labMembership!=="ACTIVE")return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session?.handle}><main className="content product-content"><div className="page-intro"><h1>My workshops</h1><p>Sign in with a passkey and activate a fictional membership before creating or joining a private workshop.</p><a className="primary button-link" href="/passkeys">Continue to membership →</a><p><a href="/workshop">Try the guided workshop instead</a></p></div></main></WorkspaceFrame>;
  try {
   const list=await listAccountWorkshops(db,secret),query=await searchParams;
+  const template=!query.w && query.circle ? await circleTemplate(db,secret,query.circle,query.idea) : undefined;
   const current=query.w?await getAccountWorkshop(db,secret,query.w):null;
-  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><Panel handle={session.handle} workshops={list} current={current}/></WorkspaceFrame>;
+  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><Panel template={template} handle={session.handle} workshops={list} current={current}/></WorkspaceFrame>;
  }catch(e){if(e instanceof WorkshopError && (e.status===401||e.status===403||e.status===404||e.status===503))return <WorkspaceFrame active="workshops" title="MY WORKSHOPS"><main className="content product-content"><h1>Workshop unavailable</h1><p role="alert">{e.message}</p>{e.status===503&&<p>If you recently updated HumanLand, stop the local server and restart it with <code>npm run demo</code>. Then reopen the existing workshop. You don’t need to create it again.</p>}<a href="/account-workshops">Return to my workshops</a></main></WorkspaceFrame>;throw e}
 }
