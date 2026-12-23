@@ -20,6 +20,18 @@ try {
   const click=name=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
   const go=path=>page.goto(origin+path,{waitUntil:"networkidle"});
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Narrow screen should fit");
+  await page.setViewportSize({width:1280,height:900});
+  for(const link of [
+    page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}),
+    page.locator(".product-topbar").getByRole("link",{name:/Membership/})
+  ]) {
+    await go("/");
+    await link.click();
+    await page.waitForURL(origin+"/passkeys");
+    await page.locator('[data-membership="ready"]').waitFor();
+    await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
+  }
+  await page.setViewportSize({width:390,height:844});
   await go("/circles?c=water");
   await page.getByRole("link",{name:/Create account or sign in/}).click();
   await page.waitForLoadState("networkidle");

@@ -6,6 +6,8 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 [Guided setup and profile controls](HumanLand-Implementation-Plan-v2.md#v2-02--welcome-profile-and-private-home--local-implementation) are available locally. A member can skip every field, selectively show details with board questions, clear those fields and return to their saved circles and next turn. Profile information is stored on the membership. A passkey proves control of an account. Membership and profile personalization confer no verified-human status, voting weight or extra turns.
 
+The demo checks both the generated admission fields and the running signed-out Membership page. If the client lacks witness support, setup pauses with restart instructions. An unreadable cohort cannot be treated as permission to self-enroll. The browser walkthrough exercises both Membership links before guided setup.
+
 Independent usability and accessibility studies, moderation of profile content, operational privacy and real no-KYC admission remain open. The next planned milestone is V2-03 group stewardship.
 
 ## V2-01 · Circles · 23 December 2026

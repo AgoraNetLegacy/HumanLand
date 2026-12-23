@@ -66,7 +66,7 @@ export default function PasskeyLab({session,reconciliation,turn,cohort,guided,ci
    <a href="/passkeys">Membership settings and recovery</a>
   </section>
  </main>;
- return <main className="content product-content membership-content"><div className="page-intro"><h1>Membership</h1><p>Try pseudonymous access to HumanLand without a legal name, email, phone number or government ID.</p></div>
+ return <main data-membership="ready" className="content product-content membership-content"><div className="page-intro"><h1>Membership</h1><p>Try pseudonymous access to HumanLand without a legal name, email, phone number or government ID.</p></div>
  <div className="preview-status"><span className="preview-dot"/><div><strong>Fictional onboarding only</strong><p>Passkey access and invitations are implemented; unique-human verification is not. Use a fictional handle, not real information.</p></div><a href="/verify#rules">Read participation rules →</a></div>
  <ol className="onboarding-steps" aria-label="Membership progress"><li className={session?"complete":"current"}><span>1</span><div><strong>Account access</strong><small>{session?"Signed in":"Create a passkey or sign in"}</small></div></li><li className={session?.labMembership==="ACTIVE"?"complete":session?"current":""}><span>2</span><div><strong>Demo membership</strong><small>{session?.labMembership==="ACTIVE"?"Active fictional membership":session?.labMembership==="REVOKED"?"Membership revoked":"Use a demo invitation"}</small></div></li><li className={session?.labMembership==="ACTIVE"?"current":""}><span>3</span><div><strong>Participate</strong><small>Open your private workshops</small></div></li></ol>
  {notice&&<p role="status" className="notice">{notice}</p>}

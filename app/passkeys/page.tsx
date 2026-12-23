@@ -1,3 +1,4 @@
+import {MembershipUpdateRequired,readMembershipPolicy} from "@/lib/membership-db";
 import {returnCircle} from "@/lib/profile-fields";
 import {redirect} from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -15,11 +16,26 @@ export default async function Page({searchParams}:{searchParams:Promise<{start?:
  const host=(await headers()).get("host");
  if(host!==new URL(origin).host) return <main className="disabled"><h1>Passkey Lab</h1><p>Open this local experiment at <a href={origin+"/passkeys"}>{origin}/passkeys</a>.</p></main>;
  const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
- const [session,cohort]=await Promise.all([getLabSession(db,secret),db.labAdmissionCohort.findUnique({where:{id:"bounded-fictional"},select:{capacity:true,closedAt:true,witnessed:true,releasedAt:true}})]);
+ let session,cohort;
+ try {
+   [session,cohort]=await Promise.all([getLabSession(db,secret),readMembershipPolicy(db)]);
+ } catch(error) {
+   if(!(error instanceof MembershipUpdateRequired))throw error;
+   return <WorkspaceFrame active="membership" title="MEMBERSHIP">
+     <main className="content product-content membership-content" data-membership="restart">
+       <section role="alert" className="review-box">
+         <h1>Membership needs a local update</h1>
+         <p>This demo cannot read its enrollment settings. Membership setup is paused.</p>
+         <p>Stop the demo with Control + C in Terminal. In the HumanLand folder, run <code>npm ci &amp;&amp; npm run demo</code>.</p>
+         <p>Keep the <code>.data</code> folder. Reload this page after “Membership check passed” appears.</p>
+       </section>
+     </main>
+   </WorkspaceFrame>;
+ }
  const query=await searchParams;
  const guided=query.start==="1",circle=returnCircle(query.circle);
  if(guided && session?.labMembership==="ACTIVE")redirect(circle?"/circles?c="+circle.id:"/");
  let reconciliation=null,turn=null;
  if(session){try {[reconciliation,turn]=await Promise.all([reconcileLabInvitations(db,secret),getLabTurn(db,secret)])} catch(e){if(!(e instanceof WorkshopError) || e.status!==401) throw e}}
- return <WorkspaceFrame active="membership" title="MEMBERSHIP" account={reconciliation?session?.handle:null}><PasskeyLab guided={guided} circleId={circle?.id} session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort?{capacity:cohort.witnessed&&!cohort.releasedAt?null:cohort.capacity,closed:!!cohort.closedAt}:null}/></WorkspaceFrame>;
+ return <WorkspaceFrame active="membership" title="MEMBERSHIP" account={reconciliation?session?.handle:null}><PasskeyLab guided={guided} circleId={circle?.id} session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort}/></WorkspaceFrame>;
 }

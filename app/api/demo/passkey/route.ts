@@ -1,3 +1,4 @@
+import { requireMembershipClient } from "@/lib/membership-db";
 import { observeLab } from "@/lib/observe-lab";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
@@ -17,6 +18,7 @@ export async function POST(request:Request) {
   const jar=await cookies();
   await enforceLabBudgets(db,jar.get(sessionCookie)?.value,"admission");
   const body=await readJsonLimited(request);
+  if(body.action!=="logout")requireMembershipClient(db);
   if(body.action==="register-start" || body.action==="login-start") {
    const result=body.action==="register-start"?await observeLab(db,"register-start",()=>startLabRegistration(db,body.handle,body.code)):await startLabAuthentication(db,body.handle);
    jar.set(challengeCookie,result.secret,{...cookieOptions,maxAge:300});

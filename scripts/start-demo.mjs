@@ -79,7 +79,8 @@ async function waitForPage(path, marker) {
   while (!stopping && child && Date.now() < deadline) {
     let html;
     try {
-      const response = await fetch("http://127.0.0.1:3000"+path, { signal: AbortSignal.timeout(30_000) });
+      // The passkey page requires the same localhost Host header as the browser.
+      const response = await fetch(url+path, { redirect:"error", signal: AbortSignal.timeout(30_000) });
       if (response.ok) {
         html = await response.text();
       }
@@ -87,6 +88,9 @@ async function waitForPage(path, marker) {
       // The first development render can take several seconds.
     }
     if (html?.includes(marker)) return;
+    if (html?.includes('data-membership="restart"')) {
+      throw new Error("The running app could not load Membership. Run npm ci && npm run demo. Keep .data intact.");
+    }
     if (html?.includes('data-community="restart"')) {
       throw new Error("The running app could not load Circles. Run npm ci && npm run demo. Keep .data intact.");
     }
@@ -120,6 +124,8 @@ try {
   await waitForPage("/", "HumanLand");
   await waitForPage("/circles?c=water", 'data-circle-id="water"');
   console.log("Circles check passed.");
+  await waitForPage("/passkeys", 'data-membership="ready"');
+  console.log("Membership check passed.");
   console.log(`\nHumanLand is ready: ${url}\nFictional local demo only. Leave this terminal open; Ctrl+C stops the app and database.\n`);
   if (process.platform === "darwin" && process.env.HUMANLAND_DEMO_NO_OPEN !== "1") {
     const opener = spawn("open", [url], { stdio: "ignore" });
