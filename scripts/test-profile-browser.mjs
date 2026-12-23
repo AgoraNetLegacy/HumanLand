@@ -59,7 +59,11 @@ try {
   await page.locator("article").getByText(intro).waitFor();
   assert.ok(!(await page.locator("article").innerText()).includes("Education"));
   await page.getByRole("link",{name:/Use this question in a private workshop/}).click();
-  await page.locator('textarea[name="title"]').fill("Clean drinking water for all");
+  const title="Clean drinking water for all";
+  const titleField=page.locator('textarea[name="title"]');
+  await titleField.waitFor();
+  assert.equal(await titleField.inputValue(),"Water commons");
+  await titleField.fill(title);
   await page.locator('textarea[name="solving"]').fill("A fictional water supply gap");
   await page.locator('textarea[name="needToKnow"]').fill("Who is missing from the map?");
   await page.locator('textarea[name="success"]').fill("Every household has access.");
@@ -68,6 +72,7 @@ try {
   const workshop=new URL(page.url()).searchParams.get("w");
   assert.ok(workshop);
   await go("/");
+  await page.getByRole("heading",{name:title,exact:true}).waitFor();
   assert.equal(await page.getByRole("link",{name:/Continue workshop/}).getAttribute("href"),"/account-workshops?w="+workshop);
   assert.ok(!(await page.content()).includes("A fictional water supply gap"));
   await page.getByRole("heading",{name:"Welcome back, "+handle}).waitFor();
