@@ -43,7 +43,7 @@ export default function Circles({view}:{view:CircleView}) {
       <p>All active demo members can see the name, topic, purpose and opening question, even if you leave. You can create up to three circles.</p>
       <form method="post" onSubmit={e=>{e.preventDefault();act("create",e.currentTarget)}}>
         <label>Circle name<input required name="name" minLength={3} maxLength={60}/></label>
-        <label>Topic<select name="topic">{topics.map(t=><option key={t}>{t}</option>)}</select></label>
+        <label>Topic<select aria-label="Topic" name="topic">{topics.map(t=><option key={t}>{t}</option>)}</select></label>
         <label>Shared purpose<textarea required name="purpose" minLength={12} maxLength={240}/></label>
         <label>Opening question<textarea required name="starter" minLength={8} maxLength={240}/></label>
         <button className={s.button} disabled={busy}>Create and join circle</button>

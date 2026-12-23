@@ -127,3 +127,6 @@
 .draft-privacy label { display: flex; align-items: center; gap: 7px; margin: 8px 0; font-size: 13px; }
 .draft-privacy label input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
 .draft-privacy small { display: block; margin: 6px 0; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

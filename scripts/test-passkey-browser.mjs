@@ -14,7 +14,7 @@ const args=JSON.parse(process.env.HUMANLAND_BROWSER_TEST_ARGS||"[]");
 if(!Array.isArray(args) || !args.every(a=>typeof a==="string"))throw new Error("Browser args must be a JSON array of strings.");
 const suffix=randomBytes(5).toString("hex"), workshopTitle="Fictional account workshop "+suffix, alice=`testa${suffix}`,ben=`testb${suffix}`,casey=`testc${suffix}`;
 const browser=await chromium.launch({executablePath,headless:true,args});
-const context=await browser.newContext();
+const context=await browser.newContext({reducedMotion:"reduce"});
 const page=await context.newPage();
 // Exercise the browser response to a short, scoped refusal without exhausting
 // shared budgets. The next manual click goes to the real isolated app.
@@ -177,7 +177,7 @@ try {
  await page.getByText("Start a circle",{exact:true}).click();
  const circleName="Fictional parks "+suffix;
  await page.getByLabel("Circle name").fill(circleName);
- await page.getByLabel("Topic",{exact:true}).selectOption("Other");
+ await page.getByRole("combobox",{name:"Topic",exact:true}).selectOption("Other");
  await page.getByLabel("Shared purpose").fill("Look after our fictional parks.");
  await page.getByLabel("Opening question").fill("Who checks the park trails?");
  await page.getByRole("button",{name:"Create and join circle"}).click();
