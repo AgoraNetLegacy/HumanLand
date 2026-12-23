@@ -4,11 +4,12 @@ Status: 21 December 2026. Findings below are design research, not product certif
 
 ## What the mission requires
 
-HumanLand has three distinct assertions. They must not share a label or a badge.
+HumanLand tracks distinct assertions. They must not share a label or a badge.
 
 | Assertion | Current state | What it does not establish |
 |---|---|---|
 | Account control | Local passkey lab, including a single recovery code | A person is present or unique |
+| [Fresh passkey confirmation](PASSKEY-PRESENCE.md) | The current session presented an assertion with presence and verification flags for this action | Physical liveness, uniqueness or human authorship |
 | Bounded admission | A sealed organizer allocation, one-use registration codes, account and admission created atomically | The organizer distributed codes fairly or to distinct people |
 | One-use turn | Database membership/round constraint; separately, a fictional Midnight commitment and nullifier devnet exercise | A membership represents an independently verified person; that person wrote the message unaided |
 | One person within a defined cohort | Research only | Global uniqueness or freedom from collusion, coercion, automation or credential sharing |

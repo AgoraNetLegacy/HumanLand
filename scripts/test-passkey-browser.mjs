@@ -267,6 +267,27 @@ try {
  await page.getByRole("button",{name:"Close demo poll early"}).click();
  await page.getByText("Eligible demo memberships: 3. Votes cast: 1.").waitFor();
  await page.getByText("First option: 1",{exact:true}).waitFor();
+ // New poll, same account. The WebAuthn assertion is separate from the ballot.
+ await page.getByText("Create a demo poll").click();
+ await page.getByLabel("Poll question").fill("Confirm with a local passkey?");
+ await page.getByLabel("Options, one per line").fill("Fictional A\nFictional B");
+ await page.getByLabel("Require passkey confirmation from every voter",{exact:false}).check();
+ await page.getByRole("button",{name:"Open demo poll"}).click();
+ await page.getByRole("heading",{name:"Confirm with a local passkey?"}).waitFor();
+ await page.getByLabel("Fictional B",{exact:true}).check();
+ await page.getByRole("button",{name:"Start or renew check"}).click();
+ const check=page.waitForRequest(r=>r.url().endsWith("/api/demo/account-workshops")&&r.method()==="POST"&&r.postDataJSON().action==="checkpoint-verify");
+ await page.getByRole("button",{name:"Confirm with passkey"}).click();
+ const payload=(await check).postDataJSON();
+ assert.equal(payload.response.type,"public-key");
+ assert.equal("choice" in payload,false);
+ assert.equal("body" in payload,false);
+ await page.getByText("Check accepted until",{exact:false}).waitFor();
+ await page.getByLabel("Fictional B",{exact:true}).check();
+ await page.getByRole("button",{name:"Cast demo vote"}).click();
+ await page.getByText("Your demo vote was recorded.",{exact:false}).waitFor();
+ await page.getByRole("button",{name:"Close demo poll early"}).click();
+ await page.getByText("Fictional B: 1",{exact:true}).waitFor();
  // Complete the remaining six phases and have each distinct fictional account consent.
  const remaining=["Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"];
  for(const [i,phase] of remaining.entries()){

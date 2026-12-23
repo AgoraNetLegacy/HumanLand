@@ -270,6 +270,7 @@ model PasskeyLabChallenge {
   @@index([invitationHash])
 }
 model PasskeyLabSession {
+  presenceChecks LabParticipationCheckpoint[]
   id        String @id
   accountId String
   expiresAt DateTime
@@ -407,6 +408,9 @@ model LabModerationCase {
 
 // Scoped challenge freshness, not a personhood credential.
 model LabParticipationCheckpoint {
+  sessionId String?
+  session PasskeyLabSession? @relation(fields:[sessionId], references:[id], onDelete:Cascade)
+  @@index([sessionId])
   workshopId String
   memberId String
   kind String

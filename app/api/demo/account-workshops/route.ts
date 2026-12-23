@@ -28,7 +28,7 @@ export async function POST(request:Request){
   if(body.action==="submit" && ((body.sourceUrl!=null&&typeof body.sourceUrl!=="string")||(body.replyToId!=null&&typeof body.replyToId!=="string")))throw new WorkshopError("Invalid source or response reference.");
   if(typeof body.action==="string"&&body.action.startsWith("checkpoint-")){
    const check=()=>accountWorkshopCheckpointAction(db,secret,body.workshopId,body.action,body);
-   return Response.json({ok:true,...await (body.action==="checkpoint-verify"?observeLab(db,"checkpoint-verify",check):check())});
+   return Response.json({ok:true,...await (body.action==="checkpoint-verify"?observeLab(db,"checkpoint-verify",check):check())},{headers:{"Cache-Control":"no-store"}});
   }
   if(body.action==="add")await addAccountWorkshopMember(db,secret,body.workshopId,body.handle);
   else if(body.action==="submit")await observeLab(db,"submit",()=>submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId}));

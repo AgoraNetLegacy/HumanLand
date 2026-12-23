@@ -25,6 +25,10 @@ unique-person problem.
    only a fixture; binding real governance decisions must have mandatory
    classification rules rather than facilitator discretion.
 
+## Optional passkey confirmation
+
+The [fresh passkey experiment](PASSKEY-PRESENCE.md) adds an opt-in method for major votes and selected turns. Existing workshop checks retain their original provider. The session-bound passkey approval lasts only until the earlier of the original challenge deadline or session expiry. The five minutes after verification described below apply to puzzle and Turnstile checks.
+
 ## Scoped participation freshness
 
 A persisted, randomly generated secret per enabled workshop and a keyed digest
