@@ -80,7 +80,9 @@ jobs:
           set -eu
           docker compose -f compose.demo.yml up --build -d
           for i in $(seq 1 120); do
-            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null; then exit 0; fi
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null &&
+               curl --silent --fail 'http://127.0.0.1:3000/circles?c=water' > /tmp/humanland-circle.html &&
+               grep -q 'data-circle-id="water"' /tmp/humanland-circle.html; then exit 0; fi
             sleep 1
           done
           docker compose -f compose.demo.yml logs

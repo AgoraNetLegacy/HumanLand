@@ -1,3 +1,5 @@
+import {CommunityUpdate} from "./components/community-update";
+import {updateOnly} from "@/lib/community-db";
 import { FeaturedCircles } from "./circles/cards";
 import { examples } from "@/lib/circle-topics.mjs";
 import { memberHome } from "@/lib/member-profile";
@@ -24,10 +26,10 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
     host===new URL(passkeyLabConfig().origin).host ? getLabSession(db,secret) : null,
   ]);
   const active=session?.labMembership==="ACTIVE";
-  const personal=active?await memberHome(db,secret):null;
+  const personal=active?await memberHome(db,secret).catch(updateOnly):null;
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
-      {personal?<PersonalHome me={personal}/>:<>
+      {personal===undefined?<CommunityUpdate/>:personal?<PersonalHome me={personal}/>:<>
       <section className="discovery-hero">
         <div>
           <h1>What could we <em>solve together?</em></h1>

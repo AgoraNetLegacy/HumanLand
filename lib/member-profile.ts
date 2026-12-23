@@ -1,3 +1,4 @@
+import {communityTransaction} from "./community-db";
 import {randomUUID} from "node:crypto";
 import {Prisma,PrismaClient} from "@prisma/client";
 import {getLabSession,lockLabSession,passkeyLabConfig} from "./passkey-lab";
@@ -24,7 +25,7 @@ function validateProfile(raw:unknown):ProfileFields {
 
 export async function saveProfile(db:PrismaClient,secret:unknown,raw:Record<string,unknown>):Promise<OwnProfile> {
   passkeyLabConfig();
-  return db.$transaction(async tx=>{
+  return communityTransaction(db,async tx=>{
     const accountId=await lockLabSession(tx,secret);
     const member=await tx.passkeyLabMembership.findUnique({where:{accountId},
       select:{id:true,revokedAt:true,account:{select:{handle:true}},profile:{select:{revision:true}}}});
@@ -44,7 +45,7 @@ export async function saveProfile(db:PrismaClient,secret:unknown,raw:Record<stri
 export async function memberHome(db:PrismaClient,secret:unknown) {
   passkeyLabConfig();
   if(!secret)return null;
-  return db.$transaction(async tx=>{
+  return communityTransaction(db,async tx=>{
     const session=await getLabSession(tx,secret);
     if(session?.labMembership!=="ACTIVE")return null;
     const member=await tx.passkeyLabMembership.findFirst({

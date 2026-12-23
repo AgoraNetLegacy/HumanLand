@@ -278,6 +278,12 @@ npm run demo
 
 The launcher starts an embedded PostgreSQL database, applies migrations, seeds fictional data, and waits for the local web app. On macOS it opens the default browser at http://localhost:3000 automatically. Otherwise, open that address yourself. Leave the terminal open; Ctrl+C stops both servers and keeps the fictional database. Subsequent launches need only `npm run demo`. The launcher binds to loopback and uses its own local database settings rather than an external `DATABASE_URL`. It does not modify your `.env` file.
 
+### If Circles reports a missing model
+
+After updating, stop the running app with Control + C. In the HumanLand checkout run `npm ci && npm run demo`. This reinstalls locked dependencies, regenerates the Prisma client and applies pending local migrations. Preserve `.data`. A browser refresh alone cannot update an already loaded server process.
+
+The launcher checks the generated client before starting the database. It then loads a seeded circle through the running app and prints “Circles check passed” before opening the browser. If startup stops, keep the first error and check that the terminal and browser are using the same checkout and port. For a read-only client check use `node scripts/check-demo-client.mjs`.
+
 ### Alternative: manual local setup
 
 From this directory in a terminal, run:
@@ -291,6 +297,7 @@ npm run db:local
 Leave that terminal open. In a second terminal in the same environment, run:
 
 ```sh
+npm run db:generate
 npm run db:migrate
 npm run db:seed
 npm run dev

@@ -1,3 +1,5 @@
+import {CommunityUpdate} from "../components/community-update";
+import {updateOnly} from "@/lib/community-db";
 import {cookies,headers} from "next/headers";
 import {db} from "@/lib/db";
 import {demoEnabled} from "@/lib/demo";
@@ -12,11 +14,11 @@ export default async function Profile({searchParams}:{searchParams:Promise<{star
   if(!demoEnabled())return <main className="disabled">Profiles are available only in the local demo.</main>;
   const local=(await headers()).get("host")===new URL(passkeyLabConfig().origin).host;
   const secret=local?(await cookies()).get("humanland-passkey-lab-session")?.value:undefined;
-  const me=await memberHome(db,secret);
+  const me=await memberHome(db,secret).catch(updateOnly);
   const query=await searchParams;
   return <WorkspaceFrame active="profile" title="MY PROFILE" account={me?.handle}>
     <main className="content product-content">
-      {me?<Editor key={me.handle} handle={me.handle} initial={me.profile} welcome={query.start==="1"} circle={returnCircle(query.circle)}/>:
+      {me===undefined?<CommunityUpdate/>:me?<Editor key={me.handle} handle={me.handle} initial={me.profile} welcome={query.start==="1"} circle={returnCircle(query.circle)}/>:
         <div className="page-intro"><h1>My profile</h1><p>Sign in and activate a fictional membership to edit your profile.</p>
           <a className="primary button-link" href="/passkeys?start=1">Continue to account setup →</a></div>}
     </main>

@@ -74,27 +74,34 @@ async function run(args) {
   }
 }
 
-async function waitForApp() {
+async function waitForPage(path, marker) {
   const deadline = Date.now() + 120_000;
   while (!stopping && child && Date.now() < deadline) {
+    let html;
     try {
-      const response = await fetch("http://127.0.0.1:3000/", { signal: AbortSignal.timeout(8_000) });
+      const response = await fetch("http://127.0.0.1:3000"+path, { signal: AbortSignal.timeout(30_000) });
       if (response.ok) {
-        const html = await response.text();
-        if (html.includes("HumanLand")) return;
+        html = await response.text();
       }
     } catch {
       // The first development render can take several seconds.
     }
+    if (html?.includes(marker)) return;
+    if (html?.includes('data-community="restart"')) {
+      throw new Error("The running app could not load Circles. Run npm ci && npm run demo. Keep .data intact.");
+    }
     await delay(500);
   }
-  throw new Error("HumanLand did not become ready. Check the startup output above.");
+  throw new Error("HumanLand could not verify "+path+". Check the startup output above.");
 }
 
 try {
   console.log("Preparing the local HumanLand demonstration...");
   await checkPort(3000);
   await checkPort(55432);
+  const prisma = join(root, "node_modules", "prisma", "build", "index.js");
+  await run([prisma, "generate", "--schema", "prisma/schema.prisma"]);
+  await run([join(root, "scripts", "check-demo-client.mjs")]);
   if (!existsSync(join(databaseDir, "PG_VERSION"))) await pg.initialise();
   if (stopping) throw new Error("Demo startup cancelled.");
   await pg.start();
@@ -107,12 +114,12 @@ try {
   } finally {
     await client.end();
   }
-  const prisma = join(root, "node_modules", "prisma", "build", "index.js");
-  await run([prisma, "generate"]);
   await run([prisma, "migrate", "deploy"]);
   await run(["--experimental-strip-types", join(root, "prisma", "seed.ts")]);
   const appDone = launch([join(root, "node_modules", "next", "dist", "bin", "next"), "dev", "--hostname", "127.0.0.1", "--port", "3000"]);
-  await waitForApp();
+  await waitForPage("/", "HumanLand");
+  await waitForPage("/circles?c=water", 'data-circle-id="water"');
+  console.log("Circles check passed.");
   console.log(`\nHumanLand is ready: ${url}\nFictional local demo only. Leave this terminal open; Ctrl+C stops the app and database.\n`);
   if (process.platform === "darwin" && process.env.HUMANLAND_DEMO_NO_OPEN !== "1") {
     const opener = spawn("open", [url], { stdio: "ignore" });

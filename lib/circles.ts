@@ -1,3 +1,4 @@
+import {communityTransaction} from "./community-db";
 import {boardProfile} from "./profile-fields";
 import {profileFields} from "./member-profile";
 import { Prisma, PrismaClient } from "@prisma/client";
@@ -15,7 +16,7 @@ function field(value:unknown,label:string,min:number,max:number) {
 // Project only the viewer's links. No reverse join to workshop, vote or draft data.
 export async function circleDirectory(db:PrismaClient,secret:unknown,selected?:unknown) {
   passkeyLabConfig();
-  return db.$transaction(async tx=>{
+  return communityTransaction(db,async tx=>{
     const session=await getLabSession(tx,secret);
     const active=session?.labMembership==="ACTIVE";
     const handle=session?.handle;
@@ -52,7 +53,7 @@ export async function circleTemplate(db:PrismaClient,secret:unknown,circle:unkno
 
 export async function circleAction(db:PrismaClient,secret:unknown,input:Record<string,unknown>) {
   passkeyLabConfig();
-  return db.$transaction(async tx=>{
+  return communityTransaction(db,async tx=>{
     const accountId=await lockLabSession(tx,secret);
     const member=await tx.passkeyLabMembership.findUnique({
       where:{accountId},select:{id:true,revokedAt:true,account:{select:{handle:true}}}
