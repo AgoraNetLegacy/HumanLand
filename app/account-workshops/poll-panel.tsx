@@ -50,7 +50,7 @@ export default function PollPanel({current,disabled,act,retry}:Props){
  }
  return <section className="review-box workshop-polls">
   <h3>Optional fictional polls</h3>
-  <p>Polls measure preferences. Each demo membership included when the poll opens can vote once. Participants see totals only after closing. The local operator can see individual choices. A vote does not establish human uniqueness.</p>
+  <p>Polls record preferences about priorities and next steps. Results cannot settle a factual question or advance a phase. Each demo membership included when the poll opens can vote once. Participants see totals only after closing. The local operator can see individual choices. A vote does not establish human uniqueness.</p>
   {current.role==="facilitator"&&!open&&<details>
    <summary>Create a demo poll</summary>
    <form method="post" onSubmit={create} onInput={()=>setError(null)}>

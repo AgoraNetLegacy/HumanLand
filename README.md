@@ -44,9 +44,15 @@ If you already cloned the development branch, stop the running demo with Ctrl+C,
 
 ## What makes HumanLand different
 
+**A claim earns its place through reasoning and evidence.** Repeating it from more accounts adds no evidentiary weight. HumanLand can support useful discussion while unique-human admission remains an open research problem.
+
+In either workshop, open responses to reveal the **By idea** view. Replies appear with their original idea. Matching wording and contribution types share a card within a phase cycle and reply target. Open **Inspect individual contributions and actions** to see the authors, sources and available actions, or choose **In order** for the full record. Source links and the ways authors interpret them stay visible even when they disagree.
+
+Account workshop reviewers get a private reminder when several linked contributions cite the same URL or when an explicitly labeled counterargument or disputing citation has no matching reference. Reviewers decide which claims the evidence supports. Neither repetitions nor poll totals can advance the discussion. See [discussion and decision rules](docs/IDEAS-AND-INFLUENCE.md).
+
 - **First-principles discussion, not a comment feed.** Seven explicit phases: Define the problem → Establish evidence → Trace causes → Challenge assumptions → Propose changes → Evaluate → Publish & revisit. A phase has a defined target, evidence, objections, preserved dissent and a review gate.
 - **Scarce and equal participation rights.** Each membership receives one primary turn and a separately scoped response turn per phase cycle; a pass consumes the same allowance. Database uniqueness, transaction locks and idempotent requests enforce that rule. Agreement, popularity and AI scores do not grant additional voting weight. Deliberation proceeds at the pace of structured rounds rather than unlimited comments.
-- **No KYC by design.** One durable pseudonymous account; no legal name, government ID, mandatory phone/email, facial-recognition database or wallet required for the local experience. Local passkeys establish account control, not unique personhood. We are researching independent, privacy-minimized human admission.
+- **No KYC by design.** A pseudonym and a passkey suffice for demo account access. HumanLand asks for no legal name, government ID, mandatory phone or email, facial-recognition database or wallet. Passkeys establish account control. Human uniqueness remains unproven. We are researching independent, privacy-minimized human admission.
 - **Defense in depth, not faith in CAPTCHAs.** Scoped participation freshness, stable randomly selected checkpoints, checks for consequential votes, transaction-level turn limits, finite fictional admission and independent traffic budgets.
 - **Internal security intelligence.** The Sentinel observes aggregate traffic pressure without reading private conversations. An optional local model can assess short windows of outcomes. Deterministic authorization controls access and vote rights.
 - **Verifiable privacy and crypto agility.** A separate Midnight ZK experiment demonstrates private scoped entitlement for a fictional cohort. A separate post-quantum lab tests standardized algorithms and hybrid TLS before introduction to the real application. Neither proves human uniqueness by itself.

@@ -30,11 +30,13 @@ The first community release should demonstrate this with **one working discussio
 
 ## 1. Mission, decisions and release boundaries
 
-HumanLand is an open-source civic discussion platform for people who want to understand why institutions fail and design better ones. It gives each admitted person a limited, equal opportunity to contribute. Participants build an evidence record, examine rival explanations, propose changes and return to see what happened.
+HumanLand is an open-source civic discussion platform for people who want to understand why institutions fail and design better ones. It gives each admitted membership a limited, equal opportunity to contribute. Participants build an evidence record, examine rival explanations, propose changes and return to see what happened.
 
 The first adoption problem is trust. Someone with no connection to the founder should be able to assess the rules, inspect the software, run a workshop and keep the resulting public record. Every promise should have a visible check or an explicit limit.
 
 ### Decisions and proposals
+
+**Discussion and decision rights.** Useful discussion can proceed before a universal uniqueness solution exists. Evaluate each claim by its reasoning, sources, counterexamples and uncertainty. Preserve individual observations and dissent even when the wording matches. Repetition and agreement add no automatic authority. Keep the current membership limits to manage attention and workload. Do not infer independent review, popular consent or one-person-one-vote from a count of accounts. [Implementation and limits](IDEAS-AND-INFLUENCE.md).
 
 | Standing | What it means for the build |
 |---|---|

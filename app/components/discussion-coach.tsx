@@ -12,5 +12,5 @@ export function DraftCoach({draft,visibleContributions}:{draft:{body:string;clai
 export function ReviewCriteria({phase}:{phase:string}){
   const key=PHASES.find(p=>p===phase);
   if(!key)return null;
-  return <aside className="review-criteria"><h4>What to look for in this phase</h4><ul>{PHASE_CRITERIA[key].map(c=><li key={c}>{c}</li>)}</ul><p>Review the actual evidence and record gaps or disagreements; these prompts do not decide whether the finding is correct.</p></aside>;
+  return <aside className="review-criteria"><h4>What to look for in this phase</h4><ul>{PHASE_CRITERIA[key].map(c=><li key={c}>{c}</li>)}</ul><p>Check original sources, distinguish repetition from independent evidence and record unresolved objections. Polls express preferences.</p></aside>;
 }

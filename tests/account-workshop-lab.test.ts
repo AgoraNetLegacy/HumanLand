@@ -1,3 +1,4 @@
+import { ideaThreads, reviewSignals } from "../lib/idea-map";
 import { readPublicRecord } from "../lib/public-finding";
 import { createPublicRecord } from "../lib/public-record.mjs";
 import {presenceFixture} from "./presence-fixture";
@@ -349,6 +350,31 @@ describe("account-backed fictional workshop",()=>{
   await expect(accountWorkshopPollAction(db,sessions[1],w.id,"poll-vote",{pollId:id,choice:0,requestId:"late-member-vote"})).rejects.toThrow("frozen poll electorate");
   await revokeLabMembership(db,sessions[0]);
   await expect(accountWorkshopPollAction(db,sessions[0],w.id,"poll-vote",{pollId:id,choice:0,requestId:"revoked-vote"})).rejects.toThrow("active demo membership");
+ });
+ it("groups only revealed ideas and preserves each source, reply target and correction independently",async()=>{
+  const {id}=await createAccountWorkshop(db,sessions[0],frame);
+  for(const handle of ["labfixture1","labfixture2"])await addAccountWorkshopMember(db,sessions[0],id,handle);
+  const read=(i:number)=>getAccountWorkshop(db,sessions[i],id);
+  const roundId=(await read(0)).round!.id;
+  const base={workshopId:id,roundId,body:"Compare the treatment plans.",claimType:"PROPOSAL",sourceUrl:"https://example.org/plans"};
+  const first=await submitAccountWorkshopContribution(db,sessions[1],{...base,requestId:"idea-first",sourceRole:"SUPPORTS"});
+  expect(ideaThreads((await read(1)).contributions)).toEqual([]);
+  expect((await read(0)).contributions).toEqual([]);
+  const second=await submitAccountWorkshopContribution(db,sessions[2],{...base,requestId:"idea-second",sourceRole:"DISPUTES"});
+  await advanceAccountWorkshop(db,sessions[0],id,roundId);
+  const revealed=await read(0);
+  const reply=await submitAccountWorkshopContribution(db,sessions[0],{workshopId:id,roundId:revealed.round!.id,body:"What would disprove this?",claimType:"COUNTERARGUMENT",replyToId:second.contribution.id,requestId:"idea-response"});
+  const rows=(await read(1)).contributions;
+  const threads=ideaThreads(rows);
+  expect(threads).toHaveLength(1);
+  expect(threads[0].idea.sources.get(base.sourceUrl)).toEqual(new Set(["SUPPORTS","DISPUTES"]));
+  expect(threads[0].responses[0].first.id).toBe(reply.contribution.id);
+  expect(reviewSignals(rows,[first.contribution.id]).unlinkedChallenges.map(c=>c.id)).toEqual([second.contribution.id,reply.contribution.id]);
+  await reviseAccountWorkshopContribution(db,sessions[2],{workshopId:id,contributionId:second.contribution.id,body:"Only compare the first two plans."});
+  const updated=ideaThreads((await read(0)).contributions);
+  expect(updated).toHaveLength(2);
+  expect(updated.find(t=>t.idea.first.id===second.contribution.id)?.responses[0].first.id).toBe(reply.contribution.id);
+  expect(await readPublicRecord(db,id)).toBeNull();
  });
  it("links only revealed, current-cycle evidence and preserves links through revision",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);

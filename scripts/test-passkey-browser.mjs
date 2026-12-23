@@ -372,20 +372,51 @@ try {
  const remaining=["Establish evidence","Trace causes","Challenge assumptions","Propose changes","Evaluate","Publish & revisit"];
  for(const [i,phase] of remaining.entries()){
   await page.locator(".product-phase-path li[aria-current=step]").getByText(phase,{exact:true}).waitFor();
+  if(i===1){
+   // Another participant's initial contribution is still sealed.
+   assert.equal(await page.locator("[data-idea-group]").count(),0);
+   assert.ok(!(await page.content()).includes("https://example.org/trace-source"));
+   await page.getByLabel("Source URL (optional)").fill("https://example.org/trace-source");
+   await page.getByLabel("How the source relates").selectOption("SUPPORTS");
+  }
   await page.getByLabel("Fictional contribution").fill("Fictional initial contribution for "+phase);
   await page.getByRole("button",{name:"Submit demo contribution"}).click();
   await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
   await page.getByRole("button",{name:"Open responses"}).click();
+  if(i===1){
+   const grouped=page.locator("[data-idea-group]");
+   await grouped.waitFor();
+   assert.equal(await grouped.count(),1);
+   assert.equal(await grouped.getByRole("link",{name:"https://example.org/trace-source"}).count(),1);
+   await grouped.getByText("Challenges the claim",{exact:false}).first().waitFor();
+   await page.getByRole("button",{name:"In order",exact:true}).click();
+   assert.equal(await page.locator("article > p").filter({hasText:"Fictional initial contribution for "+phase}).count(),2);
+   await page.getByRole("button",{name:"By idea",exact:true}).click();
+   await page.getByText("Choose originals for",{exact:false}).click();
+   await page.getByRole("checkbox",{name:/Fictional initial contribution for Trace causes.*Supports the claim/}).check();
+  }
   await page.getByLabel("Proposed finding").fill("Reviewed fictional result for "+phase);
   await page.getByLabel("Disagreement or uncertainty").fill("Uncertainty remains fictional.");
   await page.getByRole("button",{name:"Propose finding for review"}).click();
   await page.getByRole("heading",{name:"Review: "+phase}).waitFor();
+  if(i===1){
+   const gap=page.getByRole("complementary",{name:"Evidence to check"});
+   await gap.getByRole("link",{name:"Fictional initial contribution for Trace causes"}).click();
+   await page.locator("[data-idea-group] article:target").waitFor();
+  }
   await page.getByRole("button",{name:"End challenge period for demo"}).click();
   await page.getByText("Ended early for the demo.",{exact:false}).waitFor();
   await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
   await page.getByRole("button",{name:"Approve and continue"}).click();
   if(i+1<remaining.length)await page.locator(".product-phase-path li[aria-current=step]").getByText(remaining[i+1],{exact:true}).waitFor();
   else await page.getByRole("heading",{name:"All seven phases reviewed",exact:true}).waitFor();
+  if(i===0){
+   await page.getByLabel("Fictional contribution").fill("Fictional initial contribution for Trace causes");
+   await page.getByLabel("Source URL (optional)").fill("https://example.org/trace-source");
+   await page.getByLabel("How the source relates").selectOption("DISPUTES");
+   await page.getByRole("button",{name:"Submit demo contribution"}).click();
+   await page.getByRole("button",{name:"Demo turn already used"}).waitFor();
+  }
   await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  }
  await page.getByLabel("Public conclusion").fill("Consented public fictional conclusion.");

@@ -17,6 +17,10 @@ describe("local first-principles writing prompts",()=>{
   expect(draftPrompts({...base,claimType:"COUNTERARGUMENT",response:true},[])[0]).toContain("disagreement");
   expect(draftPrompts({...base,body:" "},[])).toEqual([]);
  });
+ it("invites a useful next contribution without making labels mandatory",()=>{
+  expect(draftPrompts({...base,claimType:"UNCLASSIFIED"},[])[0]).toContain("What does this add");
+  expect(draftPrompts({...base,claimType:"EVALUATION"},[])[0]).toContain("measurable outcome");
+ });
  it("provides criteria for every discussion phase",()=>{
   expect(Object.keys(PHASE_CRITERIA)).toEqual([...PHASES]);
   for(const phase of PHASES)expect(PHASE_CRITERIA[phase].length).toBeGreaterThan(1);

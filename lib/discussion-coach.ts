@@ -15,6 +15,8 @@ export function draftPrompts(draft:Draft,visibleContributions:readonly string[])
   if(draft.response||draft.claimType==="COUNTERARGUMENT")result.push("Identify the point at issue and explain what evidence could resolve the disagreement.");
   else if(draft.claimType==="HYPOTHESIS"||draft.claimType==="ASSUMPTION")result.push("Explain what evidence would make you reconsider this explanation.");
   else if(draft.claimType==="PROPOSAL")result.push("Identify the underlying cause this change addresses and who could act.");
+  else if(draft.claimType==="UNCLASSIFIED")result.push("What does this add? Consider a new observation, a competing explanation or a way to test the idea.");
+  else if(draft.claimType==="EVALUATION")result.push("Which measurable outcome would distinguish the proposals? Describe what would count as failure.");
   const text=normalized(draft.body);
   if(text.length>=20&&visibleContributions.some(c=>normalized(c)===text))result.push("This wording matches a contribution you can already see. Explain what your perspective adds if relevant.");
   return result;

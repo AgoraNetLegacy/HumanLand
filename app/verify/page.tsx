@@ -19,6 +19,8 @@ export default function VerifyPage(){
    <h2>Participation rules in this preview</h2>
    <dl className="rules-list">
     <div><dt>Admission</dt><dd>Use a fictional pseudonym and passkey. Invitations create demo membership, not proof of a unique human. No legal identity, ID document or payment is requested.</dd></div>
+    <div><dt>Ideas and evidence</dt><dd>Judge claims by their reasoning, sources and counterexamples. Repeating a claim gives it no extra weight. The idea view groups matching wording after reveal. Open the originals to check each source or switch to chronological order.</dd></div>
+    <div><dt>Decisions</dt><dd>Polls describe the preferences of eligible memberships. They cannot decide factual questions or approve a finding. Consequential decisions require stronger safeguards than ordinary discussion.</dd></div>
     <div><dt>Equal opportunity</dt><dd>One recorded contribution or pass per round per active account-backed demo membership. Initial contributions are kept private until the facilitator opens responses. Responses have their own allowance. Likes do not buy turns.</dd></div>
     <div><dt>Independent review</dt><dd>Another participant must approve a proposed phase finding after the challenge window and after open objections are addressed. The demo has an explicit early-end control for testing.</dd></div>
     <div><dt>Moderation and appeals</dt><dd>Reports and appeals use a separate human-review workflow. Restricted material is not automatically public. The operator can inspect the local database; this is not an anonymous or confidential hosting guarantee.</dd></div>

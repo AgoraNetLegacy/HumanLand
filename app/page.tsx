@@ -25,7 +25,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
       <section className="discovery-hero">
         <div>
           <h1>What could we<br/><em>solve together?</em></h1>
-          <p>A human-led space for understanding the causes of our shared problems and working toward thoughtful solutions.</p>
+          <p>Trace a shared problem to its causes. Compare evidence, challenge assumptions and design a solution worth testing.</p>
           <div className="hero-actions">
             <a className="primary" href={active?"/account-workshops":"/workshop"}>{active?"My workshops":"Try the guided workshop"} <span aria-hidden="true">→</span></a>
             <a className="hero-secondary" href={active?"/verify#rules":"/passkeys"}>{active?"Read the participation rules":"Try membership"}</a>

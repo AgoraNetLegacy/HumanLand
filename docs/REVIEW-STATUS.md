@@ -2,6 +2,12 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## Discussion and influence · 23 December 2026
+
+The [idea view](IDEAS-AND-INFLUENCE.md) groups exact repeats within the same context, keeps original actions reachable and threads replies in the guided and account workshops. Account review now surfaces potentially missed dissent and repeated source URLs. Grouping runs on what the viewer may already read. No identity score, AI adjudication or public export change is involved.
+
+The isolated suite covers 1,000 repeated entries, differing units, conflicting source roles, corrections, restricted and private material, reopening and reply targets. The admission comparison still applies. Multiple accounts can consume attention and affect membership-based decisions. Keep the existing turn limits, separate review roles and bounded polls while evaluating stronger safeguards for consequential decisions.
+
 ## HL-12 admission comparison · 23 December 2026
 
 The [reproducible admission trial](ADMISSION-TRIAL.md) compares 13 cases under ordinary and witnessed seals, plus six separate peer-review cases. All 26 invitation runs reconciled. One controller with two accounts and two valid codes could still take two turns. Missing or inconsistent reports blocked the whole witnessed batch. An objection by the second peer left no uninvolved appeal reviewer in a three-account group.
