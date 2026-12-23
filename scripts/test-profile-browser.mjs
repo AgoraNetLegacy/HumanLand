@@ -39,7 +39,7 @@ try {
   assert.equal(await page.locator("textarea").inputValue(),"");
   assert.equal(await page.getByRole("checkbox",{checked:true}).count(),0);
   await page.getByText("Sprout",{exact:true}).click();
-  const intro="I want to understand fictional water systems.";
+  const intro="I want to understand fictional water systems. ("+handle+")";
   await page.locator("textarea").fill(intro);
   await click("Water");
   await click("Education");
@@ -55,10 +55,12 @@ try {
   await page.getByRole("button",{name:"Remove private save"}).waitFor();
   await click("Join circle");
   await page.getByLabel("Your question").fill("Which households are missing from the map?");
+  // The shared fixture may already contain questions from another browser exercise.
+  const myPost=page.locator("article").filter({has:page.getByText(handle,{exact:true})});
   await click("Share question");
-  await page.locator("article").getByText(intro).waitFor();
-  assert.ok(!(await page.locator("article").innerText()).includes("Education"));
-  await page.getByRole("link",{name:/Use this question in a private workshop/}).click();
+  await myPost.getByText(intro).waitFor();
+  assert.ok(!(await myPost.innerText()).includes("Education"));
+  await myPost.getByRole("link",{name:/Use this question in a private workshop/}).click();
   const title="Clean drinking water for all";
   const titleField=page.locator('textarea[name="title"]');
   await titleField.waitFor();
@@ -94,14 +96,14 @@ try {
   await page.getByLabel("Fictional handle").fill(handle);
   await click("Sign in with existing passkey");
   await page.waitForURL(origin+"/circles?c=water");
-  await page.locator("article").getByText(intro).waitFor();
+  await myPost.getByText(intro).waitFor();
   await go("/profile");
   assert.equal(await page.locator("textarea").inputValue(),intro);
   page.once("dialog",dialog=>dialog.accept());
   await click("Clear profile");
   await page.getByText(/Profile saved/).waitFor();
   await go("/circles?c=water");
-  await page.locator("article").getByText(handle).waitFor();
+  await myPost.waitFor();
   assert.ok(!(await page.content()).includes(intro));
   console.log("Passed mobile signup, activation, selective sharing, circle return, private saves, recovery and clearing.");
 } finally {await browser.close()}
