@@ -19,6 +19,7 @@ model Member {
   labPollVoters LabPollVoter[]
 }
 model Workshop {
+  readingList LabFindingLink[]
   id            String @id @default(cuid())
   title         String
   question      String
@@ -293,6 +294,9 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  topicWatches LabTopicWatch[]
+  readingList LabFindingLink[]
+  inboxMarks LabInboxMark[]
   id        String @id @default(cuid())
   accountId String @unique
   memberId String? @unique
@@ -575,4 +579,34 @@ model LabCircleReview {
   appealReviewerId String?
   outcome String?
   explanation String?
+}
+
+// Opt-in preferences only. Profile interests never create subscriptions.
+model LabTopicWatch {
+  membershipId String
+  topic String
+  since DateTime @default(now())
+  muted Boolean @default(false)
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@id([membershipId,topic])
+}
+
+model LabFindingLink {
+  membershipId String
+  workshopId String
+  savedAt DateTime?
+  afterVersion Int?
+  muted Boolean @default(false)
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  workshop Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+  @@id([membershipId,workshopId])
+}
+
+// Opaque event identifiers only. No notification text or destinations.
+model LabInboxMark {
+  membershipId String
+  eventKey String
+  cleared Boolean @default(false)
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@id([membershipId,eventKey])
 }

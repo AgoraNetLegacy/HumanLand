@@ -1,10 +1,10 @@
-import {hasCommunityModels,hasStewardshipModels} from "./community-models.mjs";
+import {hasInboxModels,hasCommunityModels,hasStewardshipModels} from "./community-models.mjs";
 import {Prisma, type PrismaClient} from "@prisma/client";
 import {WorkshopError} from "./workshop-error";
 
 export class CommunityUpdateRequired extends WorkshopError {
   constructor() {
-    super("Circles and profiles need a local database update. Stop the demo with Control + C, run npm run demo in HumanLand and reopen this page.",503);
+    super("Circles, profiles and Inbox need a local database update. Stop the demo with Control + C, run npm run demo in HumanLand and reopen this page.",503);
   }
 }
 
@@ -15,7 +15,7 @@ export async function communityTransaction<T>(
 ):Promise<T> {
   try {
     return await db.$transaction(async tx=>{
-      if(!hasCommunityModels(tx)||!hasStewardshipModels(tx))throw new CommunityUpdateRequired();
+      if(!hasCommunityModels(tx)||!hasStewardshipModels(tx)||!hasInboxModels(tx))throw new CommunityUpdateRequired();
       return work(tx);
     },options);
   } catch(error) {

@@ -1,3 +1,4 @@
+import {inboxAction,loadInbox} from "../lib/inbox";
 import {PrismaClient} from "@prisma/client";
 import {beforeAll,beforeEach,afterAll,it,expect} from "vitest";
 import {circleAction,circleDirectory,circleTemplate} from "../lib/circles";
@@ -189,4 +190,115 @@ it("lets a recipient block an inviter without joining any circle or workshop",as
   await act(2,"unblock",{target:name(1)});
   await invite(2);
   expect(await inbox(2)).toHaveLength(1);
+});
+
+const activity=async(i:number)=>(await loadInbox(db,secret(i)))!.activity;
+const pref=(i:number,action:string,target:string,version?:number)=>inboxAction(db,secret(i),{handle:name(i),action,target,version});
+const publish=(version:number)=>db.finding.create({data:{
+  workshopId,version,summary:"Approved conclusion",dissent:"Published dissent",nextStep:"Revisit the fictional test",
+  changeKind:version===1?"ORIGINAL":"CORRECTION",reviewAt:new Date(),
+  ...(version>1?{changeNote:"Revised result",baseVersion:version-1}:{})
+}});
+
+it("separates topic discovery from board access and excludes archived or revoked custodians",async()=>{
+  await act(1,"ask",{question});
+  expect((await activity(2)).following).toEqual([]);
+  await pref(2,"watch-topic","Water");
+  const current=await activity(2);
+  expect(current.following).toContainEqual(expect.objectContaining({title:charter.name,kind:"circle"}));
+  expect(current.inbox).toEqual([]);
+  expect(JSON.stringify(current)).not.toContain(question);
+  const name="Fictional water lab";
+  const created=await act(1,"create",{...charter,name});
+  const next=await activity(2);
+  expect(next.inbox.map(n=>n.title)).toEqual([name]);
+  await act(1,"archive",{circleId:created.id,revision:1});
+  expect((await activity(2)).inbox).toEqual([]);
+  await pref(2,"mute-topic","Water");
+  expect((await activity(2)).following).toEqual([]);
+  await act(1,"create",{...charter,name:"Muted circle"});
+  await pref(2,"resume-topic","Water");
+  expect((await activity(2)).inbox).toEqual([]);
+  await revokeLabMembership(db,secret(1));
+  expect((await activity(2)).following.some(n=>n.title===charter.name)).toBe(false);
+  await pref(2,"drop-topic","Water");
+  expect((await activity(2)).topics).toEqual([]);
+  await expect(pref(2,"watch-topic","Private custom interest")).rejects.toThrow("listed topic");
+});
+
+it("rechecks question access on reads, leaves no removed preview and rejects an old tab",async()=>{
+  await act(2,"join");await act(3,"join");await act(3,"follow");await act(2,"ask",{question});
+  const [{key,title}]=(await activity(3)).inbox;
+  expect(title).toBe(question);
+  await expect(pref(4,"read",key)).rejects.toMatchObject({status:409});
+  await expect(inboxAction(db,secret(4),{handle:name(3),action:"read",target:key})).rejects.toMatchObject({status:409});
+  await pref(3,"read",key);
+  expect((await activity(3)).unread).toBe(0);
+  await act(2,"remove");
+  expect(JSON.stringify(await activity(3))).not.toContain(question);
+  await expect(pref(3,"clear",key)).rejects.toMatchObject({status:409});
+  await act(2,"ask",{question});
+  expect((await activity(3)).inbox).toEqual([expect.objectContaining({read:false,key:expect.not.stringMatching(key)})]);
+  await revokeLabMembership(db,secret(3));
+  expect(await loadInbox(db,secret(3))).toBeNull();
+  await expect(pref(3,"watch-topic","Water")).rejects.toThrow();
+});
+
+it("bundles invitations without workshop previews and clearing does not decline or spend a turn",async()=>{
+  await invite(2);
+  const other=await createAccountWorkshop(db,secret(1),{...frame,title:frame.title+" two"});
+  try{
+    await sendWorkshopInvitation(db,secret(1),other.id,{expectedHandle:name(1),handle:name(2),action:"invite"});
+    const before=await activity(2);
+    expect(before.inbox).toMatchObject([{kind:"invitation",title:"Workshop invitations · 2"}]);
+    expect(JSON.stringify(before)).not.toContain(frame.title);
+    await pref(2,"clear",before.inbox[0].key);
+    expect((await activity(2)).inbox).toEqual([]);
+    const pending=await inbox(2);
+    expect(pending).toHaveLength(2);
+    await accept(2,pending.find(i=>i.title===frame.title)!.id);
+    const after=await activity(2);
+    expect(after.inbox.map(n=>n.kind).sort()).toEqual(["invitation","turn"]);
+    expect(JSON.stringify(after)).not.toContain(frame.solving);
+    const turn=after.inbox.find(n=>n.kind==="turn")!;
+    await pref(2,"clear",turn.key);
+    expect((await home(2))?.turn?.id).toBe(workshopId);
+    expect((await activity(3)).inbox).toEqual([]);
+  }finally{await db.workshop.delete({where:{id:other.id}})}
+});
+
+it("delivers each published correction once per follower with private read, save and clear state",async()=>{
+  await expect(pref(2,"follow",workshopId,1)).rejects.toMatchObject({status:404});
+  await publish(1);
+  await Promise.all([2,3,3].map(i=>pref(i,"follow",workshopId,1)));
+  await pref(4,"save",workshopId,1);
+  expect((await activity(2)).inbox).toEqual([]);
+  await publish(2);
+  await expect(pref(2,"save",workshopId,1)).rejects.toMatchObject({status:409});
+  await pref(2,"follow",workshopId,2);
+  const a=await activity(2),b=await activity(3);
+  expect(a.inbox).toEqual(b.inbox);
+  expect(a.inbox).toMatchObject([{label:"Correction · Version 2",href:"/public-record/"+workshopId+"#finding-2",read:false}]);
+  expect((await activity(4)).inbox).toEqual([]);
+  expect((await activity(4)).records).toMatchObject([{saved:true,following:false,version:2}]);
+  const key=a.inbox[0].key;
+  await pref(2,"read",key);
+  expect((await activity(2)).unread).toBe(0);
+  await pref(2,"unread",key);
+  expect((await activity(2)).unread).toBe(1);
+  await pref(2,"clear",key);
+  expect((await activity(2)).inbox).toEqual([]);
+  expect((await activity(3)).unread).toBe(1);
+  await pref(2,"mute",workshopId,2);
+  await publish(3);
+  await pref(2,"resume",workshopId,3);
+  expect((await activity(2)).inbox).toEqual([]);
+  expect((await activity(3)).inbox.map(n=>n.label)).toEqual(["Correction · Version 3","Correction · Version 2"]);
+  await pref(3,"unfollow",workshopId,3);
+  expect((await activity(3)).records).toEqual([]);
+  await db.finding.updateMany({where:{workshopId,version:3},data:{invalidatedAt:new Date()}});
+  expect((await activity(2)).inbox).toMatchObject([{label:"Under review · Version 3"}]);
+  await expect(pref(4,"follow",workshopId,3)).rejects.toMatchObject({status:409});
+  await pref(4,"unsave",workshopId,3);
+  expect((await activity(4)).records).toEqual([]);
 });

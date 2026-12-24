@@ -31,6 +31,13 @@ async function participant(label){
 try {
   const owner=await participant("oak"),author=await participant("ash");
   const reporter=await participant("fern"),moderator=await participant("elm");
+  await visit(reporter,origin+"/inbox?view=manage");
+  await button(reporter,"Follow Water").click();
+  await button(reporter,"Unfollow Water").waitFor();
+  await fits(reporter);
+  await reporter.getByRole("link",{name:"Following",exact:true}).click();
+  await reporter.getByRole("link",{name:"Water commons",exact:true}).waitFor();
+  await fits(reporter);
   await visit(owner,origin+"/circles");
   await owner.getByText("Start a circle",{exact:true}).click();
   await owner.getByLabel("Circle name").fill("Fictional wells "+suffix);
@@ -39,6 +46,9 @@ try {
   await button(owner,"Create and join circle").click();
   await owner.waitForURL(/circles\?c=/);
   const circle=owner.url();
+  await visit(reporter,origin+"/inbox");
+  await reporter.getByRole("link",{name:"Fictional wells "+suffix,exact:true}).waitFor();
+  await fits(reporter);
   for(const page of [author,reporter,moderator]){
     await visit(page,circle);
     await page.getByText(/Participation rules · Version 1/).waitFor();
@@ -59,6 +69,15 @@ try {
   await visit(reporter,circle);
   await button(reporter,"Follow on Explore").click();
   await button(reporter,"Unfollow").waitFor();
+  await visit(reporter,origin+"/inbox");
+  const item=reporter.locator("article").filter({hasText:text});
+  await button(item,"Mark read").click();
+  await button(item,"Mark unread").waitFor();
+  await reporter.getByLabel("Unread only").check();
+  await item.waitFor({state:"hidden"});
+  await reporter.getByLabel("Unread only").uncheck();
+  await item.waitFor();
+  await fits(reporter);
   await visit(reporter,origin);
   await reporter.getByRole("link",{name:text,exact:true}).click();
   await reporter.waitForLoadState("networkidle");
@@ -69,6 +88,8 @@ try {
   await button(moderator,/Hide · Rule applies/).click();
   await moderator.getByRole("heading",{name:"Question reviews"}).waitFor({state:"hidden"});
   await visit(reporter,origin);
+  assert.ok(!(await reporter.content()).includes(text));
+  await visit(reporter,origin+"/inbox");
   assert.ok(!(await reporter.content()).includes(text));
   await visit(author,circle);
   const appeal=button(author,"Appeal decision");

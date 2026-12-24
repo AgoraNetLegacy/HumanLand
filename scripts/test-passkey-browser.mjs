@@ -543,6 +543,12 @@ try {
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Publish approved finding"}).click();
  await page.getByRole("heading",{name:"Published finding · version 1"}).waitFor();
+ const reader=await context.newPage();
+ await reader.goto(origin+"/inbox?view=manage&record="+encodeURIComponent(workshopId),{waitUntil:"networkidle"});
+ await reader.getByRole("button",{name:"Save for later",exact:true}).click();
+ await reader.getByRole("button",{name:"Remove from reading list",exact:true}).waitFor();
+ await reader.getByRole("button",{name:"Follow finding",exact:true}).click();
+ await reader.getByRole("button",{name:"Unfollow finding",exact:true}).waitFor();
  const publicContext=await browser.newContext();
  try{
   const publicPage=await publicContext.newPage(),id=new URL(workshopUrl).searchParams.get("w");
@@ -593,6 +599,13 @@ try {
   await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
   await page.getByRole("button",{name:"Publish approved finding"}).click();
   await page.getByRole("heading",{name:"Published finding · version 2"}).waitFor();
+  await reader.goto(origin+"/inbox",{waitUntil:"networkidle"});
+  const correctionAlert=reader.locator("article").filter({hasText:"Correction · Version 2"});
+  await correctionAlert.waitFor();
+  assert.equal(await correctionAlert.count(),1);
+  await correctionAlert.getByRole("button",{name:"Clear notice",exact:true}).click();
+  await correctionAlert.waitFor({state:"hidden"});
+  await reader.close();
   await publicPage.reload({waitUntil:"networkidle"});
   await publicPage.getByText(note,{exact:true}).waitFor();
   await publicPage.getByText(original.summary,{exact:true}).waitFor();

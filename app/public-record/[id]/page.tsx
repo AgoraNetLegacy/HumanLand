@@ -18,6 +18,7 @@ export default async function PublicRecordPage({params}:{params:Promise<{id:stri
   <h1>{w.title}</h1><p>{w.question}</p>
   <p><strong>Fictional published record.</strong> The findings below are separate from private workshop contributions. No real human verification or independent consent is established by the demonstration.</p>
   <p><a href={"/api/finding?workshopId="+encodeURIComponent(id)}>Download public record (JSON)</a> · <a href="/verify">Verify this file</a></p>
+  <p><a href={"/inbox?view=manage&record="+encodeURIComponent(id)}>Save or follow this finding in your private inbox →</a></p>
   <details className="record-check"><summary>Current record checksum</summary><p><code>{manifest.digest}</code></p><p>Save this separately if you want to detect later replacement.</p></details>
   <FindingHistory findings={w.findings} />
  </main></WorkspaceFrame>

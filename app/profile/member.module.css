@@ -61,3 +61,9 @@
 .following article h3 {margin:6px 0;font:600 21px/1.25 Georgia,serif}
 .following article a {color:#214f3d;text-decoration:none}
 .following article a:hover {text-decoration:underline}
+.shortcuts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.shortcuts a {display:grid;gap:5px;background:white;border:1px solid #d6e3d9;color:#245740;border-radius:14px;padding:17px 20px;text-decoration:none}
+.shortcuts a:hover,.shortcuts a:focus-visible {border-color:#477c60;background:#edf6eb}
+.shortcuts strong {font:600 20px/1.2 Georgia,serif}
+.shortcuts span {font-size:13px;color:#49665a}
+@media(max-width:710px){.shortcuts{grid-template-columns:100%;gap:8px}.shortcuts a{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between;padding:14px 16px}}

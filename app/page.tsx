@@ -44,7 +44,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
       <FeaturedCircles items={examples.slice(0,3)}/></>}
       <div className="preview-status"><span className="preview-dot" aria-hidden="true"/><div><strong>Local development preview</strong><p>Use fictional data only. Passkey access is working; unique-human verification and live Midnight integration are not yet enabled.</p></div><a href="/labs">Explore the research →</a></div>
       <div className="discovery-layout">
-        <DiscoveryList guide={guide} records={records}/>
+        <DiscoveryList guide={guide} records={records} handle={personal?.handle} preferences={personal?.records}/>
         <div className="directory-side">
           <PhasePath/>
           <section className="journey-card membership-card">

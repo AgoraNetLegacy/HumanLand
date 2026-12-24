@@ -4,7 +4,7 @@
 
 **Product decision.** Make it easy to find people who care about the same problem, investigate it together and come back to see what changed. HumanLand is free to use and open source. A person can read a finding without signing in. Participation uses one pseudonymous handle per account. No legal identity, dual faces, mandatory wallet, fees, balances, advertising, paid reach, tokens, registration grants or rewards.
 
-This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-03 are available for local review. V2-04 has an initial Circle feed and workshop inbox. Later milestones remain proposed. No dates imply a release.
+This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-04 are available for local review. Later milestones remain proposed. No dates imply a release.
 
 ## A first visit and a reason to return
 
@@ -83,13 +83,22 @@ Stop the old demo, run `git pull --ff-only` on `work/passkey-lab`, then `npm run
 
 **Private controls.** Blocking hides each other’s questions and cancels pending invitations between the accounts. Unblocking does not restore invitations. It cannot erase previous copies or remove participants from existing workshops. Muting ends following and suppresses home suggestions for the circle. Leaving also clears the question. Separate private saves remain accessible in the Saved filter. Archive closes joins and prompts. Workshop copies are independent.
 
-### V2-04 progress
-
-Members explicitly follow a joined circle. Explore shows the ten most recent current questions from others in followed circles, plus a count of available invitations. My workshops loads the invitation inbox. These are live database projections refreshed on navigation or reload. No background delivery or automatic subscriptions. Topic and finding subscriptions, correction notices, read and clear state, and broader notification preferences remain open.
-
 ### Local review
 
 Use a fictional creator, author, reporter and volunteer in separate browser profiles. Join the same member circle. Have the volunteer offer to moderate and the creator appoint them. Have the reporter follow the circle and report the author’s question. Hide it as moderator. Check Explore and try the author’s appeal with the keyboard. The creator can now review independently. Verify that restoring the question returns it to Following. A separate workshop invitation should allow only the intended account to join. The automated local Chrome walkthrough uses four fictional passkeys and an isolated database.
+
+## V2-04 · Following and inbox
+
+The [Inbox](../app/inbox/page.tsx) is an active member’s private workspace. Explore shows an unread count, shortcuts, the next available turn and up to ten recent items from Following. Reload or navigate to refresh.
+
+- **Subscriptions** are explicit. Profile interests only suggest circles. A followed topic surfaces unjoined circles from the directory. Only circles created since following trigger topic alerts. Questions require joining a circle and separately following its board. Muting a topic or finding pauses updates. Resuming starts at the current time or published version. Muting a circle stops its board follow.
+- **Following** orders current shared questions, topic discoveries and followed public records by date. A replacement question has a fresh identifier. A new approved correction or follow-up creates one notice per subscribed membership per version. A reopened latest version shows an under-review label. Finding alerts contain the public title and version, with a link to the record. Unpublished drafts and ballots never enter the query.
+- **Updates** lists open, unspent turns by deadline and groups pending invitations into one reminder. Invitations show the earliest expiry. Changes to the invitation set or a turn deadline create a fresh reminder. Read, unread and clear change only the current member’s notices. Clearing leaves the original item in place.
+- **Reading list** brings together saved circles and saved public findings. Saving a record does not follow it. Unfollowing preserves the save. Only the current membership can see these preferences in the app.
+
+[Server queries](../lib/inbox.ts) rebuild activity in one database snapshot. Opening the destination runs that page’s own permission checks. Read and clear actions validate the session, expected handle and current visibility. Marks contain a membership reference, an opaque event key and a cleared flag. The app stores no notification body. Hidden or removed questions disappear on the next request. Already rendered pages cannot be recalled. The local operator can inspect the database.
+
+**Limits for review.** This small fictional lab reads the eligible set on demand. Production work would need pagination, load measurements, mark retention and deletion rules, accessibility review and independent privacy testing. No background delivery, contact import, real enrollment or new voting authority. Passkeys establish account control. Human uniqueness remains unproven.
 
 ## Delivery order after V2-02
 

@@ -126,6 +126,8 @@ try {
   console.log("Circles check passed.");
   await waitForPage("/passkeys", 'data-membership="ready"');
   console.log("Membership check passed.");
+  await waitForPage("/inbox", 'data-inbox="ready"');
+  console.log("Inbox check passed.");
   console.log(`\nHumanLand is ready: ${url}\nFictional local demo only. Leave this terminal open; Ctrl+C stops the app and database.\n`);
   if (process.platform === "darwin" && process.env.HUMANLAND_DEMO_NO_OPEN !== "1") {
     const opener = spawn("open", [url], { stdio: "ignore" });

@@ -8,9 +8,18 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
-## HumanLand v2 · Circle stewardship and workshop invitations
+## HumanLand v2 · Private Inbox and Following
 
-Stop the demo with Control + C, pull the development branch with `git pull --ff-only` and run `npm run demo`. Wait for “Membership check passed”. The launcher regenerates Prisma and applies the additive local migration. Keep your existing `.data` directory.
+Stop the demo with Control + C. In the HumanLand folder, run `git pull --ff-only && npm run demo`. Wait for “Inbox check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the additive local migrations. Keep your existing `.data` directory.
+
+1. Sign in with an active fictional membership. Open [Inbox → Subscriptions](http://localhost:3000/inbox?view=manage) and follow Water or another topic with a circle you haven’t joined.
+2. Open [Following](http://localhost:3000/inbox?view=following). Existing circles appear here. Only newly created circles generate a topic notice. Join a circle and choose **Follow on Explore** to see other members’ shared questions.
+3. On [Explore](http://localhost:3000/#discussions), choose **Save for later** on a published finding to add it to your [Reading list](http://localhost:3000/inbox?view=saved). Choose **Follow finding** separately for corrections and follow-ups. A new demo may have no published findings yet.
+4. Return to [Updates](http://localhost:3000/inbox) or refresh to see upcoming turns, invitations and changes. Clearing a reminder leaves the underlying action available in **My workshops**.
+
+Subscriptions and reading state are private to the signed-in membership in the app. The local database operator can still read them. There is no email, push delivery or background activity tracking. [Design, privacy limits and checks](docs/HumanLand-Implementation-Plan-v2.md#v2-04--following-and-inbox).
+
+## HumanLand v2 · Circle stewardship and workshop invitations
 
 - Open [Circles](http://localhost:3000/circles), join a fictional example and select **Follow on Explore**. Other members’ current questions appear on [Explore](http://localhost:3000/) in reverse chronological order. Use **Mute circle** or **Unfollow** to stop. A private save is separate.
 - Start a member circle to try **Steward tools**, versioned purposes and rules, volunteer moderators and archiving. Look under another member’s question for **Report or block**. An appeal needs a different eligible account.

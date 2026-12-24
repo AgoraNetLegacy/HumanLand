@@ -28,16 +28,21 @@ export default function PersonalHome({me}:{me:MemberHome}) {
           <a href="/account-workshops">My workshops →</a></>}
       </div>
     </div>
+    <nav className={s.shortcuts} aria-label="Private activity">
+      <a href="/inbox"><strong>Inbox</strong><span>{me.unread} unread</span></a>
+      <a href="/inbox?view=saved"><strong>Reading list</strong><span>Saved circles and findings</span></a>
+      <a href="/inbox?view=manage"><strong>Follow topics</strong><span>Choose what you see</span></a>
+    </nav>
     {me.invitationCount>0&&<a className={s.invites} href="/account-workshops#invitations">
       <span>Workshop invitations · {me.invitationCount}</span><span>Review invitations →</span>
     </a>}
-    {me.followingCount>0&&<section className={s.following}>
-      <div className={s.header}><h2>Following</h2><a href="/circles?view=Following">Manage circles →</a></div>
-      <p>Latest questions from others in the circles you follow, newest first.</p>
-      {me.feed.length?me.feed.map(row=><article key={row.circle.id+":"+row.author}>
-        <span>{row.circle.name} · {row.author} · <LocalTime iso={row.posted}/></span>
-        <h3><a href={"/circles?c="+encodeURIComponent(row.circle.id)}>{row.text}</a></h3>
-      </article>):<p>No shared questions to show yet.</p>}
+    {me.hasSubscriptions&&<section className={s.following}>
+      <div className={s.header}><h2>Following</h2><a href="/inbox?view=following">See all updates →</a></div>
+      <p>Questions, circles and published findings you follow, newest first.</p>
+      {me.stream.length?me.stream.map(row=><article key={row.key}>
+        <span>{row.label} · <LocalTime iso={row.date}/></span>
+        <h3><a href={row.href}>{row.title}</a></h3>
+      </article>):<p>No shared updates to show yet.</p>}
     </section>}
     <div className={s.header}><h2>{circles.length?"Your circles and suggestions":matches.length?"Based on your interests":"Find your circle"}</h2>
       <a href="/circles">See all circles →</a></div>

@@ -2,9 +2,15 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V2-04 · Private Inbox and Following · 23 December 2026
+
+[Inbox and Following](HumanLand-Implementation-Plan-v2.md#v2-04--following-and-inbox) add private saves, explicit subscriptions, chronological discovery, bundled invitations, turn reminders and versioned finding alerts. Updates are local and refresh on navigation. Active membership is required. No change to proof of account control or human admission.
+
+The [database checks](../tests/stewardship.test.ts) cover account changes, revocation, cleared reminders, inaccessible questions, opt-in discovery and independent correction notices. The [mobile walkthrough](../scripts/test-stewardship-browser.mjs) checks a topic alert, the unread filter and removal of a hidden question. The [passkey walkthrough](../scripts/test-passkey-browser.mjs) follows an approved record through a correction and clears its notice. The demo launcher checks the generated Inbox models and opens the signed-out page before announcing readiness.
+
 ## V2-03 · Stewardship and consent · 23 December 2026
 
-[Stewardship and invitations](HumanLand-Implementation-Plan-v2.md#v2-03--circle-stewardship-and-workshop-invitations) are available for fictional review. The old direct-add API is rejected. Account controls, invitation races, archival, independent review, blocked interactions and feed visibility have [database coverage](../tests/stewardship.test.ts). The [mobile walkthrough](../scripts/test-stewardship-browser.mjs) exercises volunteer appointment and keyboard appeal. V2-04 has a private workshop inbox and opt-in Circle feed. Topic and finding subscriptions, correction notices and read controls remain open.
+[Stewardship and invitations](HumanLand-Implementation-Plan-v2.md#v2-03--circle-stewardship-and-workshop-invitations) are available for fictional review. The old direct-add API is rejected. Account controls, invitation races, archival, independent review, blocked interactions and feed visibility have [database coverage](../tests/stewardship.test.ts). The [mobile walkthrough](../scripts/test-stewardship-browser.mjs) exercises volunteer appointment and keyboard appeal.
 
 A separate passkey account can review an appeal. The system cannot establish that separate people control the accounts. Reviewer availability, abuse resistance and accessibility still need independent evaluation.
 
