@@ -64,7 +64,7 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
   return <>
     <h1>Institution projects</h1>
     <p>Turn a finding into a small experiment. Name who can change the rule, set a target and report what happened.</p>
-    <section className={s.banner}>
+    <section className={s.banner} id="refill">
       <div>
         <small>Fictional case study · Water access</small>
         <h2>How far is a free refill?</h2>
@@ -74,6 +74,7 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
           <li><strong>Result</strong> · The first map counted 81 homes.</li>
           <li><strong>Correction</strong> · A walking audit found nine routes crossed a locked gate. Only 72 homes qualified.</li>
         </ol>
+        <a href="/challenges/HL-WATER-0001#comparison">Compare the two water counts →</a>
       </div>
       <div className={s.sim}><Landscape topic="Water"/><Practice/></div>
     </section>

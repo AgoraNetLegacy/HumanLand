@@ -8,11 +8,22 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
-## V3 roadmap · Living library and Living Ledger
+## V3 · World challenges
 
-[Read the V3 implementation plan](docs/HumanLand-Implementation-Plan-v3.md). The proposed next step is a fictional water-access issue that connects Explore, Water commons, evidence, disagreement, an experiment and its correction. Start with stable issue IDs, an accessible history and portable public records. Improve discovery in parallel. Rehearse independent restoration before evaluating a Midnight directory checkpoint against independently distributed signed copies.
+Open [World challenges](http://localhost:3000/challenges) from Explore in the local demo. Try searching for **locked gate**. The [Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) shows why the count dropped from 81 to 72 homes while the target stayed at 90. Inspect the source, read the dissent, then try the refill exercise. Housing and Governance have their own evidence and next questions. All three cases are fictional.
 
-V3 is a roadmap. The current app checks finding files against saved references. No live blockchain publication, distributed archive or new enrollment is enabled. See [review status](docs/REVIEW-STATUS.md) for the tested scope.
+Guests can browse without signing in. An active demo member can choose **Prepare a workshop** to adapt a specific edition’s question. Creating the private workshop still requires filling out the prompts and submitting the form. No private material flows back into the case.
+
+### Check a saved issue edition locally
+
+Download Water edition 6 from its **Local archive** section. From a checkout you trust, run the following commands to preview the record and compare the downloaded JSON with that edition. Adjust the file path if needed.
+
+```sh
+npm run issues:preview -- HL-WATER-0001 6
+npm run issues:preview -- HL-WATER-0001 6 --check < ~/Downloads/HL-WATER-0001-v6.json
+```
+
+The comparison checks parsed JSON values and fields, including the checksum and previous edition link. A successful match establishes agreement with this checkout only. The separate **Verify a record** page still handles workshop findings. See the [V3 plan](docs/HumanLand-Implementation-Plan-v3.md) and [review status](docs/REVIEW-STATUS.md) for remaining work on independent references, restoration and the later Midnight evaluation.
 
 ## HumanLand v2 · Volunteer introductions
 

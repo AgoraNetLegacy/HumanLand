@@ -4,9 +4,11 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 ## V3 · Living library and Living Ledger · 24 December 2026
 
-**Planning only.** The [V3 roadmap](HumanLand-Implementation-Plan-v3.md) proposes a water-access example, stable issue editions, a verifiable directory, recovery from independent copies and a later Midnight comparison. No V3 feature is recorded as delivered. The [V2-07 baseline checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51529744251) cover the prior local application.
+**V3-01 local reading flow.** The [V3 roadmap](HumanLand-Implementation-Plan-v3.md) builds on the [V2-07 baseline](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51529744251). Explore and World challenges include Water, Housing and Governance. Guests can search source notes, examine methods and limits, compare dated editions and follow a disagreement. An active demo member can prepare a private workshop from one edition. No member contributions, votes, drafts or participation counts populate the examples.
 
-The existing finding checksum covers the approved finding export. Project history, issue editions and directory completeness need distinct verification. First collect evidence that a reader can follow a correction, detect a missing issue against an independent reference and restore the permitted collection without private records. Retain all [existing gates](#hard-gates-before-real-use).
+**V3-02 and V3-03 partial.** A separate `humanland-issue-v1` record carries the fictional registry, stable ID, version, selected public fields and previous digest. SHA-256 covers the canonical record. In-repository checksums, an explicit edition download and an [offline comparison](../README.md#check-a-saved-issue-edition-locally) support local inspection. Issue links to Circles and exercises are navigation aids outside this record. No editor approval workflow, directory completeness proof, distributed copy, independent witness or Midnight transaction is present.
+
+**Review evidence.** `tests/issue-library.test.ts` covers the correction, title change, private field exclusion, checksums, malformed selectors, demo gate and local file comparison. `scripts/test-passkey-browser.mjs` includes a mobile keyboard walkthrough and a member prefill check. Human comprehension and assistive-technology validation remain open. Existing workshop finding verification stays separate. Passkeys demonstrate account control. Human uniqueness remains unproven. Retain the [existing gates](#hard-gates-before-real-use).
 
 ## V2-07 · Optional collaboration · 23 December 2026
 

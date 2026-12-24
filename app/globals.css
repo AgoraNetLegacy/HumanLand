@@ -130,3 +130,4 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+@media(min-width:601px){.product-sidebar{overflow-y:auto}}

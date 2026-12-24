@@ -1,12 +1,20 @@
 # HumanLand V3 · The living library and Living Ledger
 
-24 December 2026 · Proposed roadmap for `work/passkey-lab` · Local fictional development only
+24 December 2026 · Development roadmap for `work/passkey-lab` · Local fictional development only
 
 **Recommendation.** Build a useful issue page now. Give each issue a stable identity and a history that readers can check. Prove that another host can recover the library before deciding whether to publish a single fingerprint to Midnight. Keep improving discovery and onboarding while that research proceeds.
 
 **The promise to a reader.** You can see what a community believed, which evidence it relied on, who had the authority to act, which predictions failed and why the conclusion changed. You can challenge today's account without erasing yesterday's disagreement. A future community should be able to continue the work even if the original operator disappears.
 
-This plan extends the [original implementation plan](HumanLand-Implementation-Plan-v1.1.md) and [V2 community plan](HumanLand-Implementation-Plan-v2.md). The [review register](REVIEW-STATUS.md) tracks working features and unresolved evidence. V3 is proposed work. Neither this document nor a successful local demonstration authorizes recruitment, public release, external storage, transactions, outreach or a change to AgoraNet or the main branch.
+This plan extends the [original implementation plan](HumanLand-Implementation-Plan-v1.1.md) and [V2 community plan](HumanLand-Implementation-Plan-v2.md). The [review register](REVIEW-STATUS.md) tracks working features and unresolved evidence. The first implementation covers fictional reading and comparison. Other milestones remain proposals. Neither this document nor a successful local demonstration authorizes recruitment, public release, external storage, transactions, outreach or a change to AgoraNet or the main branch.
+
+## Current build checkpoint
+
+V2-07 volunteer introductions remain in place. The first V3-01 reading flow and parts of V3-02 and V3-03 are available in the [local library](http://localhost:3000/challenges). Three fictional cases span twelve editions. An issue ID always resolves to its latest edition. Add `?edition=5` to cite a particular version, or use [the Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Only the selected edition supplies the source notes, workshop starter and download. The timeline and comparison deliberately show other editions.
+
+Keep source changes in `lib/issues/catalogue.ts`. Treat the issue ID, topic and existing editions as fixed. Add a dated correction with a source and reason, then inspect the full record with `npm run issues:preview -- ID VERSION`. Review the changed fields, dissent, previous digest and absence of private data. Append the reviewed digest to `lib/issues/releases.json` in the same change. Never regenerate old entries to make tests pass. These in-repository checks catch accidental edits. Anyone controlling both files can rewrite them.
+
+Next, test the reading flow with a person using a narrow screen and a keyboard. Complete the V3-02 review workflow before accepting collaborative edits. Tie approval to the exact preview and reject a stale predecessor when two edits compete. In parallel, make discovery more useful without collecting location or inferring interests. Keep the independent directory, restoration and Midnight milestones in their existing order.
 
 ## What to build next
 
