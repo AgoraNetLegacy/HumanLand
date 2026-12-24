@@ -68,7 +68,7 @@ try {
   assert.equal(await challengeArea.getByLabel("Fictional region").inputValue(),"");
   assert.equal(await challengeArea.getByRole("article").count(),3);
   await challengeArea.getByLabel("Order",{exact:true}).selectOption("newest");
-  assert.match(await challengeArea.getByRole("article").first().innerText(),/Governance/);
+  assert.equal(await challengeArea.getByRole("article").first().getAttribute("data-topic"),"Governance");
   const issueSearch=guidePage.getByRole("searchbox",{name:"Search world challenges"});
   await issueSearch.fill("locked gate");
   await guidePage.getByText("1 matching issue",{exact:false}).waitFor();
