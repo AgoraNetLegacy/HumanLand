@@ -8,6 +8,7 @@
   },
   "scripts": {
     "projects:reports": "node scripts/project-reports.mjs",
+    "issues:check": "node --experimental-strip-types scripts/check-issues.mjs",
     "issues:preview": "node --experimental-strip-types scripts/preview-issues.mjs",
     "doctor": "node scripts/doctor.mjs",
     "demo": "node scripts/start-demo.mjs",

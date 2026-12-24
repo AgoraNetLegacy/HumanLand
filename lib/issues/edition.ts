@@ -2,17 +2,11 @@ import {createHash} from "node:crypto";
 import {canonicalJson,CANONICALIZATION} from "../public-record-schema.mjs";
 import type {Issue,Edition} from "./catalogue";
 
-export const registry="humanland-fictional";
-export const format="humanland-issue-v1";
+import {publicRecord} from "./public-edition.ts";
+export {registry,format} from "./public-edition.ts";
 
-// Select public fields explicitly, including nested values. This record is
-// separate from the consented workshop export and its v2/v3 verifier.
 export function snapshot(id:string,topic:string,e:Edition,previous:string|null){
-  const {version,title,date,kind,reason,question,impact,assumption,causes,system,proposal,experiment,dissent,next}=e;
-  const measure=e.measure&&{unit:e.measure.unit,total:e.measure.total,target:e.measure.target,observed:e.measure.observed};
-  const sources=e.sources.map(({title,date,method,finding,limit})=>({title,date,method,finding,limit}));
-  const record={format,registry,fictional:true,id,topic,version,previous,title,date,kind,reason,question,impact,
-    assumption,causes,system,proposal,experiment,measure,dissent,next,sources,...(e.policy?{policy:e.policy}:{})};
+  const record=publicRecord(id,topic,e,previous);
   const digest=createHash("sha256").update(canonicalJson(record),"utf8").digest("hex");
   return {record,manifest:{algorithm:"SHA-256",canonicalization:CANONICALIZATION,digest}};
 }

@@ -163,7 +163,7 @@ export default async function Page({params,searchParams}:Props){
               {file.record.previous&&<><p>Previous edition</p><code>{file.record.previous}</code></>}
             </details>
             <a href={path+"/download?edition="+version} download>Download edition {version} (JSON)</a>
-            <p>This example has its own file format. Verify a record currently checks workshop findings only.</p>
+            <p>For a local correction, keep a <a href="/challenges/archive" download>library snapshot</a> too. <a href="/verify#library">Check saved files →</a></p>
           </section>
         </div>
       </div>

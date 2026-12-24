@@ -19,7 +19,7 @@ export default function VerifyRecord(){
   finally{setBusy(false)}
  }
  return <section className="review-box">
-  <h2>Check a file</h2>
+  <h2>Check a workshop finding</h2>
   <p>Your browser reads the file and computes the checksum locally. Neither the file nor the reference checksum is uploaded. Use only a public export, not private workshop material.</p>
   <form onSubmit={verify}>
    <label>Public record JSON file<input type="file" accept=".json,application/json" ref={input} onChange={reset} required disabled={busy}/></label>

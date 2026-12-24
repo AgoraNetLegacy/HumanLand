@@ -45,14 +45,44 @@ All three roles can be exercised by one tester with separate demo accounts. This
 
 ### Check a saved issue edition locally
 
-This command covers the twelve bundled examples only. Database corrections need a separately saved reference for independent comparison. Download Water edition 6 from its **Local archive** section. From a checkout you trust, run the following commands to preview the record and compare the downloaded JSON with that edition. Adjust the file path if needed.
+A town issues a correction and a month later the original count reappears. A reader who saved the corrected copy can detect the missing edition even if the shortened history still agrees with its own checksum.
+
+1. Open [World challenges](http://localhost:3000/challenges) and choose **Download snapshot (JSON)**. The file contains all three fictional issues, their twelve bundled editions and any published local corrections. Search filters do not affect it. Keep the file separately. The short filename suffix helps distinguish copies.
+2. To exercise a change, follow [the correction walkthrough](#v3-02--review-a-correction). Download the library again after publication. You can also download the individual edition under **Local archive** on its issue page.
+3. Open [Verify a record → Check World challenges](http://localhost:3000/verify#library). Choose the new snapshot first and the earlier saved snapshot second. After the page loads you can disconnect. **Check library file** compares them in the browser. Reverse the order to see the missing-edition warning. A separate form still checks workshop findings.
+4. To check one locally published edition, choose its file first and a snapshot **that already contains it** second. An earlier snapshot cannot confirm a later correction. Bundled editions can be checked against the checkout alone.
+
+#### With the original host offline
+
+From a trusted checkout of this version on Node 24, point the following commands at your downloads. These examples assume you renamed the files. Keep the original compact JSON bytes. Each file has a 4 MiB limit. No running server, installed npm dependencies or database is needed.
+
+```sh
+npm run issues:check -- current.json
+npm run issues:check -- current.json earlier.json
+npm run issues:check -- HL-WATER-0001-v7.json current.json
+```
+
+The CLI returns zero for a consistent file or compatible comparison, one for a failed check and two for usage errors. Read the result before relying on a match.
+
+| Result | What it means |
+| --- | --- |
+| Internally consistent | The directory and issue chains match this checkout's bundled baseline and local correction rules. Without an independent reference, local corrections could have been removed or replaced. |
+| Matches the saved snapshot | All registered histories match that copy. Selecting the same file twice only tests the comparison. |
+| Earlier history preserved | Each saved history is a prefix of the new one. Review the listed additions separately. |
+| Newer release known | The candidate omits one or more editions in the saved copy. Preserve both and check which was downloaded first. |
+| Conflicting or incomparable copies | A shared edition differs, or different issues advanced in different copies. Do not overwrite either or automatically pick the longer one. |
+| Unreadable or incomplete | Retry with intact original downloads. A malformed reference never falls back to a weaker check. |
+
+**How it works.** The [export](../app/challenges/archive/route.ts) uses a single read of published issue rows and projects each edition onto its existing public field list. The `humanland-directory-v1` file contains sorted histories and a directory for the fixed fictional registry. Its SHA-256 checksum covers the canonical directory, including the count, IDs, publication status, version numbers and latest edition digests. Each edition commits to its predecessor. The [reader](../lib/issues/directory.ts) rebuilds every record from the bundled baseline or allowed correction fields before comparing histories. A document with a replaced target, missing dissent, extra field or conflicting predecessor fails even if its checksum was recalculated.
+
+**Limits.** These are unsigned, on-demand snapshots. They have no global publication sequence, independent witness, proof of freshness or Midnight transaction. They cannot establish truth, approval, human identity or discover a case omitted before registration. Keep personal data out of public text. This format has no withdrawal or cross-host recovery mechanism. The browser and CLI trust the reader software you use.
+
+The original development tool remains available for the twelve bundled examples.
 
 ```sh
 npm run issues:preview -- HL-WATER-0001 6
 npm run issues:preview -- HL-WATER-0001 6 --check < ~/Downloads/HL-WATER-0001-v6.json
 ```
-
-The comparison checks parsed JSON values and fields, including the checksum and previous edition link. A successful match establishes agreement with this checkout only. The separate **Verify a record** page still handles workshop findings. See the [V3 plan](HumanLand-Implementation-Plan-v3.md) and [review status](REVIEW-STATUS.md) for remaining work on independent references, restoration and the later Midnight evaluation.
 
 ## HumanLand v2 · Volunteer introductions
 

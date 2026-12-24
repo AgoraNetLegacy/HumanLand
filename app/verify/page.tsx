@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LibraryPanel from "./library-panel";
 import VerifyRecord from "./panel";
 import { WorkspaceFrame } from "../components/navigation";
 
@@ -8,8 +9,9 @@ export default function VerifyPage(){
  return <WorkspaceFrame active="verify" title="VERIFY A RECORD"><main className="content product-content membership-content">
   <a href="/">← Return to HumanLand</a>
   <h1>Verify a public record</h1>
-  <p>Check whether a published HumanLand JSON file matches its SHA-256 checksum. You can also compare it with a checksum you saved independently of the file.</p>
+  <p>Check a workshop finding below or <a href="#library">compare World challenges downloads</a>.</p>
   <VerifyRecord/>
+  <LibraryPanel/>
   <section className="review-box">
    <h2>What does a matching checksum establish?</h2>
    <p>It establishes that the reviewed data matches the reference checksum. If the file and its embedded checksum were both replaced, an internal match alone will not detect that. A reference kept independently is needed to detect replacement.</p>
@@ -30,9 +32,9 @@ export default function VerifyPage(){
   </section>
   <section className="review-box">
    <h2>Inspect and reproduce</h2>
-   <p>HumanLand is intended to be open source under AGPL-3.0. The project repository is presently in private development; public access and a release are separate owner decisions.</p>
+   <p>HumanLand is open source under AGPL-3.0. This demonstration uses fictional data on localhost.</p>
    <p><a href="https://github.com/AgoraNetLegacy/HumanLand">HumanLand source repository</a> · <a href="https://github.com/AgoraNetLegacy/HumanLand/pull/1">Current draft review</a></p>
-   <p>For verification outside this site, use the offline command documented in the repository. It uses the same versioned record format and does not contact a server.</p>
+   <p>See the <a href="https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#check-a-saved-issue-edition-locally">offline instructions</a> to check saved files with the demo stopped.</p>
   </section>
  </main></WorkspaceFrame>
 }

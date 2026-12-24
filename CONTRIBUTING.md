@@ -44,7 +44,7 @@ Use Node.js 24 as a regular user. No environment file is needed. Run one demo at
 | If you want to… | Start here | Check your work |
 | --- | --- | --- |
 | Improve the guest experience | [Explore](app/page.tsx) → [Water exercise](app/components/water-tour.tsx) → [issue page](app/challenges/%5Bid%5D/page.tsx) | Follow the keyboard exercise above and inspect the [browser walkthrough](scripts/test-passkey-browser.mjs). |
-| Help verify corrections | [Edition records](lib/issues/edition.ts) → [archive](lib/issues/archive.ts) → [local checker](scripts/preview-issues.mjs) | Read the [edition tests](tests/issue-library.test.ts) and [review tests](tests/issue-review.test.ts). Add a fictional fixture for a missing or conflicting edition. |
+| Help verify corrections | [Edition records](lib/issues/edition.ts) → [archive](lib/issues/archive.ts) → [directory checker](lib/issues/directory.ts) | Read the [edition tests](tests/issue-library.test.ts) and [review tests](tests/issue-review.test.ts). Try the [snapshot comparison](docs/DEMO-GUIDE.md#check-a-saved-issue-edition-locally) and review [the conflict tests](tests/issue-directory.test.ts). |
 | Improve local setup | [Preflight checks](scripts/demo-setup.mjs) → [launcher](scripts/start-demo.mjs) | Use [setup tests](tests/demo-setup.test.ts). Check that a second launcher leaves the first demo running. |
 | Review a design decision | [Current plan](docs/HumanLand-Implementation-Plan-v3.md) → [proposed evidence experiment](docs/HumanLand-Implementation-Plan-v4.md#a-first-experiment) | Show a case where a citation could be mistaken for endorsement or where a correction might reach the wrong audience. |
 

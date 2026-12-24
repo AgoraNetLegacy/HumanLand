@@ -1,3 +1,6 @@
+import {GET as exportDirectory} from "../app/challenges/archive/route";
+import {checkDownload,parseDownload} from "../lib/issues/directory";
+import pins from "../lib/issues/releases.json";
 import {memberHome} from "../lib/member-profile";
 import {PrismaClient} from "@prisma/client";
 import {beforeAll,beforeEach,afterAll,describe,it,expect} from "vitest";
@@ -64,6 +67,28 @@ async function download(version:number){
 }
 
 describe("private review and local issue publication",()=>{
+  it("exports only published history and includes neither private previews nor approval metadata",async()=>{
+    const exportAll=()=>exportDirectory(new Request("http://localhost/challenges/archive"));
+    const before=await (await exportAll()).text();
+    const proposal=await approve();
+    expect(await (await exportAll()).text()).toBe(before);
+    await action(2,"publish",proposal);
+    const response=await exportAll();
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Content-Disposition")).toMatch(/^attachment; filename="HumanLand-library-/);
+    const text=await response.text();
+    for(const item of [...ids,...users.flatMap(u=>[u.handle,tokenHash(u.secret)]),proposal.id,proposal.revision])
+      expect(text).not.toContain(item);
+    const after=parseDownload(new TextEncoder().encode(text));
+    const result=await checkDownload(after,JSON.parse(before),pins);
+    expect(result.changes).toContain(issueId+" · Edition 6 → 7");
+    expect((await checkDownload(await (await download(7)).json(),after,pins)).digest).toBe(proposal.digest);
+    await db.labIssueEdition.updateMany({where:{issueId},data:{document:"private marker"}});
+    const broken=await exportAll();
+    expect(broken.status).toBe(503);
+    expect(await broken.text()).not.toContain("private marker");
+  });
+
   it("shows a private route to a pending review without exposing the proposal or other handles",async()=>{
     const c=await submit();
     for(const i of [0,1,2]){

@@ -101,6 +101,13 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
             onChange={e=>setQuery(e.target.value)} maxLength={100}/>
         </label>
       </div>
+      {full&&<aside className={s.archive} aria-label="Library downloads">
+        <div><strong>Keep a copy of the library</strong>
+          <p>All published editions, including corrections. Save a copy now to compare with a later download.</p>
+        </div>
+        <a className="primary" download href="/challenges/archive">Download snapshot (JSON)</a>
+        <a href="/verify#library">Check saved files →</a>
+      </aside>}
       {!full&&<fieldset className={d.filters} disabled={busy}>
         <legend>What matters to you?</legend>
         <div className={d.chips}>

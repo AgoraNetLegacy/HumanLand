@@ -48,11 +48,15 @@ Want to participate? [Try the guided workshop](http://localhost:3000/workshop) w
 
 **Startup trouble?** Run `npm run doctor` with the demo stopped. It checks Node, dependencies, database binaries and ports 3000 and 55432. See [setup help and Docker](docs/DEMO-GUIDE.md#start-the-local-demonstration).
 
+## Can you spot a missing correction?
+
+Open [World challenges](http://localhost:3000/challenges), choose **Download snapshot (JSON)** and keep the file. After a local correction, compare a new copy with the saved one in [Verify a record](http://localhost:3000/verify#library). Try reversing the files to see a rollback. [The offline walkthrough](docs/DEMO-GUIDE.md#check-a-saved-issue-edition-locally) also works with Node and the server stopped. A match shows continuity with your copy. Freshness and independent approval remain open.
+
 ## Review and contribute
 
 Our next question is whether another host can recover the approved history and detect a missing correction. In parallel, we're testing whether readers can explain what changed using a keyboard or a phone.
 
-- **Developers** can trace [the verification path](scripts/preview-issues.mjs) and propose a failing case with fictional data.
+- **Developers** can trace [the verification path](lib/issues/directory.ts) and propose a failing case with fictional data.
 - **Designers and community reviewers** can [walk through Water](CONTRIBUTING.md#review-without-writing-code) and tell us where the explanation breaks down.
 - **Potential pilot hosts** can challenge the [recovery, privacy and accessibility criteria](docs/PILOT.md).
 

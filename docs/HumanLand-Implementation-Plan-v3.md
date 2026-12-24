@@ -20,7 +20,9 @@ Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `li
 
 **V3-07 local discovery.** [Explore](http://localhost:3000/) now supports voluntary filters, chronological ordering, action-specific case links, circle suggestions, a private edition bookmark and assigned correction shortcuts. The three regions are fictional examples. Existing profile sharing and follows are independent. See [the review register](REVIEW-STATUS.md#v3-07--discovery-and-participation) for selection rules and privacy checks.
 
-**Next.** Test the flow with a person on a narrow screen and keyboard. Extend the V3-03 offline checks to local editions and a complete, independently retained directory. Keep restoration ahead of any Midnight release decision.
+**V3-03 local snapshot.** [The browser and command-line readers](DEMO-GUIDE.md#check-a-saved-issue-edition-locally) compare complete saved directories, including local corrections. This is a fixed registry with on-demand snapshots. Global release ordering and independent freshness evidence remain open.
+
+**Next.** Rehearse V3-05 and V3-06 with two isolated copies and the original host offline. Test the flow with a person on a narrow screen and keyboard. Keep restoration ahead of any Midnight release decision.
 
 **Planning ahead for V4.** The [evidence and accountability proposal](HumanLand-Implementation-Plan-v4.md) explores inquiry versus endorsement, shared sources and corrections that reach dependent decisions. As part of V3-03, check that readers can resolve a citation to one exact approved edition and distinguish it from the latest version. Use the existing Water comparison as the example. Keep personal endorsements, derived dependencies and notifications outside the archive. No new public fields, migration or V4 feature is needed to finish V3-03.
 

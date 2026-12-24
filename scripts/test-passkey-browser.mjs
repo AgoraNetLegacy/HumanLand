@@ -1,4 +1,5 @@
 // Optional isolated browser check. It creates three fictional test accounts on a running LOCAL lab.
+import {checkLibraryBrowser} from "./check-library-browser.mjs";
 import { chromium } from "playwright-core";
 import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
@@ -98,6 +99,7 @@ try {
   assert.ok(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Historical edition must fit mobile");
   const oldWater=await guidePage.request.get(waterURL+"/download?edition=5");
   assert.equal((await oldWater.json()).record.measure.observed,81);
+  await checkLibraryBrowser(guidePage,origin);
   await guidePage.goto(origin,{waitUntil:"networkidle"});
   await guidePage.getByRole("link",{name:"Projects",exact:true}).press("Enter");
   await guidePage.waitForURL(origin+"/projects",{waitUntil:"networkidle"});

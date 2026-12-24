@@ -4,11 +4,11 @@
 
 **What would make a pilot worthwhile?** A group can investigate a local problem, preserve an objection, correct a mistake and return to see what changed. An independent operator can recover the approved record if HumanLand's original host disappears.
 
-## Next three contributions
+## Next contributions
 
 | Order | Work | Evidence to bring back |
 | --- | --- | --- |
-| 1 · V3-03 | Extend the [edition checker](../scripts/preview-issues.mjs) to a locally published correction and a complete directory snapshot. Keep the current catalogue fixed. | With a separately saved reference, a clean reader accepts the original, flags omission, replacement and a conflicting predecessor, and distinguishes unknown freshness from verified continuity. Test that no private field or private hash reaches a receipt. |
+| Local baseline · V3-03 | [Compare saved libraries](DEMO-GUIDE.md#check-a-saved-issue-edition-locally) with a reader who did not operate the publisher. | Record whether they recognize a rollback, a conflicting correction and the difference between continuity and freshness. Independent witnessing remains open. |
 | In parallel · V3-07 | [Try the Water case](../README.md#quick-start) by keyboard, on a narrow screen and with assistive technology. Test the correction, a missed target and a dissenting view. | Record whether a reviewer could explain 81 versus 72, the unchanged target of 90 and one remaining uncertainty. Include the exact point where they got stuck. A browser test cannot establish comprehension. |
 | 2 · V3-05 and V3-06 | Preserve the approved public archive in two isolated copies. Restore it on a clean reader with the original host offline. Repeat with an independent operator. | Recover the complete allowed history and dissent. Suppress withdrawals. Record missing files, conflicting directories, recovery time and what the reader could not establish. Keep the private application database separate. |
 

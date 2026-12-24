@@ -112,3 +112,10 @@
 .review .action{margin-right:10px}
 .review .problem{background:#ffefeb;color:#832c20;padding:12px;border-radius:8px}
 @media(max-width:600px){.inputs{grid-template-columns:minmax(0,1fr);gap:0}}
+.archive{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px;padding:20px;margin:0 0 22px;background:var(--wash);border-radius:14px}
+.archive div{flex:1 1 320px}
+.archive strong{font:600 20px/1.2 Georgia,serif;color:var(--deep)}
+.archive div p{font-size:14px;line-height:1.45}
+.archive a{font-size:13px;font-weight:600}
+.archive a:last-child{color:var(--tone)}
+.archive a:focus-visible{outline:3px solid var(--tone);outline-offset:3px}
