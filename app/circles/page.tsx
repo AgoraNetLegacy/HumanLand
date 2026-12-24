@@ -17,7 +17,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{c?:stri
   const view=await circleDirectory(db,secret,c).catch(updateOnly);
   return <WorkspaceFrame active="circles" title="CIRCLES" account={view?.handle}>
     <main className="content product-content" data-circle-id={view?.chosen?.id}>
-      {!view?<CommunityUpdate/>:c!==undefined && !view.chosen ? <><h1>Circle unavailable</h1><a href="/circles">Browse circles</a></> :
+      {!view?<CommunityUpdate section="Circles"/>:c!==undefined && !view.chosen ? <><h1>Circle unavailable</h1><a href="/circles">Browse circles</a></> :
         <Circles key={view.chosen?.id+"-"+view.handle} view={view} initialFilter={view.active&&(filter==="Saved"||filter==="Joined"||filter==="Following"||filter==="Muted"||filter==="Archived")?filter:"All"}/>}
     </main>
   </WorkspaceFrame>;

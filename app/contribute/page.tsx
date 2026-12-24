@@ -51,7 +51,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{view?:s
       </nav>
       <div className={s.layout}>
         <div>
-          {board===undefined?<CommunityUpdate/>:board?<section aria-label="My private workshops" key={board.handle}>
+          {board===undefined?<CommunityUpdate section="Contribute"/>:board?<section aria-label="My private workshops" key={board.handle}>
             <h2>From your workshops</h2>
             <p>{path?.reason??"Review a source or objection in context. You can acknowledge another participant’s work or undo your acknowledgement."}</p>
             {!!items.some(i=>i.feedback.length&&!i.own)&&<p className={s.disclosure}>Authors can see that a reader found something helpful. No names or totals are shown. In small groups they may infer who responded.</p>}

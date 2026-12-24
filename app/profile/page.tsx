@@ -18,7 +18,7 @@ export default async function Profile({searchParams}:{searchParams:Promise<{star
   const query=await searchParams;
   return <WorkspaceFrame active="profile" title="MY PROFILE" account={me?.handle}>
     <main className="content product-content">
-      {me===undefined?<CommunityUpdate/>:me?<Editor key={me.handle} handle={me.handle} initial={me.profile} welcome={query.start==="1"} circle={returnCircle(query.circle)}/>:
+      {me===undefined?<CommunityUpdate section="Profile"/>:me?<Editor key={me.handle} handle={me.handle} initial={me.profile} welcome={query.start==="1"} circle={returnCircle(query.circle)}/>:
         <div className="page-intro"><h1>My profile</h1><p>Sign in and activate a fictional membership to edit your profile.</p>
           <a className="primary button-link" href="/passkeys?start=1">Continue to account setup →</a></div>}
     </main>

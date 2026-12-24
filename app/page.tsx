@@ -37,7 +37,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
       {personal?<PersonalHome me={personal}>{discovery}</PersonalHome>:<>
-        {personal===undefined?<CommunityUpdate/>:<Welcome signedIn={!!session}/>}
+        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session}/>}
         {discovery}
       </>}
       <ContributionPaths/>

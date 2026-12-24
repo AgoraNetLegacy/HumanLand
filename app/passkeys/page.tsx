@@ -1,3 +1,4 @@
+import {CommunityUpdate} from "../components/community-update";
 import {MembershipUpdateRequired,readMembershipPolicy} from "@/lib/membership-db";
 import {returnCircle} from "@/lib/profile-fields";
 import {redirect} from "next/navigation";
@@ -23,12 +24,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{start?:
    if(!(error instanceof MembershipUpdateRequired))throw error;
    return <WorkspaceFrame active="membership" title="MEMBERSHIP">
      <main className="content product-content membership-content" data-membership="restart">
-       <section role="alert" className="review-box">
-         <h1>Membership needs a local update</h1>
-         <p>This demo cannot read its enrollment settings. Membership setup is paused.</p>
-         <p>Stop the demo with Control + C in Terminal. In the HumanLand folder, run <code>npm ci &amp;&amp; npm run demo</code>.</p>
-         <p>Keep the <code>.data</code> folder. Reload this page after “Membership check passed” appears.</p>
-       </section>
+       <CommunityUpdate section="Membership"/>
      </main>
    </WorkspaceFrame>;
  }

@@ -112,7 +112,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
   return <WorkspaceFrame active="projects" title="PROJECTS" account={space?.handle}>
     <main className={"content product-content "+s.main} data-projects={ready?"ready":"restart"}>
       {(w||record)&&<a href="/projects">← All projects</a>}
-      {!ready?<CommunityUpdate/>:record?<History id={record} history={board.history}/>:
+      {!ready?<CommunityUpdate section="Projects"/>:record?<History id={record} history={board.history}/>:
         w?<Workspace space={space}/>:<Directory space={space} list={board.list}/>}
     </main>
   </WorkspaceFrame>;

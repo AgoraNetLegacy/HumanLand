@@ -22,7 +22,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{view?:s
   }):null;
   return <WorkspaceFrame active="inbox" title="PRIVATE INBOX" account={account?.handle}>
     <main className="content product-content" data-inbox={account===undefined?"restart":"ready"}>
-      {account===undefined?<CommunityUpdate/>:!account?<section className="page-intro">
+      {account===undefined?<CommunityUpdate section="Inbox"/>:!account?<section className="page-intro">
         <h1>Inbox</h1>
         <p>Sign in and activate a fictional membership to follow topics, save findings and see your upcoming turns.</p>
         <a className="primary button-link" href="/passkeys?start=1">Continue to membership →</a>

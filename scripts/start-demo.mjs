@@ -1,3 +1,4 @@
+import {demoPages, pageReady, watchDemoInputs} from "./demo-readiness.mjs";
 import EmbeddedPostgres from "embedded-postgres";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -74,7 +75,7 @@ async function run(args) {
   }
 }
 
-async function waitForPage(path, marker) {
+async function waitForPage(path, marker, section) {
   const deadline = Date.now() + 120_000;
   while (!stopping && child && Date.now() < deadline) {
     let html;
@@ -87,20 +88,17 @@ async function waitForPage(path, marker) {
     } catch {
       // The first development render can take several seconds.
     }
-    if (html?.includes(marker)) return;
-    if (html?.includes('data-projects="restart"')) {
-      throw new Error("The running app could not load Projects. Run npm ci && npm run demo. Keep .data intact.");
-    }
-    if (html?.includes('data-membership="restart"')) {
-      throw new Error("The running app could not load Membership. Run npm ci && npm run demo. Keep .data intact.");
-    }
-    if (html?.includes('data-community="restart"')) {
-      throw new Error("The running app could not load Circles. Run npm ci && npm run demo. Keep .data intact.");
-    }
+    if (pageReady(html, marker, section)) return;
     await delay(500);
   }
   throw new Error("HumanLand could not verify "+path+". Check the startup output above.");
 }
+
+let changed = false;
+const stopWatching = watchDemoInputs(root, message=>{
+  changed = true;
+  console.warn(message);
+});
 
 try {
   console.log("Preparing the local HumanLand demonstration...");
@@ -125,19 +123,11 @@ try {
   await run([join(root,"scripts","project-reports.mjs"),"purge"]);
   await run(["--experimental-strip-types", join(root, "prisma", "seed.ts")]);
   const appDone = launch([join(root, "node_modules", "next", "dist", "bin", "next"), "dev", "--hostname", "127.0.0.1", "--port", "3000"]);
-  await waitForPage("/", "HumanLand");
-  await waitForPage("/circles?c=water", 'data-circle-id="water"');
-  console.log("Circles check passed.");
-  await waitForPage("/passkeys", 'data-membership="ready"');
-  console.log("Membership check passed.");
-  await waitForPage("/inbox", 'data-inbox="ready"');
-  console.log("Inbox check passed.");
-  await waitForPage("/contribute", 'data-contribute="ready"');
-  console.log("Contribution discovery check passed.");
-  await waitForPage("/projects", 'data-projects="ready"');
-  console.log("Projects check passed.");
-  await waitForPage("/challenges/HL-WATER-0001", 'data-issue="HL-WATER-0001"');
-  console.log("World challenges check passed.");
+  for (const [path, marker, section] of demoPages) {
+    await waitForPage(path, marker, section);
+    console.log(section+" check passed.");
+  }
+  if (changed) throw new Error("Setup changed during startup. Restart the demo before continuing.");
   console.log(`\nHumanLand is ready: ${url}\nFictional local demo only. Leave this terminal open; Ctrl+C stops the app and database.\n`);
   if (process.platform === "darwin" && process.env.HUMANLAND_DEMO_NO_OPEN !== "1") {
     const opener = spawn("open", [url], { stdio: "ignore" });
@@ -154,6 +144,7 @@ try {
     process.exitCode = 1;
   }
 } finally {
+  stopWatching();
   stop();
   if (childDone) await childDone;
   if (pgStarted) {

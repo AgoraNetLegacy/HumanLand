@@ -1,9 +1,9 @@
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
 import {issueDocument} from "@/lib/issues/library";
-import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
+import {publishedLibrary} from "@/lib/issues/archive";
 import {db} from "@/lib/db";
-import {ArchiveNotice} from "../notice";
+import {ArchiveNotice,archiveFailure} from "../notice";
 import {compareEditions,editionAt,pathForIssue} from "@/lib/issues/reading";
 import {fields,type Issue,type Edition} from "@/lib/issues/catalogue";
 import {WorkspaceFrame} from "../../components/navigation";
@@ -70,7 +70,8 @@ function Comparison({issue,current,other}:{issue:Issue;current:Edition;other?:Ed
 export default async function Page({params,searchParams}:Props){
   if(!demoEnabled())notFound();
   const {id}=await params;
-  const library=await publishedLibrary(db,id).catch(issueUnavailable);
+  const library=await publishedLibrary(db,id).catch(archiveFailure);
+  if(library==="restart")return <ArchiveNotice update/>;
   if(!library)return <ArchiveNotice/>;
   const [issue]=library;
   if(!issue)notFound();

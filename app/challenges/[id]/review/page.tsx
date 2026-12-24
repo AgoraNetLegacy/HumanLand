@@ -5,9 +5,8 @@ import {db} from "@/lib/db";
 import {demoEnabled} from "@/lib/demo";
 import {passkeyLabConfig} from "@/lib/passkey-lab";
 import {findIssue} from "@/lib/issues/library";
-import {issueUnavailable} from "@/lib/issues/archive";
 import {reviewBoard} from "@/lib/issues/review";
-import {ArchiveNotice} from "../../notice";
+import {ArchiveNotice,archiveFailure} from "../../notice";
 import BoardPanel from "./panel";
 import s from "../../library.module.css";
 
@@ -19,7 +18,8 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
   const issue=findIssue(id);
   if(!demoEnabled()||!issue||(await headers()).get("host")!==new URL(passkeyLabConfig().origin).host)notFound();
   const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
-  const board=await reviewBoard(db,secret,id).catch(issueUnavailable);
+  const board=await reviewBoard(db,secret,id).catch(archiveFailure);
+  if(board==="restart")return <ArchiveNotice update/>;
   if(board===undefined)return <ArchiveNotice/>;
   return <WorkspaceFrame active="challenges" title="CORRECTION REVIEW" account={board?.handle}>
     <main className={"content product-content "+s.main} data-topic={issue.topic}>

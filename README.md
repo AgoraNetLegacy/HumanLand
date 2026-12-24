@@ -370,11 +370,15 @@ npm run demo
 
 The launcher starts an embedded PostgreSQL database, applies migrations, seeds fictional data, and waits for the local web app. On macOS it opens the default browser at http://localhost:3000 automatically. Otherwise, open that address yourself. Leave the terminal open; Ctrl+C stops both servers and keeps the fictional database. Subsequent launches need only `npm run demo`. The launcher binds to loopback and uses its own local database settings rather than an external `DATABASE_URL`. It does not modify your `.env` file.
 
-### If Membership reports an unknown field or Circles reports a missing model
+### If sidebar pages need a local update
 
-After updating, stop the running app with Control + C. In the HumanLand checkout run `npm ci && npm run demo`. This reinstalls locked dependencies, regenerates the Prisma client and applies pending local migrations. Preserve `.data`. A browser refresh alone cannot update an already loaded server process.
+Inbox, Projects, Membership and World challenges can show setup errors even for guests. The running server may still have an old Prisma client after a pull. Refreshing the browser or signing in cannot apply a migration. The launcher warns in Terminal when the schema, migration directory or lockfile changes. It leaves open sessions alone.
 
-An error such as `Unknown field witnessed` means the loaded Prisma client lacks the fields Membership needs. The launcher checks the generated client before starting the database. It then opens a seeded circle and the signed-out Membership page through the running app. Wait for “Circles check passed” and “Membership check passed” before using [Membership](http://localhost:3000/passkeys). If startup stops, keep the first error and check that the terminal and browser are using the same checkout and port. For a read-only client check use `node scripts/check-demo-client.mjs`.
+1. Save any unsent text, then press Control + C in the Terminal running the demo. Keep the existing `.data` folder.
+2. From your HumanLand checkout run `npm ci && npm run demo`. This reinstalls locked dependencies, regenerates Prisma and applies pending local migrations.
+3. Wait for **HumanLand is ready**. Retry the original page. A guest can browse [World challenges](http://localhost:3000/challenges) and should see a membership prompt in [Inbox](http://localhost:3000/inbox).
+
+The launcher checks the generated client and opens the signed-out pages, including the challenge directory and Water case. If startup stops, keep the first error and check the checkout and port. For a read-only check of the installed client, run `node scripts/check-demo-client.mjs`. This cannot check the running process or database. If the edition history check fails, preserve the archive for inspection. Reinstalling dependencies cannot repair a damaged edition.
 
 ### Alternative: manual local setup
 
