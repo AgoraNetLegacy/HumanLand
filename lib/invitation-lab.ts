@@ -1,3 +1,4 @@
+import {stopIntroductions} from "./project-safety";
 import { randomBytes } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { lockLabSession,passkeyLabConfig,tokenHash } from "./passkey-lab";
@@ -90,6 +91,7 @@ export async function revokeLabMembership(db:PrismaClient,session:unknown){
   if(!membership)throw new WorkshopError("No demo membership exists for this account.",404);
   if(membership.revokedAt)return {replayed:true};
   await tx.passkeyLabMembership.update({where:{id:membership.id},data:{revokedAt:new Date()}});
+  await stopIntroductions(tx,{membershipId:membership.id});
   return {replayed:false};
  });
 }

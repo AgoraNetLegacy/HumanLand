@@ -2,6 +2,14 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V2-07 · Optional collaboration · 23 December 2026
+
+[Volunteer introductions](HumanLand-Implementation-Plan-v2.md#v2-07--optional-collaboration) are available for fictional local evaluation. Both members opt in separately on an approved project version. A request carries no free text. A recipient can decline quietly, block or report before accepting. Only the two participants can use the conversation UI. The local operator has database access.
+
+The [isolated collaboration suite](../tests/project-collaboration.test.ts) checks scope, concurrent writes, cooldowns, stale grants, quiet decline, expiry, report minimization, note deletion, inbox disclosure and account revocation. The [Chrome walkthrough](../scripts/test-passkey-browser.mjs) covers the mobile guest exercise, a pair of passkey accounts, acceptance, retry, inbox and anonymous HTML privacy, and ending access. The [local report tool](../scripts/project-reports.mjs) has no web endpoint.
+
+The maximum exchange is ten alternating notes within seven days of the original request. No real admission, external reporting, independent moderation or uniqueness verification is implied. See the plan for deletion timing and unresolved pilot requirements.
+
 ## V2-06 · Institution projects · 23 December 2026
 
 [Projects](HumanLand-Implementation-Plan-v2.md#v2-06--institution-projects) connects a published finding to a proposed institutional change, an experiment, observations and explained corrections. The local public history preserves missed targets and links to the original finding and disagreement. Workshop review and opt-in volunteer handles stay private. The guest exercise uses fictional water access data.

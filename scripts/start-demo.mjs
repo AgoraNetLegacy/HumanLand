@@ -122,6 +122,7 @@ try {
     await client.end();
   }
   await run([prisma, "migrate", "deploy"]);
+  await run([join(root,"scripts","project-reports.mjs"),"purge"]);
   await run(["--experimental-strip-types", join(root, "prisma", "seed.ts")]);
   const appDone = launch([join(root, "node_modules", "next", "dist", "bin", "next"), "dev", "--hostname", "127.0.0.1", "--port", "3000"]);
   await waitForPage("/", "HumanLand");

@@ -5,7 +5,7 @@ import {hasProjectModels,hasContributionModels,hasInboxModels,hasCommunityModels
 // a stale installation. No database connection or data is needed.
 const db=new PrismaClient();
 const missing=[];
-if(!hasProjectModels(db))missing.push("Institution projects");
+if(!hasProjectModels(db))missing.push("Institution projects and introductions");
 if(!hasContributionModels(db))missing.push("Contribution discovery");
 if(!hasInboxModels(db))missing.push("Inbox and Following");
 if(!hasStewardshipModels(db))missing.push("Circle stewardship and workshop invitations");

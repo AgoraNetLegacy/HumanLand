@@ -16,7 +16,8 @@ export async function POST(request:Request){
     const secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
     await spendLabBudget(db,"lab:global:workshop-ingress",LAB_BUDGET_LIMITS.global["workshop-ingress"],60);
     const input=await readJsonLimited(request);
-    await enforceLabBudgets(db,secret,"workshop",input.workshopId);
+    const safety=["intro-block","intro-end","intro-decline","intro-report","intro-disable","withdraw"].includes(input.action);
+    await enforceLabBudgets(db,secret,safety?"review":"workshop",input.workshopId);
     await projectAction(db,secret,input);
     return Response.json({ok:true},{headers:{"Cache-Control":"private, no-store"}});
   } catch(error){return errorResponse(error)}

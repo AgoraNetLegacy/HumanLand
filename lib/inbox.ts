@@ -1,7 +1,8 @@
 import {createHash} from "node:crypto";
 import {Prisma,type PrismaClient} from "@prisma/client";
 import {activeAccount,blockedPeers} from "./community-access";
-import {communityTransaction} from "./community-db";
+import {hasProjectModels} from "./community-models.mjs";
+import {CommunityUpdateRequired,communityTransaction} from "./community-db";
 import {getLabSession,lockLabSession,passkeyLabConfig} from "./passkey-lab";
 import {topics} from "./circle-topics.mjs";
 import {incoming} from "./workshop-invitations";
@@ -10,7 +11,7 @@ import {WorkshopError} from "./workshop-error";
 type Tx=Prisma.TransactionClient;
 type Member={id:string;memberId:string|null};
 type ActivityItem={
-  key:string; kind:"turn"|"invitation"|"circle"|"question"|"finding";
+  key:string; kind:"turn"|"collaboration"|"invitation"|"circle"|"question"|"finding";
   label:string; title:string; href:string; date:string;
 };
 const eventKey=(...parts:(string|number)[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
@@ -102,6 +103,43 @@ async function findingActivity(tx:Tx,membershipId:string){
   return {stream,alerts,records};
 }
 
+// Metadata only. Both current volunteer grants, active accounts, the exact
+// approved edition and its source must still be present. No author or note text.
+async function collaborationNotices(tx:Tx,id:string):Promise<ActivityItem[]>{
+  if(!hasProjectModels(tx))throw new CommunityUpdateRequired();
+  const rows=await tx.$queryRaw<Array<{id:string;workshopId:string;title:string;expiresAt:Date;
+    status:string;position:number|null;myTurn:boolean|null;sent:boolean}>>`
+    SELECT x."id", x."workshopId", w."title", x."expiresAt", x."status", n."position",
+      n."fromFirst" <> (x."firstId"=${id}) AS "myTurn",
+      x."firstSent" = (x."firstId"=${id}) AS "sent"
+    FROM "LabProjectExchange" x
+    JOIN "PasskeyLabWorkshop" lab ON lab."workshopId"=x."workshopId"
+    JOIN "Workshop" w ON w."id"=x."workshopId"
+    JOIN "LabProjectEdition" e ON e."workshopId"=w."id" AND e."version"=x."version"
+    JOIN "Finding" f ON f."workshopId"=w."id" AND f."version"=e."sourceVersion"
+    LEFT JOIN LATERAL (
+      SELECT "position","fromFirst" FROM "LabProjectNote"
+      WHERE "exchangeId"=x."id" ORDER BY "position" DESC LIMIT 1
+    ) n ON TRUE
+    WHERE ${id} IN (x."firstId",x."secondId") AND x."status" IN ('PENDING','OPEN')
+      AND x."expiresAt" > ${new Date()} AND e."publishedAt" IS NOT NULL AND f."invalidatedAt" IS NULL
+      AND NOT EXISTS (SELECT 1 FROM "Finding" WHERE "workshopId"=w."id" AND "version">f."version")
+      AND NOT EXISTS (SELECT 1 FROM "LabProjectEdition" WHERE "workshopId"=w."id" AND "version">x."version" AND "publishedAt" IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM "LabMemberBlock" WHERE "blockerId" IN (x."firstId",x."secondId")
+        AND "blockedId" IN (x."firstId",x."secondId"))
+      AND 2=(SELECT count(*) FROM "LabProjectVolunteer" v
+        JOIN "PasskeyLabMembership" m ON m."id"=v."membershipId"
+        JOIN "WorkshopMember" wm ON wm."memberId"=m."memberId" AND wm."workshopId"=v."workshopId"
+        WHERE v."workshopId"=w."id" AND v."introVersion"=x."version" AND v."introKey" IS NOT NULL
+        AND v."membershipId" IN (x."firstId",x."secondId") AND m."revokedAt" IS NULL)
+    ORDER BY x."expiresAt",x."id"`;
+  return rows.filter(r=>r.status==="PENDING"?!r.sent:r.position===null?r.sent:r.myTurn).map(r=>({
+    key:eventKey("project",r.id,r.status,r.position??0),kind:"collaboration",title:r.title,
+    label:r.status==="PENDING"?"Review a volunteer introduction":r.position?"A project note is waiting":"Introduction accepted",
+    date:r.expiresAt.toISOString(),href:"/projects?w="+encodeURIComponent(r.workshopId)+"#introductions"
+  }));
+}
+
 // Rebuild from current permissions in a single snapshot. Marks alone can
 // never produce a notification or recover a removed preview.
 export async function projectInbox(tx:Tx,member:Member){
@@ -127,6 +165,7 @@ export async function projectInbox(tx:Tx,member:Member){
     upcoming.push({kind:"invitation",key:eventKey("invites",...invitations.map(i=>i.id).sort()),
       title:"Workshop invitations · "+invitations.length,label:"Review in My workshops",date:first,href:"/account-workshops#invitations"});
   }
+  if(memberId)upcoming.push(...await collaborationNotices(tx,id));
   const following=[...stream,...findings.stream].sort(newest);
   const notices=[...upcoming.sort((a,b)=>a.date.localeCompare(b.date)),...[...alerts,...findings.alerts].sort(newest)];
   const marks=notices.length?await tx.labInboxMark.findMany({where:{membershipId:id,eventKey:{in:notices.map(n=>n.key)}},

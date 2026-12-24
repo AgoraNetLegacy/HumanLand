@@ -53,7 +53,7 @@ export function Safety({q,act,busy}:Actions&{q:CircleView["questions"][number]})
       </select></label>
       <button disabled={busy}>Send for review</button>
     </form>
-    <p>Blocking hides each other’s board questions across circles and cancels pending workshop invitations between you. Shared workshops stay unchanged.</p>
+    <p>Blocking hides each other’s board questions across circles and cancels pending workshop invitations between you. Blocking also ends project conversations and erases their notes. Shared workshop membership stays unchanged.</p>
     <button disabled={busy} onClick={()=>act("block",undefined,{questionKey:q.id})}>Block {q.author}</button>
   </details>;
 }

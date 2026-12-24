@@ -17,3 +17,33 @@ export function Practice(){
     <p>This simulation stays in your browser. The fictional record stays the same.</p>
   </div>;
 }
+
+export function IntroductionPractice(){
+  const [step,setStep]=useState<"ask"|"accept"|"decline"|"report"|"end">("ask");
+  const outcomes={
+    ask:"You both opted in. No message has been sent.",
+    accept:"You accepted. You can now take turns exchanging up to ten short project notes.",
+    decline:"You declined. River still sees the same sent request and receives no notice.",
+    report:"You blocked River before joining. In a workshop, a report would go to the local review queue.",
+    end:"You ended the conversation. Neither person can reopen the notes."
+  };
+  return <section className={s.example} aria-labelledby="sample-intro">
+    <div>
+      <small>Fictional exercise · Nothing is saved</small>
+      <h2 id="sample-intro">Try a volunteer introduction</h2>
+      <p>You volunteered to review the refill locations. River would like to compare notes with you.</p>
+    </div>
+    <div className={s.sample}>
+      <p role="status">{outcomes[step]}</p>
+      {step==="accept"&&<p className={s.bubble}><strong>River</strong> · Could we walk the nine routes again when the gate is locked?</p>}
+      <div className={s.actions}>
+        {step==="ask"?<>
+          <button className={s.primary} onClick={()=>setStep("accept")}>Accept</button>
+          <button onClick={()=>setStep("decline")}>Decline quietly</button>
+          <button onClick={()=>setStep("report")}>Report and block</button>
+        </>:step==="accept"?<button onClick={()=>setStep("end")}>End conversation</button>:
+          <button onClick={()=>setStep("ask")}>Try another choice</button>}
+      </div>
+    </div>
+  </section>;
+}

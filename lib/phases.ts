@@ -1,3 +1,4 @@
+import {stopIntroductions} from "./project-safety";
 import { requireWindowComplete } from "./round-window";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
@@ -120,6 +121,7 @@ export async function reopenPhase(db:PrismaClient,input:{workshopId:string;membe
   const affected=[...PHASES.slice(index)];
   await tx.round.updateMany({where:{workshopId:input.workshopId,state:"OPEN"},data:{state:"SUPERSEDED"}});
   await tx.phaseReview.updateMany({where:{workshopId:input.workshopId,status:{in:["APPROVED","PENDING"]},phase:{in:affected}},data:{status:"SUPERSEDED"}});
+  await stopIntroductions(tx,{workshopId:input.workshopId});
   await tx.finding.updateMany({where:{workshopId:input.workshopId,invalidatedAt:null},data:{invalidatedAt:new Date()}});
   await tx.publicationDraft.updateMany({where:{workshopId:input.workshopId,status:"PENDING"},data:{status:"SUPERSEDED"}});
   await tx.phaseReopening.create({data:{workshopId:input.workshopId,phase:PHASES[index],memberId:input.memberId,reason}});
@@ -192,6 +194,7 @@ export async function publishFinding(db:PrismaClient,input:{draftId:string;membe
   // A correction cannot defer the original commitment, even if it is overdue.
   const nextReview=new Date(publishedAt.getTime()+30*24*60*60*1000);
   const reviewAt=!draft.changeKind?null:draft.changeKind==="CORRECTION"&&last?.reviewAt?last.reviewAt:nextReview;
+  if(last)await stopIntroductions(tx,{workshopId:draft.workshopId});
   const finding=await tx.finding.create({data:{
    publishedAt,reviewAt,changeKind:draft.changeKind,changeNote:draft.changeNote,baseVersion:draft.baseVersion,
    workshopId:draft.workshopId,version:(last?.version??0)+1,summary:draft.summary,dissent:draft.dissent,nextStep:draft.nextStep}});

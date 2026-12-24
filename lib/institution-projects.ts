@@ -1,3 +1,6 @@
+import {introductions,collaborate} from "./project-collaboration";
+import {stopIntroductions} from "./project-safety";
+import {purgeExpiredCollaboration} from "./project-retention.mjs";
 import {Prisma,type PrismaClient} from "@prisma/client";
 import {activeAccount,blockedPeers} from "./community-access";
 import {communityTransaction,CommunityUpdateRequired} from "./community-db";
@@ -69,11 +72,14 @@ async function editor(tx:Tx,workshopId:string,memberId:string,membershipId:strin
       consents:{select:{memberId:true,decision:true}}}}),
     tx.labProjectVolunteer.findMany({where:{workshopId,membershipId:{notIn:excluded},
       membership:{revokedAt:null,memberId:{in:w.members.map(m=>m.memberId)}}},
-      select:{membership:{select:{account:{select:{handle:true}}}}}})
+      orderBy:{membership:{account:{handle:"asc"}}},
+      select:{membershipId:true,introVersion:true,introKey:true,membership:{select:{account:{select:{handle:true}}}}}})
   ]);
   return {
     workshopId,title:w.title,source:w.findings[0],last,
     facilitator:w.members.some(m=>m.memberId===memberId&&m.role==="facilitator"),
+    introductions:last&&!w.findings[0].invalidatedAt&&last.sourceVersion===w.findings[0].version
+      ?await introductions(tx,workshopId,last.version,membershipId,volunteers):null,
     volunteers:volunteers.map(v=>v.membership.account.handle),
     draft:draft?reviewView(draft,w.members,memberId):null
   };
@@ -157,12 +163,19 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
     if(!w||!memberId)throw new WorkshopError("This project is unavailable.",403);
     const volunteer={workshopId,membershipId:member.id};
     if(action==="withdraw"){
+      await stopIntroductions(tx,volunteer);
       await tx.labProjectVolunteer.deleteMany({where:volunteer});
       return;
     }
     const source=w.findings[0];
     const last=await tx.labProjectEdition.findFirst({where:{workshopId,publishedAt:{not:null}},
       orderBy:{version:"desc"},select:{...baseline,version:true,sourceVersion:true,observed:true}});
+    if(typeof action==="string"&&action.startsWith("intro-")){
+      if(!last||source.invalidatedAt||last.sourceVersion!==source.version||
+        input.sourceVersion!==source.version||input.baseVersion!==last.version)stale();
+      await purgeExpiredCollaboration(tx);
+      return collaborate(tx,workshopId,last.version,member.id,w.members.map(m=>m.memberId),input);
+    }
     const draft=await tx.labProjectEdition.findFirst({where:{workshopId,publishedAt:null},select:{
       id:true,sourceVersion:true,consents:{select:{memberId:true,decision:true}}
     }});
@@ -205,6 +218,7 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
       const active=await tx.$queryRaw<{memberId:string}[]>`SELECT "memberId" FROM "PasskeyLabMembership"
         WHERE "memberId" IN (${Prisma.join(ids)}) AND "revokedAt" IS NULL FOR SHARE`;
       if(active.length!==ids.length)throw new WorkshopError("All reviewers must still have active memberships.",409);
+      if(last)await stopIntroductions(tx,{workshopId});
       await tx.labProjectEdition.update({where:{id:draft.id},data:{publishedAt:new Date()}});
       return;
     }

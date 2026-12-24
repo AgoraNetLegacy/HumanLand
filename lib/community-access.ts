@@ -1,3 +1,4 @@
+import {closeExchanges} from "./project-safety";
 import type {Prisma} from "@prisma/client";
 import {WorkshopError} from "./workshop-error";
 
@@ -36,6 +37,8 @@ export async function ensureMember(tx:Prisma.TransactionClient,accountId:string)
 export async function blockPeer(tx:Prisma.TransactionClient,blocker:string,blocked:string){
   const pair=await lockPair(tx,blocker,blocked);
   await tx.labMemberBlock.upsert({where:{blockerId_blockedId:pair[0]},create:pair[0],update:{}});
+  const [firstId,secondId]=[blocker,blocked].sort();
+  await closeExchanges(tx,{firstId,secondId});
   await tx.labWorkshopInvitation.updateMany({where:{closedAt:null,
     OR:pair.map(p=>({senderId:p.blockerId,recipientId:p.blockedId}))},data:{closedAt:new Date()}});
 }

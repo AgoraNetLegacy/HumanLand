@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import type {ProjectEditor} from "@/lib/institution-projects";
 import {editionLabel,planFields} from "@/lib/project-fields";
+import {Introductions} from "./introductions";
 import {EditionDetails} from "./edition";
 import s from "./projects.module.css";
 
@@ -34,7 +35,14 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
             draftId:draft?.id??null,sourceVersion:source.version})});
         const data=await response.json();
         if(!response.ok||!data.ok){setError(data.error||"Could not save. Please try again.");return}
-        setMessage("Project updated.");
+        const notices:Record<string,string>={
+          "intro-report":"Report recorded locally. Volunteer blocked.",
+          "intro-block":"Volunteer blocked. You can manage blocks in Circles.",
+          "intro-decline":"Declined privately.",
+          "intro-end":"Closed. Notes erased.",
+          "intro-disable":"Introductions off. Notes erased."
+        };
+        setMessage(notices[action]??"Project updated.");
         router.refresh();
       }catch{setError("Could not confirm the change. Check the project before retrying.")}
     });
@@ -72,9 +80,13 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
         <h3>Volunteer for this project</h3>
         <p>Offer to help with the review. Your handle stays visible to unblocked workshop members across versions until you withdraw. This creates no external commitment.</p>
         <p>Volunteers · {volunteers.join(", ")||"None visible"}</p>
-        {mine?<button onClick={()=>send("withdraw")}>Withdraw my offer</button>:
+        {mine&&state.introductions?.key?<details><summary>Withdraw my offer</summary>
+          <p>Withdrawing also ends project conversations and erases their notes.</p>
+          <button onClick={()=>send("withdraw")}>Confirm withdrawal</button>
+        </details>:mine?<button onClick={()=>send("withdraw")}>Withdraw my offer</button>:
           <button disabled={paused||rebase} onClick={()=>send("volunteer")}>Volunteer to help</button>}
       </section>}
+      {mine&&state.introductions&&<Introductions space={state.introductions} send={send}/>}
       {!facilitator&&!draft&&<p>The facilitator can prepare a version for everyone to review.</p>}
       {facilitator&&!paused&&<details className={s.card} open={!draft}>
         <summary>{draft?"Replace the draft":last?"Report a result or correct the project":"Propose a project"}</summary>

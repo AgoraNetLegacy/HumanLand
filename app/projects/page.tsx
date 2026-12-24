@@ -12,7 +12,7 @@ import {LocalTime} from "../components/local-time";
 import {Landscape} from "../circles/cards";
 import {EditionDetails} from "./edition";
 import Controls from "./controls";
-import {Practice} from "./practice";
+import {Practice,IntroductionPractice} from "./practice";
 import s from "./projects.module.css";
 
 export const dynamic="force-dynamic";
@@ -77,6 +77,7 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
       </div>
       <div className={s.sim}><Landscape topic="Water"/><Practice/></div>
     </section>
+    <IntroductionPractice/>
     <div className={s.columns}>
       <section className={s.card}>
         <small>Public in this local demo</small>

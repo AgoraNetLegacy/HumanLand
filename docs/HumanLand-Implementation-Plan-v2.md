@@ -4,7 +4,7 @@
 
 **Product decision.** Make it easy to find people who care about the same problem, investigate it together and come back to see what changed. HumanLand is free to use and open source. A person can read a finding without signing in. Participation uses one pseudonymous handle per account. No legal identity, dual faces, mandatory wallet, fees, balances, advertising, paid reach, tokens, registration grants or rewards.
 
-This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-06 are available for local review. Later milestones remain proposed. No dates imply a release.
+This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-07 are available for local review. Collaboration is a bounded fictional evaluation. No dates imply a release.
 
 ## A first visit and a reason to return
 
@@ -130,6 +130,26 @@ The [Inbox](../app/inbox/page.tsx) is an active member’s private workspace. Ex
 **Visibility.** Each member sees their own decision and whether everyone approved. The public directory and history select published editions only. The public finding export and digest do not cover the project. Publication creates no external record or notification. After publication each active participant can volunteer for the project, independently of consent. Unblocked workshop peers can see a volunteer’s handle across editions until withdrawal. Withdrawal remains available during a source pause. A revoked membership hides the offer. The local operator can inspect database rows, including decisions. Already loaded pages cannot be recalled.
 
 **Limits.** Evidence is a human-reviewed text reference. Participants must check proposed text for private details. Review dates are displayed without scheduling. The preview does not validate evidence, authorize institutions, contact volunteers, handle money or establish human uniqueness. Production work would need pagination, a policy for unavailable reviewers, independent accessibility and privacy evaluation and a retention policy.
+
+## V2-07 · Optional collaboration
+
+**Decision for the local evaluation.** Limit collaboration to two active volunteers on the same approved project version. Every volunteer must separately choose to be available. The [guest exercise](../app/projects/practice.tsx) explains the choices without a database write. The [workshop controls](../app/projects/introductions.tsx) let either party stop. A facilitator, steward or other workshop member has no special reading privilege.
+
+| Stage | What the application permits |
+| --- | --- |
+| Opt in | An active workshop member with a volunteer offer enables introductions for this published version. Only other opted-in, unblocked volunteers see availability. |
+| Request | One text-free invitation. A crossed request cannot accept it. The recipient can accept, quietly decline, block, or report and block without joining. The sender may cancel. |
+| Decline | The sender sees the same sent state until expiry. There is no decline notice, read receipt or retry through another project during the seven-day waiting period. Other changes such as blocking may be inferable in a small workshop. |
+| Conversation | Either participant may go first. Then alternate up to ten turns total, with 280 characters per plain-text note. The two volunteers can read the notes from their private workspace. Inbox entries display the project title and an action without a name or excerpt. |
+| Close | Ending, disabling introductions, withdrawing, blocking, membership revocation, a new published edition or a changed or reopened source ends affected conversations and erases their notes. Unblocking cannot restore them. A new edition requires new opt-in. |
+
+**Abuse controls.** [Server checks](../lib/project-collaboration.ts) bind writes to the active session, expected handle, current workshop roster, edition, opt-in keys, exact pair, conversation and turn. A request expires seven days after creation even when accepted later. The rolling 24-hour limits are three requests sent and five received per membership across workshops. The next request between a pair must wait seven days even after an early cancellation or decline. The server serializes competing requests and rechecks blocks. Safety actions share the review request budget, so spending conversation turns cannot by itself prevent a report. Local rate limits cannot guarantee availability or stop an operator with many accounts.
+
+**Review and deletion.** Report and block records a category, the subject membership reference, timestamps and an optional single note explicitly selected from the other volunteer. No reporter field, transcript, workshop title or vote is copied to the queue. The block itself is linked to both accounts. The local operator can infer relationships and inspect database rows. While the demo runs, use `npm run projects:reports` in a private terminal to view open reports, then `npm run projects:reports -- resolve REPORT_ID` after review to erase one entry. Review never unblocks a peer, changes workshop rights or triggers an automatic account penalty. No outside recipient is contacted.
+
+The [retention routine](../lib/project-retention.mjs) removes expired exchanges and reports on demo startup, committed collaboration actions or `npm run projects:reports -- purge`. Reads enforce expiry independently. Closed pair metadata persists until the seven-day expiry to enforce limits. Reports and selected excerpts expire after 14 days or on earlier resolution. The opt-in itself lasts until disabled or invalidated. Blocks stay until the blocker removes them in Circles. Inbox marks contain opaque keys. Database downtime can delay physical deletion. Existing browser pages, operator terminal output and backups cannot be recalled.
+
+**Evaluation boundary.** This is a local prototype. No end-to-end encryption, independent operator oversight, content filtering guarantee or claim of unique humans. A real pilot needs independently evaluated response procedures, retention including restores, accessibility and abuse testing, and an explicit decision about opening enrollment. No general-purpose messages, public profiles, external delivery or new voting authority.
 
 ## Delivery order after V2-02
 

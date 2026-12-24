@@ -297,6 +297,8 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  firstExchanges LabProjectExchange[] @relation("ExchangeFirst")
+  secondExchanges LabProjectExchange[] @relation("ExchangeSecond")
   projectRoles LabProjectVolunteer[]
   acknowledgements LabAcknowledgement[]
   topicWatches LabTopicWatch[]
@@ -628,6 +630,7 @@ model LabAcknowledgement {
 
 // One project per workshop. A replacement draft gets a new id and review.
 model LabProjectEdition {
+  exchanges LabProjectExchange[]
   id            String @id @default(cuid())
   workshopId    String
   sourceVersion Int
@@ -663,9 +666,54 @@ model LabProjectConsent {
 }
 
 model LabProjectVolunteer {
+  introVersion Int?
+  introKey String? @unique
   workshopId   String
   membershipId String
   workshop     Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
   membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
   @@id([workshopId, membershipId])
+}
+
+// Canonical pair order keeps crossed requests from creating two exchanges.
+// A closed row protects the cooldown. Its notes are erased on closure.
+model LabProjectExchange {
+  id          String @id @default(cuid())
+  workshopId  String
+  version     Int
+  edition     LabProjectEdition @relation(fields:[workshopId,version], references:[workshopId,version], onDelete:Cascade)
+  firstId     String
+  secondId    String
+  first       PasskeyLabMembership @relation("ExchangeFirst", fields:[firstId], references:[id], onDelete:Cascade)
+  second      PasskeyLabMembership @relation("ExchangeSecond", fields:[secondId], references:[id], onDelete:Cascade)
+  firstSent   Boolean
+  status      String @default("PENDING")
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  notes       LabProjectNote[]
+  @@unique([workshopId,firstId,secondId])
+  @@index([firstId,createdAt])
+  @@index([secondId,createdAt])
+  @@index([expiresAt])
+}
+
+model LabProjectNote {
+  exchangeId String
+  exchange   LabProjectExchange @relation(fields:[exchangeId], references:[id], onDelete:Cascade)
+  position   Int
+  fromFirst  Boolean
+  body       String
+  createdAt  DateTime @default(now())
+  @@id([exchangeId,position])
+}
+
+// Keep a separately disclosed report after erasing the original conversation.
+model LabProjectReport {
+  id         String @id @default(cuid())
+  subjectId  String
+  reason     String
+  excerpt    String?
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  @@index([expiresAt])
 }

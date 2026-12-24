@@ -7,7 +7,7 @@ import {FindingControls,useControls} from "./controls";
 import s from "./inbox.module.css";
 
 const tabs=[["updates","Updates"],["following","Following"],["saved","Reading list"],["manage","Subscriptions"]];
-const labels={turn:"Your turn",invitation:"Invitation",question:"Question",circle:"New circle",finding:"Finding"};
+const labels={collaboration:"Project",turn:"Your turn",invitation:"Invitation",question:"Question",circle:"New circle",finding:"Finding"};
 
 export default function Inbox({handle,activity,view,selected}:{handle:string;activity:Activity;view?:string;selected?:string}){
   const current=tabs.some(([key])=>key===view)?view:"updates";
@@ -18,14 +18,14 @@ export default function Inbox({handle,activity,view,selected}:{handle:string;act
   const saves=records.filter(r=>r.saved);
   const subscriptions=records.filter(r=>r.following);
   const joined=circles;
-  const pending=(n:Activity["inbox"][number])=>n.kind==="turn"||n.kind==="invitation";
+  const pending=(n:Activity["inbox"][number])=>n.kind==="turn"||n.kind==="invitation"||n.kind==="collaboration";
   function notices(rows:Activity["inbox"],heading:string){
     if(!rows.length)return null;
     return <section aria-label={heading}>
       <h2>{heading}</h2>
       {rows.map(n=><article className={s.row} key={n.key} data-read={n.read}>
         <div className={s.meta}><strong>{!n.read&&<span>Unread · </span>}{labels[n.kind]}</strong>
-          <span>{n.kind==="turn"?"Due ":n.kind==="invitation"?"Expires by ":""}<LocalTime iso={n.date}/></span>
+          <span>{n.kind==="turn"?"Due ":(n.kind==="invitation"||n.kind==="collaboration")?"Expires by ":""}<LocalTime iso={n.date}/></span>
         </div>
         <h3><a href={n.href}>{n.title}</a></h3>
         <p>{n.label}</p>

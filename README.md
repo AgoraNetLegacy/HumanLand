@@ -8,6 +8,17 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
+## HumanLand v2 · Volunteer introductions
+
+Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. The launcher regenerates Prisma, applies the migration and removes expired collaboration records. Keep your `.data` folder.
+
+- **Try it immediately.** Open [Projects](http://localhost:3000/projects) and choose **Try a volunteer introduction**. Practice accepting, declining quietly or reporting a fictional request. This exercise stores nothing.
+- **With two fictional workshop accounts**, open the same approved project from **From your workshops**. Each participant chooses **Volunteer to help**, then **Allow introductions**. Check **Inbox** for requests or replies. Notices omit handles and message previews.
+- **The first request has no text.** Either person can end a conversation. A recipient can decline quietly or report and block before joining. Each conversation allows ten alternating notes of up to 280 characters and expires seven days after the request. Publishing a new version resets introductions.
+- **Reporting stays local.** The operator can inspect the fictional queue with `npm run projects:reports` while the demo is running. See [review and deletion rules](docs/HumanLand-Implementation-Plan-v2.md#v2-07--optional-collaboration) before testing.
+
+Use fictional text only. A database operator can read stored content. Passkeys establish account control. Several accounts may share a single operator.
+
 ## HumanLand v2 · Institution projects
 
 Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.
