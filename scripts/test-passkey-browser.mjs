@@ -55,6 +55,15 @@ try {
   await guidePage.getByRole("heading",{name:"Explore discussions"}).waitFor();
   assert.ok(await guidePage.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}).isVisible(),"Mobile navigation must show membership");
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
+  const tour=guidePage.locator("[data-water-tour]");
+  const startTour=tour.locator(":scope > summary");
+  await startTour.press("Enter");
+  await tour.getByText("Walk the routes",{exact:true}).press("Space");
+  await tour.getByText(/doubles the shortfall from 9 to 18/).waitFor();
+  assert.equal(await tour.getByRole("link",{name:/Compare editions 5 and 6/}).getAttribute("href"),
+    "/challenges/HL-WATER-0001?edition=6&compare=5#comparison");
+  assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The open exercise must fit on mobile");
+  await startTour.press("Enter");
   const challengeArea=guidePage.locator("#challenges");
   await challengeArea.getByRole("button",{name:"Energy",exact:true}).press("Enter");
   await challengeArea.getByText("No matching issues.",{exact:true}).waitFor();

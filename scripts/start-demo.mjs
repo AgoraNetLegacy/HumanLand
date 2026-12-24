@@ -1,19 +1,18 @@
 import {demoPages, pageReady, watchDemoInputs} from "./demo-readiness.mjs";
-import EmbeddedPostgres from "embedded-postgres";
+import {webPort, databasePort, inspectSetup, setupReport} from "./demo-setup.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const databaseDir = join(root, ".data", "postgres");
-const url = "http://localhost:3000";
+const url = `http://localhost:${webPort}`;
 const env = {
   ...process.env,
   // Never apply the fictional seed or migrations to an external DATABASE_URL.
-  DATABASE_URL: "postgresql://humanland:humanland@127.0.0.1:55432/humanland?schema=public",
+  DATABASE_URL: `postgresql://humanland:humanland@127.0.0.1:${databasePort}/humanland?schema=public`,
   DEMO_MODE: "true",
   NODE_ENV: "development",
   NEXT_TELEMETRY_DISABLED: "1",
@@ -25,16 +24,20 @@ let stopping = false;
 let child;
 let childDone;
 let pgStarted = false;
-const pg = new EmbeddedPostgres({
-  databaseDir,
-  user: "humanland",
-  password: "humanland",
-  port: 55432,
-  persistent: true,
-  postgresFlags: ["-h", "127.0.0.1", "-c", "unix_socket_directories="],
-  onLog: console.log,
-  onError: console.error,
-});
+let pg;
+async function localDatabase() {
+  const {default: EmbeddedPostgres} = await import("embedded-postgres");
+  return new EmbeddedPostgres({
+    databaseDir,
+    user: "humanland",
+    password: "humanland",
+    port: databasePort,
+    persistent: true,
+    postgresFlags: ["-h", "127.0.0.1", "-c", "unix_socket_directories="],
+    onLog: console.log,
+    onError: console.error,
+  });
+}
 
 function stop() {
   stopping = true;
@@ -42,16 +45,6 @@ function stop() {
 }
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
-
-async function checkPort(port) {
-  const server = createServer();
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, "127.0.0.1", () => server.close(resolve));
-  }).catch((error) => {
-    throw new Error(`Local port ${port} is unavailable. Stop any earlier demo or other service using it, then retry.`, { cause: error });
-  });
-}
 
 function launch(args) {
   if (stopping) throw new Error("Demo startup cancelled.");
@@ -102,8 +95,9 @@ const stopWatching = watchDemoInputs(root, message=>{
 
 try {
   console.log("Preparing the local HumanLand demonstration...");
-  await checkPort(3000);
-  await checkPort(55432);
+  const failures = (await inspectSetup(root)).filter(check => !check.ok);
+  if (failures.length) throw new Error("\n"+setupReport(failures)+"\nKeep .data intact. Run npm run doctor to check again.");
+  pg = await localDatabase();
   const prisma = join(root, "node_modules", "prisma", "build", "index.js");
   await run([prisma, "generate", "--schema", "prisma/schema.prisma"]);
   await run([join(root, "scripts", "check-demo-client.mjs")]);
@@ -122,7 +116,7 @@ try {
   await run([prisma, "migrate", "deploy"]);
   await run([join(root,"scripts","project-reports.mjs"),"purge"]);
   await run(["--experimental-strip-types", join(root, "prisma", "seed.ts")]);
-  const appDone = launch([join(root, "node_modules", "next", "dist", "bin", "next"), "dev", "--hostname", "127.0.0.1", "--port", "3000"]);
+  const appDone = launch([join(root, "node_modules", "next", "dist", "bin", "next"), "dev", "--hostname", "127.0.0.1", "--port", String(webPort)]);
   for (const [path, marker, section] of demoPages) {
     await waitForPage(path, marker, section);
     console.log(section+" check passed.");

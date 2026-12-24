@@ -10,9 +10,11 @@ This plan extends the [original implementation plan](HumanLand-Implementation-Pl
 
 ## Current build checkpoint
 
+See [the pilot plan](PILOT.md) for the next contributions, required demonstrations and conditions for stopping. All pilot reviews remain open.
+
 V2-07 volunteer introductions remain in place. V3-01 reading, V3-02 local correction review and part of V3-03 are available in the [local library](http://localhost:3000/challenges). Three fictional cases start with twelve editions. An issue ID resolves to the latest local edition. Add `?edition=5` to cite a particular version or use [the Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Only the selected edition supplies its evidence, workshop starter and download.
 
-**V3-02 local policy.** Use [the correction workflow](../README.md#v3-02--review-a-correction) to add a dated result, reason, new source and next question. A distinct reviewer approves the exact edition. A third demo account publishes it. A revision clears approval. The predecessor, target and earlier dissent cannot change. The [review register](REVIEW-STATUS.md#v3-02--local-correction-review) describes the scope and gaps. This policy is for fictional testing only.
+**V3-02 local policy.** Use [the correction workflow](DEMO-GUIDE.md#v3-02--review-a-correction) to add a dated result, reason, new source and next question. A distinct reviewer approves the exact edition. A third demo account publishes it. A revision clears approval. The predecessor, target and earlier dissent cannot change. The [review register](REVIEW-STATUS.md#v3-02--local-correction-review) describes the scope and gaps. This policy is for fictional testing only.
 
 Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `lib/issues/releases.json` fixed. Local database corrections extend that history. Never append a new bundled edition over an existing local sequence or regenerate earlier checksums to make tests pass. Plan an explicit migration before changing any bundled history. Anyone controlling the database or checkout can still substitute records.
 

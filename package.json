@@ -9,6 +9,7 @@
   "scripts": {
     "projects:reports": "node scripts/project-reports.mjs",
     "issues:preview": "node --experimental-strip-types scripts/preview-issues.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "demo": "node scripts/start-demo.mjs",
     "predev": "npm run db:generate",
     "dev": "next dev --hostname 127.0.0.1",

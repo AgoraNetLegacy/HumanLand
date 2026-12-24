@@ -1,3 +1,4 @@
+import WaterTour from "./components/water-tour";
 import Directory from "./challenges/directory";
 import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
 import {indexIssue} from "@/lib/issues/search";
@@ -38,6 +39,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
     <main className="content product-content">
       {personal?<PersonalHome me={personal}>{discovery}</PersonalHome>:<>
         {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session}/>}
+        {!session&&library&&<WaterTour library={library}/>}
         {discovery}
       </>}
       <ContributionPaths/>
