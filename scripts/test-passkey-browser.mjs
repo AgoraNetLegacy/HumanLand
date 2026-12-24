@@ -619,7 +619,7 @@ try {
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
  await page.getByText("Signed in to this lab as "+ben+".",{exact:true}).waitFor();
- const singleTurn=page.getByLabel("Fictional contribution",{exact:true});
+ const singleTurn=page.getByRole("textbox",{name:"Fictional contribution",exact:true});
  const sendTurn=page.getByRole("button",{name:"Use demo turn",exact:true});
  const example="A fictional example contribution.";
  await singleTurn.fill("   ");
