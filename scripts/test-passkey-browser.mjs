@@ -618,9 +618,22 @@ try {
  }finally{await publicContext.close()}
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});
- await page.getByLabel("Fictional contribution").fill("A fictional example contribution.");
- await page.getByRole("button",{name:"Use demo turn"}).click();
- await page.getByText("Your fictional contribution: A fictional example contribution.").waitFor();
+ await page.getByText("Signed in to this lab as "+ben+".",{exact:true}).waitFor();
+ const singleTurn=page.getByLabel("Fictional contribution",{exact:true});
+ const sendTurn=page.getByRole("button",{name:"Use demo turn",exact:true});
+ const example="A fictional example contribution.";
+ await singleTurn.fill("   ");
+ assert.ok(await sendTurn.isDisabled(),"Whitespace cannot spend the turn");
+ await singleTurn.fill(example);
+ assert.equal(await singleTurn.inputValue(),example);
+ const [recorded]=await Promise.all([
+  page.waitForResponse(r=>r.url()===origin+"/api/demo/passkey"&&r.request().method()==="POST"&&
+   r.request().postDataJSON().action==="submit-turn"),
+  sendTurn.click()
+ ]);
+ assert.equal(recorded.status(),200,"The speaking turn must reach the server and be accepted");
+ assert.equal((await recorded.json()).replayed,false);
+ await page.getByText("Your fictional contribution: "+example,{exact:true}).waitFor();
  const duplicate=await page.evaluate(async()=>{const r=await fetch("/api/demo/passkey",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"submit-turn",body:"Another fictional turn",requestId:crypto.randomUUID()})});return r.status});
  assert.equal(duplicate,409,"A second turn must be rejected");
  await page.getByRole("button",{name:"Revoke my demo membership"}).click();
