@@ -6,6 +6,8 @@
 
 This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-07 are available for local review. Collaboration is a bounded fictional evaluation. No dates imply a release.
 
+**Next after V2-07.** The [V3 roadmap](HumanLand-Implementation-Plan-v3.md) brings issues, Circles, workshops and approved projects together. Start with one fictional water-access issue. Keep the membership, review, volunteer privacy and release boundaries below. No existing consent grants permission to copy private content into the library or distribute it through external archives.
+
 ## A first visit and a reason to return
 
 A resident opens **Water commons** and asks “Which households would a free water programme still miss?” A second member takes the question into a private workshop. They define who counts as served, seek evidence about unconnected households and test the assumption that removing the bill solves access. A competing explanation remains visible. The group proposes a public refill service, identifies the office with authority to run it and records how residents could evaluate it.

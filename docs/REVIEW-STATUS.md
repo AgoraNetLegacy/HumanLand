@@ -2,6 +2,12 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V3 · Living library and Living Ledger · 24 December 2026
+
+**Planning only.** The [V3 roadmap](HumanLand-Implementation-Plan-v3.md) proposes a water-access example, stable issue editions, a verifiable directory, recovery from independent copies and a later Midnight comparison. No V3 feature is recorded as delivered. The [V2-07 baseline checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51529744251) cover the prior local application.
+
+The existing finding checksum covers the approved finding export. Project history, issue editions and directory completeness need distinct verification. First collect evidence that a reader can follow a correction, detect a missing issue against an independent reference and restore the permitted collection without private records. Retain all [existing gates](#hard-gates-before-real-use).
+
 ## V2-07 · Optional collaboration · 23 December 2026
 
 [Volunteer introductions](HumanLand-Implementation-Plan-v2.md#v2-07--optional-collaboration) are available for fictional local evaluation. Both members opt in separately on an approved project version. A request carries no free text. A recipient can decline quietly, block or report before accepting. Only the two participants can use the conversation UI. The local operator has database access.
