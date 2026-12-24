@@ -10,6 +10,18 @@ This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.
 
 **Review evidence.** `tests/issue-library.test.ts` covers the correction, title change, private field exclusion, checksums, malformed selectors, demo gate and local file comparison. `scripts/test-passkey-browser.mjs` includes a mobile keyboard walkthrough and a member prefill check. Human comprehension and assistive-technology validation remain open. Existing workshop finding verification stays separate. Passkeys demonstrate account control. Human uniqueness remains unproven. Retain the [existing gates](#hard-gates-before-real-use).
 
+### V3-07 · Discovery and participation
+
+Explore offers topic choices, optional fictional region, search, a chronological view and four ways into the current edition. The default is the library’s fixed order. Selected topics match any chosen topic, then search and region narrow the cases. Newest first uses the edition date with a stable issue ID tie-break. Labels explain each match. No popularity or location signal affects ordering.
+
+**Participation.** A member can deliberately pin one published edition. A later correction offers a comparison without changing that bookmark. Workshop turns and invitations remain on the private home. A review shortcut points to the current issue’s review page for assigned accounts. It omits text, identities, approval state and review identifiers. Publication, supersession, blocking or revocation removes the shortcut on reload. The review page still checks its own permissions.
+
+**Circles.** Topics apply to circles as well as cases. The region filter applies only to cases. Guests get fictional examples. Member suggestions use eligible joined or saved circles plus examples. Dates come only from the viewer’s recent followed questions after moderation and block checks. Then come other joined or saved circles, profile interest matches and remaining examples. Muted circles are excluded. The directory remains available for other member-created groups. No activity is fabricated.
+
+**Private controls.** Search and activity choices remain temporary. Saving filters requires an active local session and an explicit action. Changes are bound to the account and current revision to prevent a stale tab from restoring cleared choices. Filter clearing retains the bookmark, which has its own removal action. Neither action edits the profile, sharing policy or follows. No coordinates, IP-based region, search log or passive reading history are required. The local database operator can see saved settings.
+
+**Checks and limits.** The Explore, Circles and issue-review tests exercise matching, permission changes, conflicting writes, bookmark validation and private projections. Chrome exercises guest filtering and keyboard controls, mobile persistence, guest separation and the assigned review link. Human usability testing and real regional coverage remain open. No real enrollment or external publication is authorized.
+
 ### V3-02 · Local correction review
 
 **Policy `fictional-three-accounts-v1`.** A proposer selects two other active demo accounts as evidence reviewer and publisher. A participant may control several accounts. This is a local exercise in permissions. The proposer may withdraw a pending item or revise its content. The reviewer can withhold or rescind approval. A publisher can pause and resume. Revisions reset approval without removing holds. Participants must refresh after decisions. The server rejects stale revisions, expired sessions, revoked memberships and blocked teams. A proposal has one pending slot per issue and author.

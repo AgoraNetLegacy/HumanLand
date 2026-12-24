@@ -297,6 +297,7 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  explorePreference LabExplorePreference?
   issueProposals LabIssueReview[] @relation("IssueAuthor")
   evidenceReviews LabIssueReview[] @relation("IssueReviewer")
   publicationReviews LabIssueReview[] @relation("IssuePublisher")
@@ -753,4 +754,16 @@ model LabIssueEdition {
   document    String
   releasedAt  DateTime @default(now())
   @@id([issueId,version])
+}
+
+// Private Explore settings. Never project these into a shared profile.
+model LabExplorePreference {
+  membershipId String @id
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  revision String
+  topics String[] @default([])
+  region String?
+  newest Boolean @default(false)
+  pinnedIssue String?
+  pinnedVersion Int?
 }

@@ -67,3 +67,5 @@
 .shortcuts strong {font:600 20px/1.2 Georgia,serif}
 .shortcuts span {font-size:13px;color:#49665a}
 @media(max-width:710px){.shortcuts{grid-template-columns:100%;gap:8px}.shortcuts a{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between;padding:14px 16px}}
+.assignments{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;background:#e8f1eb;border-radius:13px;padding:16px 20px;margin-top:14px}
+.assignments a{color:#20563f;text-underline-offset:3px;font-weight:600}

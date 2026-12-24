@@ -4,8 +4,7 @@ import {indexIssue} from "@/lib/issues/search";
 import {ContributionPaths} from "./contribute/paths";
 import {CommunityUpdate} from "./components/community-update";
 import {updateOnly} from "@/lib/community-db";
-import { FeaturedCircles } from "./circles/cards";
-import { examples } from "@/lib/circle-topics.mjs";
+import Welcome from "./components/welcome";
 import { memberHome } from "@/lib/member-profile";
 import PersonalHome from "./profile/home";
 import { cookies, headers } from "next/headers";
@@ -32,23 +31,15 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   ]);
   const active=session?.labMembership==="ACTIVE";
   const personal=active?await memberHome(db,secret).catch(updateOnly):null;
+  const discovery=library?<Directory items={library.map(indexIssue)} key={personal?.handle??"guest"}
+    member={personal?{handle:personal.handle,preferences:personal.explore.preferences,interests:personal.profile.interests,
+      circles:personal.circles,muted:personal.muted,activity:personal.feed.map(f=>({id:f.circle.id,posted:f.posted}))}:undefined}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>;
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
-      {personal===undefined?<CommunityUpdate/>:personal?<PersonalHome me={personal}/>:<>
-      <section className="discovery-hero">
-        <div>
-          <h1>What could we <em>solve together?</em></h1>
-          <p>Trace a shared problem to its causes. Compare evidence, challenge assumptions and design a solution worth testing.</p>
-          <div className="hero-actions">
-            <a className="primary" href="/passkeys?start=1">{session?"Continue account setup":"Create account or sign in"} <span aria-hidden="true">→</span></a>
-            <a className="hero-secondary" href="/workshop">Try the guided workshop</a>
-          </div>
-        </div>
-        <img src="/flower-of-life.svg" alt="" className="hero-mark" aria-hidden="true"/>
-      </section>
+      {personal?<PersonalHome me={personal}>{discovery}</PersonalHome>:<>
+        {personal===undefined?<CommunityUpdate/>:<Welcome signedIn={!!session}/>}
+        {discovery}
       </>}
-      {library?<Directory items={library.map(indexIssue)}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>}
-      {personal===null&&<FeaturedCircles items={examples.slice(0,3)}/>}
       <ContributionPaths/>
       <div className="preview-status"><span className="preview-dot" aria-hidden="true"/><div><strong>Local development preview</strong><p>Use fictional data only. Passkey access is working; unique-human verification and live Midnight integration are not yet enabled.</p></div><a href="/labs">Explore the research →</a></div>
       <div className="discovery-layout">

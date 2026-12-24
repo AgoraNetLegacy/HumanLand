@@ -15,7 +15,7 @@
 .search::before,.search::after{content:"";position:absolute;pointer-events:none}
 .search::before{top:14px;left:15px;width:10px;height:10px;border:2px solid #456c5d;border-radius:50%}
 .search::after{top:28px;left:25px;width:7px;height:2px;background:#456c5d;transform:rotate(45deg)}
-.directory button{border:0;background:none;color:var(--deep);text-decoration:underline;font-weight:bold;padding:10px}
+.directory :where(button){border:0;background:none;color:var(--deep);text-decoration:underline;font-weight:bold;padding:10px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .tile{display:flex;flex-direction:column;text-decoration:none;background:linear-gradient(155deg,var(--wash),white 92%);padding:18px 23px 15px;border:1px solid var(--border);border-radius:15px}
 .tileTop,.foot,.main small{font-weight:bold;color:var(--tone)}

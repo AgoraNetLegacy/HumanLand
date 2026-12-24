@@ -71,6 +71,32 @@ try {
   await fits();
   await go("/");
   await page.getByRole("heading",{name:"Following",exact:true}).waitFor();
+  const cases=page.locator("#challenges");
+  await cases.getByRole("button",{name:"Housing",exact:true}).click();
+  await cases.getByLabel("Fictional region").selectOption("Metropolitan");
+  await cases.getByRole("button",{name:"Save preferences"}).click();
+  await cases.getByText("Explore preferences saved privately.").waitFor();
+  await cases.getByRole("button",{name:/Bookmark Housing/}).click();
+  await cases.getByText("Edition bookmarked.").waitFor();
+  await go("/");
+  assert.equal(await cases.getByRole("article").count(),1);
+  assert.equal(await cases.getByLabel("Fictional region").inputValue(),"Metropolitan");
+  assert.equal(await cases.getByRole("link",{name:/Resume Housing/}).getAttribute("href"),"/challenges/HL-HOUSING-0001?edition=3");
+  await fits();
+  const visitor=await browser.newPage();
+  try{
+    await visitor.goto(origin,{waitUntil:"networkidle"});
+    assert.equal(await visitor.locator("#challenges article").count(),3);
+    assert.equal(await visitor.getByRole("link",{name:/Resume Housing/}).count(),0);
+    assert.equal(await visitor.getByLabel("Fictional region").inputValue(),"");
+  }finally{await visitor.close()}
+  await click("Clear saved filters");
+  await cases.getByText("Saved filters cleared.").waitFor();
+  await click("Remove bookmark");
+  await cases.getByText("Bookmark removed.").waitFor();
+  await go("/");
+  assert.equal(await cases.getByRole("article").count(),3);
+  assert.equal(await cases.getByRole("link",{name:/Resume Housing/}).count(),0);
   await fits();
   await go("/circles?c=water");
   await page.getByLabel("Your question").fill("Which households are missing from the map?");

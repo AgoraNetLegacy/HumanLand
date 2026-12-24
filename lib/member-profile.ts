@@ -1,3 +1,4 @@
+import {exploreHome} from "./explore-home";
 import {projectInbox} from "./inbox";
 import {communityTransaction} from "./community-db";
 import {randomUUID} from "node:crypto";
@@ -55,7 +56,7 @@ export async function memberHome(db:PrismaClient,secret:unknown) {
     });
     if(!member)return null;
     const {inbox:_notices,following,records,topics,unread,...summary}=await projectInbox(tx,member);
-    return {handle:session.handle,profile:member.profile??{...emptyProfile,revision:null},
+    return {explore:await exploreHome(tx,member.id),handle:session.handle,profile:member.profile??{...emptyProfile,revision:null},
       ...summary,records,unread,stream:following.slice(0,10),
       hasSubscriptions:!!(summary.followingCount||topics.length||records.some(r=>r.following))};
   },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});

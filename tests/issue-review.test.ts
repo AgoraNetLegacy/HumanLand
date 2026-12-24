@@ -1,3 +1,4 @@
+import {memberHome} from "../lib/member-profile";
 import {PrismaClient} from "@prisma/client";
 import {beforeAll,beforeEach,afterAll,describe,it,expect} from "vitest";
 import {blockPeer} from "../lib/community-access";
@@ -63,6 +64,20 @@ async function download(version:number){
 }
 
 describe("private review and local issue publication",()=>{
+  it("shows a private route to a pending review without exposing the proposal or other handles",async()=>{
+    const c=await submit();
+    for(const i of [0,1,2]){
+      const home=await memberHome(db,users[i].secret);
+      expect(home?.explore.reviewIds).toEqual([issueId]);
+      for(const marker of [patch.reason,patch.title,c.id,c.digest,c.revision,users[(i+1)%3].handle])
+        expect(JSON.stringify(home)).not.toContain(marker);
+    }
+    expect((await memberHome(db,users[3].secret))?.explore.reviewIds).toEqual([]);
+    await action(1,"approve",c);
+    await action(2,"publish",await card());
+    expect((await memberHome(db,users[1].secret))?.explore.reviewIds).toEqual([]);
+  });
+
   it("does not save previews, expose pending decisions or allow role substitution",async()=>{
     const {file}=await action(0,"preview",undefined,{patch});
     expect(await db.labIssueReview.count({where:{issueId}})).toBe(0);
@@ -133,6 +148,7 @@ describe("private review and local issue publication",()=>{
     await expect(action(0,"preview",undefined,{patch})).rejects.toMatchObject({status:409});
     const loser=outcomes[0].status==="fulfilled"?3:0;
     expect((await card(loser)).stale).toBe(true);
+    expect((await memberHome(db,users[loser].secret))?.explore.reviewIds).toEqual([]);
     await action(loser,"withdraw",await card(loser));
   });
 
@@ -141,6 +157,7 @@ describe("private review and local issue publication",()=>{
     await db.$transaction(tx=>blockPeer(tx,ids[1],ids[0]));
     expect((await board(1))?.cards).toEqual([]);
     expect((await card()).file).toBeNull();
+    expect((await memberHome(db,users[2].secret))?.explore.reviewIds).toEqual([]);
     await expect(action(2,"publish",c)).rejects.toMatchObject({status:403});
     await action(0,"withdraw",c);
   });

@@ -8,6 +8,19 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
+## V3-07 · Explore and participate
+
+Stop an older local demo with Control + C. In HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Keep your existing `.data` folder. The launcher updates the database and generated client.
+
+Open [Explore](http://localhost:3000/). Try **Housing** and **Challenge an assumption**, then open the card to see the claim and competing causes. Switch to **What we’ve learned** for the edition comparison, **Needs your perspective** for the next question or **Help build a solution** for the proposed experiment. Try **Energy** to see a circle for a topic without an issue yet.
+
+- Guests can search source notes and choose topics, fictional regions and newest-first order. **Reset view** clears the current view. The [complete library](http://localhost:3000/challenges) always starts unfiltered.
+- Active demo members can **Save preferences** for future visits. **Clear saved filters** removes the saved topic, region and order choices. Profile fields, sharing choices, subscriptions and private circle saves stay separate. No geographic lookup or browser location permission is used.
+- **Bookmark** saves one specific edition for later. Return to Explore to resume or compare a newer edition. Moving or removing the bookmark is explicit. An assigned correction appears under **My correction reviews** without showing the draft.
+- The region labels describe fictional settings for this exercise. They make no claim about conditions near the reader. The operator can read settings in the local database.
+
+See the [V3 review notes](docs/REVIEW-STATUS.md#v3-07--discovery-and-participation) for the selection rules, tests and limits.
+
 ## V3 · World challenges
 
 Open [World challenges](http://localhost:3000/challenges) from Explore in the local demo. Try searching for **locked gate**. The [Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) shows why the count dropped from 81 to 72 homes while the target stayed at 90. Inspect the source, read the dissent, then try the refill exercise. Housing and Governance have their own evidence and next questions. All three cases are fictional.

@@ -1,6 +1,11 @@
 "use client";
-import {useState} from "react";
-import {searchIssues,type indexIssue} from "@/lib/issues/search";
+import {useEffect,useState} from "react";
+import {areas,defaults,discover,initialPreferences,regions,suggestCircles,type Filters,type Preferences} from "@/lib/explore";
+import {topics,examples} from "@/lib/circle-topics.mjs";
+import type {MemberHome} from "@/lib/member-profile";
+import {Cards} from "../circles/cards";
+import d from "./discovery.module.css";
+import type {indexIssue} from "@/lib/issues/search";
 import s from "./library.module.css";
 
 function TopicArt({topic}:{topic:string}){
@@ -21,32 +26,151 @@ function TopicArt({topic}:{topic:string}){
   </svg>;
 }
 
-export default function Directory({items,full=false}:{items:ReturnType<typeof indexIssue>[];full?:boolean}){
+type Member={handle:string;preferences:Preferences;interests:string[];muted:string[];circles:MemberHome["circles"];activity:{id:string;posted:string}[]};
+type Item=ReturnType<typeof indexIssue>;
+const views=[
+  {name:"Overview",field:"question",link:"",action:"Read case"},
+  {name:"Needs your perspective",field:"next",link:"#next",action:"Take part"},
+  {name:"Challenge an assumption",field:"assumption",link:"#assumptions",action:"Inspect the claim"},
+  {name:"Help build a solution",field:"proposal",link:"#experiment",action:"Examine the trial"},
+  {name:"What we’ve learned",field:"reason",link:"#comparison",action:"Compare editions"}
+] as const;
+
+function settings({topics,region,newest}:Filters){return {topics,region,newest}}
+
+export default function Directory({items,full=false,member}:{items:Item[];full?:boolean;member?:Member}){
   const [query,setQuery]=useState("");
-  const results=searchIssues(items,query);
+  const [saved,setSaved]=useState(member?.preferences??initialPreferences);
+  const [filters,setFilters]=useState<Filters>(settings(saved));
+  const [view,setView]=useState<typeof views[number]>(views[0]);
+  const [busy,setBusy]=useState(false);
+  const [notice,setNotice]=useState("");
+  const [error,setError]=useState("");
+  const results=discover(items,query,filters);
+  const circles=suggestCircles([...(member?.circles??[]),...examples],filters.topics,member?.interests??[],member?.muted??[],member?.activity);
+  const pin=items.find(i=>i.id===saved.pinnedIssue);
+  const changed=filters.region!==saved.region||filters.newest!==saved.newest||
+    filters.topics.length!==saved.topics.length||filters.topics.some(t=>!saved.topics.includes(t));
   const Heading=full?"h1":"h2";
-  return <section className={s.directory} aria-labelledby="library-heading" id="challenges">
-    <div className={s.head}>
-      <div>
-        <Heading id="library-heading">World challenges</Heading>
-        <p>Explore a fictional case, question its evidence and decide what to try next.</p>
+
+  useEffect(()=>{
+    const restore=(e:PageTransitionEvent)=>{if(e.persisted&&member)window.location.reload()};
+    window.addEventListener("pageshow",restore);
+    return ()=>window.removeEventListener("pageshow",restore);
+  },[member]);
+
+  function update(next:Partial<Filters>){
+    setFilters(f=>({...f,...next}));
+    setNotice("");
+  }
+  async function persist(action:"filters"|"clear"|"pin"|"unpin",item?:Item){
+    if(!member||busy)return;
+    setBusy(true);setError("");setNotice("");
+    try{
+      const response=await fetch("/api/demo/explore",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({handle:member.handle,revision:saved.revision,action,
+          filters:action==="filters"?filters:undefined,issueId:item?.id,version:item?.version})});
+      const responseBody=await response.json();
+      if(!response.ok){setError(responseBody.error??"Could not confirm your settings.");return}
+      const confirmed:Preferences=responseBody.preferences;
+      setSaved(confirmed);
+      if(action==="clear"||action==="filters")setFilters(settings(confirmed));
+      setNotice({filters:"Explore preferences saved privately.",clear:"Saved filters cleared.",pin:"Edition bookmarked.",unpin:"Bookmark removed."}[action]);
+    }catch{setError("No confirmation received. Reload before retrying.")}
+    finally{setBusy(false)}
+  }
+  function reset(){
+    setQuery("");setView(views[0]);update(defaults);
+  }
+  return <>
+    <section className={s.directory} aria-labelledby="library-heading" id="challenges">
+      {member&&pin&&saved.pinnedVersion&&<div className={d.resume}>
+        <span>Private bookmark</span>
+        <a href={"/challenges/"+pin.id+"?edition="+saved.pinnedVersion}>Resume {pin.topic} · Edition {saved.pinnedVersion} →</a>
+        {pin.version>saved.pinnedVersion&&<a href={"/challenges/"+pin.id+"?edition="+pin.version+"&compare="+saved.pinnedVersion+"#comparison"}>Compare the newer edition →</a>}
+        <button disabled={busy} onClick={()=>persist("unpin")}>Remove bookmark</button>
+      </div>}
+      <div className={s.head}>
+        <div>
+          <Heading id="library-heading">World challenges</Heading>
+          <p>Fictional cases · Inspect the evidence, question a claim or try a proposal.</p>
+        </div>
+        <label className={s.search}>
+          <span className="sr-only">Search world challenges</span>
+          <input type="search" autoComplete="off" placeholder="Search issues or evidence" value={query}
+            onChange={e=>setQuery(e.target.value)} maxLength={100}/>
+        </label>
       </div>
-      <label className={s.search}>
-        <span className="sr-only">Search world challenges</span>
-        <input type="search" autoComplete="off" placeholder="Search issues or evidence" value={query}
-          onChange={e=>setQuery(e.target.value)} maxLength={100}/>
-      </label>
-    </div>
-    <div role="status">{query&&<p>{results.length?results.length+" matching "+(results.length===1?"issue":"issues"):"No matching issues."} <button
-      onClick={()=>setQuery("")}>Clear issue search</button></p>}</div>
-    <div className={s.cards}>
-      {results.map(item=><a key={item.id} className={s.tile} data-topic={item.topic} href={"/challenges/"+item.id}>
-        <div className={s.tileTop}><span>{item.topic}</span><TopicArt topic={item.topic}/></div>
-        <strong>{item.title}</strong>
-        <p>{item.question}</p>
-        <div className={s.foot}>Edition {item.version} · {item.kind}<span aria-hidden="true">→</span></div>
-      </a>)}
-    </div>
-    {!full&&<a className={s.browse} href="/challenges">Browse the issue library →</a>}
-  </section>;
+      {!full&&<fieldset className={d.filters} disabled={busy}>
+        <legend>What matters to you?</legend>
+        <div className={d.chips}>
+          {topics.map(t=><button key={t} type="button" aria-label={t} aria-pressed={filters.topics.includes(t)}
+            onClick={()=>update({topics:filters.topics.includes(t)?filters.topics.filter(i=>i!==t):[...filters.topics,t]})}>{t}</button>)}
+        </div>
+        <div className={d.controls}>
+          <label>Near you
+            <select aria-label="Fictional region" value={filters.region??""} onChange={e=>update({region:e.target.value||null})}>
+              <option value="">All regions</option>
+              {areas.map(a=><option key={a} value={a}>{a}</option>)}
+            </select>
+          </label>
+          <label>Order
+            <select aria-label="Order" value={filters.newest?"newest":"original"} onChange={e=>update({newest:e.target.value==="newest"})}>
+              <option value="original">Library order</option><option value="newest">Newest first</option>
+            </select>
+          </label>
+          <button type="button" onClick={reset}>Reset view</button>
+          {member&&<button className={d.save} disabled={!changed} onClick={()=>persist("filters")}>Save preferences</button>}
+          {member&&(saved.topics.length>0||saved.region||saved.newest)&&<button onClick={()=>persist("clear")}>Clear saved filters</button>}
+        </div>
+        <p>Regions are fictional and apply to cases only. No location is detected. {member?
+          "Save topics, region and order here without changing your profile or follows.":"Your choices last only on this page."}</p>
+      </fieldset>}
+      <div role="status" aria-live="polite">
+        {notice&&<p>{notice}</p>}
+        {(query||filters.topics.length>0||filters.region)&&<p>{results.length?results.length+" matching "+(results.length===1?"issue":"issues"):"No matching issues."}
+          {query&&<button onClick={()=>setQuery("")}>Clear issue search</button>}</p>}
+      </div>
+      {error&&<p role="alert">{error}</p>}
+      {!full&&results.length>0&&<div className={d.modes} role="group" aria-label="Explore a case by activity">
+        {views.map(v=><button aria-pressed={v===view} key={v.field} onClick={()=>setView(v)}>{v.name}</button>)}
+      </div>}
+      {!results.length&&!full&&<div className={d.empty}>
+        <strong>{circles.length?"Try a related circle below.":"Try another topic or region."}</strong>
+        <button onClick={reset}>Show all cases</button>
+      </div>}
+      <div className={s.cards}>
+        {results.map(item=>{
+          const pinned=saved.pinnedIssue===item.id&&saved.pinnedVersion===item.version;
+          return <article key={item.id} className={s.tile} data-topic={item.topic}>
+            <a className={d.caseLink} href={"/challenges/"+item.id+view.link}>
+              <div className={s.tileTop}><span>{item.topic} · {regions[item.id]}</span><TopicArt topic={item.topic}/></div>
+              <strong>{item.title}</strong>
+              <p>{item[view.field]}</p>
+              <div className={d.why}>
+                <time dateTime={item.date}>{item.date}</time> · Edition {item.version}<br/>
+                {filters.topics.length?"Chosen topic · ":""}{filters.region?"Chosen region · ":""}{query?"Search match":filters.newest?"Newest first":"Library order"}
+              </div>
+              <div className={s.foot}>{view.action}<span aria-hidden="true">→</span></div>
+            </a>
+            {member&&<button className={d.pin} aria-pressed={pinned} disabled={busy} onClick={()=>persist(pinned?"unpin":"pin",item)}>
+              {pinned?"Bookmarked":pin?"Move bookmark to":"Bookmark"} {item.topic} · Edition {item.version}
+            </button>}
+          </article>;
+        })}
+      </div>
+      {!full&&<a className={s.browse} href="/challenges">Browse the issue library →</a>}
+    </section>
+    {!full&&<section className={d.circles} aria-labelledby="open-circles">
+      <div className={s.head}>
+        <h2 id="open-circles">{member?"Your circles and suggestions":"Find your circle"}</h2>
+        <a className="directory-link" href="/circles">See all circles →</a>
+      </div>
+      {member&&<div className={d.links}>
+        <a href="/circles?view=Saved">Private saves · {member.circles.filter(c=>c.saved).length}</a>
+        <a href="/circles?view=Joined">Joined · {member.circles.filter(c=>c.joined).length}</a>
+      </div>}
+      {circles.length?<Cards items={circles}/>:<p>No available circles match these topics.</p>}
+    </section>}
+  </>;
 }

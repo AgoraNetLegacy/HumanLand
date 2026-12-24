@@ -1,3 +1,5 @@
+import {updateExplore} from "../lib/explore-home";
+import {defaults,initialPreferences} from "../lib/explore";
 import {memberHome,saveProfile} from "../lib/member-profile";
 import {returnCircle,emptyProfile} from "../lib/profile-fields";
 import {activateDemoMembership} from "../lib/invitation-lab";
@@ -145,6 +147,41 @@ describe("Private member home and optional profile",()=>{
     expect((await memberHome(db,first))?.profile).toEqual({...emptyProfile,revision:null});
     expect(await memberHome(db,pending)).toBeNull();
     expect(await memberHome(db,undefined)).toBeNull();
+  });
+  it("keeps Explore choices separate from shared interests and pins only public editions",async()=>{
+    await act(first,"join");await act(second,"join");await act(first,"ask",{question:ask});
+    const shared=await saveProfile(db,first,{...firstSave,profile:{...fields,shareInterests:true}});
+    const filters={topics:["Energy","Education"],region:"Inland",newest:true};
+    const account={handle:"circle_i",revision:null};
+    const saved=await updateExplore(db,first,{...account,action:"filters",filters});
+    expect(saved).toMatchObject(filters);
+    expect((await memberHome(db,first))?.profile).toEqual(shared);
+    expect((await memberHome(db,second))?.explore.preferences).toEqual(initialPreferences);
+    const visible=(await circleDirectory(db,second,"water")).questions[0];
+    expect(visible).toEqual({id:expect.any(String),author:"circle_i",text:ask,interests:fields.interests});
+    const pin={...account,revision:saved.revision,action:"pin",issueId:"HL-WATER-0001",version:5};
+    for(const patch of [{issueId:"private-workshop"},{version:999},{version:"5"},{version:0}])
+      await expect(updateExplore(db,first,{...pin,...patch})).rejects.toMatchObject({status:400});
+    const marked=await updateExplore(db,first,pin);
+    expect(marked).toMatchObject({...filters,pinnedIssue:pin.issueId,pinnedVersion:5});
+    const cleared=await updateExplore(db,first,{...account,action:"clear",revision:marked.revision});
+    expect(cleared).toMatchObject({...defaults,pinnedIssue:pin.issueId,pinnedVersion:5});
+    await expect(updateExplore(db,first,pin)).rejects.toMatchObject({status:409});
+    await updateExplore(db,first,{...account,action:"unpin",revision:cleared.revision});
+    const final=await memberHome(db,first);
+    expect(final?.explore.preferences).toEqual({...initialPreferences,revision:expect.any(String)});
+    expect(final?.profile).toEqual(shared);
+  });
+  it("rejects conflicting Explore writes, inactive accounts, account changes and invalid regions",async()=>{
+    const request={handle:"circle_i",revision:null,action:"filters",filters:{...defaults,topics:["Energy"]}};
+    await expect(updateExplore(db,pending,request)).rejects.toMatchObject({status:403});
+    await expect(updateExplore(db,second,request)).rejects.toMatchObject({status:409});
+    await expect(updateExplore(db,first,{...request,filters:{...defaults,region:"A precise street"}})).rejects.toMatchObject({status:400});
+    const result=await Promise.allSettled([updateExplore(db,first,request),updateExplore(db,first,request)]);
+    expect(result.filter(r=>r.status==="fulfilled")).toHaveLength(1);
+    await revokeLabMembership(db,first);
+    await expect(updateExplore(db,first,request)).rejects.toMatchObject({status:403});
+    await expect(updateExplore(db,undefined,request)).rejects.toMatchObject({status:401});
   });
   it("never exports unshared fields to peers and removes prior sharing on clear",async()=>{
     await act(first,"join");

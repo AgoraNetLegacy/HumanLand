@@ -119,12 +119,12 @@ export default async function Page({params,searchParams}:Props){
             </details>)}
           </section>
           <section className={s.panel}>
-            <small>03 · Test the explanation</small><h2>{fields.assumption}</h2><p>{current.assumption}</p>
+            <small>03 · Test the explanation</small><h2 id="assumptions">{fields.assumption}</h2><p>{current.assumption}</p>
             <h3>Competing root causes</h3><p>{current.causes}</p>
             <div className={s.dissent} id="dissent"><h3>{fields.dissent}</h3><p>{current.dissent}</p></div>
           </section>
           <section className={s.panel}>
-            <small>04 · Change the system</small><h2>{fields.proposal}</h2><p>{current.proposal}</p>
+            <small>04 · Change the system</small><h2 id="experiment">{fields.proposal}</h2><p>{current.proposal}</p>
             <h3>{fields.experiment}</h3><p>{current.experiment}</p>
           </section>
           <Comparison issue={issue} current={current} other={other}/>

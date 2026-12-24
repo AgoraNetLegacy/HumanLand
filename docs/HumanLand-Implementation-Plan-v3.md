@@ -16,7 +16,9 @@ V2-07 volunteer introductions remain in place. V3-01 reading, V3-02 local correc
 
 Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `lib/issues/releases.json` fixed. Local database corrections extend that history. Never append a new bundled edition over an existing local sequence or regenerate earlier checksums to make tests pass. Plan an explicit migration before changing any bundled history. Anyone controlling the database or checkout can still substitute records.
 
-**Next.** Test the flow with a person on a narrow screen and keyboard. Improve discovery and finding assigned reviews without exposing private activity. Extend the V3-03 offline checks to local editions and a complete, independently retained directory. Keep restoration ahead of any Midnight release decision.
+**V3-07 local discovery.** [Explore](http://localhost:3000/) now supports voluntary filters, chronological ordering, action-specific case links, circle suggestions, a private edition bookmark and assigned correction shortcuts. The three regions are fictional examples. Existing profile sharing and follows are independent. See [the review register](REVIEW-STATUS.md#v3-07--discovery-and-participation) for selection rules and privacy checks.
+
+**Next.** Test the flow with a person on a narrow screen and keyboard. Extend the V3-03 offline checks to local editions and a complete, independently retained directory. Keep restoration ahead of any Midnight release decision.
 
 ## What to build next
 

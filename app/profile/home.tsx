@@ -1,17 +1,12 @@
-import {examples} from "@/lib/circle-topics.mjs";
+import {findIssue} from "@/lib/issues/library";
 import type {MemberHome} from "@/lib/member-profile";
 import {Avatar} from "./avatar";
-import {Cards} from "../circles/cards";
+import type {ReactNode} from "react";
 import {LocalTime} from "../components/local-time";
 import s from "./member.module.css";
 
-export default function PersonalHome({me}:{me:MemberHome}) {
-  const {profile,handle,turn,circles}=me;
-  const saved=circles.filter(c=>c.saved);
-  const joined=circles.filter(c=>c.joined);
-  const fresh=examples.filter(c=>!me.muted.includes(c.id)&&!circles.some(l=>l.id===c.id));
-  const matches=fresh.filter(c=>profile.interests.includes(c.topic));
-  const featured=[...circles,...matches,...fresh.filter(c=>!matches.includes(c))].slice(0,3);
+export default function PersonalHome({me,children}:{me:MemberHome;children:ReactNode}) {
+  const {profile,handle,turn}=me;
   return <section className={s.personal}>
     <div className={s.banner}>
       <div className={s.greeting}>
@@ -36,6 +31,11 @@ export default function PersonalHome({me}:{me:MemberHome}) {
     {me.invitationCount>0&&<a className={s.invites} href="/account-workshops#invitations">
       <span>Workshop invitations · {me.invitationCount}</span><span>Review invitations →</span>
     </a>}
+    {me.explore.reviewIds.length>0&&<nav aria-label="Private correction reviews" className={s.assignments}>
+      <strong>My correction reviews</strong>
+      {me.explore.reviewIds.map(id=><a key={id} href={"/challenges/"+id+"/review"}>Review {findIssue(id)?.topic} →</a>)}
+    </nav>}
+    {children}
     {me.hasSubscriptions&&<section className={s.following}>
       <div className={s.header}><h2>Following</h2><a href="/inbox?view=following">See all updates →</a></div>
       <p>Questions, circles and published findings you follow, newest first.</p>
@@ -44,13 +44,5 @@ export default function PersonalHome({me}:{me:MemberHome}) {
         <h3><a href={row.href}>{row.title}</a></h3>
       </article>):<p>No shared updates to show yet.</p>}
     </section>}
-    <div className={s.header}><h2>{circles.length?"Your circles and suggestions":matches.length?"Based on your interests":"Find your circle"}</h2>
-      <a href="/circles">See all circles →</a></div>
-    <div className={s.links}>
-      <a href="/circles?view=Saved">Private saves · {saved.length}</a>
-      <a href="/circles?view=Joined">Joined · {joined.length}</a>
-      {matches.length>0&&circles.length<3&&<span>Suggested from your interests in {matches.slice(0,3-circles.length).map(c=>c.topic).join(", ")}</span>}
-    </div>
-    <Cards items={featured}/>
   </section>;
 }
