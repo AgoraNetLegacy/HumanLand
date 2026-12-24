@@ -55,6 +55,15 @@ try {
   await guidePage.getByRole("heading",{name:"Explore discussions"}).waitFor();
   assert.ok(await guidePage.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}).isVisible(),"Mobile navigation must show membership");
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
+  await guidePage.getByRole("link",{name:"Projects",exact:true}).press("Enter");
+  await guidePage.waitForURL(origin+"/projects",{waitUntil:"networkidle"});
+  const homes=guidePage.getByRole("slider",{name:"Homes within a 10-minute walk"});
+  await homes.press("End");
+  await guidePage.getByText("Target met",{exact:true}).waitFor();
+  await guidePage.getByRole("button",{name:"Reset to 72 homes"}).press("Enter");
+  await guidePage.getByText("Target missed by 18 homes",{exact:true}).waitFor();
+  assert.ok(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Projects must fit mobile");
+  await guidePage.goto(origin,{waitUntil:"networkidle"});
   await guidePage.getByRole("link",{name:/Needs evidence/}).click();
   await guidePage.getByRole("heading",{name:"Try it yourself"}).waitFor();
   await guidePage.getByText("Compare the two arguments",{exact:true}).first().press("Enter");
@@ -657,6 +666,51 @@ try {
   assert.deepEqual(corrected.record.findings,[{...original,version:2,summary:replacement,
    publishedAt:corrected.record.findings[0].publishedAt,
    tracking:{kind:"CORRECTION",baseVersion:1,note,reviewAt:original.tracking.reviewAt}},original]);
+
+  // Run the project review against a real, consented version two in this isolated lab.
+  await page.getByRole("link",{name:/Open institution project/}).click();
+  const projectUrl=origin+"/projects?w="+encodeURIComponent(id);
+  await page.waitForURL(projectUrl,{waitUntil:"networkidle"});
+  const committee="Fictional committee "+suffix;
+  for(const [field,value] of Object.entries({
+   institution:committee,authority:"Local charter",ruleChange:"Post a register",evidence:"Fictional minutes",
+   experiment:"Run a one month trial",safeguards:"No names",metric:"Days to post",target:"5",reviewOn:"2028-01-02"
+  }))await page.locator('[name="'+field+'"]').fill(value);
+  await page.locator('select[name="direction"]').selectOption("MAX");
+  await page.route("**/api/demo/projects",route=>route.fulfill({status:429,json:{error:"Fictional project delay"}}),{times:1});
+  const prepare=page.getByRole("button",{name:"Prepare for review"});
+  await prepare.click();
+  await page.getByText("Fictional project delay",{exact:true}).waitFor();
+  assert.equal(await page.locator('[name="institution"]').inputValue(),committee);
+  await prepare.click();
+  const approve=async()=>{
+   await page.getByRole("heading",{name:"Review version 1"}).waitFor();
+   await page.getByRole("button",{name:"Approve this version"}).click();
+   await page.getByText("Your decision · Approved",{exact:true}).waitFor();
+  };
+  await approve();
+  const publishProject=page.getByRole("button",{name:"Publish project version"});
+  assert.ok(await publishProject.isDisabled());
+  await publicPage.getByRole("link",{name:/Check for an approved institution project/}).click();
+  await publicPage.getByText("No approved project is available for this finding.").waitFor();
+  assert.ok(!(await publicPage.content()).includes(committee));
+  for(const reviewer of [ben,casey]){
+   await signOut();await signIn(reviewer);await page.goto(projectUrl,{waitUntil:"networkidle"});
+   await approve();
+  }
+  await signOut();await signIn(alice);await page.goto(projectUrl,{waitUntil:"networkidle"});
+  await publishProject.click();
+  await page.getByRole("button",{name:"Volunteer to help"}).click();
+  await page.getByRole("button",{name:"Withdraw my offer"}).waitFor();
+  await publicPage.reload({waitUntil:"networkidle"});
+  await publicPage.getByText(committee,{exact:true}).waitFor();
+  assert.equal(await publicPage.getByRole("link",{name:/Read finding 2/}).getAttribute("href"),"/public-record/"+id+"#finding-2");
+  const projectHtml=await publicPage.content();
+  for(const value of [alice,ben,casey,"A revised private workshop contribution.","A fictional problem","What is known"])
+    assert.ok(!projectHtml.includes(value),"Private material reached the public project");
+  assert.deepEqual(await readExport(),corrected);
+  await page.getByRole("button",{name:"Withdraw my offer"}).click();
+  await page.getByRole("button",{name:"Volunteer to help"}).waitFor();
  }finally{await publicContext.close()}
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});

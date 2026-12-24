@@ -1,3 +1,5 @@
+import {projectWorkspace,projectAction,publishedProjects} from "../lib/institution-projects";
+import {meetsTarget} from "../lib/project-fields";
 import {acknowledge,contributionBoard} from "../lib/useful-contributions";
 import {enforceLabBudgets} from "../lib/lab-request-budget";
 import {sendWorkshopInvitation,respondToInvitation,workshopInbox} from "../lib/workshop-invitations";
@@ -933,5 +935,112 @@ describe("useful contributions in private workshops",()=>{
   await expect(enforceLabBudgets(db,sessions[0],"acknowledge")).rejects.toMatchObject({status:429});
   await expect(enforceLabBudgets(db,sessions[0],"workshop")).resolves.toBeUndefined();
   await expect(enforceLabBudgets(db,sessions[1],"acknowledge")).resolves.toBeUndefined();
+ });
+});
+
+describe("institution projects",()=>{
+ const plan={kind:"PLAN",institution:"Water committee",authority:"Demo charter",ruleChange:"Allow refill sites",
+  evidence:"Fictional route audit",experiment:"Try two sites",safeguards:"Keep existing service",metric:"Homes reached",
+  target:"90",direction:"MIN",reviewOn:"2028-02-29"};
+ const finding={summary:"Routes matter",dissent:"Hills were excluded",nextStep:"Measure walking time"};
+ async function setup(){
+  const {id}=await createAccountWorkshop(db,sessions[0],frame);
+  await addAccountWorkshopMember(db,sessions[0],id,"labfixture1");
+  const read=async(i=0)=>(await projectWorkspace(db,sessions[i],id))?.current;
+  const act=async(i:number,action:string,input:Record<string,unknown>={})=>{
+   const state=await read();
+   return projectAction(db,sessions[i],{workshopId:id,action,handle:"labfixture"+i,draftId:state?.draft?.id??null,
+    sourceVersion:state?.source.version??1,baseVersion:state?.last?.version??0,...input});
+  };
+  await expect(act(0,"prepare",plan)).rejects.toThrow("unavailable");
+  await db.finding.create({data:{workshopId:id,version:1,...finding}});
+  async function release(){
+   await act(0,"approve");await act(1,"approve");await act(0,"publish");
+  }
+  return {act,read,id,release};
+ }
+ it("keeps previews private, requires unanimous opt-in again on replacement, and rejects stale or switched actions",async()=>{
+  const {id,act,read}=await setup();
+  expect(await projectWorkspace(db,undefined,id)).toBeNull();
+  expect(await read(2)).toBeNull();
+  await expect(act(2,"prepare",plan)).rejects.toThrow("unavailable");
+  await expect(act(1,"prepare",plan)).rejects.toThrow();
+  await expect(act(0,"prepare",{...plan,handle:"labfixture1"})).rejects.toThrow("Account changed");
+  for(const invalid of [{reviewOn:"2027-02-29"},{target:"NaN"},{direction:"maybe"},{evidence:" "},{metric:"x".repeat(601)}])
+   await expect(act(0,"prepare",{...plan,...invalid})).rejects.toThrow();
+  const writes=await Promise.allSettled([0,1].map(()=>act(0,"prepare",{...plan,draftId:null})));
+  expect(writes.filter(x=>x.status==="fulfilled")).toHaveLength(1);
+  const draftId=(await read())!.draft!.id;
+  await act(0,"approve");await act(1,"decline");
+  await expect(act(0,"publish")).rejects.toThrow("Every member");
+  await act(1,"approve");
+  await act(0,"prepare",{...plan,evidence:"PRIVATE_PREVIEW"});
+  expect((await read(1))?.draft).toMatchObject({approved:false,mine:"PENDING"});
+  await expect(act(1,"approve",{draftId})).rejects.toThrow("changed");
+  await expect(act(0,"publish")).rejects.toThrow("Every member");
+  expect((await publishedProjects(db)).list).toEqual([]);
+  expect((await publishedProjects(db,id)).history).toEqual([]);
+  await act(0,"discard");
+  expect((await read())!.draft).toBeNull();
+  await db.passkeyLabMembership.delete({where:{accountId:accounts[1]}});
+  expect(await projectWorkspace(db,sessions[1],id)).toBeNull();
+  await expect(act(1,"approve")).rejects.toThrow();
+  await db.passkeyLabSession.update({where:{id:tokenHash(sessions[0])},data:{expiresAt:new Date(0)}});
+  expect(await projectWorkspace(db,sessions[0],id)).toBeNull();
+  await expect(act(0,"prepare",plan)).rejects.toThrow("expired");
+ });
+ it("compares against the approved baseline, preserves a failed result and links reviewed corrections",async()=>{
+  const {id,act,read,release}=await setup();
+  const original=await readPublicRecord(db,id);
+  await act(0,"prepare",plan);await release();
+  expect((await read())?.volunteers).toEqual([]);
+  await act(1,"volunteer",{membershipId:accounts[0]});
+  expect((await read())?.volunteers).toEqual(["labfixture1"]);
+  await act(0,"prepare",{kind:"RESULT",observed:"72",resultNote:"Hills blocked access",target:"50",direction:"MAX"});
+  expect((await read())?.draft).toMatchObject({target:"90",direction:"MIN",approved:false});
+  expect((await publishedProjects(db,id)).history).toHaveLength(1);
+  await release();
+  const correction={...plan,kind:"CORRECTION",observed:"71",resultNote:"Hills still matter"};
+  await expect(act(0,"prepare",correction)).rejects.toThrow("Correction note");
+  await act(0,"prepare",{...correction,changeNote:"Removed one duplicate"});
+  await act(0,"approve");await act(1,"approve");
+  const draftId=(await read())!.draft!.id;
+  const writes=await Promise.allSettled([0,1].map(()=>act(0,"publish",{draftId,baseVersion:2})));
+  expect(writes.filter(x=>x.status==="fulfilled")).toHaveLength(1);
+  const {history}=await publishedProjects(db,id);
+  expect(history.map(h=>[h.version,h.kind,h.observed])).toEqual([[3,"CORRECTION","71"],[2,"RESULT","72"],[1,"PLAN",null]]);
+  expect(history[1]).toMatchObject({target:"90",source:{dissent:finding.dissent},resultNote:"Hills blocked access"});
+  expect(meetsTarget(history[1].direction,history[1].target,history[1].observed!)).toBe(false);
+  expect(meetsTarget("MAX","-0.25","-0.25")).toBe(true);
+  expect(meetsTarget("MAX","1","1.001")).toBe(false);
+  expect((await publishedProjects(db)).list.map(x=>x.version)).toEqual([3]);
+  expect(JSON.stringify(history)).not.toMatch(/labfixture|consents|memberId|volunteers|votes|draftId/);
+  expect(await readPublicRecord(db,id)).toEqual(original);
+  await act(1,"withdraw");expect((await read())?.volunteers).toEqual([]);
+ });
+ it("pauses on a reopened finding, allows withdrawal and requires a reviewed correction after a source changes",async()=>{
+  const {id,act,read,release}=await setup();
+  await act(0,"prepare",plan);await release();await act(1,"volunteer");
+  await act(0,"prepare",{kind:"RESULT",observed:"75",resultNote:"Too far"});await act(0,"approve");await act(1,"approve");
+  await db.finding.updateMany({where:{workshopId:id},data:{invalidatedAt:new Date()}});
+  await expect(act(0,"publish")).rejects.toThrow("revised finding");
+  await act(1,"withdraw");expect((await read())?.volunteers).toEqual([]);
+  await db.finding.create({data:{workshopId:id,version:2,...finding,summary:"Corrected route audit"}});
+  await expect(act(0,"publish")).rejects.toThrow("changed");
+  await expect(act(0,"prepare",{kind:"RESULT",observed:"75",resultNote:"Too far"})).rejects.toThrow("changed");
+  await act(0,"prepare",{...plan,kind:"CORRECTION",changeNote:"Use revised routes"});
+  expect((await read())?.draft).toMatchObject({sourceVersion:2,mine:"PENDING"});
+  await release();
+  expect((await publishedProjects(db,id)).history.map(e=>e.sourceVersion)).toEqual([2,1]);
+ });
+ it("rejects cross-workshop approval and cannot publish with a revoked reviewer",async()=>{
+  const {id,act,read}=await setup();
+  const other=await setup();
+  await act(0,"prepare",plan);await other.act(0,"prepare",plan);
+  await expect(other.act(1,"approve",{draftId:(await read())!.draft!.id})).rejects.toThrow("changed");
+  await act(1,"approve");await act(0,"approve");await revokeLabMembership(db,sessions[1]);
+  expect(await projectWorkspace(db,sessions[1],id)).toBeNull();
+  await expect(act(0,"publish")).rejects.toThrow("active memberships");
+  expect((await publishedProjects(db,id)).history).toEqual([]);
  });
 });

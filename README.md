@@ -8,6 +8,17 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
+## HumanLand v2 · Institution projects
+
+Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.
+
+1. Open **[Projects](http://localhost:3000/projects)** in the sidebar. Try the water access slider with the arrow keys. A locked gate changed the fictional result from 81 homes to 72. The target stays at 90.
+2. In **My workshops**, open an account-backed workshop with a published finding. Choose **Open institution project**. The facilitator proposes a rule change, evidence, safeguards, an experiment, a numeric target and a review date. Use fictional text suitable for public reading.
+3. Each participant, including the facilitator, reviews the exact wording. After everyone approves, the facilitator can publish locally. Volunteers can offer help and withdraw. Their handles stay inside the workshop.
+4. Report an observation against the approved target or explain a correction. Each edition needs fresh approval. From the public finding, follow the project link to compare all published versions, including missed targets. The finding JSON and its checksum remain separate.
+
+See the [project rules and limitations](docs/HumanLand-Implementation-Plan-v2.md#v2-06--institution-projects). The demo performs no external action.
+
 ## HumanLand v2 · Find a useful contribution
 
 Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Contribution discovery check passed” and “HumanLand is ready”. Keep your existing `.data` folder.

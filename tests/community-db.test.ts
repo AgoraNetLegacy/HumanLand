@@ -1,3 +1,4 @@
+import {publishedProjects,projectWorkspace,projectAction} from "../lib/institution-projects";
 import {Prisma,type PrismaClient} from "@prisma/client";
 import {describe,expect,it,vi} from "vitest";
 import {CommunityUpdateRequired,communityTransaction,updateOnly} from "../lib/community-db";
@@ -28,6 +29,15 @@ describe("community upgrade guard",()=>{
       expect(delegates.labCircle.findMany).not.toHaveBeenCalled();
       expect(delegates.labMemberProfile.upsert).not.toHaveBeenCalled();
     } finally {vi.unstubAllEnvs()}
+  });
+  it("detects a pre-project client on public, private and mutation paths",async()=>{
+    vi.stubEnv("DEMO_MODE","true");
+    try{
+      const db=client(delegates);
+      await expect(publishedProjects(db)).rejects.toBeInstanceOf(CommunityUpdateRequired);
+      await expect(projectWorkspace(db,"session").catch(updateOnly)).resolves.toBeUndefined();
+      await expect(projectAction(db,"session",{workshopId:"test"})).rejects.toMatchObject({status:503});
+    }finally{vi.unstubAllEnvs()}
   });
   it.each(["P2021","P2022"])("handles an older database schema (%s) without exposing query details",async code=>{
     const error=new Prisma.PrismaClientKnownRequestError("private query marker",{code,clientVersion:"test"});

@@ -67,6 +67,7 @@ export function PublicationPanel({current,disabled,canPrepare,act}:Props){
   </section>}
   {latest&&<>
    <p><a href={"/api/finding?workshopId="+encodeURIComponent(current.id)}>Download public record</a> · <a href={"/public-record/"+encodeURIComponent(current.id)}>View published record</a> · <a href="/verify">Verify a record</a></p>
+   <p><a href={"/projects?w="+encodeURIComponent(current.id)}>Open institution project →</a></p>
    <FindingHistory findings={findings} privateView/>
   </>}
  </>;

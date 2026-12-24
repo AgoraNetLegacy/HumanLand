@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 
-export type Destination = "explore" | "inbox" | "profile" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided";
+export type Destination = "explore" | "projects" | "inbox" | "profile" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided";
 
 const links: { key: Destination; href: string; icon: string; label: string }[] = [
   { key: "explore", href: "/", icon: "◎", label: "Explore" },
   { key: "circles", href: "/circles", icon: "◉", label: "Circles" },
   { key: "inbox", href: "/inbox", icon: "✉", label: "Inbox" },
   { key: "workshops", href: "/account-workshops", icon: "◈", label: "My workshops" },
+  { key: "projects", href: "/projects", icon: "▤", label: "Projects" },
   { key: "membership", href: "/passkeys", icon: "✧", label: "Membership" },
   { key: "verify", href: "/verify", icon: "◇", label: "Verify a record" },
 ];

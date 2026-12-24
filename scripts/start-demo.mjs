@@ -88,6 +88,9 @@ async function waitForPage(path, marker) {
       // The first development render can take several seconds.
     }
     if (html?.includes(marker)) return;
+    if (html?.includes('data-projects="restart"')) {
+      throw new Error("The running app could not load Projects. Run npm ci && npm run demo. Keep .data intact.");
+    }
     if (html?.includes('data-membership="restart"')) {
       throw new Error("The running app could not load Membership. Run npm ci && npm run demo. Keep .data intact.");
     }
@@ -130,6 +133,8 @@ try {
   console.log("Inbox check passed.");
   await waitForPage("/contribute", 'data-contribute="ready"');
   console.log("Contribution discovery check passed.");
+  await waitForPage("/projects", 'data-projects="ready"');
+  console.log("Projects check passed.");
   console.log(`\nHumanLand is ready: ${url}\nFictional local demo only. Leave this terminal open; Ctrl+C stops the app and database.\n`);
   if (process.platform === "darwin" && process.env.HUMANLAND_DEMO_NO_OPEN !== "1") {
     const opener = spawn("open", [url], { stdio: "ignore" });

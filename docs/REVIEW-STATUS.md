@@ -2,6 +2,14 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V2-06 · Institution projects · 23 December 2026
+
+[Projects](HumanLand-Implementation-Plan-v2.md#v2-06--institution-projects) connects a published finding to a proposed institutional change, an experiment, observations and explained corrections. The local public history preserves missed targets and links to the original finding and disagreement. Workshop review and opt-in volunteer handles stay private. The guest exercise uses fictional water access data.
+
+The [database tests](../tests/account-workshop-lab.test.ts) cover plan validation, account switching, membership checks, simultaneous writes, fresh consent, source changes, private previews, volunteering, failed outcomes and correction history. The [browser walkthrough](../scripts/test-passkey-browser.mjs) covers the mobile exercise, keyboard control, retry after a simulated refusal, three passkey accounts reviewing a project, the anonymous history and unchanged finding export. The [launcher](../scripts/start-demo.mjs) checks client generation and the Projects route.
+
+These are local records and self-reported observations. Passkeys demonstrate account control. Membership uniqueness, real-world outcomes and institutional authority remain unverified.
+
 ## V2-05 · Discovery and comparison · 23 December 2026
 
 [Find a useful contribution](HumanLand-Implementation-Plan-v2.md#v2-05--find-a-useful-contribution) adds six fictional exercises, private workshop discovery, reversible source and objection acknowledgements, and individual comparisons and list view in the reasoning map. Explore links directly to each path. A label suggests a way to contribute and confers no authority.

@@ -4,7 +4,7 @@
 
 **Product decision.** Make it easy to find people who care about the same problem, investigate it together and come back to see what changed. HumanLand is free to use and open source. A person can read a finding without signing in. Participation uses one pseudonymous handle per account. No legal identity, dual faces, mandatory wallet, fees, balances, advertising, paid reach, tokens, registration grants or rewards.
 
-This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-05 are available for local review. Later milestones remain proposed. No dates imply a release.
+This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-06 are available for local review. Later milestones remain proposed. No dates imply a release.
 
 ## A first visit and a reason to return
 
@@ -118,6 +118,18 @@ The [Inbox](../app/inbox/page.tsx) is an active member’s private workspace. Ex
 **Comparison.** The [reasoning map](../app/components/reasoning-map.tsx) lets a reader choose two visible originals within one phase and cycle. Even identical words with different source relationships remain separately selectable. List view presents all accessible originals in discussion order, including objections and author corrections. Wording hints flag possible differences in numbers, negation and direction. They do not evaluate truth. Changing the view writes nothing.
 
 **Review boundaries.** [Tests](../tests/account-workshop-lab.test.ts) repeat one acknowledgement 1,000 times below the HTTP layer, checking stored records, ordering, turn use, ballots and a finding. Separate tests exercise request ceilings. This does not measure network capacity or establish human uniqueness. The lab loads matching items on demand. Production needs pagination, deletion policy, independent accessibility testing and review of inference risks in small groups. No notification, reward, external transaction or real enrollment is involved.
+
+## V2-06 · Institution projects
+
+**Start with evidence.** [Projects](../app/projects/page.tsx) offers a fictional water access trial that works without an account. Changing the slider writes nothing. One versioned project can follow each account-backed workshop with a published finding. A Circle role, saved finding or invitation alone grants no project access. The latest finding supplies the source version and the original disagreement. No private turns, votes or moderation records are imported.
+
+**Make a falsifiable proposal.** The facilitator enters the institution, authority, proposed rule change, evidence reference, safeguards, experiment, metric with units, direction, numeric threshold and calendar review date. At least and at most both include equality. A result records an observation and explanation against the previous approved baseline. A correction can change the plan or fix an observation but must explain the change and retain a result if already reported. Each edition links back to its source and the previous edition. A source change requires a reviewed correction to an existing published project. Reopening a phase pauses publication. Earlier editions remain visible as history.
+
+**Renew consent.** [The server](../lib/institution-projects.ts) checks the current account, workshop, latest finding, published version and draft identity. Workshop writes serialize against the existing workshop lock. Only the facilitator can prepare, replace, discard or publish. A new preview starts with all decisions pending. Every participant can approve, decline or change their decision until publication. The server checks unanimous approval from the current roster and active memberships at publication. A revoked reviewer can stall publication. There is no bypass or automatic approval on the review date.
+
+**Visibility.** Each member sees their own decision and whether everyone approved. The public directory and history select published editions only. The public finding export and digest do not cover the project. Publication creates no external record or notification. After publication each active participant can volunteer for the project, independently of consent. Unblocked workshop peers can see a volunteer’s handle across editions until withdrawal. Withdrawal remains available during a source pause. A revoked membership hides the offer. The local operator can inspect database rows, including decisions. Already loaded pages cannot be recalled.
+
+**Limits.** Evidence is a human-reviewed text reference. Participants must check proposed text for private details. Review dates are displayed without scheduling. The preview does not validate evidence, authorize institutions, contact volunteers, handle money or establish human uniqueness. Production work would need pagination, a policy for unavailable reviewers, independent accessibility and privacy evaluation and a retention policy.
 
 ## Delivery order after V2-02
 

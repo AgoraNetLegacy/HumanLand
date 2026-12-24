@@ -19,6 +19,7 @@ model Member {
   labPollVoters LabPollVoter[]
 }
 model Workshop {
+  projectVolunteers LabProjectVolunteer[]
   readingList LabFindingLink[]
   id            String @id @default(cuid())
   title         String
@@ -162,6 +163,7 @@ model PhaseChallenge {
   @@index([reviewId, status])
 }
 model Finding {
+  projectEditions LabProjectEdition[]
   changeKind  String?
   changeNote  String?
   baseVersion Int?
@@ -295,6 +297,7 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  projectRoles LabProjectVolunteer[]
   acknowledgements LabAcknowledgement[]
   topicWatches LabTopicWatch[]
   readingList LabFindingLink[]
@@ -621,4 +624,48 @@ model LabAcknowledgement {
   contribution Contribution @relation(fields:[contributionId],references:[id],onDelete:Cascade)
   membership PasskeyLabMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
   @@id([contributionId,membershipId,kind])
+}
+
+// One project per workshop. A replacement draft gets a new id and review.
+model LabProjectEdition {
+  id            String @id @default(cuid())
+  workshopId    String
+  sourceVersion Int
+  source        Finding @relation(fields:[workshopId, sourceVersion], references:[workshopId, version], onDelete:Cascade)
+  version       Int
+  kind          String
+  institution   String
+  authority     String
+  ruleChange    String
+  safeguards    String
+  evidence      String
+  experiment    String
+  metric        String
+  direction     String
+  target        String
+  reviewOn      String
+  observed      String?
+  resultNote    String?
+  changeNote    String?
+  createdAt     DateTime @default(now())
+  publishedAt   DateTime?
+  consents      LabProjectConsent[]
+  @@unique([workshopId, version])
+  @@index([publishedAt])
+}
+
+model LabProjectConsent {
+  editionId String
+  memberId  String
+  decision  String @default("PENDING")
+  edition   LabProjectEdition @relation(fields:[editionId], references:[id], onDelete:Cascade)
+  @@id([editionId, memberId])
+}
+
+model LabProjectVolunteer {
+  workshopId   String
+  membershipId String
+  workshop     Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+  membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@id([workshopId, membershipId])
 }
