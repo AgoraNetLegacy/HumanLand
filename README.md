@@ -6,7 +6,21 @@ HumanLand is an AGPL-3.0 research and development project designed to help peopl
 
 The project builds on the lessons of AgoraNet v3 without changing that project or carrying forward its dual-identity design. HumanLand aims to earn trust through inspectable rules, reproducible experiments and minimized identity disclosure rather than requiring trust in the founder or a single security provider.
 
-> **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
+**Public source · local prototype.** The [active development branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) is ahead of `main`. Use `work/passkey-lab` for the [quick start](#quick-start) and [draft review](https://github.com/AgoraNetLegacy/HumanLand/pull/1). **Use fictional data on localhost only.** Passkeys demonstrate account control. Unique humanity, production security, audited elections and public Midnight integration remain unproven.
+
+## Review and contribute
+
+[What works today](docs/REVIEW-STATUS.md) · [Current V3 plan](docs/HumanLand-Implementation-Plan-v3.md) · [Proposed V4 plan](docs/HumanLand-Implementation-Plan-v4.md)
+
+Start with the [local demo](#quick-start). No wallet, payment or enrollment is needed to read the fictional Water case. Pick one question to investigate.
+
+| Area | Useful first review |
+| --- | --- |
+| Design and accessibility | Open [Water editions 5 and 6](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) with a keyboard or narrow screen. Can you explain why the result changed but the target stayed at 90? |
+| Engineering | Review the [issue tests](tests/issue-library.test.ts) and [correction tests](tests/issue-review.test.ts). What would a reader need to detect a missing edition with the host offline? This is the next V3 priority. |
+| Community and evidence | Read the [V4 experiment](docs/HumanLand-Implementation-Plan-v4.md#a-first-experiment). Give an example where citing a source could be mistaken for endorsing it, or a correction could reach the wrong audience. |
+
+For non-sensitive feedback, [open an issue](https://github.com/AgoraNetLegacy/HumanLand/issues/new) with the branch, commit, fictional steps, expected result and what happened. For a patch, target `work/passkey-lab` from your fork and include a focused test or reproducible walkthrough. Discuss larger changes first so reviewers can agree on scope. Keep private content, credentials, raw logs, local databases and sensitive security findings out of public issues and pull requests.
 
 ## V3-07 · Explore and participate
 
@@ -114,7 +128,7 @@ Choose an avatar, write a short introduction and pick topics. Preview exactly wh
 
 Requires Node.js 22.12+ or current Node.js 24, npm, and local PostgreSQL (embedded PostgreSQL is included for the demo). The post-quantum lab additionally requires Node 24.8+ and an `openssl` command.
 
-For a new checkout (repository access required):
+To try the active branch in a new checkout, run the following commands.
 
 ```sh
 git clone -b work/passkey-lab https://github.com/AgoraNetLegacy/HumanLand.git

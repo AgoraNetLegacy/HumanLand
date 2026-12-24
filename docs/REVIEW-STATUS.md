@@ -1,6 +1,8 @@
 # HumanLand — review checkpoint
 
-This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
+HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../README.md#review-and-contribute). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
+
+**Current work.** Continue V3-03 verification and V3-07 usability checks. The [V4 plan](HumanLand-Implementation-Plan-v4.md) proposes ways to trace evidence and revisit decisions after a correction. Its milestones are unimplemented. The existing Water comparison, source labels, reasoning map and project measurements provide starting points.
 
 ## V3 · Living library and Living Ledger · 24 December 2026
 
@@ -184,7 +186,7 @@ Start with the [README](../README.md). Use Firefox, Chrome or another compatible
 | HL-12 | [Admission-method research](ADMISSION-RESEARCH.md) and [isolated comparison](ADMISSION-TRIAL.md) of ordinary, witnessed and peer rules | Real comparative validation; no provider selected, no verified-human label |
 | HL-13 | Compact compile/runtime checks and isolated Midnight devnet exercise | Public testnet wallet sync failure; no public deployment |
 | HL-14 | Fictional receipt and versioned scope-map consistency checks; public-record verifier | Real app-to-ledger receipt binding, recovery after confirmation, independent reproduction and privacy review |
-| HL-15 | Local walkthrough and draft [review invitation](#draft-review-invitation) | Public outreach forbidden until owner approves; showcase gate depends on HL-13 and HL-14 |
+| HL-15 | Local walkthrough and draft [review invitation](#draft-review-invitation) | Public code review is open. A Midnight integration showcase still depends on HL-13 and HL-14 and separate owner approval. |
 
 ## Reproducible evidence
 
@@ -202,10 +204,10 @@ Reviewers should run the latest branch's checks themselves. A CI pass is not an 
 - **Human admission:** bounded fictional codes and WebAuthn do not distinguish unique humans. Evaluate independently witnessed methods and realistic attempts at duplicate enrollment; resolve accessible recovery, revocation, appeals, credential transfers and cross-cohort overlap.
 - **Public testnet:** restore reliable wallet/indexer/node connectivity on Preview or obtain a dedicated funded *testnet-only* environment on Preprod. Do not use real-value assets. Confirm actual transactions, record canonical scopes and independently verify receipts.
 - **Operational security:** review deployment, threat model, access controls, backups, capacity, abuse review, privacy and accessibility independently before enabling production. The current lab deliberately refuses production use.
-- **Distribution and source access:** agree on publication of the repository and reproducible release. No claim that a founder, external provider, or operator is inherently trustworthy.
+- **Distribution and source access:** the repository is public. Still needed are independent reproduction of a release and a way to check which revision a deployed service runs.
 
 ## Draft review invitation
 
-Not sent. This is framed as a request for technical critique, not an announcement of a testnet or real human verification.
+This older draft concerns a future Midnight technical review. For current developer feedback, use the [local review questions](../README.md#review-and-contribute).
 
 > HumanLand is an open-source-in-development civic deliberation experiment: people work through a shared problem in phases, with equal opportunities to contribute, preserved dissent and consented public findings. Our goal is no-KYC human admission, not a second identity. A separate Compact experiment has shown one-use turns for a fictional cohort on an isolated Midnight devnet. The next technical challenge is reliable public-testnet execution and binding a proof to the correct discussion round. We're seeking independent feedback on the admission trust boundary, the scoped entitlement design, privacy risks and reproducibility. We would welcome technical review from Midnight builders, including Charles Hoskinson, once the public-testnet evidence and review package are ready.

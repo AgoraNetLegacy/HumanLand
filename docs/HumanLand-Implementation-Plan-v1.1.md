@@ -8,7 +8,7 @@
 
 The first community release should demonstrate this with **one working discussion hosted by someone other than Shawn**. A visitor can read the outcome without an account. A participant can see why they have a turn, challenge an unfair decision and verify that their objection survived publication. An independent host can install the same release and run the exercise with its own members.
 
-**Roadmap update · 24 December 2026.** This document preserves the original baseline. Follow the [V2 community plan](HumanLand-Implementation-Plan-v2.md), [V3 living library and Living Ledger roadmap](HumanLand-Implementation-Plan-v3.md) and [current implementation evidence](REVIEW-STATUS.md) for subsequent work. V3 extends HL-06 publication and HL-10 independent operation. A possible directory checkpoint on Midnight is separate from the HL-13 and HL-14 private speaking-turn experiment.
+**Roadmap update · 24 December 2026.** This document preserves the original baseline. Follow the [V2 community plan](HumanLand-Implementation-Plan-v2.md), [V3 living library and Living Ledger roadmap](HumanLand-Implementation-Plan-v3.md), [V4 evidence and accountability proposal](HumanLand-Implementation-Plan-v4.md) and [current implementation evidence](REVIEW-STATUS.md) for subsequent work. V3 extends HL-06 publication and HL-10 independent operation. A possible directory checkpoint on Midnight is separate from the HL-13 and HL-14 private speaking-turn experiment.
 
 **Start coding with [HL-01 through HL-04](#build).** They deliver a local workshop with a real turn limit using fictional members. No verification vendor, wallet, token or public deployment is needed to test that interaction. This document proposes the work. It does not record a completed implementation.
 

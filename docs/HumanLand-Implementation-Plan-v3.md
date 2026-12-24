@@ -20,6 +20,8 @@ Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `li
 
 **Next.** Test the flow with a person on a narrow screen and keyboard. Extend the V3-03 offline checks to local editions and a complete, independently retained directory. Keep restoration ahead of any Midnight release decision.
 
+**Planning ahead for V4.** The [evidence and accountability proposal](HumanLand-Implementation-Plan-v4.md) explores inquiry versus endorsement, shared sources and corrections that reach dependent decisions. As part of V3-03, check that readers can resolve a citation to one exact approved edition and distinguish it from the latest version. Use the existing Water comparison as the example. Keep personal endorsements, derived dependencies and notifications outside the archive. No new public fields, migration or V4 feature is needed to finish V3-03.
+
 ## What to build next
 
 Keep the milestone numbers as stable references. The order below reflects dependencies. The social improvements in V3-07 can start as soon as there is one usable issue. The preservation and recovery trials precede a decision about blockchain.
@@ -91,7 +93,7 @@ On the home page offer **What matters to you**, **World challenges**, **Near you
 
 ## A worked example
 
-**HL-WATER-0001 · Universal access to clean drinking water** is a proposed fictional record. The small experiment below evaluates walking access to refill points. It cannot establish water quality or universal access.
+**HL-WATER-0001 · Universal access to clean drinking water** is a fictional record. The small experiment below evaluates walking access to refill points. It cannot establish water quality or universal access.
 
 | Edition | What the reader learns |
 | --- | --- |
@@ -114,7 +116,7 @@ A visitor can compare 81 with 72, inspect the reason, see the original target of
 | Public knowledge archive | The exact approved editions, references, receipt files, directory snapshots and human-readable copies | Versioned JSON plus Markdown and a documented importer. Keep independent copies. Evaluate IPFS only if access, stewardship, licensing and retention requirements can be met. |
 | Independent verification | Evidence that a reader's copy corresponds to a previously witnessed release | Begin with separately distributed signed directory receipts and offline comparison. Evaluate Midnight for an additional public checkpoint later. |
 
-**Current foundation.** The [finding exporter](../lib/public-record.mjs) and [schema](../lib/public-record-schema.mjs) already calculate SHA-256 checksums for canonical v2 and v3 finding records. The [browser verifier](../app/verify) and [offline checker](../scripts/verify-record.mjs) can compare them with a separately retained reference. Reopening can change the current finding export. The existing checksum does not cover the separate V2 project history. The [signature lab](../pq-demo) and [Midnight experiment](../midnight-demo/README.md) are separate demonstrations. No issue registry, archive replication or live library anchoring exists yet.
+**Current foundation.** The [finding exporter](../lib/public-record.mjs) and [schema](../lib/public-record-schema.mjs) already calculate SHA-256 checksums for canonical v2 and v3 finding records. The [browser verifier](../app/verify) and [offline checker](../scripts/verify-record.mjs) can compare them with a separately retained reference. Reopening can change the current finding export. The existing checksum does not cover the separate V2 project history. The [signature lab](../pq-demo) and [Midnight experiment](../midnight-demo/README.md) are separate demonstrations. The local issue catalogue and edition checks are available. Independent directory verification, replicated issue archives and live library anchoring remain open.
 
 ### Publication and corrections
 
