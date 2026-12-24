@@ -1,5 +1,5 @@
 import Directory from "./challenges/directory";
-import {library} from "@/lib/issues/library";
+import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
 import {indexIssue} from "@/lib/issues/search";
 import {ContributionPaths} from "./contribute/paths";
 import {CommunityUpdate} from "./components/community-update";
@@ -24,10 +24,11 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   const query=await searchParams;
   if(typeof query.w==="string"&&query.w)redirect("/workshop?w="+encodeURIComponent(query.w));
   const host=(await headers()).get("host"),secret=(await cookies()).get("humanland-passkey-lab-session")?.value;
-  const [guide,records,session]=await Promise.all([
+  const [guide,records,session,library]=await Promise.all([
     db.workshop.findFirst({where:{id:"council-demo",passkeyLabWorkshop:{is:null}},select:{id:true,title:true,question:true}}),
     listPublicRecords(db),
     host===new URL(passkeyLabConfig().origin).host ? getLabSession(db,secret) : null,
+    publishedLibrary(db).catch(issueUnavailable),
   ]);
   const active=session?.labMembership==="ACTIVE";
   const personal=active?await memberHome(db,secret).catch(updateOnly):null;
@@ -46,7 +47,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
         <img src="/flower-of-life.svg" alt="" className="hero-mark" aria-hidden="true"/>
       </section>
       </>}
-      <Directory items={library.map(indexIssue)}/>
+      {library?<Directory items={library.map(indexIssue)}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>}
       {personal===null&&<FeaturedCircles items={examples.slice(0,3)}/>}
       <ContributionPaths/>
       <div className="preview-status"><span className="preview-dot" aria-hidden="true"/><div><strong>Local development preview</strong><p>Use fictional data only. Passkey access is working; unique-human verification and live Midnight integration are not yet enabled.</p></div><a href="/labs">Explore the research →</a></div>

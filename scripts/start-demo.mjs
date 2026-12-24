@@ -136,6 +136,8 @@ try {
   console.log("Contribution discovery check passed.");
   await waitForPage("/projects", 'data-projects="ready"');
   console.log("Projects check passed.");
+  await waitForPage("/challenges/HL-WATER-0001", 'data-issue="HL-WATER-0001"');
+  console.log("World challenges check passed.");
   console.log(`\nHumanLand is ready: ${url}\nFictional local demo only. Leave this terminal open; Ctrl+C stops the app and database.\n`);
   if (process.platform === "darwin" && process.env.HUMANLAND_DEMO_NO_OPEN !== "1") {
     const opener = spawn("open", [url], { stdio: "ignore" });

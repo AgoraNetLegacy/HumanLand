@@ -1,3 +1,4 @@
+import {publishedLibrary} from "@/lib/issues/archive";
 import {issueTemplate} from "@/lib/issues/library";
 import {workshopInbox} from "@/lib/workshop-invitations";
 import { circleTemplate } from "@/lib/circles";
@@ -20,7 +21,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
   const list=await listAccountWorkshops(db,secret),query=await searchParams;
   const invitations=await workshopInbox(db,secret,session.handle);
   const fromIssue=query.issue!==undefined||query.edition!==undefined;
-  const selection=fromIssue?issueTemplate(query.issue,query.edition):undefined;
+  const selection=typeof query.issue==="string"?issueTemplate(query.issue,query.edition,await publishedLibrary(db,query.issue)):undefined;
   if(fromIssue&&(!selection||query.w!==undefined||query.circle!==undefined||query.idea!==undefined))
     throw new WorkshopError("Choose one available issue edition.",404);
   const template=selection??(!query.w && query.circle ? await circleTemplate(db,secret,query.circle,query.idea) : undefined);

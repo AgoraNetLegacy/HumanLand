@@ -297,6 +297,9 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  issueProposals LabIssueReview[] @relation("IssueAuthor")
+  evidenceReviews LabIssueReview[] @relation("IssueReviewer")
+  publicationReviews LabIssueReview[] @relation("IssuePublisher")
   firstExchanges LabProjectExchange[] @relation("ExchangeFirst")
   secondExchanges LabProjectExchange[] @relation("ExchangeSecond")
   projectRoles LabProjectVolunteer[]
@@ -716,4 +719,38 @@ model LabProjectReport {
   createdAt  DateTime @default(now())
   expiresAt  DateTime
   @@index([expiresAt])
+}
+
+// Private decisions. Never join these rows into the public catalogue.
+model LabIssueReview {
+  id          String @id @default(cuid())
+  issueId     String
+  version     Int
+  authorId    String
+  reviewerId  String
+  publisherId String
+  revision    String
+  digest      String
+  preview     String
+  approved    String?
+  reviewHold  Boolean @default(false)
+  publishHold Boolean @default(false)
+  publishedAt DateTime?
+  author      PasskeyLabMembership @relation("IssueAuthor", fields:[authorId], references:[id], onDelete:Cascade)
+  reviewer    PasskeyLabMembership @relation("IssueReviewer", fields:[reviewerId], references:[id], onDelete:Cascade)
+  publisher   PasskeyLabMembership @relation("IssuePublisher", fields:[publisherId], references:[id], onDelete:Cascade)
+  @@index([issueId,authorId])
+  @@index([issueId,reviewerId])
+  @@index([issueId,publisherId])
+}
+
+// One immutable, ready-to-download local export per released edition.
+// Deliberately independent of the lifetime of private accounts.
+model LabIssueEdition {
+  issueId     String
+  version     Int
+  digest      String
+  document    String
+  releasedAt  DateTime @default(now())
+  @@id([issueId,version])
 }

@@ -1,6 +1,9 @@
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
-import {findIssue,issueDocument} from "@/lib/issues/library";
+import {issueDocument} from "@/lib/issues/library";
+import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
+import {db} from "@/lib/db";
+import {ArchiveNotice} from "../notice";
 import {compareEditions,editionAt,pathForIssue} from "@/lib/issues/reading";
 import {fields,type Issue,type Edition} from "@/lib/issues/catalogue";
 import {WorkspaceFrame} from "../../components/navigation";
@@ -67,7 +70,9 @@ function Comparison({issue,current,other}:{issue:Issue;current:Edition;other?:Ed
 export default async function Page({params,searchParams}:Props){
   if(!demoEnabled())notFound();
   const {id}=await params;
-  const issue=findIssue(id);
+  const library=await publishedLibrary(db,id).catch(issueUnavailable);
+  if(!library)return <ArchiveNotice/>;
+  const [issue]=library;
   if(!issue)notFound();
   const query=await searchParams;
   const current=editionAt(issue,query.edition);
@@ -75,7 +80,7 @@ export default async function Page({params,searchParams}:Props){
   if(!current||query.compare!==undefined&&(!other||other===current))notFound();
   const latest=issue.editions.at(-1)!;
   const version=current.version;
-  const file=issueDocument(id,String(version))!;
+  const file=issueDocument(id,String(version),library)!;
   const path=pathForIssue(id);
   return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES">
     <main className={"content product-content "+s.main} data-topic={issue.topic} data-issue={id}>
@@ -87,12 +92,14 @@ export default async function Page({params,searchParams}:Props){
           <h1>{current.title}</h1>
           <p>{current.question}</p>
           <div className={s.reason}><strong>{current.kind}</strong> · {current.reason}</div>
+          {current.policy&&<p>Reviewed locally by separate demo accounts.</p>}
         </div>
         <Progress edition={current}/>
       </header>
       <nav className={s.jump} aria-label="Issue sections">
         <a href="#sources">Evidence</a><a href="#dissent">Disagreement</a>
         <a href="#history">Progress history</a><a href="#comparison">Compare editions</a><a href="#next">Take part</a>
+        <a href={path+"/review"}>Propose or review a correction →</a>
       </nav>
       <div className={s.layout}>
         <div>
@@ -151,6 +158,7 @@ export default async function Page({params,searchParams}:Props){
             <details className={s.source}>
               <summary>SHA-256 checksum</summary>
               <code>{file.manifest.digest}</code>
+              {current.policy&&<p>Review policy · {current.policy}</p>}
               {file.record.previous&&<><p>Previous edition</p><code>{file.record.previous}</code></>}
             </details>
             <a href={path+"/download?edition="+version} download>Download edition {version} (JSON)</a>

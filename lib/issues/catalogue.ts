@@ -12,7 +12,7 @@ type Change={
   date:string;kind:"Opening"|"Evidence"|"Challenge"|"Plan"|"Result"|"Correction";
   reason:string;source:Source;
 };
-export type Edition=Brief&Change&{version:number;sources:Source[]};
+export type Edition=Brief&Change&{version:number;sources:Source[];policy?:string};
 export type Issue={id:string;topic:Topic;circle:string;editions:Edition[]};
 export const fields={
   title:"Title",question:"The problem",impact:"Human impact",assumption:"What we assume",

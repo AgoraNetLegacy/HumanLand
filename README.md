@@ -14,9 +14,21 @@ Open [World challenges](http://localhost:3000/challenges) from Explore in the lo
 
 Guests can browse without signing in. An active demo member can choose **Prepare a workshop** to adapt a specific edition’s question. Creating the private workshop still requires filling out the prompts and submitting the form. No private material flows back into the case.
 
+### V3-02 · Review a correction
+
+Stop the previous demo with Control + C. On `work/passkey-lab`, run `git pull --ff-only && npm run demo` from the HumanLand folder. Keep your existing `.data`. The launcher regenerates the client, migrates the local database and checks the Water page.
+
+1. Sign in with an active demo membership. Open [Water review](http://localhost:3000/challenges/HL-WATER-0001/review) or choose **Propose or review a correction** on any case.
+2. Try a fictional recount. For example, suppose one route was counted twice. Change the count to 71, explain that 29 homes are outside the measured area, describe the evidence and its limits, and select **Preview correction**. Inspect the JSON. A solo preview needs no other accounts. Closing it discards unsent text.
+3. To test the private workflow, enter two different active fictional handles. Confirm the preview and select **Send for review**. Open the same review page as each assigned account. Refresh between decisions. The app sends no messages.
+4. The reviewer checks evidence and can approve or request changes. The publisher can pause publication or confirm the exact approved edition. Any revision needs fresh approval. Holds survive revisions.
+5. After **Publish local edition**, compare the result to its predecessor. Explore, search, the issue page, the workshop starter and the edition download use the released record. Only the local demo changes.
+
+All three roles can be exercised by one tester with separate demo accounts. This tests account permissions and the review process. It proves neither independent judgment nor unique humanity. Keep private content out of the form. Plain-text checks cannot identify every disclosure. See the [policy and limitations](docs/REVIEW-STATUS.md#v3-02--local-correction-review).
+
 ### Check a saved issue edition locally
 
-Download Water edition 6 from its **Local archive** section. From a checkout you trust, run the following commands to preview the record and compare the downloaded JSON with that edition. Adjust the file path if needed.
+This command covers the twelve bundled examples only. Database corrections need a separately saved reference for independent comparison. Download Water edition 6 from its **Local archive** section. From a checkout you trust, run the following commands to preview the record and compare the downloaded JSON with that edition. Adjust the file path if needed.
 
 ```sh
 npm run issues:preview -- HL-WATER-0001 6

@@ -1,6 +1,8 @@
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
-import {library} from "@/lib/issues/library";
+import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
+import {db} from "@/lib/db";
+import {ArchiveNotice} from "./notice";
 import {indexIssue} from "@/lib/issues/search";
 import {WorkspaceFrame} from "../components/navigation";
 import Directory from "./directory";
@@ -9,8 +11,10 @@ import s from "./library.module.css";
 export const dynamic="force-dynamic";
 export const metadata={title:"World challenges · HumanLand"};
 
-export default function Page(){
+export default async function Page(){
   if(!demoEnabled())notFound();
+  const library=await publishedLibrary(db).catch(issueUnavailable);
+  if(!library)return <ArchiveNotice/>;
   return <WorkspaceFrame active="challenges" title="ISSUE LIBRARY">
     <main className={"content product-content "+s.main}>
       <a href="/">← Explore</a>

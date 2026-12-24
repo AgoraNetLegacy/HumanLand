@@ -93,3 +93,22 @@
   .jump a{padding:10px 12px}
   .main h1{font-size:31px}
 }
+
+.review{margin-top:18px}
+.review .layout{align-items:start;margin-top:22px}
+.review h1{font-size:clamp(30px,4vw,44px);margin:10px 0 18px}
+.review li{margin-bottom:12px}
+.review aside a{display:inline-block;margin-top:18px}
+.editor fieldset{margin:0;padding:0;min-width:0;border:0}
+.editor legend{font:bold 26px Georgia,serif;letter-spacing:-.025em;color:var(--deep);padding:0}
+.editor label{display:block;font-weight:600;margin-top:15px}
+.editor input,.editor textarea{display:block;font-weight:400;font-size:16px;width:100%;min-width:0;padding:10px 12px;background:#fcfdfb;border:1px solid #adbfba;color:var(--ink);border-radius:7px;margin-top:5px}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.proof{padding:18px;background:var(--wash);border-radius:12px;margin:16px 0}
+.proof pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:20px;font-weight:600}
+.consent input{flex:none;width:18px;height:18px;accent-color:var(--tone);margin:2px 0}
+.secondary{background:white;border:1px solid var(--tone);padding:11px 16px;border-radius:8px;color:var(--tone);font-weight:bold;margin:14px 8px 0 0}
+.review .action{margin-right:10px}
+.review .problem{background:#ffefeb;color:#832c20;padding:12px;border-radius:8px}
+@media(max-width:600px){.inputs{grid-template-columns:minmax(0,1fr);gap:0}}

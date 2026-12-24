@@ -309,8 +309,33 @@ try {
  await page.getByLabel("Demo invitation").fill(thirdCode);
  await page.getByRole("button",{name:"Redeem demo invitation"}).click();
  await page.getByText("Demo membership active",{exact:true}).waitFor();
+ // Three existing demo accounts exercise the local correction workflow.
+ const issueURL=origin+"/challenges/HL-GOVERNANCE-0001";
+ const reviewURL=issueURL+"/review";
+ const sourceTitle="Second register review "+suffix.slice(0,4);
+ await page.goto(issueURL,{waitUntil:"networkidle"});
+ await page.getByRole("link",{name:/Propose or review a correction/}).click();
+ await page.waitForURL(reviewURL,{waitUntil:"networkidle"});
+ for(const [key,value] of Object.entries({reason:"One update used the wrong date.",observed:"7",
+   experiment:"Seven of ten updates met the deadline.",sourceTitle,method:"Recheck all ten dates.",
+   finding:"An update was late.",limit:"This covers only one report."}))
+   await page.locator('[name="'+key+'"]').fill(value);
+ await page.getByRole("button",{name:"Preview correction"}).press("Enter");
+ await page.getByText("Inspect the complete public JSON and checksum").waitFor();
+ await page.getByLabel("Reviewer handle").fill(alice);
+ await page.getByLabel("Publisher handle").fill(ben);
+ await page.getByLabel(/I authorize this exact fictional edition/).check();
+ await page.getByRole("button",{name:"Send for review"}).click();
+ await page.getByRole("heading",{name:"Awaiting evidence review"}).waitFor();
+ assert.equal((await page.request.get(issueURL+"/download?edition=4")).status(),404);
+ assert.ok(!(await (await page.request.get(issueURL)).text()).includes(sourceTitle));
+ await signOut();await signIn(alice);
+ await page.goto(reviewURL,{waitUntil:"networkidle"});
+ await page.getByLabel(/I checked the evidence/).check();
+ await page.getByRole("button",{name:"Approve evidence"}).click();
+ await page.getByRole("heading",{name:"Evidence approved"}).waitFor();
  // An invitation gives no access until the intended recipient accepts.
- await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ await page.goto(workshopUrl,{waitUntil:"networkidle"});
  for(const handle of [ben,casey]){
   await page.getByLabel("Fictional participant handle").fill(handle);
   await page.getByRole("button",{name:"Send invitation"}).click();
@@ -323,6 +348,17 @@ try {
  assert.equal(oldAdd,409);
  for(const handle of [ben,casey]){
   await signOut();await signIn(handle);
+  if(handle===ben){
+   await page.goto(reviewURL,{waitUntil:"networkidle"});
+   await page.getByLabel(/I checked this exact edition/).check();
+   await page.getByRole("button",{name:"Publish local edition"}).click();
+   await page.waitForURL(issueURL+"?edition=4#comparison",{waitUntil:"networkidle"});
+   await page.locator("#sources").getByText(sourceTitle,{exact:true}).waitFor();
+   const published=await (await page.request.get(issueURL+"/download?edition=4")).json();
+   assert.equal(published.record.measure.observed,7);
+   assert.equal(published.record.measure.target,10);
+   for(const privateHandle of [alice,ben,casey])assert.ok(!JSON.stringify(published).includes(privateHandle));
+  }
   await page.goto(origin,{waitUntil:"networkidle"});
   await page.getByRole("link",{name:/Review invitations/}).click();
   await page.getByRole("heading",{name:workshopTitle,exact:true}).waitFor();
