@@ -8,9 +8,18 @@ The project builds on the lessons of AgoraNet v3 without changing that project o
 
 > **Development status:** The implementation described here lives on the [active development branch, `work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) and its [draft review PR](https://github.com/AgoraNetLegacy/HumanLand/pull/1). The default branch retains an older code baseline; clone or switch to the development branch to run the features and commands below. This repository is currently private during development. No real-user deployment, independently verified one-human-one-membership system, production post-quantum security, public Midnight testnet deployment, or audited election system is claimed. **Use fictional data on localhost only.**
 
-## HumanLand v2 · Private Inbox and Following
+## HumanLand v2 · Find a useful contribution
 
-Stop the demo with Control + C. In the HumanLand folder, run `git pull --ff-only && npm run demo`. Wait for “Inbox check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the additive local migrations. Keep your existing `.data` directory.
+Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Contribution discovery check passed” and “HumanLand is ready”. Keep your existing `.data` folder.
+
+1. Open [Explore](http://localhost:3000/) and choose **Needs evidence**, **Question an assumption** or **Ready for a test**. Each path has two fictional exercises. You can try all six without an account.
+2. In the [water exercise](http://localhost:3000/contribute?view=evidence), open **Compare the two arguments**. Does a ten-minute walk on a map still count if the bridge is closed? Compare the arguments side by side or switch to **List view**. To bring a question to the group, open Water commons.
+3. With active demo membership, the same paths show relevant shared contributions from your workshops, newest first. Open an original to respond under the existing turn rules. Inside a workshop choose **Explore reasoning map** to compare originals in the same round.
+4. In [Sources & objections](http://localhost:3000/contribute?view=feedback), acknowledge another participant’s source or clarifying objection. Select it again to undo. The author sees a simple indication that the item helped. Small groups may infer who responded. The local operator can inspect storage.
+
+Acknowledgements never determine speaking turns, placement, votes or findings. The [V2-05 design and test notes](docs/HumanLand-Implementation-Plan-v2.md#v2-05--find-a-useful-contribution) describe access checks, repeat handling and remaining limitations.
+
+## HumanLand v2 · Private Inbox and Following
 
 1. Sign in with an active fictional membership. Open [Inbox → Subscriptions](http://localhost:3000/inbox?view=manage) and follow Water or another topic with a circle you haven’t joined.
 2. Open [Following](http://localhost:3000/inbox?view=following). Existing circles appear here. Only newly created circles generate a topic notice. Join a circle and choose **Follow on Explore** to see other members’ shared questions.

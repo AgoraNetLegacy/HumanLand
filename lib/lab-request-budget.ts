@@ -24,7 +24,7 @@ export async function spendLabBudget(db:PrismaClient|Prisma.TransactionClient,ke
  return rows[0].count;
 }
 
-export type LabBudgetScope="admission"|"workshop"|"review"|"checkpoint";
+export type LabBudgetScope="acknowledge"|"admission"|"workshop"|"review"|"checkpoint";
 export function workshopBudgetScope(action:unknown):LabBudgetScope{
  if(typeof action==="string"&&action.startsWith("checkpoint-"))return "checkpoint";
  return typeof action==="string"&&(action.startsWith("moderation-")||action==="challenge"||action==="resolve")?"review":"workshop";
@@ -48,7 +48,7 @@ export async function enforceLabBudgets(db:PrismaClient,secret:unknown,scope:Lab
  // Allocate a workshop bucket only for an authenticated, active participant of
  // an existing lab workshop. Arbitrary IDs must not create database rows.
  const membership=session.account.membership;
- if(scope==="admission"||typeof workshopId!=="string"||!workshopId||workshopId.length>128||!membership?.memberId||membership.revokedAt)return;
+ if(scope==="acknowledge"||scope==="admission"||typeof workshopId!=="string"||!workshopId||workshopId.length>128||!membership?.memberId||membership.revokedAt)return;
  const participant=await db.workshopMember.findFirst({where:{workshopId,memberId:membership.memberId,workshop:{passkeyLabWorkshop:{isNot:null}}},select:{workshopId:true}});
  if(participant)await spendLabBudget(db,`lab:workshop:${scope}:${participant.workshopId}`,LAB_BUDGET_LIMITS.workshop[scope],60);
 }

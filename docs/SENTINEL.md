@@ -5,6 +5,10 @@ production SOC, DDoS defence, deployed AI system, human verification service or
 autonomous authority. The user's security goal is defense in depth without KYC,
 legal-name collection or selling trust to an outside identity provider.
 
+## Acknowledgement traffic · V2-05
+
+The local demo uses separate 60-second acknowledgement budgets of 30 requests per account and 240 globally. The [policy](../lib/lab-budget-policy.mjs) feeds the same aggregate pressure monitor as the other controls. Acknowledgements never spend speaking or voting turns. The monitor receives no source text, workshop title or per-contribution acknowledgement list. Shared host and database capacity remain finite.
+
 ## Working architecture
 
 Sentinel v2 reads aggregate budget pressure and five short windows of

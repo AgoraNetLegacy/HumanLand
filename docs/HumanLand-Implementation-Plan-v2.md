@@ -4,7 +4,7 @@
 
 **Product decision.** Make it easy to find people who care about the same problem, investigate it together and come back to see what changed. HumanLand is free to use and open source. A person can read a finding without signing in. Participation uses one pseudonymous handle per account. No legal identity, dual faces, mandatory wallet, fees, balances, advertising, paid reach, tokens, registration grants or rewards.
 
-This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-04 are available for local review. Later milestones remain proposed. No dates imply a release.
+This plan extends [v1.1](HumanLand-Implementation-Plan-v1.1.md). Keep its HL-01 through HL-15 obligations and the [review status](REVIEW-STATUS.md) as the evidence register. V2-01 through V2-05 are available for local review. Later milestones remain proposed. No dates imply a release.
 
 ## A first visit and a reason to return
 
@@ -99,6 +99,25 @@ The [Inbox](../app/inbox/page.tsx) is an active member’s private workspace. Ex
 [Server queries](../lib/inbox.ts) rebuild activity in one database snapshot. Opening the destination runs that page’s own permission checks. Read and clear actions validate the session, expected handle and current visibility. Marks contain a membership reference, an opaque event key and a cleared flag. The app stores no notification body. Hidden or removed questions disappear on the next request. Already rendered pages cannot be recalled. The local operator can inspect the database.
 
 **Limits for review.** This small fictional lab reads the eligible set on demand. Production work would need pagination, load measurements, mark retention and deletion rules, accessibility review and independent privacy testing. No background delivery, contact import, real enrollment or new voting authority. Passkeys establish account control. Human uniqueness remains unproven.
+
+## V2-05 · Find a useful contribution
+
+[Explore](../app/contribute/paths.tsx) offers three questions a reader can work on. The [selection rules](../lib/contribution-paths.ts) are explicit. A member may encounter the same statement in a path and in Sources & objections. Repetition and acknowledgements are never sorting inputs.
+
+| Path | What qualifies | Reader’s next step |
+| --- | --- | --- |
+| Needs evidence | Evidence claim or causal hypothesis with no source URL attached to that original | Identify the observation or document that would help. Other replies may already contain evidence. |
+| Question an assumption | Author labelled the statement an assumption | Ask whose circumstances were overlooked. |
+| Ready for a test | Author labelled the statement a proposal | Suggest a measurable trial. This label grants no approval to act. |
+| Sources & objections | Attached source, counterargument or explicitly disputing source | Open the original and optionally acknowledge the source or the objection separately. |
+
+**Practice and private work.** Six fixed exercises are visibly fictional and require no membership. Choosing a linked Circle grants no access to its questions. [Private discovery](../lib/useful-contributions.ts) requires an active demo membership and participation in the account-backed workshop. It selects revealed initial contributions and shared responses, newest first with a stable ID tie-breaker. The viewer’s own unrevealed contributions are excluded. Blocked or revoked authors and restricted contributions are excluded, including for reviewers. Public records, votes, draft text, edit history and private moderation notes have no place in these cards. Server reads use a consistent snapshot. Opening an original rechecks workshop access. A loaded page cannot be recalled.
+
+**Acknowledging a contribution.** The server checks the session, expected handle, current workshop, shared state, eligibility and correction count. Readers can undo a mark. Authors cannot mark their own work. A correction retires the previous signal until the reader reviews and acknowledges again. The [database constraint](../prisma/migrations/20261223000035_useful_contributions/migration.sql) permits one row per contribution, membership and kind. A reader sees only their own selection. The author sees a yes/no indication for each kind without counts or names. Small groups and timing can reveal who responded. The database operator can inspect membership links. Revocation and blocking suppress display, without erasing historical rows.
+
+**Comparison.** The [reasoning map](../app/components/reasoning-map.tsx) lets a reader choose two visible originals within one phase and cycle. Even identical words with different source relationships remain separately selectable. List view presents all accessible originals in discussion order, including objections and author corrections. Wording hints flag possible differences in numbers, negation and direction. They do not evaluate truth. Changing the view writes nothing.
+
+**Review boundaries.** [Tests](../tests/account-workshop-lab.test.ts) repeat one acknowledgement 1,000 times below the HTTP layer, checking stored records, ordering, turn use, ballots and a finding. Separate tests exercise request ceilings. This does not measure network capacity or establish human uniqueness. The lab loads matching items on demand. Production needs pagination, deletion policy, independent accessibility testing and review of inference risks in small groups. No notification, reward, external transaction or real enrollment is involved.
 
 ## Delivery order after V2-02
 

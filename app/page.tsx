@@ -1,3 +1,4 @@
+import {ContributionPaths} from "./contribute/paths";
 import {CommunityUpdate} from "./components/community-update";
 import {updateOnly} from "@/lib/community-db";
 import { FeaturedCircles } from "./circles/cards";
@@ -42,6 +43,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
         <img src="/flower-of-life.svg" alt="" className="hero-mark" aria-hidden="true"/>
       </section>
       <FeaturedCircles items={examples.slice(0,3)}/></>}
+      <ContributionPaths/>
       <div className="preview-status"><span className="preview-dot" aria-hidden="true"/><div><strong>Local development preview</strong><p>Use fictional data only. Passkey access is working; unique-human verification and live Midnight integration are not yet enabled.</p></div><a href="/labs">Explore the research →</a></div>
       <div className="discovery-layout">
         <DiscoveryList guide={guide} records={records} handle={personal?.handle} preferences={personal?.records}/>

@@ -2,6 +2,14 @@
 
 This is a map from the [implementation plan](HumanLand-Implementation-Plan-v1.1.md) to the development branch, not a claim that a real-human network is ready for launch. HumanLand is an AGPL-3.0 project in private development. AgoraNet v3 is kept intact; no KYC, real user enrollment, mainnet funds or public outreach have been introduced.
 
+## V2-05 · Discovery and comparison · 23 December 2026
+
+[Find a useful contribution](HumanLand-Implementation-Plan-v2.md#v2-05--find-a-useful-contribution) adds six fictional exercises, private workshop discovery, reversible source and objection acknowledgements, and individual comparisons and list view in the reasoning map. Explore links directly to each path. A label suggests a way to contribute and confers no authority.
+
+The [classification checks](../tests/contribution-paths.test.ts) cover source gaps, label handling and Sentinel’s separate acknowledgement counters. The [workshop suite](../tests/account-workshop-lab.test.ts) covers disclosure, correction scope, revocation, repeated writes and ballot isolation. The [Chrome walkthrough](../scripts/test-passkey-browser.mjs) exercises phone layout, keyboard controls, minority evidence, failure and retry, reload and undo. The local demo launcher checks for the generated acknowledgement model and opens the discovery route before readiness.
+
+Passkeys demonstrate account control. Multiple accounts can still have the same operator. No real membership, public release or public chain deployment has been added.
+
 ## V2-04 · Private Inbox and Following · 23 December 2026
 
 [Inbox and Following](HumanLand-Implementation-Plan-v2.md#v2-04--following-and-inbox) add private saves, explicit subscriptions, chronological discovery, bundled invitations, turn reminders and versioned finding alerts. Updates are local and refresh on navigation. Active membership is required. No change to proof of account control or human admission.

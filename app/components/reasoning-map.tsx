@@ -1,9 +1,9 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
-import { groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
-import { branches, createReader } from "@/lib/reasoning";
+import { available, groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
+import { compareText, branches, createReader } from "@/lib/reasoning";
 import styles from "./reasoning-map.module.css";
 
 type Entry=IdeaInput & {alias?:string};
@@ -99,8 +99,74 @@ function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
   </>;
 }
 
-export const ReasoningMap=memo(function ReasoningMap({items,question,lab=false}:{items:Entry[];question:string;lab?:boolean}){
+type Mode="map"|"compare"|"list";
+type ReaderProps={entries:Entry[];lab:boolean};
+
+function Statement({entry:c,lab}:{entry:Entry;lab:boolean}){
+  return <>
+    <strong>{typeName(c)}</strong>
+    <p>{c.body}</p>
+    {c.revisions.map((r,index)=>r.kind==="CORRECTION"&&
+      <p key={index} className={styles.caution}>Author correction · {r.body||"See the original"}</p>)}
+    {c.sourceUrl?<p><strong className={c.sourceRole==="DISPUTES"?styles.caution:undefined}>
+      {isSourceRole(c.sourceRole)?SOURCE_ROLES[c.sourceRole]:"Source"}</strong><br/>{c.sourceUrl}</p>:<p>No source attached</p>}
+    {lab?<small>{c.alias}</small>:<a href={"#contribution-"+c.id}>Open original</a>}
+  </>;
+}
+
+// Compare individual originals rather than collapsing matching wording. The same
+// words can cite sources that disagree. The options come only from this cycle.
+function Reader({entries,lab,nodes,initialMode}:{nodes:Node[];initialMode:Mode}&ReaderProps){
+  const [mode,setMode]=useState<Mode>(initialMode);
+  const [ids,setIds]=useState(["",""]);
+  const left=entries.find(c=>c.id===ids[0])??entries[0];
+  const right=entries.find(c=>c.id===ids[1]&&c!==left)??entries.find(c=>c!==left);
+  const pair=right?[left,right]:[left];
+  const hint=right?compareText(left.body,right.body):null;
+  const current=!right&&mode==="compare"?"list":mode;
+  function choose(side:number,id:string){
+    const next=pair.map(c=>c.id);
+    if(id===next[1-side])next[1-side]=next[side];
+    next[side]=id;
+    setIds(next);
+  }
+  return <>
+    <div className={styles.modes} role="group" aria-label="Reading format">
+      <button type="button" aria-pressed={current==="map"} onClick={()=>setMode("map")}>Map</button>
+      <button type="button" aria-pressed={current==="list"} onClick={()=>setMode("list")}>List view</button>
+      {right&&<button type="button" aria-pressed={current==="compare"} onClick={()=>setMode("compare")}>Compare arguments</button>}
+    </div>
+    {current==="map"?<Branches nodes={nodes} lab={lab}/>:current==="list"?
+      <ol className={styles.flat} aria-label="Statements in discussion order">
+        {entries.map(entry=><li key={entry.id}><Statement entry={entry} lab={lab}/></li>)}
+      </ol>:<section aria-label="Argument comparison">
+        <p>Choose any two originals from this round. Selecting the opposite argument swaps sides.</p>
+        <div className={styles.pair}>
+          {pair.map((entry,side)=><div className={styles.column} key={side}>
+            <label>Argument {side===0?"A":"B"}
+              <select value={entry.id} onChange={e=>choose(side,e.target.value)}>
+                {entries.map((c,i)=><option key={c.id} value={c.id}>{i+1}. {typeName(c)} · {c.body.slice(0,90)}{c.body.length>90?"…":""}{c.sourceRole==="DISPUTES"?" · Disputing source":""}</option>)}
+              </select>
+            </label>
+            <Statement entry={entry} lab={lab}/>
+          </div>)}
+        </div>
+        <div className={styles.insight} role="status">
+          <strong>What would distinguish these claims?</strong>
+          {hint?.shared.length?<p>Shared terms · {hint.shared.slice(0,10).join(", ")}</p>:<p>No shared terms detected.</p>}
+          {hint?.cautions.length?<p className={styles.caution}>{hint.cautions.join(" · ")}</p>:null}
+          {right&&left.sourceUrl&&left.sourceUrl===right.sourceUrl&&<p>Both cite the same URL. Check for independent evidence.</p>}
+          <p>These hints compare the original wording. Read corrections and sources before drawing a conclusion.</p>
+        </div>
+      </section>}
+  </>;
+}
+
+export const ReasoningMap=memo(function ReasoningMap({items,question,lab=false,initialMode="map"}:{items:Entry[];question:string;lab?:boolean;initialMode?:Mode}){
   const [round,setRound]=useState("");
+  // A native select can change before React is ready to swap the paired option.
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const scopes=useMemo(()=>{
   const scopes=new Map<string,Node[]>();
   for(const node of groupIdeas(items)){
@@ -113,15 +179,18 @@ export const ReasoningMap=memo(function ReasoningMap({items,question,lab=false}:
   if(!scopes.size)return null;
   const scope=scopes.has(round)?round:[...scopes.keys()][lab?0:scopes.size-1];
   const nodes=scopes.get(scope)!;
+  const entries=items.filter(c=>available(c)&&c.phase===nodes[0].first.phase&&c.cycleKey===nodes[0].first.cycleKey);
   return <section className={styles.map} aria-label="Reasoning map">
     <h3>Reasoning map</h3>
     <p>Only shared statements appear. Branches reflect author labels, disputing sources and question marks. An idea can appear on several branches. Repetition adds no weight.</p>
+    <fieldset className={styles.controls} disabled={!ready} aria-label="Reasoning tools">
     <label>Discussion round
       <select value={scope} onChange={e=>setRound(e.target.value)}>
         {[...scopes].map(([key,group],i)=><option key={key} value={key}>{i+1} · {group[0].first.phase}</option>)}
       </select>
     </label>
     <div className={styles.root}>{question}</div>
-    <Branches nodes={nodes} key={scope} lab={lab}/>
+    <Reader nodes={nodes} entries={entries} initialMode={initialMode} key={scope} lab={lab}/>
+    </fieldset>
   </section>;
 });

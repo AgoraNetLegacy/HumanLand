@@ -4,7 +4,7 @@ import {WorkshopError} from "./workshop-error";
 
 export class CommunityUpdateRequired extends WorkshopError {
   constructor() {
-    super("Circles, profiles and Inbox need a local database update. Stop the demo with Control + C, run npm run demo in HumanLand and reopen this page.",503);
+    super("Community features need a local database update. Stop the demo with Control + C, run npm run demo in HumanLand and reopen this page.",503);
   }
 }
 

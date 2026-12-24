@@ -1,3 +1,5 @@
+import {acknowledge,contributionBoard} from "../lib/useful-contributions";
+import {enforceLabBudgets} from "../lib/lab-request-budget";
 import {sendWorkshopInvitation,respondToInvitation,workshopInbox} from "../lib/workshop-invitations";
 import { ideaThreads, reviewSignals } from "../lib/idea-map";
 import { readPublicRecord } from "../lib/public-finding";
@@ -831,5 +833,105 @@ describe("common access windows for account workshop rounds",()=>{
    expect(peer.round?.kind).toBe("PRIMARY");
    expect(peer.contributions).toEqual([]);
   }else expect(peer.round?.kind).toBe("RESPONSE");
+ });
+});
+
+describe("useful contributions in private workshops",()=>{
+ const board=(i:number)=>contributionBoard(db,sessions[i]);
+ async function setup(){
+  const {id:workshopId}=await createAccountWorkshop(db,sessions[0],frame);
+  for(const i of [1,2])await addAccountWorkshopMember(db,sessions[0],workshopId,"labfixture"+i);
+  const roundId=(await getAccountWorkshop(db,sessions[0],workshopId)).round!.id;
+  await submitAccountWorkshopContribution(db,sessions[1],{workshopId,roundId,claimType:"COUNTERARGUMENT",
+    sourceRole:"DISPUTES",sourceUrl:"https://example.org/challenge",body:"Never display this early.",requestId:"fixture-objection"});
+  const contributionId=(await getAccountWorkshop(db,sessions[1],workshopId)).contributions[0].id;
+  const mark=(i:number,override:Record<string,unknown>={})=>acknowledge(db,sessions[i],{
+    workshopId,contributionId,handle:"labfixture"+i,kind:"source",marked:true,correctionCount:0,...override});
+  const reveal=()=>advanceAccountWorkshop(db,sessions[0],workshopId,roundId);
+  return {workshopId,roundId,contributionId,mark,reveal};
+ }
+ it("never promotes private edits, initial contributions, blocked authors or restricted evidence",async()=>{
+  const {workshopId,contributionId,mark,reveal}=await setup();
+  expect(await contributionBoard(db,null)).toBeNull();
+  for(const i of [0,1,2,3])expect((await board(i))?.items).toEqual([]);
+  await expect(mark(0)).rejects.toMatchObject({status:403});
+  await reviseAccountWorkshopContribution(db,sessions[1],{workshopId,contributionId,body:"A public tap could be inaccessible."});
+  await reveal();
+  const shown=await board(0);
+  expect(shown?.items).toMatchObject([{body:"A public tap could be inaccessible.",feedback:[{kind:"source",marked:false},{kind:"objection",marked:false}]}]);
+  expect(JSON.stringify(shown)).not.toContain("Never display");
+  expect((await board(3))?.items).toEqual([]);
+  await expect(mark(3)).rejects.toMatchObject({status:403});
+  await expect(mark(1)).rejects.toMatchObject({status:403});
+  await expect(mark(2,{handle:"labfixture0"})).rejects.toMatchObject({status:409});
+  const other=await createAccountWorkshop(db,sessions[0],frame);
+  await expect(mark(0,{workshopId:other.id})).rejects.toMatchObject({status:403});
+  const [reader,author]=await Promise.all([0,1].map(i=>db.passkeyLabMembership.findUniqueOrThrow({where:{accountId:accounts[i]}})));
+  await db.labMemberBlock.create({data:{blockerId:author.id,blockedId:reader.id}});
+  expect((await board(0))?.items).toEqual([]);
+  await expect(mark(0)).rejects.toMatchObject({status:403});
+  await db.labModerationCase.create({data:{contributionId,workshopId,authorId:author.memberId!,reporterId:reader.memberId!,
+    status:"RESOLVED",disposition:"RESTRICT",rule:"SPAM"}});
+  for(const i of [1,2])expect((await board(i))?.items).toEqual([]);
+  await expect(mark(2)).rejects.toMatchObject({status:403});
+ });
+ it("shows help only to the reader and author, scoped to the corrected version and current access",async()=>{
+  const {workshopId,contributionId,mark,reveal}=await setup();
+  await reveal();
+  const feedback=async(i:number)=>(await board(i))!.items[0].feedback.map(m=>m.marked);
+  await mark(0,{kind:"objection"});
+  expect(await feedback(0)).toEqual([false,true]);
+  expect(await feedback(1)).toEqual([false,true]);
+  expect(await feedback(2)).toEqual([false,false]);
+  expect(JSON.stringify(await board(1))).not.toContain("labfixture0");
+  await mark(0,{kind:"objection",marked:false});
+  expect(await feedback(1)).toEqual([false,false]);
+  await mark(0);
+  await reviseAccountWorkshopContribution(db,sessions[1],{workshopId,contributionId,body:"Correction to the access estimate."});
+  expect(await feedback(1)).toEqual([false,false]);
+  await expect(mark(0)).rejects.toMatchObject({status:409});
+  await mark(0,{correctionCount:1});
+  expect(await feedback(1)).toEqual([true,false]);
+  await revokeLabMembership(db,sessions[0]);
+  expect(await board(0)).toBeNull();
+  expect(await feedback(1)).toEqual([false,false]);
+  await expect(mark(0,{correctionCount:1})).rejects.toThrow();
+  await db.passkeyLabSession.update({where:{id:tokenHash(sessions[2])},data:{expiresAt:new Date(0)}});
+  expect(await board(2)).toBeNull();
+  await expect(mark(2)).rejects.toMatchObject({status:401});
+  await db.passkeyLabMembership.delete({where:{accountId:accounts[2]}});
+  expect(await board(2)).toBeNull();
+ });
+ it("keeps 1,000 repeated acknowledgements out of order, turns, polls and findings",async()=>{
+  const {workshopId,roundId,mark,reveal}=await setup();
+  await submitAccountWorkshopContribution(db,sessions[2],{workshopId,roundId,claimType:"ASSUMPTION",body:"All residents have a bus route.",requestId:"fixture-assumption"});
+  await reveal();
+  await accountWorkshopPollAction(db,sessions[0],workshopId,"poll-create",{question:"Private poll marker?",options:["Choice marker","Other"]});
+  const pollId=(await db.labPoll.findFirstOrThrow({where:{workshopId}})).id;
+  await accountWorkshopPollAction(db,sessions[1],workshopId,"poll-vote",{pollId,choice:0,requestId:"vote-marker-1000"});
+  await db.finding.create({data:{workshopId,version:1,summary:"Fictional finding",dissent:"A competing explanation",nextStep:"Test access"}});
+  const snapshot=async()=>({
+    placement:(await board(0))!.items.map(i=>i.id),
+    turns:await db.turnUse.findMany({where:{roundId},orderBy:{id:"asc"}}),
+    ballots:await db.labPollVoter.findMany({where:{pollId},orderBy:{memberId:"asc"}}),
+    findings:await db.finding.findMany({where:{workshopId}}),
+    available:(await getAccountWorkshop(db,sessions[0],workshopId)).used
+  });
+  const before=await snapshot();
+  expect(before.placement).toHaveLength(2);
+  await expect(mark(0,{contributionId:(await board(0))!.items.find(i=>i.path==="assumption")!.id})).rejects.toMatchObject({status:403});
+  // Exercise storage and locking below the independent HTTP request ceiling.
+  for(let batch=0;batch<250;batch++)await Promise.all([mark(0),mark(0),mark(0),mark(0)]);
+  expect(await db.labAcknowledgement.count()).toBe(1);
+  expect(await snapshot()).toEqual(before);
+  const data=JSON.stringify(await board(0));
+  for(const marker of ["Choice marker","Private poll marker","vote-marker-1000","A competing explanation"])expect(data).not.toContain(marker);
+ },60000);
+ it("separates the HTTP acknowledgement budget from workshop actions",async()=>{
+  await db.labRequestBudget.deleteMany();
+  for(let n=0;n<30;n++)await enforceLabBudgets(db,sessions[0],"acknowledge");
+  await expect(enforceLabBudgets(db,sessions[0],"acknowledge")).rejects.toMatchObject({status:429});
+  await expect(enforceLabBudgets(db,sessions[0],"workshop")).resolves.toBeUndefined();
+  await expect(enforceLabBudgets(db,sessions[1],"acknowledge")).resolves.toBeUndefined();
  });
 });

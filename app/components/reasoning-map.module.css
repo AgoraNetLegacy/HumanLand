@@ -22,3 +22,13 @@
 .edge strong { display: inline-block; margin-top: 10px; }
 .caution { color: #904111; font-weight: 650; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.modes {display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.modes button[aria-pressed=true] {background:#205b49;color:white}
+.pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.column,.flat li {background:white;border:1px solid #ccdfd2;border-radius:12px;padding:16px;min-width:0}
+.column:nth-child(2){background:#fffaf0;border-color:#e9dbc0}
+.flat {padding-left:24px}
+.flat li {margin:10px 0}
+.insight {padding-top:16px}
+.map :is(a,button,select,summary):focus-visible {outline:3px solid #317057;outline-offset:3px}
+.controls {border:0;min-width:0;padding:0;margin:0}

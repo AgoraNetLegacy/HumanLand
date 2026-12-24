@@ -98,6 +98,7 @@ model TurnUse {
   @@unique([memberId, requestId])
 }
 model Contribution {
+  acknowledgements LabAcknowledgement[]
   id          String @id @default(cuid())
   workshopId  String
   roundId     String
@@ -294,6 +295,7 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  acknowledgements LabAcknowledgement[]
   topicWatches LabTopicWatch[]
   readingList LabFindingLink[]
   inboxMarks LabInboxMark[]
@@ -609,4 +611,14 @@ model LabInboxMark {
   cleared Boolean @default(false)
   membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
   @@id([membershipId,eventKey])
+}
+
+model LabAcknowledgement {
+  contributionId String
+  membershipId String
+  kind String
+  correctionCount Int
+  contribution Contribution @relation(fields:[contributionId],references:[id],onDelete:Cascade)
+  membership PasskeyLabMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  @@id([contributionId,membershipId,kind])
 }

@@ -4,7 +4,7 @@ export type IdeaInput = {
   id:string; phase:string; cycleKey:string; kind:string; replyToId:string|null;
   body:string; claimType:string; sourceUrl:string|null; sourceRole:string|null;
   shared:boolean; restricted?:boolean; canView?:boolean;
-  revisions:readonly {kind:string}[];
+  revisions:readonly {kind:string;body?:string}[];
 };
 
 export type Idea<T extends IdeaInput> = {
