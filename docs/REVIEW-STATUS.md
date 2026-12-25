@@ -4,6 +4,12 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
+## V3-03, V3-05 and V3-06 · 25 December 2026
+
+[Signed release rehearsal](SIGNED-RELEASES.md) adds explicit, ordered directory checkpoints for the fictional registry. Node 24 passed the local extension, rollback, conflict, signature, missing copy and withholding checks. Browser integration has a walkthrough awaiting confirmation. Existing unsigned snapshots still work. Release creation is a manual operator step.
+
+Before claiming independent recovery, repeat with a second operator, separately authenticated key and recent checkpoint, current withdrawal instructions and separate storage. Test project references, key rotation, distribution delays and reader comprehension. Keep V3-04 pending that comparison.
+
 ## Workshop experiments and review · 24 December 2026
 
 **Decision.** Continue local development with fictional data. Keep the pilot on hold under the [pilot criteria](PILOT.md). This review covers the V3 work after `e734026`, the V4 teaching case, both exercises and the workshop integration. Projects and volunteer introductions remain part of the regression suite.
@@ -70,7 +76,7 @@ These are HumanLand’s [design priorities and acceptance tests](HumanLand-Imple
 
 **Local drill · 24 December 2026.** In a clean copy of the source without installed dependencies, app credentials or database, the Node 24 reader used a saved reference and only mirror B. Each mirror held 27,346 bytes of case histories. The restored twelve editions matched the original JSON byte for byte. The 37,519-byte reading copy matched the application download. With Water held, the reader kept six editions across Housing and Governance and emitted no full snapshot. Chromium with JavaScript and networking disabled opened the result and evidence by keyboard at 320, 390 and 1,240 pixels. This was one controlled environment. Independent custody and reader comprehension still need testing.
 
-**Still open.** These on-demand files do not preserve a globally ordered, witnessed manifest chain. Independent storage, authenticated withdrawal notices, restoration by another operator and trusted release keys need separate work. No Midnight transaction is involved.
+**Still open.** Unsigned downloads alone provide no release order. The optional signed chain orders explicit releases under one key. Independent witnessing remains open. Independent storage, authenticated withdrawal notices, restoration by another operator and trusted release keys need separate work. No Midnight transaction is involved.
 
 **Review evidence.** `tests/issue-library.test.ts` covers the correction, title change, private field exclusion, checksums, malformed selectors, demo gate and local file comparison. `scripts/test-passkey-browser.mjs` includes a mobile keyboard walkthrough and a member prefill check. Human comprehension and assistive-technology validation remain open. Existing workshop finding verification stays separate. Passkeys demonstrate account control. Human uniqueness remains unproven. Retain the [existing gates](#hard-gates-before-real-use).
 

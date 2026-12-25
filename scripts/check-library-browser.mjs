@@ -1,3 +1,5 @@
+import {generateKeyPairSync,sign} from "node:crypto";
+import {canonicalJson} from "../lib/public-record-schema.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
@@ -51,6 +53,24 @@ export async function checkLibraryBrowser(page,origin){
     await panel.getByRole("button",{name:"Clear files"}).press("Enter");
     assert.equal(await input.inputValue(),"");
     assert.equal(await saved.inputValue(),"");
+    // Independently construct a one-release fixture. Only public data enters Chrome.
+    const {publicKey,privateKey}=generateKeyPairSync("ed25519");
+    const ed25519=Buffer.from(publicKey.export({format:"jwk"}).x,"base64url").toString("hex");
+    const {entries,registry,count}=JSON.parse(data).directory;
+    const manifest={format:"humanland-checkpoint-v1",registry,fictional:true,sequence:1,previous:null,count,entries};
+    const signature=sign(null,Buffer.from(canonicalJson(manifest)),privateKey).toString("hex");
+    const json=value=>file(Buffer.from(JSON.stringify(value)));
+    await panel.getByText("Check a signed release (optional)").press("Enter");
+    await input.setInputFiles(file(data));
+    await panel.getByLabel("Public key").setInputFiles(json({ed25519}));
+    const release=panel.getByLabel("Release chain");
+    await release.setInputFiles(json([{manifest,signature}]));
+    await panel.getByLabel("Separately saved chain (optional)").setInputFiles(json([{manifest,signature}]));
+    await submit.press("Enter");
+    await panel.getByText("Matches saved checkpoint").waitFor();
+    await release.setInputFiles(json([{manifest,signature:"0".repeat(128)}]));
+    await submit.press("Enter");
+    await panel.getByRole("alert").filter({hasText:/Signed check failed/}).waitFor();
     assert.deepEqual(writes,[]);
   }finally{
     page.off("request",capture);

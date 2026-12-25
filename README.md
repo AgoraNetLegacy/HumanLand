@@ -66,6 +66,8 @@ Open [World challenges](http://localhost:3000/challenges), choose **Download sna
 
 ## Review and contribute
 
+[Check signed releases](docs/SIGNED-RELEASES.md) with a separately obtained public key. The local rehearsal detects rollback against a retained chain and applies signed holds during recovery.
+
 Our next test is for an independent operator to repeat the recovery drill, detect a missing correction and keep a withheld case out of the result. In parallel, we're testing whether readers can explain what changed using a keyboard or a phone.
 
 - **Developers** can trace [the verification path](lib/issues/directory.ts) and propose a failing case with fictional data.

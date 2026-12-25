@@ -6,16 +6,20 @@ import {inspect,packDirectory,maxBytes} from "../lib/issues/directory.ts";
 import {issueIds,matchCopy,referenceFor,validateReference} from "../lib/issues/recovery.ts";
 import {renderReader} from "../lib/issues/offline-reader.ts";
 import pins from "../lib/issues/releases.json" with {type:"json"};
+import {chain,compare,publicKey,checkHistory,CheckpointError} from "../lib/issues/checkpoints.ts";
 import {read} from "./issue-file.mjs";
 
 const started=performance.now();
 const [action,source,destination,...rest]=process.argv.slice(2);
-const mirrors=rest.filter(arg=>!arg.startsWith("--"));
-const holds=new Set(rest.filter(arg=>arg.startsWith("--withhold=")).map(arg=>arg.slice(11)));
-const optionsValid=holds.size+mirrors.length===rest.length&&[...holds].every(id=>issueIds.includes(id));
+const signed=action==="signed";
+const sources=signed?rest.slice(2):rest;
+const mirrors=sources.filter(arg=>!arg.startsWith("--"));
+const holds=new Set(sources.filter(arg=>arg.startsWith("--withhold=")).map(arg=>arg.slice(11)));
+const optionsValid=holds.size+mirrors.length===sources.length&&[...holds].every(id=>issueIds.includes(id));
 const usage=`npm run issues:preserve -- snapshot.json NEW_FOLDER
 npm run issues:recover -- reference.json NEW_FOLDER MIRROR [SECOND_MIRROR]
-Optional for either command: --withhold=HL-WATER-0001 (one per issue)`;
+npm run issues:restore-signed -- RELEASE NEW_FOLDER PUBLIC_KEY SAVED_RELEASE MIRROR [SECOND_MIRROR]
+Optional for any command: --withhold=HL-WATER-0001 (one per issue)`;
 
 function create(folder){
   mkdirSync(folder,{mode:0o700}); // Refuse existing paths, including symlinks.
@@ -55,7 +59,13 @@ async function preserve(){
 }
 
 async function recover(){
-  const reference=validateReference(read(source));
+  let checkpoint,reference;
+  if(signed){
+    const key=await publicKey(read(rest[0]));
+    checkpoint=await chain(read(source),key);
+    console.log(compare(checkpoint,await chain(read(rest[1]),key)),checkpoint.digest);
+    reference={plan:{entries:checkpoint.entries}};
+  }else reference=validateReference(read(source));
   const allowed=new Map();
   let missing=false;
   for(const entry of reference.plan.entries){
@@ -72,6 +82,7 @@ async function recover(){
         outcome=error.code==="ENOENT"?"missing":"invalid or unreadable";
       }
       if(Array.isArray(outcome)){
+        if(checkpoint)checkHistory(checkpoint,issueIds.indexOf(id),outcome);
         if(!allowed.has(id))allowed.set(id,outcome);
         outcome="matches";
       }
@@ -103,7 +114,7 @@ async function recover(){
 }
 
 if(!source||!destination||!optionsValid||
-  !(action==="preserve"?!mirrors.length:action==="recover"&&mirrors.length>=1&&mirrors.length<=2)){
+  !(action==="preserve"?!mirrors.length:(action==="recover"||signed)&&mirrors.length>=1&&mirrors.length<=2)){
   console.error(usage);
   process.exitCode=2;
 }else try{
@@ -113,7 +124,7 @@ if(!source||!destination||!optionsValid||
     console.log(Math.round(performance.now()-started),"ms · Local fictional copy. Freshness and independent approval unknown.");
   }
 }catch(error){
-  console.error(error.code==="EEXIST"?"Choose a new, unused output directory.":
+  console.error(error instanceof CheckpointError?error.message:error.code==="EEXIST"?"Choose a new, unused output directory.":
     "Stopped. Check the source, saved reference, file limits and output permissions. Discard any incomplete output.");
   process.exitCode=1;
 }

@@ -8,6 +8,9 @@
   },
   "scripts": {
     "projects:reports": "node scripts/project-reports.mjs",
+    "issues:checkpoint": "node --experimental-strip-types scripts/issue-checkpoint.mjs",
+    "issues:restore-signed": "node --experimental-strip-types scripts/issue-recovery.mjs signed",
+    "test:checkpoints": "node --experimental-strip-types --test scripts/test-checkpoints.mjs",
     "issues:preserve": "node --experimental-strip-types scripts/issue-recovery.mjs preserve",
     "issues:recover": "node --experimental-strip-types scripts/issue-recovery.mjs recover",
     "issues:check": "node --experimental-strip-types scripts/check-issues.mjs",
