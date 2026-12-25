@@ -6,7 +6,7 @@
 
 ## Reproduce
 
-From the repository root run `npm --silent run ceremony:trial`. Node runs 13 checks and prints the original six scenarios plus 32 oversight comparisons. The first table describes the original baseline. No database, wallet, app server, external service or participant data is involved. All keys and records live in one process and disappear on exit. A restart creates a new round. The experiment cannot enforce spending across restarts or hosts.
+From the repository root run `npm --silent run ceremony:trial`. Node runs 17 checks and prints the original six scenarios, 32 oversight comparisons and a summary of 189 observer combinations. The first table describes the original baseline. No database, wallet, app server, external service or participant data is involved. All keys and records live in one process and disappear on exit. A restart creates a new round. The experiment cannot enforce spending across restarts or hosts.
 
 Six fictional seats are shuffled into two groups of three. Four separate witness keys are randomly assigned in pairs. Both groups use the same simulated time window [0, 10). The issuer requires two matching, complete signed rosters per group. A changed report, missing witness, different roster or empty seat holds the entire round. Matching totals alone cannot resolve different lists. Tests use a simulated clock and scripted observations. No physical presence or timing was measured.
 
@@ -71,4 +71,29 @@ The [comparison](../ceremony-trial/oversight.mjs) requests review for every held
 
 **Decision.** Retain strict group holds for the next synthetic trial. The relaxed rule restored all three seats after an ordinary missing witness. Under partial collusion the same exception gave five operators six poll uses. The strict group policy prevented that extra use at the cost of excluding two valid attendees in the disputed group. All policies failed when every assigned observer agreed on a false attendance list.
 
-**Next test.** Assign a reserve observer before the window opens and require contemporaneous evidence. Measure wrongful holds, duplicates and additional disclosure. Never let reviewers select a favorable replacement after seeing reports. A separate accessible attendance option, a second panel for conflicts and real volunteer review remain open. No live app, Sentinel, Midnight or enrollment policy changed.
+**Follow-up.** The reserve experiment below measures missing reports, duplicate uses and additional disclosure. A separate accessible attendance option, a second panel for conflicts and real volunteer review remain open. No live app, Sentinel, Midnight or enrollment policy changed.
+
+## How a reserve observer works
+
+Imagine that you attend a meeting with two other participants. Two witnesses, an auditor and a reserve observer have already been assigned to the group. Each sends a separate signed list of the seats they saw during the same attendance window. A reserve must observe the meeting even if everyone else shows up. Nobody can choose a replacement after seeing the reports.
+
+1. **Normal admission.** All four reports include all three seats. The issuer releases one expiring credential per seat. The second group makes its own admission decision.
+2. **A report is missing.** The group waits. Each holder may appeal directly or authorize a helper. If three reports include your seat and no report omits it, two reviewers can jointly release your original seat under the reserve policy. If two reports are missing, the appeal cannot succeed.
+3. **Someone disagrees.** A submitted list that leaves out your seat counts as contrary evidence. Even three positive reports and two approving reviewers cannot undo that omission. Other seats supported by all submitted lists can still qualify. A signer changing a report freezes their whole group.
+4. **You use a credential.** The verifier checks the signature, holder, expiry and current serial, then records the seat and poll together. Replacing a lost key leaves that record intact. A second poll use from that seat fails. If one person controls two accepted seats, each can still be used once.
+
+### What the comparison established
+
+The [experiment](../ceremony-trial/reserve.mjs) varies reports for one seat in the second group. Other seats appear on every submitted list. Each observer can include that seat (Y), omit it (N), or submit nothing (-). The evaluator considers both possible realities behind the same evidence. The seat could belong to a sixth person or to someone already holding another seat. Only the evaluator knows the difference. All held seats request review and both reviewers attempt release.
+
+| Policy | Report combinations | Single absences resolved when everyone else confirms | Roster entries with everyone present, both groups |
+| --- | ---: | ---: | ---: |
+| Existing strict group of three observers | 27 | 0 of 3 | 18 |
+| Four observers with reserve appeals | 81 | 4 of 4 | 24 |
+| Four required for every release | 81 | 0 of 4 | 24 |
+
+The 189 cases exhaust these choices for one seat. They do not estimate fraud rates. The entry count measures repeated seat and public key pairs in submitted rosters. Adding the reserve exposes each attendee to another observer and adds six entries across the two groups. It does not add six people.
+
+**Why silence matters.** In report order (two witnesses, auditor, reserve), YYYN blocks the disputed seat. YYY- permits an appeal. A truthful reserve can stop three false confirmations by submitting a contrary report. If that report never arrives, three colluding observers can obtain a sixth poll use for five people. The issuer cannot tell an ordinary absence from a suppressed report. Requiring all four blocks that case but loses all single-absence recovery. Four coordinated false confirmations defeat both four-observer policies.
+
+**Decision.** Keep the strict group policy as the research baseline. The reserve policy improves availability under one missing report. It does not raise the minimum number of false confirmations needed to admit a duplicate when one report can go missing. The next question is whether an observer can independently verify receipt of their report and flag an omitted submission before a release. The current in-memory simulation assumes a single issuer, simulated time and separate keys controlled by one process. It demonstrates neither independent observers nor unique humanity. No live enrollment or voting behavior changed.

@@ -17,19 +17,22 @@ const shuffled = values => {
 };
 
 export function rehearsal(policy = "baseline") {
-  if (!["baseline", "round", "group", "relaxed"].includes(policy)) throw Error("unknown policy");
+  if (!["baseline", "round", "group", "relaxed", "reserve", "unanimous"].includes(policy)) throw Error("unknown policy");
+  const withReserve = policy === "reserve" || policy === "unanimous";
   const audited = policy !== "baseline";
   const round = randomUUID();
   const issuer = pair();
   const holders = Array.from({ length: 6 }, pair);
-  const observers = Array.from({ length: audited ? 6 : 4 }, pair);
+  const observers = Array.from({ length: withReserve ? 8 : audited ? 6 : 4 }, pair);
   const seats = shuffled(holders.map((_, i) => i));
   const witnesses = shuffled([0, 1, 2, 3]);
   const auditors = shuffled([4, 5]);
+  const reserves = shuffled([6, 7]);
   const groups = [0, 1].map(i => ({
     seats: seats.slice(i * 3, i * 3 + 3),
     witnesses: witnesses.slice(i * 2, i * 2 + 2),
-    ...(audited ? { auditor: auditors[i] } : {})
+    ...(audited ? { auditor: auditors[i] } : {}),
+    ...(withReserve ? { reserve: reserves[i] } : {})
   }));
   const reports = new Map();
   const changed = new Set();
@@ -55,7 +58,8 @@ export function rehearsal(policy = "baseline") {
   function submit({ group, witness, present, signature }) {
     if (tick >= close) throw Error("window closed");
     if (!Number.isInteger(group) || !groups[group] || !Number.isInteger(witness) ||
-        !(groups[group].witnesses.includes(witness) || groups[group].auditor === witness))
+        !(groups[group].witnesses.includes(witness) || groups[group].auditor === witness ||
+          groups[group].reserve === witness))
       throw Error("wrong assignment");
     if (!Array.isArray(present) || Array.from(present).some((s, i) =>
       !groups[group].seats.includes(s) || (i > 0 && s <= present[i - 1])) ||
@@ -80,12 +84,14 @@ export function rehearsal(policy = "baseline") {
     return { fields, signature: seal(issuer, fields) };
   }
 
-  function reason({ seats, witnesses: [a, b], auditor }, index) {
+  function reason({ seats, witnesses: [a, b], auditor, reserve }, index) {
     if (changed.has(index)) return "changed report";
     if (!reports.has(a) || !reports.has(b)) return "missing report";
     if (reports.get(a).join() !== reports.get(b).join()) return "disagreement";
     if (audited && !reports.has(auditor)) return "missing auditor";
     if (audited && reports.get(auditor).join() !== reports.get(a).join()) return "audit conflict";
+    if (withReserve && !reports.has(reserve)) return "missing reserve";
+    if (withReserve && reports.get(reserve).join() !== reports.get(a).join()) return "reserve conflict";
     if (reports.get(a).length !== seats.length) return "incomplete";
   }
 
@@ -97,7 +103,7 @@ export function rehearsal(policy = "baseline") {
     const first = reasons.find(Boolean);
     const credentials = [];
     groups.forEach((group, index) => {
-      const problem = policy === "group" || policy === "relaxed" ? reasons[index] : first;
+      const problem = policy === "baseline" || policy === "round" ? first : reasons[index];
       for (const seat of group.seats) {
         if (problem) held.set(seat, reasons[index] ?? "round hold");
         else credentials.push(issue(seat));
@@ -118,6 +124,16 @@ export function rehearsal(policy = "baseline") {
     return { seat, route, consent: seal(holders[seat], fields),
       delivery: route === "assisted" ? seal(helper, fields) : undefined };
   }
+  function supportsSeat({ witnesses, auditor, reserve }, seat) {
+    // Count only preassigned reports. Silence may be covered, dissent never is.
+    const assigned = [...witnesses, auditor];
+    if (withReserve) assigned.push(reserve);
+    const received = assigned.filter(w => reports.has(w));
+    if (!received.every(w => reports.get(w).includes(seat))) return false;
+    if (withReserve) return received.length >= (policy === "reserve" ? 3 : 4);
+    return reports.has(auditor) && received.length >= (policy === "relaxed" ? 2 : 3);
+  }
+
   function appeal({ seat, route, consent, delivery }) {
     if (!audited || !held.has(seat) || tick >= expiry) throw Error("no eligible hold");
     if (!["direct", "assisted"].includes(route)) throw Error("unknown route");
@@ -126,10 +142,7 @@ export function rehearsal(policy = "baseline") {
         (route === "assisted" && !valid(helper, fields, delivery))) throw Error("consent required");
     if (!cases.has(seat)) {
       const index = groups.findIndex(group => group.seats.includes(seat));
-      const { witnesses, auditor } = groups[index];
-      const local = witnesses.filter(w => reports.has(w));
-      const supported = !changed.has(index) && reports.get(auditor)?.includes(seat) === true &&
-        local.length >= (policy === "relaxed" ? 1 : 2) && local.every(w => reports.get(w).includes(seat));
+      const supported = !changed.has(index) && supportsSeat(groups[index], seat);
       cases.set(seat, { ticket: randomUUID(), reason: held.get(seat), supported, status: "pending", votes: new Map() });
     }
     return inspect(seat);
