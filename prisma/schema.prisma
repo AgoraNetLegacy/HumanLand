@@ -163,6 +163,7 @@ model PhaseChallenge {
   @@index([reviewId, status])
 }
 model Finding {
+  correctionReviews LabCorrectionReview[]
   projectEditions LabProjectEdition[]
   changeKind  String?
   changeNote  String?
@@ -297,6 +298,7 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  correctionReviews LabCorrectionReview[]
   explorePreference LabExplorePreference?
   issueProposals LabIssueReview[] @relation("IssueAuthor")
   evidenceReviews LabIssueReview[] @relation("IssueReviewer")
@@ -634,6 +636,7 @@ model LabAcknowledgement {
 
 // One project per workshop. A replacement draft gets a new id and review.
 model LabProjectEdition {
+  correctionReviews LabCorrectionReview[]
   exchanges LabProjectExchange[]
   id            String @id @default(cuid())
   workshopId    String
@@ -766,4 +769,21 @@ model LabExplorePreference {
   newest Boolean @default(false)
   pinnedIssue String?
   pinnedVersion Int?
+}
+
+// Per-recipient decisions only. Pending tasks are projections, never queued copies.
+model LabCorrectionReview {
+  membershipId String
+  eventKey String
+  correctionId String
+  projectId String?
+  decision String
+  reason String
+  createdAt DateTime @default(now())
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  correction Finding @relation(fields:[correctionId], references:[id], onDelete:Cascade)
+  project LabProjectEdition? @relation(fields:[projectId], references:[id], onDelete:Cascade)
+  @@id([membershipId,eventKey])
+  @@index([correctionId])
+  @@index([projectId])
 }

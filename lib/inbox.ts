@@ -1,3 +1,4 @@
+import {answerCorrection,correctionRequests,openCorrection,reviewList} from "./correction-requests";
 import {createHash} from "node:crypto";
 import {Prisma,type PrismaClient} from "@prisma/client";
 import {activeAccount,blockedPeers} from "./community-access";
@@ -147,6 +148,21 @@ export async function projectInbox(tx:Tx,member:Member){
   const excluded=await blockedPeers(tx,id);
   const {stream,alerts,...circles}=await circleActivity(tx,id,excluded);
   const findings=await findingActivity(tx,id);
+  const requests=memberId?await correctionRequests(tx,id):[];
+  const reviews=await reviewList(tx,id,requests);
+  const pending=new Set(reviews.filter(r=>!r.answered).map(r=>r.key));
+  for(const r of requests){
+    if(!r.projectId){
+      // Keep the existing public update and its read/clear identity.
+      const notice=findings.alerts.find(a=>a.key===eventKey("finding",r.correctionId));
+      if(notice&&pending.has(r.key)){
+        notice.label+=" · Review impact";
+        notice.href=r.href;
+      }
+    }else if(pending.has(r.key)){
+      findings.alerts.push({kind:"finding",key:r.key,title:r.title,label:r.label,href:r.href,date:r.publishedAt.toISOString()});
+    }
+  }
   const invitations=await incoming(tx,id,excluded);
   const rounds=memberId?await tx.round.findMany({
     where:{state:"OPEN",closesAt:{gt:new Date()},turns:{none:{memberId}},
@@ -172,29 +188,30 @@ export async function projectInbox(tx:Tx,member:Member){
     select:{eventKey:true,cleared:true}}):[];
   const state=new Map(marks.map(m=>[m.eventKey,m.cleared]));
   const inbox=notices.filter(n=>!state.get(n.key)).map(n=>({...n,read:state.has(n.key)}));
-  return {...circles,records:findings.records,following,inbox,unread:inbox.filter(n=>!n.read).length,
+  return {...circles,reviews,records:findings.records,following,inbox,unread:inbox.filter(n=>!n.read).length,
     invitationCount:invitations.length,
     turn:next?{...next.workshop,phase:next.phase,kind:next.kind,due:next.closesAt.toISOString()}:null};
 }
-function forInbox({following,inbox,unread,records,topics,saved,circles}:Awaited<ReturnType<typeof projectInbox>>){
-  return {following,inbox,unread,records,topics,saved,
+function forInbox({reviews,following,inbox,unread,records,topics,saved,circles}:Awaited<ReturnType<typeof projectInbox>>){
+  return {reviews,following,inbox,unread,records,topics,saved,
     circles:circles.filter(c=>c.joined&&c.following).map(({id,name})=>({id,name}))};
 }
 export type Activity=ReturnType<typeof forInbox>;
 
-export async function loadInbox(db:PrismaClient,secret:unknown){
+export async function loadInbox(db:PrismaClient,secret:unknown,review?:unknown){
   passkeyLabConfig();
   return communityTransaction(db,async tx=>{
     const session=await getLabSession(tx,secret);
     if(session?.labMembership!=="ACTIVE")return null;
     const member=await tx.passkeyLabMembership.findFirst({where:{account:{handle:session.handle},revokedAt:null},select:{id:true,memberId:true}});
-    return member?{handle:session.handle,activity:forInbox(await projectInbox(tx,member))}:null;
+    return member?{handle:session.handle,activity:forInbox(await projectInbox(tx,member)),review:await openCorrection(tx,member.id,review)}:null;
   },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
 }
 
 export async function inboxAction(db:PrismaClient,secret:unknown,input:Record<string,unknown>){
   passkeyLabConfig();
   return communityTransaction(db,async tx=>{
+    if(input.action==="assess-correction")return answerCorrection(tx,secret,input);
     const member=await activeAccount(tx,await lockLabSession(tx,secret),input.handle);
     const membershipId=member.id;
     const {action,target}=input;

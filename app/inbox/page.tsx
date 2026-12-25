@@ -1,3 +1,4 @@
+import CorrectionCard from "./correction-card";
 import {FindingControls} from "./controls";
 import {cookies,headers} from "next/headers";
 import {notFound} from "next/navigation";
@@ -11,12 +12,12 @@ import {WorkspaceFrame} from "../components/navigation";
 import Inbox from "./inbox";
 
 export const dynamic="force-dynamic";
-export default async function Page({searchParams}:{searchParams:Promise<{view?:string;record?:string}>}){
+export default async function Page({searchParams}:{searchParams:Promise<{view?:string;record?:string;review?:string}>}){
   if(!demoEnabled())notFound();
   const local=(await headers()).get("host")===new URL(passkeyLabConfig().origin).host;
   const secret=local?(await cookies()).get("humanland-passkey-lab-session")?.value:undefined;
-  const account=await loadInbox(db,secret).catch(updateOnly);
-  const {view,record}=await searchParams;
+  const {view,record,review}=await searchParams;
+  const account=await loadInbox(db,secret,review).catch(updateOnly);
   const selected=account&&typeof record==="string"&&record.length<=128?await db.finding.findFirst({
     where:{workshopId:record},orderBy:{version:"desc"},select:{version:true,invalidatedAt:true,workshop:{select:{title:true}}}
   }):null;
@@ -32,6 +33,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{view?:s
           <p>Version {selected.version} · {selected.invalidatedAt?"Under review":"Follow to receive future corrections and updates."}</p>
           <FindingControls key={account.handle+record} handle={account.handle} item={{...account.activity.records.find(r=>r.id===record),id:record,version:selected.version,underReview:!!selected.invalidatedAt}}/>
         </section>:<p role="status">This public record is unavailable.</p>)}
+        {review&&(account.review?<CorrectionCard key={account.handle+account.review.key} handle={account.handle} review={account.review}/>
+          :<p role="status">This review is unavailable. Check your current subscriptions.</p>)}
         <Inbox key={account.handle} handle={account.handle} activity={account.activity} view={view} selected={selected?record:undefined}/></>}
     </main>
   </WorkspaceFrame>;

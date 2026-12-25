@@ -10,13 +10,13 @@ export function useControls(handle:string){
   const [busy,start]=useTransition();
   const [notice,setNotice]=useState("");
   const router=useRouter();
-  function act(action:string,target:string,message:string,version?:number){
+  function act(action:string,target:string,message:string,version?:number,assessment?:{decision:string;reason:string}){
     if(!ready||busy)return;
     start(async()=>{
       setNotice("");
       try{
         const response=await fetch("/api/demo/inbox",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({handle,action,target,version})});
+          body:JSON.stringify({...assessment,handle,action,target,version})});
         if(!response.ok){
           const data=await response.json();
           setNotice(data.error||"Update unavailable. Refresh and try again.");

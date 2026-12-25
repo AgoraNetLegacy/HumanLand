@@ -877,12 +877,26 @@ try {
   assert.equal(await correctionAlert.count(),1);
   await correctionAlert.getByRole("button",{name:"Clear notice",exact:true}).click();
   await correctionAlert.waitFor({state:"hidden"});
+  await reader.getByRole("link",{name:"Correction reviews",exact:true}).click();
+  await reader.getByRole("link",{name:"Review finding 1 against correction 2"}).click();
+  const reviewCard=reader.getByRole("region",{name:"Private correction review"});
+  await reviewCard.getByText(replacement,{exact:true}).waitFor();
+  await reviewCard.getByRole("combobox",{name:"Your decision",exact:true}).selectOption("STANDS");
+  const saveAssessment=reviewCard.getByRole("button",{name:"Save private assessment"});
+  assert.ok(await saveAssessment.isDisabled());
+  const rationale="Private assessment "+suffix;
+  await reviewCard.getByLabel("Why did you decide this?").fill(rationale);
+  await saveAssessment.click();
+  await reviewCard.getByText(rationale,{exact:true}).waitFor();
+  await reader.reload({waitUntil:"networkidle"});
+  await reviewCard.getByText(rationale,{exact:true}).waitFor();
   await reader.close();
   await publicPage.reload({waitUntil:"networkidle"});
   await publicPage.getByText(note,{exact:true}).waitFor();
   await publicPage.getByText(original.summary,{exact:true}).waitFor();
   assert.equal(await publicPage.getByRole("link",{name:"Compare with version 1"}).getAttribute("href"),"#finding-1");
   const corrected=await readExport();
+  assert.ok(!JSON.stringify(corrected).includes(rationale));
   assert.equal(verifyPublicRecord(corrected).digest,corrected.manifest.digest);
   assert.deepEqual(corrected.record.findings,[{...original,version:2,summary:replacement,
    publishedAt:corrected.record.findings[0].publishedAt,

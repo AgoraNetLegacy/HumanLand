@@ -6,7 +6,7 @@ import {LocalTime} from "../components/local-time";
 import {FindingControls,useControls} from "./controls";
 import s from "./inbox.module.css";
 
-const tabs=[["updates","Updates"],["following","Following"],["saved","Reading list"],["manage","Subscriptions"]];
+const tabs=[["updates","Updates"],["reviews","Correction reviews"],["following","Following"],["saved","Reading list"],["manage","Subscriptions"]];
 const labels={collaboration:"Project",turn:"Your turn",invitation:"Invitation",question:"Question",circle:"New circle",finding:"Finding"};
 
 export default function Inbox({handle,activity,view,selected}:{handle:string;activity:Activity;view?:string;selected?:string}){
@@ -67,6 +67,15 @@ export default function Inbox({handle,activity,view,selected}:{handle:string;act
             <a href="/inbox?view=manage">Choose subscriptions →</a>
           </section>}
         </>}
+        {current==="reviews"&&<section>
+          <h2>Correction reviews</h2>
+          <p>Follow a public finding from your workshop to review future corrections. Clearing an update leaves its review here while it remains current.</p>
+          {activity.reviews.map(r=><article key={r.key} className={s.row}>
+            <strong>{r.answered?"Assessment recorded":"Awaiting your review"}</strong>
+            <h3><a href={r.href}>{r.label}</a></h3><p>{r.title}</p>
+          </article>)}
+          {!activity.reviews.length&&<p>No current reviews.</p>}
+        </section>}
         {current==="following"&&<section>
           <h2>Following</h2>
           <p>Current questions, topic discoveries and published updates, newest first.</p>
