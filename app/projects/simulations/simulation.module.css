@@ -72,3 +72,6 @@
  .lab .mobile{display:block;position:sticky;top:6px;z-index:1;border-radius:9px;padding:12px;margin-top:14px;color:white;background:#173e47;text-align:center;font-weight:650;font-size:14px}
  .lab label{scroll-margin-top:84px}
 }
+.lab[data-simulation="seven-days"] .hero{background:linear-gradient(120deg,#282640,#454269)}
+.lab[data-simulation="seven-days"] .hero small{color:#ffdfad}
+.caveat{background:#fff4da;color:#64411b;border-radius:8px;padding:10px 12px;margin-top:12px}

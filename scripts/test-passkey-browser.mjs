@@ -1,3 +1,5 @@
+import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
+import {checkRegisterBrowser} from "./check-register-browser.mjs";
 import {checkBusBrowser} from "./check-bus-browser.mjs";
 import {checkInquiryBrowser} from "./check-inquiry-browser.mjs";
 // Optional isolated browser check. It creates three fictional test accounts on a running LOCAL lab.
@@ -104,6 +106,8 @@ try {
   await checkLibraryBrowser(guidePage,origin);
   await checkInquiryBrowser(guidePage,origin);
   await checkBusBrowser(guidePage,origin);
+  await checkRegisterBrowser(guidePage,origin);
+  await checkOfflineSimulations(browser);
   await guidePage.goto(origin,{waitUntil:"networkidle"});
   await guidePage.getByRole("link",{name:"Projects",exact:true}).press("Enter");
   await guidePage.waitForURL(origin+"/projects",{waitUntil:"networkidle"});

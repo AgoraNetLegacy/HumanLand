@@ -33,6 +33,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Try a different problem.** In [The Last Bus](http://localhost:3000/projects/last-bus), design a night service for hospital workers. Two routes can reach the same number of homes and serve different neighbourhoods. Compare them, test a longer handover and download a fictional trial proposal. [How the model works](docs/DEMO-GUIDE.md#the-last-bus).
 
+**Can a town meet its target while two offices still disagree?** In [Seven Days](http://localhost:3000/projects/seven-days), compare three rules for reporting overdue repairs. [Build both exercises as one offline file or contribute a simulation](docs/SIMULATIONS.md).
+
 ## Quick start
 
 Use Git, Node.js 24 and npm as a regular user. The demo includes PostgreSQL on supported platforms. No separate database, wallet, AI model, service keys or account required.

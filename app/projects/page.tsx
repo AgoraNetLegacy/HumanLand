@@ -1,4 +1,4 @@
-import {lastBusPath} from "@/lib/last-bus";
+import {simulations,simulationPath} from "@/lib/simulations/catalogue";
 import {cookies,headers} from "next/headers";
 import {notFound} from "next/navigation";
 import {db} from "@/lib/db";
@@ -65,7 +65,13 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
   return <>
     <h1>Institution projects</h1>
     <p>Turn a finding into a small experiment. Name who can change the rule, set a target and report what happened.</p>
-    <a className={s.bus} href={lastBusPath}><b>Try The Last Bus →</b><span>Design a night route that works for a hospital shift. Fictional exercise · No sign-in.</span></a>
+    <section className={s.exercises} aria-label="Fictional simulations">
+      {simulations.map(item=><a key={item.slug} href={simulationPath(item)} data-topic={item.topic}>
+        <small>{item.topic} · Fictional · No sign-in</small>
+        <b>Try {item.title} →</b>
+        <span>{item.prompt}</span>
+      </a>)}
+    </section>
     <section className={s.banner} id="refill">
       <div>
         <small>Fictional case study · Water access</small>

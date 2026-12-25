@@ -1,4 +1,4 @@
-import {housingId,lastBusPath} from "@/lib/last-bus";
+import {simulationFor,simulationPath} from "@/lib/simulations/catalogue";
 import {waterId,inquiryPath} from "@/lib/issues/claim-review";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
@@ -84,6 +84,7 @@ export default async function Page({params,searchParams}:Props){
   const latest=issue.editions.at(-1)!;
   const version=current.version;
   const file=issueDocument(id,String(version),library)!;
+  const exercise=simulationFor(id,version);
   const path=pathForIssue(id);
   return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES">
     <main className={"content product-content "+s.main} data-topic={issue.topic} data-issue={id}>
@@ -102,7 +103,7 @@ export default async function Page({params,searchParams}:Props){
       <nav className={s.jump} aria-label="Issue sections">
         <a href="#sources">Evidence</a><a href="#dissent">Disagreement</a>
         {id===waterId&&version>=5&&<a href={inquiryPath}>Examine this claim →</a>}
-        {id===housingId&&version>=3&&<a href={lastBusPath}>Try The Last Bus →</a>}
+        {exercise&&<a href={simulationPath(exercise)}>Try {exercise.title} →</a>}
         <a href="#history">Progress history</a><a href="#comparison">Compare editions</a><a href="#next">Take part</a>
         <a href={path+"/review"}>Propose or review a correction →</a>
       </nav>

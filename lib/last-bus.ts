@@ -1,7 +1,9 @@
 // A fictional timetable exercise. The three totals mirror Housing edition 3.
 // No recorded trips, member data or real transportation schedules enter it.
-export const lastBusPath="/projects/last-bus";
-export const housingId="HL-HOUSING-0001";
+import {busListing as listing,simulationPath} from "./simulations/catalogue";
+import {compare,proposal,score,type Model,type Proposal} from "./simulations/model";
+export const lastBusPath=simulationPath(listing);
+export const housingId=listing.issueId;
 export const routes={
   local:{name:"All stops",detail:"Keep the trial route and serve every stop."},
   express:{name:"Bypass Mill Row",detail:"Skip Mill Row to save 10 minutes for Northbank and Heights."},
@@ -39,7 +41,7 @@ function duration(area:typeof areas[number],route:Route){
   return area.minutes;
 }
 
-export function simulate(plan:Plan,delay:Handover){
+function run(plan:Plan,delay:Handover){
   const ready=delay+minutesToStop;
   const rows=areas.map(area=>{
     const walk=area.mode==="walk";
@@ -49,42 +51,38 @@ export function simulate(plan:Plan,delay:Handover){
     const arrival=skipped||missed?null:minutes+(walk?delay:plan.departure);
     const reached=arrival!==null&&arrival<=deadline;
     const result=skipped?"Stop skipped":missed?"Missed bus":time(arrival!)+(reached?"":" · late");
-    return {name:area.name,homes:area.homes,walk,minutes,arrival,reached,result};
+    return {id:area.name,name:area.name,weight:area.homes,homes:area.homes,walk,minutes,arrival,reached,result,
+      detail:area.homes+" homes"+(walk?" · walk":""),
+      calculation:walk?undefined:area.name+" · "+(skipped?"No stop":minutes+" min after boarding")};
   });
-  const count=rows.reduce((sum,r)=>sum+(r.reached?r.homes:0),0);
-  return {count,rows,ready,met:count>=target};
+  return {rows,ready,summary:"At the stop by "+time(ready)+" · "+(ready<=plan.departure?"Catches":"Misses")+" the "+time(plan.departure)+" bus."};
 }
 
-export function comparePlans(plan:Plan,reference:Plan,delay:Handover){
-  const current=simulate(plan,delay),other=simulate(reference,delay);
-  const rows=current.rows.map((r,i)=>{
-    const previous=other.rows[i];
-    const change=r.reached===previous.reached?"Same":r.reached?"Gained":"Lost";
-    return {...r,previous:previous.result,change};
-  });
-  const gains=rows.filter(r=>r.change==="Gained");
-  const losses=rows.filter(r=>r.change==="Lost");
-  const count=(items:typeof rows)=>items.reduce((n,r)=>n+r.homes,0);
-  return {current,other,rows,gains,losses,gained:count(gains),lost:count(losses)};
-}
+export const busModel:Model<Plan,Handover,ReturnType<typeof run>>={
+  listing,total,target,unit:"homes",initial:trial,conditions:handovers,
+  conditionLabel:d=>d+" min handover",label,run,
+  controls:[
+    {legend:"Which route?",options:(Object.keys(routes) as Route[]).map(route=>({
+      label:routes[route].name,detail:routes[route].detail,patch:{route}
+    }))},
+    {legend:"Last bus leaves the hospital",options:departures.map(departure=>({label:time(departure),patch:{departure}}))}
+  ]
+};
 
-// Export only the fixed simulation choices and their derived results.
-export function trialNote(plan:Plan,reference:Plan,delay:Handover){
-  const {current,other,rows,gained,lost}=comparePlans(plan,reference,delay);
-  return [
-    "# The Last Bus · Fictional trial proposal",
-    "HumanLand · Housing HL-HOUSING-0001 · Edition 3 inspired this exercise. All neighbourhoods, times and route effects are invented.",
-    "## What to try",
-    label(plan)+" compared with "+label(reference)+". "+routes[plan.route].detail,
-    "The shift ends at midnight. Handover takes "+delay+" minutes. The walk to the bus takes five more minutes. Count homes reached by 00:30, including the final walk.",
-    "## Model result",
-    current.count+" of "+total+" homes reached compared with "+other.count+". Target "+target+". "+gained+" gained and "+lost+" lost.",
-    ...rows.map(r=>"- "+r.name+" ("+r.homes+") · "+r.previous+" → "+r.result+" · "+r.change),
-    "## Handover changes",
-    ...handovers.map(d=>"- "+d+" min · "+simulate(plan,d).count+" of "+total+" reached"),
-    "## Before a real trial",
+export const busProposal:Proposal<Plan,Handover>={
+  filename:"HumanLand-Last-Bus.md",
+  intro:"HumanLand · Housing HL-HOUSING-0001 · Edition 3 inspired this exercise. All neighbourhoods, times and route effects are invented.",
+  describe:p=>routes[p.route].detail,
+  assumptions:d=>"The shift ends at midnight. Handover takes "+d+" minutes. The walk to the bus takes five more minutes. Count homes reached by 00:30, including the final walk.",
+  changes:"Handover changes",scenario:d=>d+" min",
+  next:plan=>[
     "Ask the transit agency and hospital to check departure and handover times."+(plan.route==="bridge"?" Ask the town to confirm bridge hours and accessibility.":""),
     "Keep daytime service. Check weekend access and which stops lose service. Review with affected workers before changing any route.",
     "These counts describe possible trips to listings. They cannot establish lease availability, actual ridership, cost or accessibility."
-  ].join("\n\n")+"\n";
-}
+  ]
+};
+
+// Keep the original public helpers and Markdown format for existing callers.
+export const simulate=(plan:Plan,delay:Handover)=>score(busModel,plan,delay);
+export const comparePlans=(plan:Plan,reference:Plan,delay:Handover)=>compare(busModel,plan,reference,delay);
+export const trialNote=(plan:Plan,reference:Plan,delay:Handover)=>proposal(busModel,busProposal,plan,reference,delay);

@@ -123,6 +123,15 @@ Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`,
 
 Use fictional text only. A database operator can read stored content. Passkeys establish account control. Several accounts may share a single operator.
 
+## Seven Days
+
+Open [Seven Days](http://localhost:3000/projects/seven-days) from Projects or Governance edition 3. You can also [build an offline copy](SIMULATIONS.md#try-it-without-a-server). No sign-in is required.
+
+1. Start with eight complete updates. Select **Hold a joint meeting** and choose **Compare against this plan**.
+2. Give the clerk a fallback. Both plans reach ten. Look at the footbridge and crossing to see which review dates are provisional.
+3. Set the delay to three days. Expand **Check the filing days** to see why the clerk can help the footbridge but cannot fill in missing details for the crossing.
+4. Download the trial proposal. Ask what residents could do if the offices never agree. Reset to try another rule.
+
 ## The Last Bus
 
 Open [The Last Bus](http://localhost:3000/projects/last-bus) through Projects, the Housing card on Explore, or the [Housing trial](http://localhost:3000/challenges/HL-HOUSING-0001?edition=3). This fictional exercise works without an account.

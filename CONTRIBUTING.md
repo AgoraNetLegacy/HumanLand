@@ -58,6 +58,8 @@ npm run --silent issues:preview -- HL-WATER-0001 6 | npm run --silent issues:pre
 
 Keep the bundled catalogue and release checksums fixed. Use separate fixtures for changes. Preserve private turns, votes, scoped permissions, dissent and exact publication consent. No KYC, identity ranking or automatic AI enforcement. Keep work local with synthetic data. Discuss changes to scope, schema, admission or dependencies before investing in a large patch.
 
+To add a fictional experiment, follow the [simulation guide](docs/SIMULATIONS.md). You can test the same plan comparisons offline and in the app.
+
 ## Verify and submit
 
 1. Run the [isolated suite and build](README.md#tests) for code changes. The suite uses a fresh temporary database. Direct `npm test` and `npm run check` can clear test data. Use the isolated command for local development.

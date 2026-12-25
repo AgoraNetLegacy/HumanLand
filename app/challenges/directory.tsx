@@ -1,5 +1,5 @@
 "use client";
-import {housingId,lastBusPath} from "@/lib/last-bus";
+import {simulationFor,simulationPath} from "@/lib/simulations/catalogue";
 import {inquiryPath} from "@/lib/issues/claim-review";
 import {useEffect,useState} from "react";
 import {areas,defaults,discover,initialPreferences,regions,suggestCircles,type Filters,type Preferences} from "@/lib/explore";
@@ -152,6 +152,7 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
       </div>}
       <div className={s.cards}>
         {results.map(item=>{
+          const exercise=simulationFor(item.id,item.version);
           const pinned=saved.pinnedIssue===item.id&&saved.pinnedVersion===item.version;
           return <article key={item.id} className={s.tile} data-topic={item.topic}>
             <a className={d.caseLink} href={"/challenges/"+item.id+view.link}>
@@ -164,7 +165,7 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
               </div>
               <div className={s.foot}>{view.action}<span aria-hidden="true">→</span></div>
             </a>
-            {item.id===housingId&&<a className={s.bus} href={lastBusPath}>Try The Last Bus →</a>}
+            {exercise&&<a className={s.simulation} href={simulationPath(exercise)}>Try {exercise.title} →</a>}
             {member&&<button className={d.pin} aria-pressed={pinned} disabled={busy} onClick={()=>persist(pinned?"unpin":"pin",item)}>
               {pinned?"Bookmarked":pin?"Move bookmark to":"Bookmark"} {item.topic} · Edition {item.version}
             </button>}
