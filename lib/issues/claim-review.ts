@@ -13,7 +13,7 @@ export function traceWaterSources(mapDigest:string,reason:string){
     {id:"bulletin-briefing",from:"bulletin",to:"briefing",status:reason?"disputed":"accepted",attribution:"human",reason:reason||"Fictional briefing citation"},
     {id:"briefing-map",from:"briefing",to:origin,status:"accepted",attribution:"human",reason:"Fictional briefing cites the map"}
   ];
-  return traceSourceGraph(nodes,links,["gazette","bulletin"]);
+  return {links,...traceSourceGraph(nodes,links,["gazette","bulletin"])};
 }
 
 type Citation={citation:string;field:"observed"|"target";value:number};

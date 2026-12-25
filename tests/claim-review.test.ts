@@ -30,6 +30,7 @@ describe("Water claim examination",()=>{
     const disputed=traceWaterSources(map.digest,"The article gives no map date.");
     expect(disputed.origins).toEqual(clear.origins);
     expect(disputed.disputes).toEqual(["bulletin-briefing"]);
+    expect(disputed.links.find(link=>link.id==="bulletin-briefing")).toMatchObject({status:"disputed",reason:"The article gives no map date."});
     expect(disputed.unresolved).toEqual(["bulletin"]);
     expect(traceWaterSources(map.digest,"")).toEqual(clear);
   });

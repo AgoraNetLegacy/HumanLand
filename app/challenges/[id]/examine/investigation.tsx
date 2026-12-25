@@ -98,7 +98,7 @@ export default function Investigation({inquiry:q,offline=false}:{inquiry:Inquiry
             <p>Fictional relationships, not independently verified evidence.</p>
             <p>Gazette → route map</p>
             <p>Bulletin → town briefing → route map</p>
-            <ul>{links.map(link=><li key={link.id}>{link.id}: {link.status} — {link.reason}</li>)}</ul>
+            <ul>{provenance.links.map(link=><li key={link.id}>{link.id}: {link.status} — {link.reason}</li>)}</ul>
             <p>Independence: unknown. Different publications do not establish independent observations.</p>
           </details>
           <Citation item={map} offline={offline}/>
