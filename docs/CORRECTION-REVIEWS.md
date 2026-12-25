@@ -24,6 +24,6 @@ The local database stores the assessment, its reason and the referenced revision
 
 ## What still needs work
 
-The separate [measurement preview](CORRECTION-IMPACT.md) uses editable citations. A sentence pasted into a contribution cannot create an Inbox request. Forecast dependencies, cross-workshop references, downstream chains and historical review access remain outside this implementation. Only a direct published correction triggers this workflow.
+The separate [measurement preview](CORRECTION-IMPACT.md) uses editable citations. A sentence pasted into a contribution cannot create an Inbox request. The project review links to [your own forecast](PROJECT-FORECASTS.md) when its plan used the affected finding. Cross-workshop references, downstream chains and historical review access remain outside this implementation. Only a direct published correction triggers this workflow.
 
 [Request logic](../lib/correction-requests.ts) · [Database tests](../tests/correction-requests.test.ts) · [Passkey browser exercise](../scripts/test-passkey-browser.mjs)
