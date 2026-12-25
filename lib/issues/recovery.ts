@@ -3,12 +3,11 @@
 // editions repeat text from earlier editions.
 import {createHash} from "node:crypto";
 import {ALGORITHM,CANONICALIZATION,canonicalJson} from "../public-record-schema.mjs";
-import {catalogue} from "./catalogue.ts";
 import {registry} from "./public-edition.ts";
 import {inspectHistory,type Document} from "./directory.ts";
 import pins from "./releases.json" with {type:"json"};
 
-export const issueIds=catalogue.map(issue=>issue.id).sort();
+export const issueIds=Object.keys(pins).sort();
 type Head={id:string;status:"published";version:number;digest:string};
 type Entry=Head|{id:string;status:"withheld"};
 export type Collection=Map<string,Document[]>;

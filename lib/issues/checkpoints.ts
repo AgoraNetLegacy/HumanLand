@@ -1,10 +1,9 @@
 import {canonicalJson} from "../public-record-schema.mjs";
-import {catalogue} from "./catalogue.ts";
 import {registry} from "./public-edition.ts";
 import {inspect, type Bundle} from "./directory.ts";
 import pins from "./releases.json" with {type:"json"};
 
-const ids=catalogue.map(i=>i.id).sort();
+const ids=Object.keys(pins).sort();
 const encode=(x:unknown)=>new TextEncoder().encode(canonicalJson(x));
 export const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
 function decode(value:string,length:number){

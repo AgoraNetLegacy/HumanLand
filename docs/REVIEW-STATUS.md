@@ -10,6 +10,8 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Mirror maintenance drill.** [Build and audit](SIGNED-RELEASES.md#maintain-one-mirror-per-operator) now check a dedicated operator folder and reconstruct its recovery index. A Node 24 run with one extra fictional correction recovered all 13 editions from a surviving 30,582-byte copy. The local audit took 26 ms and recovery took 37 ms, excluding process startup. After the Water hold, six editions remained in 12,293 bytes. The test also repaired complementary gaps, identified an outdated copy and rejected undeclared files. These figures describe a single run on one machine.
 
+**V3-06 standalone reader.** Build the [operator package](OFFLINE-RESTORE.md) with `npm run issues:reader -- NEW_FOLDER`. The operator needs Node 24 and separate verification material. The reader validates baseline editions against bundled pins and rebuilds correction fields from checked predecessors. It carries no case catalogue. Signed recovery writes an unsigned restoration.json checklist alongside the HTML. The Water exercise route is a navigation aid. The archive contains no immutable V2 project snapshots.
+
 Before claiming independent recovery, repeat with a second operator, separately authenticated key and recent checkpoint, current withdrawal instructions and separate storage. Test project references, key rotation, distribution delays and reader comprehension. Keep V3-04 pending that comparison.
 
 ## Workshop experiments and review · 24 December 2026

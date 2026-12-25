@@ -70,6 +70,8 @@ Open [World challenges](http://localhost:3000/challenges), choose **Download sna
 
 [Build and audit a separate mirror](docs/SIGNED-RELEASES.md#maintain-one-mirror-per-operator) or run `npm run test:checkpoints` for the offline recovery drill.
 
+Build a [standalone recovery reader](docs/OFFLINE-RESTORE.md) with `npm run issues:reader -- NEW_FOLDER`. It includes baseline checksums and omits the catalogue text. Give the operator a separately authenticated checksum for SHA256SUMS.
+
 Our next test is for an independent operator to repeat the recovery drill, detect a missing correction and keep a withheld case out of the result. In parallel, we're testing whether readers can explain what changed using a keyboard or a phone.
 
 - **Developers** can trace [the verification path](lib/issues/directory.ts) and propose a failing case with fictional data.

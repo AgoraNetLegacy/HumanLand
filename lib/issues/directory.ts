@@ -1,14 +1,15 @@
 // The CLI and the browser run the same checks. This module has no database,
 // network or filesystem access. Its only starting point is the fixed catalogue.
 import {ALGORITHM,CANONICALIZATION,canonicalJson} from "../public-record-schema.mjs";
-import {catalogue,type Edition} from "./catalogue.ts";
+import type {Edition} from "./catalogue.ts";
+import baseline from "./releases.json" with {type:"json"};
 import {publicRecord,rebuildCorrection,registry} from "./public-edition.ts";
 import type {snapshot} from "./edition";
 
 export type Document=ReturnType<typeof snapshot>;
 type Pins=Record<string,string[]>;
 export const maxBytes=4*1024*1024;
-const ids=catalogue.map(issue=>issue.id).sort();
+const ids=Object.keys(baseline).sort();
 const format="humanland-directory-v1";
 
 class CheckFailure extends Error {}
@@ -52,20 +53,24 @@ export type Bundle=Awaited<ReturnType<typeof packDirectory>>;
 // not silently fill a gap from the reader's own catalogue.
 export async function inspectHistory(id:string,input:unknown,pins:Pins):Promise<Document[]>{
   const files=input as Document[];
-  const issue=catalogue.find(item=>item.id===id)!;
-  if(!Array.isArray(files)||files.length<issue.editions.length||files[0]?.record?.id!==id)
+  const trusted=(baseline as Pins)[id];
+  if(!ids.includes(id)||!Array.isArray(files)||files.length<trusted.length||files[0]?.record?.id!==id)
     fail("A history is missing, duplicated or out of order. Expected "+id+".");
   let previous:string|null=null;
-  let edition:Edition=issue.editions[0];
+  let edition:Edition|undefined;
   for(const [j,file] of files.entries()){
     if(file?.record?.id!==id||file.record.version!==j+1||file.record.previous!==previous)
       fail("Broken sequence or predecessor in "+id+" at edition "+(j+1)+".");
-    edition=issue.editions[j]??rebuildCorrection(edition,file.record);
-    const record=publicRecord(id,issue.topic,edition,previous);
+    // Pin the supplied original bytes (canonical JSON) before using any
+    // baseline field. The standalone reader carries no case narratives.
+    const original=j<trusted.length;
+    const record:Document["record"]=original?file.record:
+      publicRecord(id,files[0].record.topic,rebuildCorrection(edition!,file.record),previous);
     const digest:string=await hash(record);
-    if((j<issue.editions.length&&pins[id]?.[j]!==digest)||
+    if((original&&(trusted[j]!==digest||pins[id]?.[j]!==digest))||
        canonicalJson(file)!==canonicalJson({record,manifest:receipt(digest)}))
       fail("Content or checksum mismatch in "+id+" at edition "+(j+1)+".");
+    edition={...record,source:record.sources.at(-1)!};
     previous=digest;
   }
   return files;

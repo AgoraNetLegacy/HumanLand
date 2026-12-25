@@ -106,6 +106,23 @@ async function recover(){
   for(const [id,files] of allowed)write(destination,id+".json",files);
   if(snapshot)write(destination,"library.json",snapshot);
   write(destination,"reference.json",rebuilt);
+  if(checkpoint){
+    // A local checklist for comparison with the signed release. Include
+    // no paths, private metadata, narratives or held edition counts.
+    const entries=rebuilt.plan.entries.map(entry=>{
+      if(entry.status==="withheld")return {id:entry.id,status:"withheld"};
+      const files=allowed.get(entry.id);
+      return {...entry,editions:files.map(({record,manifest})=>({
+        version:record.version,digest:manifest.digest,sourceCount:record.sources.length,
+        dissentPresent:Boolean(record.dissent?.trim())
+      }))};
+    });
+    write(destination,"restoration.json",{
+      format:"humanland-restore-report-v1",fictional:true,sequence:checkpoint.history.length,
+      checkpoint:checkpoint.digest,recoveryIndex:rebuilt.manifest.digest,entries,
+      projectEditions:"Not part of this signed directory",freshness:"unknown"
+    });
+  }
   write(destination,"index.html",html); // Ready marker, last file written.
   console.log("Open index.html offline ·",allowed.size,"issues ·",
     [...allowed.values()].reduce((n,files)=>n+files.length,0),"editions");

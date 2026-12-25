@@ -1,6 +1,7 @@
+import {buildReader} from "./build-issue-reader.mjs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {copyFileSync,mkdirSync,renameSync,linkSync,mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync} from "node:fs";
+import {copyFileSync,readdirSync,renameSync,linkSync,mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {spawnSync} from "node:child_process";
@@ -65,7 +66,7 @@ test("signed directory and offline recovery",async t=>{
       assert.throws(()=>run("check",pub,"next","altered"));
     }
   });
-  await t.test("independent folder maintenance, repair, withdrawal and clean offline restore",()=>{
+  await t.test("independent folder maintenance, repair, withdrawal and clean offline restore",async()=>{
     run("preserve","base","initial");
     run("preserve","next","newer");
     const a="initial/mirror-a",b="newer/mirror-b";
@@ -103,11 +104,18 @@ test("signed directory and offline recovery",async t=>{
     // A second installation gets only reader code, public verification
     // material and one surviving mirror. No npm install or database.
     const clean=join(cwd,"clean");
-    for(const dir of ["scripts","lib/issues"])mkdirSync(join(clean,dir),{recursive:true});
-    for(const file of ["scripts/issue-file.mjs","scripts/issue-mirror.mjs","scripts/issue-recovery.mjs",
-      "lib/public-record-schema.mjs","lib/workshop-error.ts","lib/issues/releases.json",
-      ...["catalogue","checkpoints","directory","recovery","offline-reader","public-edition","correction-fields"].map(n=>"lib/issues/"+n+".ts")]){
-      copyFileSync(new URL("../"+file,import.meta.url),join(clean,file));
+    const kitHash=buildReader(clean);
+    assert.match(kitHash,/^[a-f0-9]{64}$/);
+    assert.equal(buildReader(join(cwd,"second-kit")),kitHash);
+    assert.throws(()=>buildReader(clean));
+    assert.ok(!existsSync(join(clean,"lib/issues/catalogue.ts")));
+    for(const path of readdirSync(clean,{recursive:true,withFileTypes:true})){
+      if(!path.isFile())continue;
+      const text=readFileSync(join(path.parentPath,path.name),"utf8");
+      for(const h of histories)for(const f of h){
+        assert.ok(!text.includes(f.record.title));
+        assert.ok(!text.includes(f.record.dissent));
+      }
     }
     for(const file of [pub,"two","three"])copyFileSync(join(cwd,file),join(clean,file===pub?"public":file));
     for(const dir of ["initial","newer","operator-a","operator-b"])rmSync(join(cwd,dir),{recursive:true});
@@ -118,10 +126,33 @@ test("signed directory and offline recovery",async t=>{
     const full=reader("signed","two","result","public","two","mirror");
     assert.deepEqual(load("clean/result/library.json"),load("next"));
     assert.equal(load("clean/result/reference.json").manifest.digest,digest(audit));
+    const report=load("clean/result/restoration.json");
+    assert.equal(report.checkpoint,(await chain(load("two"),await publicKey(load(pub)))).digest);
+    assert.equal(report.recoveryIndex,digest(audit));
+    assert.deepEqual(report.entries.map(e=>e.editions),histories.map(h=>h.map(f=>({
+      version:f.record.version,digest:f.manifest.digest,sourceCount:f.record.sources.length,
+      dissentPresent:Boolean(f.record.dissent.trim())
+    }))));
+    assert.match(readFileSync(join(clean,"result/index.html"),"utf8"),/projects#refill/);
     const redacted=reader("build","public","two","three","held","mirror");
     assert.equal(digest(redacted),digest(limited));
-    assert.doesNotMatch(reader("signed","three","safe","public","three","held"),/Gate inspection/);
-    assert.ok(!existsSync(join(clean,"safe",name)));
+    // Repeat in a second installation that has never received Water.
+    const limitedRoot=join(cwd,"second-kit");
+    for(const file of ["public","two","three"])copyFileSync(join(clean,file),join(limitedRoot,file));
+    renameSync(join(clean,"held"),join(limitedRoot,"held"));
+    const limitedReader=(...args)=>execute(limitedRoot,join(limitedRoot,"scripts"),...args);
+    assert.doesNotMatch(limitedReader("signed","three","safe","public","three","held"),/Gate inspection/);
+    assert.ok(!existsSync(join(limitedRoot,"safe",name)));
+    assert.deepEqual(load("second-kit/safe/restoration.json").entries.at(-1),{id:issue.id,status:"withheld"});
+    assert.doesNotMatch(readFileSync(join(limitedRoot,"safe/index.html"),"utf8"),/projects#refill|Gate inspection/);
+    assert.throws(()=>reader("signed","two","old","public","three","mirror"),/Newer release known/);
+    assert.throws(()=>limitedReader("signed","two","partial","public","two","held"),/No complete match/);
+    assert.ok(!existsSync(join(limitedRoot,"partial")));
+    const corrupt=load("second-kit/held/"+first);
+    corrupt[0].record.dissent="INJECTED_MARKER";
+    save("second-kit/held/"+first,corrupt);
+    assert.throws(()=>limitedReader("signed","three","corrupt","public","three","held"),/No complete match/);
+    assert.ok(!existsSync(join(limitedRoot,"corrupt")));
     console.log("Clean reader",audit.trim(),full.trim(),redacted.trim());
   });
   await t.test("survive loss of one mirror and suppress held history",()=>{

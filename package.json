@@ -8,6 +8,7 @@
   },
   "scripts": {
     "projects:reports": "node scripts/project-reports.mjs",
+    "issues:reader": "node scripts/build-issue-reader.mjs",
     "issues:mirror": "node --experimental-strip-types scripts/issue-mirror.mjs",
     "issues:checkpoint": "node --experimental-strip-types scripts/issue-checkpoint.mjs",
     "issues:restore-signed": "node --experimental-strip-types scripts/issue-recovery.mjs signed",

@@ -83,6 +83,7 @@ function article(files:Document[]){
   return `<article id="${text(r.id)}">
     <div class="row"><small>${text(r.topic)} · Edition ${r.version} in this copy</small><a href="#cases">All cases ↑</a></div>
     <h2>${text(r.title)}</h2>${edition(last)}
+    ${r.id==="HL-WATER-0001"?'<p>Related exercise in the local app · <code>/projects#refill</code>This route is a navigation aid. The signed history contains no project edition.</p>':""}
     <h3 class="earlier">Earlier editions</h3>
     ${files.slice(0,-1).reverse().map(f=>`<details><summary>Edition ${f.record.version} · ${text(f.record.kind)} · ${text(f.record.date)}</summary>
       <h3>${text(f.record.title)}</h3>${edition(f)}</details>`).join("")}</article>`;

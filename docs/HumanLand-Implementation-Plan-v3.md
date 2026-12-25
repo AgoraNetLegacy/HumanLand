@@ -22,7 +22,7 @@ Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `li
 
 **V3-03 local snapshot.** [The browser and command-line readers](DEMO-GUIDE.md#check-a-saved-issue-edition-locally) compare complete saved directories, including local corrections. This is a fixed registry with on-demand snapshots. The optional [signed release chain](SIGNED-RELEASES.md) orders explicit releases. Independent freshness evidence remains open.
 
-**V3-05 and V3-06 local rehearsal.** [Two local copies and a clean reader](DEMO-GUIDE.md#recover-the-public-library-offline) exercise missing files, rollback, conflicts and manual holds. The script-free HTML includes the public case histories. Operators can [build and audit individual mirrors](SIGNED-RELEASES.md#maintain-one-mirror-per-operator) against signed references and holds. Independent storage, withdrawal distribution, a second operator and project links remain open.
+**V3-05 and V3-06 local rehearsal.** [Two local copies and a clean reader](DEMO-GUIDE.md#recover-the-public-library-offline) exercise missing files, rollback, conflicts and manual holds. The script-free HTML includes the public case histories. Operators can [build and audit individual mirrors](SIGNED-RELEASES.md#maintain-one-mirror-per-operator) against signed references and holds. The [standalone reader](OFFLINE-RESTORE.md) restores permitted histories from a mirror without bundled narratives. Independent storage, withdrawal distribution, a second operator and immutable project references remain open.
 
 **Next.** Repeat recovery with an independent operator and separately held verification material. Test the flow with a person on a narrow screen and keyboard. Keep restoration ahead of any Midnight release decision.
 
