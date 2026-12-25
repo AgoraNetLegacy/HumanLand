@@ -63,6 +63,8 @@ jobs:
       - run: npm run db:generate
       - name: Verify schema and workshop read plans on isolated fixtures
         run: npm run test:reads
+      - name: Check synthetic attendance and credential issuance
+        run: npm --silent run ceremony:trial
       - name: Compare fictional admission methods against recorded outcomes
         run: npm --silent run admission:trial
       - run: npm --silent run sentinel:trial

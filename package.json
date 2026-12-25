@@ -34,6 +34,7 @@
     "cohort:lab": "node --env-file-if-exists=.env scripts/cohort-lab.mjs",
     "check": "npm run typecheck && npm test && npm run build",
     "test:passkey-browser": "node scripts/test-passkey-browser.mjs",
+    "ceremony:trial": "node --test ceremony-trial/check.mjs && node ceremony-trial/report.mjs",
     "admission:trial": "node scripts/admission-trial.mjs",
     "test:reads": "node scripts/test-reads.mjs",
     "test:isolated": "node scripts/test-isolated.mjs",
