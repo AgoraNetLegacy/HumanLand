@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import type {ProjectEditor} from "@/lib/institution-projects";
 import {editionLabel,planFields} from "@/lib/project-fields";
+import {InstitutionResponse} from "./institution-response";
 import {Forecast} from "./forecast";
 import {Introductions} from "./introductions";
 import {EditionDetails} from "./edition";
@@ -69,12 +70,14 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
             <button disabled={draft.mine==="DECLINE"} onClick={()=>send("decline")}>Decline this version</button>
           </div>
           <p>{draft.approved?"Everyone approved this version.":"All workshop members must approve before publication."}</p>
+          {facilitator&&state.response&&!state.response.publishedAt&&<p className={s.warning}>Publishing this version will discard the unpublished response and its approvals on the previous result.</p>}
           {facilitator&&<button className={s.primary} disabled={!draft.approved} onClick={()=>send("publish")}>Publish project version</button>}
         </>:<p>This draft uses a historical finding. The facilitator must replace it.</p>}
         {facilitator&&<details><summary>Discard this draft</summary>
           <p>Discarding removes the preview, decisions and any forecasts on this draft.</p>
           <button onClick={()=>send("discard")}>Confirm discard</button></details>}
       </section>}
+      <InstitutionResponse state={state} send={send}/>
       <Forecast state={state} send={send}/>
       {last&&<section className={s.card}>
         <small>Approved version {last.version}</small>

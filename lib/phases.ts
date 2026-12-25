@@ -110,11 +110,19 @@ export async function approveReview(db:PrismaClient,input:{reviewId:string;membe
  });
 }
 export async function reopenPhase(db:PrismaClient,input:{workshopId:string;memberId:string;phase:unknown;reason:unknown},guard?:PhaseGuard) {
+ return db.$transaction(async tx=>{
+  await lockWorkshop(tx,input.workshopId);
+  if(guard)await guard(tx,input.workshopId);
+  return reopenLockedPhase(tx,input);
+ });
+}
+
+// Caller holds the workshop lock and has authenticated the current member.
+export async function reopenLockedPhase(tx:Prisma.TransactionClient,input:{workshopId:string;memberId:string;phase:unknown;reason:unknown}){
  const reason=required(input.reason,"why this phase should be revisited");
  const index=PHASES.indexOf(input.phase as typeof PHASES[number]);
  if(index<0) throw new WorkshopError("Choose a phase to reopen.");
- return db.$transaction(async tx=>{
-  await lockWorkshop(tx,input.workshopId);if(guard)await guard(tx,input.workshopId);await member(tx,input.workshopId,input.memberId,true);
+  await member(tx,input.workshopId,input.memberId,true);
   const target=await tx.phaseReview.findFirst({where:{workshopId:input.workshopId,phase:PHASES[index],status:"APPROVED"}});
   if(!target) throw new WorkshopError("Only a previously approved phase can be reopened.",409);
   await requireWindowComplete(tx,input.workshopId);
@@ -126,7 +134,6 @@ export async function reopenPhase(db:PrismaClient,input:{workshopId:string;membe
   await tx.publicationDraft.updateMany({where:{workshopId:input.workshopId,status:"PENDING"},data:{status:"SUPERSEDED"}});
   await tx.phaseReopening.create({data:{workshopId:input.workshopId,phase:PHASES[index],memberId:input.memberId,reason}});
   return tx.round.create({data:{workshopId:input.workshopId,phase:PHASES[index],cycleKey:randomUUID(),kind:"PRIMARY",closesAt:new Date(Date.now()+7*86400000)}});
- });
 }
 async function lockDraft(tx:Prisma.TransactionClient,draftId:string) {
  const found=await tx.publicationDraft.findUnique({where:{id:draftId},select:{workshopId:true}});

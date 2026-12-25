@@ -1,3 +1,4 @@
+import {ResponseDetails} from "./response-details";
 import {simulations,simulationPath} from "@/lib/simulations/catalogue";
 import {cookies,headers} from "next/headers";
 import {notFound} from "next/navigation";
@@ -37,6 +38,11 @@ function History({id,history}:{id:string;history:Public["history"]}){
       <h2>{editionLabel[e.kind]} · Version {e.version}</h2>
       {e.version>1&&<a href={"#edition-"+(e.version-1)}>Compare with version {e.version-1}</a>}
       <EditionDetails item={e}/>
+      {e.response&&<section aria-label="Published institutional response">
+        <h3>Institutional response</h3>
+        <ResponseDetails item={e.response}/>
+        <small>Fictional workshop decision · Institutional authority and implementation are unverified.</small>
+      </section>}
       <div className={s.source}>
         <a href={finding(id,e.sourceVersion)}>Read finding {e.sourceVersion} →</a>
         <p>{e.source.summary}</p><p><strong>Disagreement and uncertainty</strong> · {e.source.dissent}</p>

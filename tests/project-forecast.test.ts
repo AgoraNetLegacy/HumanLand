@@ -123,3 +123,83 @@ it("resolves inclusive bounds and distinguishes missing, late or superseded resu
     }
   }
 });
+
+// Use the same isolated workshop, approval flow and publication boundary as forecasts.
+const response={baseVersion:2,responseId:null,decision:"REVISE",reason:"Shortfall at weekends",
+  owner:"Library board",nextReview:"2099-08-01",phase:"Evaluate"};
+async function publishResult(){
+  await publish(await prepare("PLAN",0));
+  await publish(await prepare("RESULT",1,{observed:"90",resultNote:"Ten short"}));
+}
+async function proposeResponse(){
+  await act("response-prepare",response);
+  return {baseVersion:2,responseId:(await read()).response!.id};
+}
+
+it("keeps a proposal private, resets replaced approvals and preserves a published response on the exact result",async()=>{
+  await publishResult();
+  const first=await proposeResponse();
+  await act("response-approve",first);
+  await expect(act("response-publish",first)).rejects.toThrow();
+  expect(JSON.stringify(await publishedProjects(db,workshopId))).not.toContain(response.reason);
+  await act("response-prepare",{...response,...first,decision:"REPEAT",phase:"KEEP_CLOSED"});
+  const next={baseVersion:2,responseId:(await read()).response!.id};
+  expect((await read()).response!.mine).toBe("PENDING");
+  await expect(act("response-approve",first,true)).rejects.toThrow();
+  await act("response-approve",next);
+  await act("response-decline",next,true);
+  await expect(act("response-publish",next)).rejects.toThrow();
+  await act("response-approve",next,true);
+  await expect(act("response-publish",next,true)).rejects.toThrow();
+  await act("response-publish",next);
+  await expect(act("response-discard",next)).rejects.toThrow();
+  await expect(act("response-reopen",{...next,confirmPhase:"Evaluate"})).rejects.toThrow();
+  await publish(await prepare("CORRECTION",2,{observed:"113",changeNote:"Added weekend",resultNote:"Recount"}));
+  const history=(await publishedProjects(db,workshopId)).history;
+  expect(history[0].response).toBeNull();
+  expect(history[1].response).toMatchObject({decision:"REPEAT",phase:null,reason:response.reason,owner:response.owner});
+  expect(Object.keys(history[1].response!).sort()).toEqual(["decision","nextReview","owner","phase","publishedAt","reason"]);
+  expect((await read()).response).toBeNull();
+});
+it("requires an actual result, valid next date, owner, reason and explicit reopening decision",async()=>{
+  await publish(await prepare("PLAN",0));
+  await expect(act("response-prepare",{...response,baseVersion:1})).rejects.toThrow();
+  await publish(await prepare("RESULT",1,{observed:"0",resultNote:"No visitors"}));
+  for(const invalid of [{owner:" "},{reason:" "},{nextReview:"2020-01-01"},{nextReview:"2099-02-29"},
+    {decision:"OTHER"},{phase:""},{phase:"not a phase"}]){
+    await expect(act("response-prepare",{...response,...invalid})).rejects.toThrow();
+  }
+  await expect(act("response-prepare",response,true)).rejects.toThrow();
+  for(const decision of ["STOP","RETAIN"]){
+    await act("response-prepare",{...response,decision});
+    await act("response-discard",{baseVersion:2,responseId:(await read()).response!.id});
+  }
+});
+it("rechecks active consent and blocks publication after the source changes",async()=>{
+  await publishResult();
+  const keys=await proposeResponse();
+  await act("response-approve",keys);await act("response-approve",keys,true);
+  await db.passkeyLabMembership.update({where:{id:peer},data:{revokedAt:new Date()}});
+  try{await expect(act("response-publish",keys)).rejects.toThrow("active memberships")}
+  finally{await db.passkeyLabMembership.update({where:{id:peer},data:{revokedAt:null}})}
+  await db.finding.create({data:{workshopId,version:2,baseVersion:1,changeKind:"CORRECTION",changeNote:"Count",reviewAt:new Date(),
+    summary:"Changed",dissent:"Cost",nextStep:"Review"}});
+  await expect(act("response-publish",{...keys,sourceVersion:2})).rejects.toThrow();
+  expect((await publishedProjects(db,workshopId)).history[0].response).toBeNull();
+});
+it("reopens only on separate facilitator confirmation and preserves the original response",async()=>{
+  await publishResult();
+  await db.phaseReview.create({data:{workshopId,phase:"Evaluate",roundId:tag,status:"APPROVED",proposerId:handle,
+    summary:"Earlier review",dissent:"Costs",challengeUntil:new Date()}});
+  const keys=await proposeResponse();
+  await act("response-approve",keys);await act("response-approve",keys,true);await act("response-publish",keys);
+  expect((await read()).source.invalidatedAt).toBeNull();
+  const command={...keys,confirmPhase:"Evaluate"};
+  await expect(act("response-reopen",command,true)).rejects.toThrow();
+  await expect(act("response-reopen",{...command,confirmPhase:"Trace causes"})).rejects.toThrow();
+  await act("response-reopen",command);
+  await expect(act("response-reopen",command)).rejects.toThrow();
+  expect((await read()).source.invalidatedAt).not.toBeNull();
+  expect(await db.round.count({where:{workshopId,phase:"Evaluate",state:"OPEN"}})).toBe(1);
+  expect((await publishedProjects(db,workshopId)).history[0].response?.decision).toBe("REVISE");
+});

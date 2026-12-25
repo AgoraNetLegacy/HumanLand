@@ -8,7 +8,8 @@ import {communityTransaction,CommunityUpdateRequired} from "./community-db";
 import {hasProjectModels} from "./community-models.mjs";
 import {lockWorkshop} from "./locking";
 import {getLabSession,lockLabSession,passkeyLabConfig} from "./passkey-lab";
-import {planFields} from "./project-fields";
+import {PHASES,reopenLockedPhase} from "./phases";
+import {responseDecisions,planFields} from "./project-fields";
 import {WorkshopError} from "./workshop-error";
 
 type Tx=Prisma.TransactionClient;
@@ -20,13 +21,14 @@ const baseline={
 const content={
   ...baseline,version:true,sourceVersion:true,kind:true,observed:true,resultNote:true,changeNote:true
 } as const;
+const publicResponse={decision:true,reason:true,owner:true,nextReview:true,phase:true,publishedAt:true} as const;
 const latestFinding={
   orderBy:{version:"desc"},take:1,select:{version:true,invalidatedAt:true,summary:true,dissent:true}
 } as const;
 const snapshot={isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead};
 
 function checkClient(tx:Tx){
-  if(!hasProjectModels(tx))throw new CommunityUpdateRequired();
+  if(!hasProjectModels(tx)||!tx.labInstitutionResponse||!tx.labResponseConsent)throw new CommunityUpdateRequired();
 }
 
 // Public reads do not depend on a session. Keep even the existence of a draft private.
@@ -47,7 +49,12 @@ export async function publishedProjects(db:PrismaClient,record?:string){
       select:{...content,publishedAt:true,source:{select:{summary:true,dissent:true,
         workshop:{select:{title:true,findings:latestFinding}}}}}
     });
-    return {list:[],history};
+    const responses=await tx.labInstitutionResponse.findMany({
+      where:{publishedAt:{not:null},edition:{workshopId:record,publishedAt:{not:null},source:{workshop:{passkeyLabWorkshop:{isNot:null}}}}},
+      select:{...publicResponse,edition:{select:{version:true}}}
+    });
+    const byVersion=new Map(responses.map(({edition,...response})=>[edition.version,response]));
+    return {list:[],history:history.map(e=>({...e,response:byVersion.get(e.version)??null}))};
   },snapshot);
 }
 
@@ -76,8 +83,13 @@ async function editor(tx:Tx,workshopId:string,memberId:string,membershipId:strin
       orderBy:{membership:{account:{handle:"asc"}}},
       select:{membershipId:true,introVersion:true,introKey:true,membership:{select:{account:{select:{handle:true}}}}}})
   ]);
+  const response=last&&last.observed!==null?await tx.labInstitutionResponse.findFirst({
+    where:{edition:{workshopId,version:last.version,publishedAt:{not:null}}},
+    select:{...publicResponse,id:true,reopenedAt:true,consents:{select:{memberId:true,decision:true}}}
+  }):null;
   return {
     workshopId,title:w.title,source:w.findings[0],last,
+    response:response?reviewView(response,w.members,memberId):null,
     forecast:await myForecast(tx,membershipId,workshopId),
     forecastOpen:!!draft&&!last&&draft.kind==="PLAN"&&draft.sourceVersion===w.findings[0].version&&
       !w.findings[0].invalidatedAt&&deadline(draft.reviewOn)>=Date.now(),
@@ -173,7 +185,7 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
     }
     const source=w.findings[0];
     const last=await tx.labProjectEdition.findFirst({where:{workshopId,publishedAt:{not:null}},
-      orderBy:{version:"desc"},select:{...baseline,version:true,sourceVersion:true,observed:true}});
+      orderBy:{version:"desc"},select:{...baseline,id:true,version:true,sourceVersion:true,observed:true}});
     if(typeof action==="string"&&action.startsWith("intro-")){
       if(!last||source.invalidatedAt||last.sourceVersion!==source.version||
         input.sourceVersion!==source.version||input.baseVersion!==last.version)stale();
@@ -190,6 +202,10 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
       return;
     }
     if(source.invalidatedAt)throw new WorkshopError("Wait for a revised finding.",409);
+    if(typeof action==="string"&&action.startsWith("response-")){
+      if(!last||last.observed===null||last.sourceVersion!==source.version)stale();
+      return responseAction(tx,workshopId,memberId,w.members,facilitator,last,input);
+    }
     if(action==="forecast"){
       if(last||!draft||draft.kind!=="PLAN"||draft.sourceVersion!==source.version)stale();
       if(typeof input.rule!=="string"||typeof input.confidence!=="number")throw new WorkshopError("Choose a rule and confidence.");
@@ -226,15 +242,78 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
       return;
     }
     if(action==="publish"&&facilitator){
-      if(!unanimous(w.members,draft.consents))throw new WorkshopError("Every member must approve this version.",409);
-      const ids=w.members.map(m=>m.memberId);
-      const active=await tx.$queryRaw<{memberId:string}[]>`SELECT "memberId" FROM "PasskeyLabMembership"
-        WHERE "memberId" IN (${Prisma.join(ids)}) AND "revokedAt" IS NULL FOR SHARE`;
-      if(active.length!==ids.length)throw new WorkshopError("All reviewers must still have active memberships.",409);
+      await requireApprovals(tx,w.members,draft.consents);
+      // A new published edition retires any unpublished response to its predecessor.
+      if(last)await tx.labInstitutionResponse.deleteMany({where:{editionId:last.id,publishedAt:null}});
       if(last)await stopIntroductions(tx,{workshopId});
       await tx.labProjectEdition.update({where:{id:draft.id},data:{publishedAt:new Date()}});
       return;
     }
     throw new WorkshopError("That project action is unavailable.",403);
   });
+}
+
+type Reviewers={memberId:string}[];
+async function requireApprovals(tx:Tx,members:Reviewers,consents:{memberId:string;decision:string}[]){
+  if(!unanimous(members,consents))throw new WorkshopError("Every member must approve this version.",409);
+  const ids=members.map(m=>m.memberId);
+  const active=await tx.$queryRaw<{memberId:string}[]>`SELECT "memberId" FROM "PasskeyLabMembership"
+    WHERE "memberId" IN (${Prisma.join(ids)}) AND "revokedAt" IS NULL FOR SHARE`;
+  if(active.length!==ids.length)throw new WorkshopError("All reviewers must still have active memberships.",409);
+}
+
+function nextReview(value:unknown){
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))||
+     new Date(value).toISOString().slice(0,10)!==value||value<=new Date().toISOString().slice(0,10))
+    throw new WorkshopError("Choose a valid next review date after today (UTC).");
+  return value;
+}
+
+// Same workshop lock, version checks and participant roster as the result.
+async function responseAction(tx:Tx,workshopId:string,memberId:string,members:Reviewers,facilitator:boolean,
+  edition:{id:string;version:number},input:Input){
+  const {action,responseId}=input;
+  const current=await tx.labInstitutionResponse.findUnique({where:{editionId:edition.id},
+    include:{consents:{select:{memberId:true,decision:true}}}});
+  if(responseId!==(current?.id??null))stale();
+  if(current?.publishedAt){
+    if(action!=="response-reopen"||!facilitator||!current.phase||current.reopenedAt||
+      input.confirmPhase!==current.phase)stale();
+    await reopenLockedPhase(tx,{workshopId,memberId,phase:current.phase,
+      reason:"Institutional response to project version "+edition.version+" · "+responseDecisions[current.decision]+" · "+current.reason});
+    await tx.labInstitutionResponse.update({where:{id:current.id},data:{reopenedAt:new Date()}});
+    return;
+  }
+  if(action==="response-prepare"&&facilitator){
+    const {decision,phase}=input;
+    if(typeof decision!=="string"||!Object.hasOwn(responseDecisions,decision))
+      throw new WorkshopError("Choose a response to the result.");
+    if(typeof phase!=="string"||(phase!=="KEEP_CLOSED"&&!PHASES.some(p=>p===phase)))
+      throw new WorkshopError("Choose whether to reopen a phase.");
+    const owner=field(input,"owner","Follow-up owner");
+    if(owner.length>120)throw new WorkshopError("Use up to 120 characters for the follow-up role.");
+    const data={editionId:edition.id,decision,reason:field(input,"reason","Decision reason"),owner,
+      nextReview:nextReview(input.nextReview),phase:phase==="KEEP_CLOSED"?null:phase};
+    if(current)await tx.labInstitutionResponse.delete({where:{id:current.id}});
+    await tx.labInstitutionResponse.create({data:{...data,consents:{create:members.map(({memberId})=>({memberId}))}}});
+    return;
+  }
+  if(!current)stale();
+  if(action==="response-discard"&&facilitator){
+    await tx.labInstitutionResponse.delete({where:{id:current.id}});
+    return;
+  }
+  if(action==="response-approve"||action==="response-decline"){
+    const updated=await tx.labResponseConsent.updateMany({where:{responseId:current.id,memberId},
+      data:{decision:action==="response-approve"?"APPROVE":"DECLINE"}});
+    if(!updated.count)stale();
+    return;
+  }
+  if(action==="response-publish"&&facilitator){
+    nextReview(current.nextReview);
+    await requireApprovals(tx,members,current.consents);
+    await tx.labInstitutionResponse.update({where:{id:current.id},data:{publishedAt:new Date()}});
+    return;
+  }
+  throw new WorkshopError("This response action is unavailable.",403);
 }

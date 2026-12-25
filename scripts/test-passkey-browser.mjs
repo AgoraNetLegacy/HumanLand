@@ -1013,6 +1013,53 @@ try {
   await page.getByText("Withdraw my offer",{exact:true}).click();
   await page.getByRole("button",{name:"Confirm withdrawal"}).click();
   await page.getByRole("button",{name:"Volunteer to help"}).waitFor();
+  // A project result and the institution's response require separate approvals.
+  await page.getByLabel("Observed value",{exact:true}).fill("8");
+  await page.getByLabel("What worked or failed? Include evidence.").fill("Eight days exceeded the five-day limit.");
+  await prepare.click();
+  async function approveResult(){
+    await page.getByRole("heading",{name:"Review version 2",exact:true}).waitFor();
+    await page.getByRole("button",{name:"Approve this version"}).click();
+    await page.getByText("Your decision · Approved",{exact:true}).waitFor();
+  }
+  await approveResult();
+  for(const reviewer of [ben,casey]){
+    await signOut();await signIn(reviewer);await page.goto(projectUrl,{waitUntil:"networkidle"});
+    await approveResult();
+  }
+  await signOut();await signIn(alice);await page.goto(projectUrl,{waitUntil:"networkidle"});
+  await publishProject.click();
+  const institutionReview=page.getByRole("region",{name:"Institutional response",exact:true});
+  await institutionReview.getByText("Target missed",{exact:true}).waitFor();
+  const decisionNote="A second clerk can reduce the posting delay.";
+  await institutionReview.getByLabel("Institutional decision").selectOption("REVISE");
+  await institutionReview.getByLabel("Why take this action?").fill(decisionNote);
+  await institutionReview.getByLabel("Follow-up owner (fictional role)").fill("Records office");
+  await institutionReview.getByLabel("Next review date (UTC)").fill("2099-06-01");
+  await institutionReview.getByLabel("Should the workshop reopen?").selectOption("Evaluate");
+  await institutionReview.getByRole("button",{name:"Prepare response"}).click();
+  async function approveResponse(){
+    await institutionReview.getByRole("button",{name:"Approve response"}).click();
+    await institutionReview.getByText("Your response decision · Approved",{exact:true}).waitFor();
+  }
+  await approveResponse();
+  const publishResponse=institutionReview.getByRole("button",{name:"Publish response"});
+  assert.ok(await publishResponse.isDisabled());
+  await publicPage.reload({waitUntil:"networkidle"});
+  assert.ok(!(await publicPage.content()).includes(decisionNote));
+  for(const reviewer of [ben,casey]){
+    await signOut();await signIn(reviewer);await page.goto(projectUrl,{waitUntil:"networkidle"});
+    await approveResponse();
+  }
+  await signOut();await signIn(alice);await page.goto(projectUrl,{waitUntil:"networkidle"});
+  await publishResponse.click();
+  await institutionReview.getByText("Published response",{exact:true}).waitFor();
+  await publicPage.reload({waitUntil:"networkidle"});
+  await publicPage.getByRole("region",{name:"Published institutional response"}).getByText(decisionNote,{exact:true}).waitFor();
+  assert.ok(!(await publicPage.content()).includes(forecastReason));
+  await institutionReview.getByText("Reopen the recommended phase",{exact:true}).click();
+  await institutionReview.getByRole("button",{name:"Confirm reopening · Evaluate"}).click();
+  await institutionReview.getByRole("link",{name:"Open workshop"}).waitFor();
  }finally{await publicContext.close()}
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});

@@ -637,6 +637,7 @@ model LabAcknowledgement {
 
 // One project per workshop. A replacement draft gets a new id and review.
 model LabProjectEdition {
+  response LabInstitutionResponse?
   forecasts LabProjectForecast[]
   correctionReviews LabCorrectionReview[]
   exchanges LabProjectExchange[]
@@ -806,4 +807,28 @@ model LabProjectForecast {
   plan LabProjectEdition @relation(fields:[planId], references:[id], onDelete:Cascade)
   @@id([membershipId,planId])
   @@index([planId])
+}
+
+// Exactly one response per result edition. Replacing a private proposal
+// creates a fresh identity with new decisions. Published text is immutable.
+model LabInstitutionResponse {
+  id String @id @default(cuid())
+  editionId String @unique
+  edition LabProjectEdition @relation(fields:[editionId], references:[id], onDelete:Cascade)
+  decision String
+  reason String
+  owner String
+  nextReview String
+  phase String?
+  publishedAt DateTime?
+  reopenedAt DateTime?
+  consents LabResponseConsent[]
+}
+
+model LabResponseConsent {
+  responseId String
+  memberId String
+  decision String @default("PENDING")
+  response LabInstitutionResponse @relation(fields:[responseId], references:[id], onDelete:Cascade)
+  @@id([responseId,memberId])
 }
