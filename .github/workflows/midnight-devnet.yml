@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, work/passkey-lab]
     paths:
+      - 'lib/issues/checkpoints.ts'
       - 'midnight-demo/network/**'
       - 'midnight-demo/contracts/**'
       - 'midnight-demo/compose.yml'
@@ -33,6 +34,8 @@ jobs:
           chmod +x "$RUNNER_TEMP/compactc/compactc" "$RUNNER_TEMP/compactc/compactc.bin" "$RUNNER_TEMP/compactc/zkir-v3"
           cd midnight-demo
           "$RUNNER_TEMP/compactc/compactc" contracts/fictional-turn.compact managed/fictional-turn
+          "$RUNNER_TEMP/compactc/compactc" contracts/archive.compact managed/archive
+          node --experimental-strip-types --test network/archive.test.mjs
           node scripts/copy-compiled.mjs
           npm run network:check-artifacts
       - name: Start isolated fictional devnet
@@ -42,6 +45,13 @@ jobs:
           set -eu
           node midnight-demo/network/run.mjs --evidence-file "$RUNNER_TEMP/humanland-scope-evidence.json"
           node midnight-demo/network/verify-scope-evidence.mjs "$RUNNER_TEMP/humanland-scope-evidence.json"
+      - name: Compare signed releases with the local archive checkpoint
+        run: node --experimental-strip-types midnight-demo/network/archive-devnet.mjs "$RUNNER_TEMP/archive"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fictional-archive-comparison
+          path: ${{ runner.temp }}/archive/
+          retention-days: 14
       - name: Retain selected fictional public evidence
         uses: actions/upload-artifact@v4
         with:

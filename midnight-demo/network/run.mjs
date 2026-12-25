@@ -28,10 +28,14 @@ export async function checkSdkArtifacts(){
  const compiled=CompiledContract.make('humanland-fictional-turn',contract.Contract).pipe(CompiledContract.withWitnesses(witnesses),CompiledContract.withCompiledFileAssets(assets));
  return {zk,compiled,contract};
 }
-async function run(){
+export async function localArchive(zk,exercise){
+ if(process.env.HUMANLAND_MIDNIGHT_NETWORK!=="local")throw Error("Archive requires local devnet");
+ return run({zk,exercise});
+}
+async function run(archive){
  // Validate the target before loading wallet credentials or making network calls.
  const {secret,...environment}=await resolveNetworkConfig(process.env);
- const {zk,compiled,contract}=await checkSdkArtifacts();
+ const {zk,compiled,contract}=archive??await checkSdkArtifacts();
  const [{deployContract,submitCallTx},{indexerPublicDataProvider},{httpClientProofProvider},{ContractState},{LedgerParameters},testkit,{default:pino},{WebSocket}]=await Promise.all([
   import('@midnightntwrk/midnight-js-contracts'),import('@midnightntwrk/midnight-js-indexer-public-data-provider'),import('@midnightntwrk/midnight-js-http-client-proof-provider'),import('@midnightntwrk/midnight-js-protocol/v9/compact-runtime'),import('@midnightntwrk/midnight-js-protocol/v9'),import('@midnightntwrk/testkit-js'),import('pino'),import('ws')
  ]);
@@ -58,6 +62,7 @@ async function run(){
   if(state.dust.balance(new Date())===0n)throw Error('The selected test wallet has no spendable DUST.');
   const privateStateProvider=testkit.inMemoryPrivateStateProvider();
   const providers={privateStateProvider,publicDataProvider:indexerPublicDataProvider(environment.indexer,environment.indexerWS),zkConfigProvider:zk,proofProvider:httpClientProofProvider(environment.proofServer,zk),walletProvider:wallet,midnightProvider:wallet,config:{networkId:environment.networkId,ttlSeconds:3600}};
+  if(archive)return await archive.exercise(providers);
   const scopeManifest={format:'humanland-fictional-scope-map-v1',entries:[]};
   const instance=randomUUID();
   async function ledger(address){
