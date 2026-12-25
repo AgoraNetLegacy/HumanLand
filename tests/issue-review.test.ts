@@ -1,3 +1,4 @@
+import {GET as exportReader} from "../app/challenges/offline/route";
 import {GET as exportDirectory} from "../app/challenges/archive/route";
 import {checkDownload,parseDownload} from "../lib/issues/directory";
 import pins from "../lib/issues/releases.json";
@@ -69,16 +70,27 @@ async function download(version:number){
 describe("private review and local issue publication",()=>{
   it("exports only published history and includes neither private previews nor approval metadata",async()=>{
     const exportAll=()=>exportDirectory(new Request("http://localhost/challenges/archive"));
+    const reader=()=>exportReader(new Request("http://localhost/challenges/offline"));
+    const htmlBefore=await (await reader()).text();
+    expect(htmlBefore).toContain("12 editions");
+    expect(htmlBefore).not.toContain(patch.title);
     const before=await (await exportAll()).text();
     const proposal=await approve();
     expect(await (await exportAll()).text()).toBe(before);
+    expect(await (await reader()).text()).toBe(htmlBefore);
     await action(2,"publish",proposal);
     const response=await exportAll();
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(response.headers.get("Content-Disposition")).toMatch(/^attachment; filename="HumanLand-library-/);
     const text=await response.text();
+    const reading=await reader();
+    expect(reading.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
+    expect(reading.headers.get("Cache-Control")).toBe("no-store");
+    const html=await reading.text();
+    for(const s of [patch.title,patch.reason,patch.limit,proposal.digest,first.record.dissent,"13 editions"])
+      expect(html).toContain(s);
     for(const item of [...ids,...users.flatMap(u=>[u.handle,tokenHash(u.secret)]),proposal.id,proposal.revision])
-      expect(text).not.toContain(item);
+      expect(text+html).not.toContain(item);
     const after=parseDownload(new TextEncoder().encode(text));
     const result=await checkDownload(after,JSON.parse(before),pins);
     expect(result.changes).toContain(issueId+" · Edition 6 → 7");
@@ -86,6 +98,7 @@ describe("private review and local issue publication",()=>{
     await db.labIssueEdition.updateMany({where:{issueId},data:{document:"private marker"}});
     const broken=await exportAll();
     expect(broken.status).toBe(503);
+    expect((await reader()).status).toBe(503);
     expect(await broken.text()).not.toContain("private marker");
   });
 

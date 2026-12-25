@@ -5,7 +5,7 @@ import {catalogue,type Edition} from "./catalogue.ts";
 import {publicRecord,rebuildCorrection,registry} from "./public-edition.ts";
 import type {snapshot} from "./edition";
 
-type Document=ReturnType<typeof snapshot>;
+export type Document=ReturnType<typeof snapshot>;
 type Pins=Record<string,string[]>;
 export const maxBytes=4*1024*1024;
 const ids=catalogue.map(issue=>issue.id).sort();
@@ -46,33 +46,40 @@ export async function packDirectory(histories:Document[][]){
   const directory=directoryIndex(histories);
   return {directory,manifest:receipt(await hash(directory)),histories};
 }
-type Bundle=Awaited<ReturnType<typeof packDirectory>>;
+export type Bundle=Awaited<ReturnType<typeof packDirectory>>;
+
+// A mirror must supply every file, including the bundled baseline. Do
+// not silently fill a gap from the reader's own catalogue.
+export async function inspectHistory(id:string,input:unknown,pins:Pins):Promise<Document[]>{
+  const files=input as Document[];
+  const issue=catalogue.find(item=>item.id===id)!;
+  if(!Array.isArray(files)||files.length<issue.editions.length||files[0]?.record?.id!==id)
+    fail("A history is missing, duplicated or out of order. Expected "+id+".");
+  let previous:string|null=null;
+  let edition:Edition=issue.editions[0];
+  for(const [j,file] of files.entries()){
+    if(file?.record?.id!==id||file.record.version!==j+1||file.record.previous!==previous)
+      fail("Broken sequence or predecessor in "+id+" at edition "+(j+1)+".");
+    edition=issue.editions[j]??rebuildCorrection(edition,file.record);
+    const record=publicRecord(id,issue.topic,edition,previous);
+    const digest:string=await hash(record);
+    if((j<issue.editions.length&&pins[id]?.[j]!==digest)||
+       canonicalJson(file)!==canonicalJson({record,manifest:receipt(digest)}))
+      fail("Content or checksum mismatch in "+id+" at edition "+(j+1)+".");
+    previous=digest;
+  }
+  return files;
+}
 
 // A checksum only binds the sorted public heads. Rebuild every predecessor,
 // including the protected fields inherited from the previous edition.
-async function inspect(input:unknown,pins:Pins):Promise<Bundle>{
+export async function inspect(input:unknown,pins:Pins):Promise<Bundle>{
   const bundle=input as Bundle;
   const histories=bundle?.histories;
   if(!Array.isArray(histories)||histories.length!==ids.length)
     fail("Incomplete directory. Expected one history for each registered issue.");
   for(const [i,id] of ids.entries()){
-    const issue=catalogue.find(item=>item.id===id)!;
-    const files=histories[i];
-    if(!Array.isArray(files)||files.length<issue.editions.length||files[0]?.record?.id!==id)
-      fail("A history is missing, duplicated or out of order. Expected "+id+".");
-    let previous:string|null=null;
-    let edition:Edition=issue.editions[0];
-    for(const [j,file] of files.entries()){
-      if(file?.record?.id!==id||file.record.version!==j+1||file.record.previous!==previous)
-        fail("Broken sequence or predecessor in "+id+" at edition "+(j+1)+".");
-      edition=issue.editions[j]??rebuildCorrection(edition,file.record);
-      const record=publicRecord(id,issue.topic,edition,previous);
-      const digest:string=await hash(record);
-      if((j<issue.editions.length&&pins[id]?.[j]!==digest)||
-         canonicalJson(file)!==canonicalJson({record,manifest:receipt(digest)}))
-        fail("Content or checksum mismatch in "+id+" at edition "+(j+1)+".");
-      previous=digest;
-    }
+    await inspectHistory(id,histories[i],pins);
   }
   const expected=await packDirectory(histories);
   if(canonicalJson(bundle)!==canonicalJson(expected))

@@ -10,6 +10,13 @@ export async function checkLibraryBrowser(page,origin){
   const copy=await download;
   assert.match(copy.suggestedFilename(),/^HumanLand-library-[0-9a-f]{12}\.json$/);
   const data=await readFile(await copy.path());
+  const reading=page.waitForEvent("download");
+  await page.getByRole("link",{name:"Save offline reader (HTML)"}).press("Enter");
+  const html=await reading;
+  assert.equal(html.suggestedFilename(),copy.suggestedFilename().replace("library","reader").replace(".json",".html"));
+  const contents=await readFile(await html.path(),"utf8");
+  assert.match(contents,/Unresolved disagreement/);
+  assert.doesNotMatch(contents,/<script|<iframe/i);
   const edition=await page.request.get(origin+"/challenges/HL-WATER-0001/download?edition=6");
   await page.getByRole("link",{name:"Check saved files →"}).press("Enter");
   await page.waitForURL(origin+"/verify#library",{waitUntil:"networkidle"});

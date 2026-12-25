@@ -6,13 +6,13 @@
 
 **The promise to a reader.** You can see what a community believed, which evidence it relied on, who had the authority to act, which predictions failed and why the conclusion changed. You can challenge today's account without erasing yesterday's disagreement. A future community should be able to continue the work even if the original operator disappears.
 
-This plan extends the [original implementation plan](HumanLand-Implementation-Plan-v1.1.md) and [V2 community plan](HumanLand-Implementation-Plan-v2.md). The [review register](REVIEW-STATUS.md) tracks working features and unresolved evidence. The first implementation covers fictional reading, comparison and a local correction workflow. Other milestones remain proposals. Neither this document nor a successful local demonstration authorizes recruitment, public release, external storage, transactions, outreach or a change to AgoraNet or the main branch.
+This plan extends the [original implementation plan](HumanLand-Implementation-Plan-v1.1.md) and [V2 community plan](HumanLand-Implementation-Plan-v2.md). The [review register](REVIEW-STATUS.md) tracks working features and unresolved evidence. The first implementation covers fictional reading, comparison a local correction workflow and a local recovery rehearsal. Neither this document nor a successful local demonstration authorizes recruitment, public release, external storage, transactions, outreach or a change to AgoraNet or the main branch.
 
 ## Current build checkpoint
 
 See [the pilot plan](PILOT.md) for the next contributions, required demonstrations and conditions for stopping. All pilot reviews remain open.
 
-V2-07 volunteer introductions remain in place. V3-01 reading, V3-02 local correction review and part of V3-03 are available in the [local library](http://localhost:3000/challenges). Three fictional cases start with twelve editions. An issue ID resolves to the latest local edition. Add `?edition=5` to cite a particular version or use [the Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Only the selected edition supplies its evidence, workshop starter and download.
+V2-07 volunteer introductions remain in place. V3-01 reading, V3-02 local correction review and local parts of V3-03, V3-05 and V3-06 are available in the [local library](http://localhost:3000/challenges). Three fictional cases start with twelve editions. An issue ID resolves to the latest local edition. Add `?edition=5` to cite a particular version or use [the Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Only the selected edition supplies its evidence, workshop starter and download.
 
 **V3-02 local policy.** Use [the correction workflow](DEMO-GUIDE.md#v3-02--review-a-correction) to add a dated result, reason, new source and next question. A distinct reviewer approves the exact edition. A third demo account publishes it. A revision clears approval. The predecessor, target and earlier dissent cannot change. The [review register](REVIEW-STATUS.md#v3-02--local-correction-review) describes the scope and gaps. This policy is for fictional testing only.
 
@@ -22,7 +22,9 @@ Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `li
 
 **V3-03 local snapshot.** [The browser and command-line readers](DEMO-GUIDE.md#check-a-saved-issue-edition-locally) compare complete saved directories, including local corrections. This is a fixed registry with on-demand snapshots. Global release ordering and independent freshness evidence remain open.
 
-**Next.** Rehearse V3-05 and V3-06 with two isolated copies and the original host offline. Test the flow with a person on a narrow screen and keyboard. Keep restoration ahead of any Midnight release decision.
+**V3-05 and V3-06 local rehearsal.** [Two local copies and a clean reader](DEMO-GUIDE.md#recover-the-public-library-offline) exercise missing files, rollback, conflicts and manual holds. The script-free HTML includes the public case histories. Independent storage, signed references, withdrawal distribution and project links remain open.
+
+**Next.** Repeat recovery with an independent operator and separately held verification material. Test the flow with a person on a narrow screen and keyboard. Keep restoration ahead of any Midnight release decision.
 
 **Planning ahead for V4.** The [evidence and accountability proposal](HumanLand-Implementation-Plan-v4.md) explores inquiry versus endorsement, shared sources and corrections that reach dependent decisions. As part of V3-03, check that readers can resolve a citation to one exact approved edition and distinguish it from the latest version. Use the existing Water comparison as the example. Keep personal endorsements, derived dependencies and notifications outside the archive. No new public fields, migration or V4 feature is needed to finish V3-03.
 

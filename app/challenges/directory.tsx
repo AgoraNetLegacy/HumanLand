@@ -103,9 +103,10 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
       </div>
       {full&&<aside className={s.archive} aria-label="Library downloads">
         <div><strong>Keep a copy of the library</strong>
-          <p>All published editions, including corrections. Save a copy now to compare with a later download.</p>
+          <p>Read every published edition offline. Keep the JSON snapshot to check changes or restore the library.</p>
         </div>
-        <a className="primary" download href="/challenges/archive">Download snapshot (JSON)</a>
+        <a className="primary" download href="/challenges/offline">Save offline reader (HTML)</a>
+        <a download href="/challenges/archive">Download snapshot (JSON)</a>
         <a href="/verify#library">Check saved files →</a>
       </aside>}
       {!full&&<fieldset className={d.filters} disabled={busy}>

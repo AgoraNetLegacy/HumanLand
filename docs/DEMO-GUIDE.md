@@ -75,7 +75,7 @@ The CLI returns zero for a consistent file or compatible comparison, one for a f
 
 **How it works.** The [export](../app/challenges/archive/route.ts) uses a single read of published issue rows and projects each edition onto its existing public field list. The `humanland-directory-v1` file contains sorted histories and a directory for the fixed fictional registry. Its SHA-256 checksum covers the canonical directory, including the count, IDs, publication status, version numbers and latest edition digests. Each edition commits to its predecessor. The [reader](../lib/issues/directory.ts) rebuilds every record from the bundled baseline or allowed correction fields before comparing histories. A document with a replaced target, missing dissent, extra field or conflicting predecessor fails even if its checksum was recalculated.
 
-**Limits.** These are unsigned, on-demand snapshots. They have no global publication sequence, independent witness, proof of freshness or Midnight transaction. They cannot establish truth, approval, human identity or discover a case omitted before registration. Keep personal data out of public text. This format has no withdrawal or cross-host recovery mechanism. The browser and CLI trust the reader software you use.
+**Limits.** These are unsigned, on-demand snapshots. They have no global publication sequence, independent witness, proof of freshness or Midnight transaction. They cannot establish truth, approval, human identity or discover a case omitted before registration. Keep personal data out of public text. Full snapshots carry no withdrawal notices. The browser and CLI trust the reader software you use.
 
 The original development tool remains available for the twelve bundled examples.
 
@@ -83,6 +83,34 @@ The original development tool remains available for the twelve bundled examples.
 npm run issues:preview -- HL-WATER-0001 6
 npm run issues:preview -- HL-WATER-0001 6 --check < ~/Downloads/HL-WATER-0001-v6.json
 ```
+
+### Recover the public library offline
+
+**Just want to read?** On [World challenges](http://localhost:3000/challenges), choose **Save offline reader (HTML)**. Open the saved file in a browser. It contains all three fictional cases, their earlier editions, source notes, limits and dissent. It makes no network requests and needs no script, account or app. The HTML is a reading aid. To verify or rebuild it, keep the JSON snapshot as well.
+
+**Rehearse losing the original host.** Use the development branch and Node 24. These commands need no npm dependencies, database, credentials or running server. Work in a private scratch directory for the data. Keep it outside Git. Use only the fictional download, never a database dump. From the project root, substitute the path to your saved JSON and use new output folder names.
+
+```sh
+trial=$(mktemp -d)
+npm run issues:preserve -- /path/to/snapshot.json "$trial/archive"
+mv "$trial/archive/reference.json" "$trial/saved.json"
+npm run issues:recover -- "$trial/saved.json" "$trial/reader" "$trial/archive/mirror-b"
+npm run issues:check -- "$trial/reader/library.json" /path/to/snapshot.json
+```
+
+The first command checks the complete snapshot, writes two separate sets of issue histories and reads both back. Keep the reference under separate custody. For a clean test, take **only** the saved reference and mirror B to another trusted checkout at the same revision. Run the recovery command there. The last comparison is optional and uses the original only after recovery. Open `reader/index.html` to inspect the result. In Water, compare edition 5 with the correction in edition 6. The target remains 90 even though the count fell from 81 to 72.
+
+**Test a failure.** Supply one or two mirror directories. In disposable copies, remove a different case from each. Recovery can choose an intact history for each case across the two mirrors. It checks every edition back to the bundled release. A missing, invalid, older, conflicting or newer history cannot replace the exact saved version. If any permitted history lacks a match, the tool stops before creating the output. If writing fails, discard that incomplete output and retry in a new folder. Record the reported bytes per copy, elapsed time and any mismatches. Input files must be ordinary compact JSON files up to 4 MiB each.
+
+**Rehearse withholding.** Add the following flag to either command for each issue that must stay out. The example applies a new hold during recovery.
+
+```sh
+npm run issues:recover -- "$trial/saved.json" "$trial/limited" "$trial/archive/mirror-a" "$trial/archive/mirror-b" --withhold=HL-WATER-0001
+```
+
+A hold covers the whole case because later editions repeat earlier text. Preservation checks the input but omits that history from both new mirrors. Recovery skips held files. The new reference retains only the affected ID and withheld status for that case. Carry this new reference forward. A limited reader omits the complete `library.json` so it cannot be mistaken for the full registry.
+
+**Trust limits.** These are local folders. A host failure can destroy both. The reference is unsigned and must come from a trusted source separate from the mirrors. Someone replacing both it and the copies could rewrite local corrections. Seek current withdrawal instructions separately before any recovery. This exercise cannot recall old downloads, update the running app, establish freshness or prove independent approval. It restores only public issue records. Private drafts, votes, account access, project data and reviewer identities are outside this format.
 
 ## HumanLand v2 · Volunteer introductions
 
