@@ -1,4 +1,4 @@
-import {checkExamination} from "./check-examination-browser.mjs";
+import {checkExamination,openExamination} from "./check-examination-browser.mjs";
 import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
 import {checkRegisterBrowser} from "./check-register-browser.mjs";
@@ -131,12 +131,7 @@ try {
   await guidePage.getByText("Compare the two arguments",{exact:true}).first().press("Enter");
   const comparison=guidePage.getByRole("region",{name:"Argument comparison"});
   await comparison.locator("p").filter({hasText:"ten-minute walk on a map"}).waitFor();
-  // Enter on a disabled fieldset stays on the summary and closes it.
-  // Wait for React to enable the controls before testing keyboard access.
-  const examineButton=comparison.getByRole("button",{name:"Examine this claim"}).first();
-  await examineButton.and(guidePage.locator("button:enabled")).waitFor();
-  await examineButton.press("Enter");
-  const examination=guidePage.getByRole("dialog",{name:"Examine this claim"});
+  const examination=await openExamination(guidePage,comparison.getByRole("button",{name:"Examine this claim"}).first());
   await examination.getByText(/^Counterargument ·/).press("Enter");
   await examination.locator("details p").filter({hasText:"ten-minute walk on a map"}).waitFor();
   await examination.getByRole("button",{name:"Return to map"}).press("Enter");
@@ -489,8 +484,7 @@ try {
  await page.getByRole("button",{name:"Explore reasoning map"}).click();
  const privateMap=page.getByRole("region",{name:"Reasoning map"});
  await privateMap.locator("p").filter({hasText:"A revised private workshop contribution."}).waitFor();
- await privateMap.getByRole("button",{name:"Examine this claim"}).press("Enter");
- const reading=page.getByRole("dialog",{name:"Examine this claim"});
+ const reading=await openExamination(page,privateMap.getByRole("button",{name:"Examine this claim"}));
  await reading.getByText("Earlier wording",{exact:true}).first().waitFor();
  await reading.getByText("https://example.org/evidence",{exact:true}).first().waitFor();
  assert.ok(!(await reading.innerText()).includes(ben));

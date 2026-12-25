@@ -21,23 +21,32 @@ async function examineWater(root){
   await noOverflow(root);
 }
 
+export async function openExamination(page,opener){
+  // Before React enables the fieldset, Enter stays on the previous control
+  // and can collapse the comparison or close the newly mounted map.
+  await opener.and(page.locator("button:enabled")).waitFor();
+  await opener.press("Enter");
+  const dialog=page.getByRole("dialog",{name:title});
+  await dialog.waitFor();
+  return dialog;
+}
+
 // Called from the existing crowded Water fixture with the campaign selected.
 export async function checkExamination(page,map){
   const opener=button(map,title);
-  const dialog=page.getByRole("dialog",{name:title});
   const before=await map.getByLabel("Explore a statement").inputValue();
   const url=page.url(),writes=[];
   const observe=req=>{if(req.method()!=="GET")writes.push(req.method())};
   page.on("request",observe);
   try{
-    await opener.press("Enter");
+    const dialog=await openExamination(page,opener);
     await examineWater(dialog);
     await page.keyboard.press("Escape");
     await dialog.waitFor({state:"detached"});
     await page.waitForFunction(()=>document.activeElement?.textContent==="Examine this claim");
     assert.equal(await map.getByLabel("Explore a statement").inputValue(),before);
     assert.equal(page.url(),url);
-    await opener.press("Enter");
+    await openExamination(page,opener);
     assert.equal(await button(dialog,"Next test").getAttribute("aria-pressed"),"true");
     await button(dialog,"Return to map").press("Enter");
     await dialog.waitFor({state:"detached"});
