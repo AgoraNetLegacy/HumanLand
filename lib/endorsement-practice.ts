@@ -3,7 +3,7 @@ export type PracticeClaim={
   issue:string; edition:number; digest:string; field:"observed"|"target"; value:number;
 };
 type Status="supported"|"withdrawn";
-export type PracticeState=Readonly<Record<string,Status>>;
+export type PracticeState=Readonly<Partial<Record<string,Status>>>;
 
 function key(c:PracticeClaim){
   return JSON.stringify([c.issue,c.edition,c.digest,c.field,c.value]);
