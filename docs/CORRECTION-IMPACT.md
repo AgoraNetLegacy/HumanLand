@@ -1,0 +1,33 @@
+# Which conclusions need another look?
+
+A fictional map counted 81 homes within a ten-minute walk of water. A locked gate ruled out nine routes. The [walking audit](http://localhost:3000/challenges/HL-WATER-0001?edition=6) reduced the count to 72. The target stayed at 90.
+
+| Statement | What changed? |
+| --- | --- |
+| “We need to reach nine more homes.” | Recalculate the gap. It grew from 9 to 18 homes. |
+| “We missed the target.” | Review the reasoning. Both counts are below 90, so this conclusion can stand. |
+| “The target was 90 homes.” | The target field stayed the same. No review is triggered. |
+
+The workshop flags a direct dependency for a reader to examine. It never changes the author's words or decides which conclusion is correct.
+
+## Try it with fictional accounts
+
+1. In an open turn in the [account workshop](http://localhost:3000/account-workshops), write “We need to reach nine more homes.” Expand **Cite a measurement**. Choose **HL-WATER-0001 · Edition 5 · Observed 81 homes within ten minutes**. The picker warns about the later correction before you use the historical value.
+2. Choose **My argument depends on it**. Explain “I subtracted this count from the target of 90.” Select **Add measurement to draft**. Check the inserted line. It is editable and shares the normal draft, submission and reveal rules. Your reason is part of your contribution.
+3. A second participant can cite that measurement for “We missed the target.” To compare, use **Background only** on a contribution that merely mentions the study.
+4. After normal reveal, choose **Explore reasoning map** and **Examine this claim** on the first statement. Under **What needs another look?**, compare the cited edition and latest bundled edition. Expand a revision to inspect its wording and reasons.
+5. Try **Conclusion stands** for the second statement. Explain why both counts miss the target. This private assessment lasts only in the open view. Clear it or close the reader to discard it. Nobody receives a message.
+
+## How the preview works
+
+The [reader](../lib/claim-examination.ts) first limits the discussion to visible, shared contributions in one phase and cycle. The [comparison](../lib/issues/correction-impact.ts) recognizes a complete measurement line with the issue, edition, field, value, unit, pinned digest, relationship and reason. Anyone can copy a line. A match establishes what it cites, without authenticating the writer.
+
+The preview starts from the selected group's explicit dependencies. It compares the immediate correction in the bundled fictional catalogue, then finds other visible revisions relying on the same field. Repeated reasons share one review item per affected revision. A background citation, a reply, a research excerpt or the number 81 alone cannot trigger a review. A later author correction remains visible in the history. Check it before reaching a conclusion.
+
+Only the loaded workshop projection is available. A fresh read recomputes the list after a withdrawal or access change. An already displayed page cannot retract what a reader saw. Edited or removed citation lines can stop matching. There is no live subscription, persistent review record, automatic follow-up or cross-workshop search.
+
+## Before Inbox delivery
+
+Add durable links to exact finding, forecast and project revisions. Recheck the source and recipient permissions on delivery and open, and test simultaneous edits, duplicate events, withdrawal and revoked access. Require reviewed changes and fresh publication consent before carrying a correction further.
+
+[Regression tests](../tests/correction-impact.test.ts) · [V4 plan](HumanLand-Implementation-Plan-v4.md#how-a-correction-should-travel) · [Review status](REVIEW-STATUS.md)

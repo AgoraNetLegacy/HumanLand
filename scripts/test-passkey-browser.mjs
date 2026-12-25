@@ -538,7 +538,7 @@ try {
  await impact.getByText("81 → 72 homes within ten minutes",{exact:true}).waitFor();
  await impact.getByText("1 visible revision to review",{exact:true}).waitFor();
  await impact.locator("summary").filter({hasText:"Wording 2"}).press("Enter");
- await impact.getByLabel("Your assessment").selectOption({label:"Conclusion stands"});
+ await impact.getByRole("combobox",{name:"Your assessment",exact:true}).selectOption({label:"Conclusion stands"});
  const keepReview=impact.getByRole("button",{name:"Keep in this view"});
  assert.ok(await keepReview.isDisabled());
  await impact.getByLabel("Reason for your assessment").fill("Both counts fall below the target.");

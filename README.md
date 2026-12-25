@@ -33,6 +33,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Choose findings, check their limits and download a draft that retains the correction and disagreement. [Optional Qwen suggestions](docs/RESEARCH-NOTES.md) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
 
+**What changes when evidence is corrected?** [Try the workshop correction preview](docs/CORRECTION-IMPACT.md). A locked gate changes the number of homes with water access. See which calculations need review and why a conclusion might still stand.
+
 **Are these independent sources?** Open **Examine this claim** and [trace a citation](docs/WORKSHOP-ORIGINS.md) to compare repeated URLs, inspect research notes and test a possible shared origin.
 
 **What does a question mean?** Label a workshop turn as a question or firsthand account. [Read the revision history](docs/INTENT.md) or [try supporting a single fictional count](http://localhost:3000/labs/reasoning#endorsement). Support in the exercise stays on that page.
