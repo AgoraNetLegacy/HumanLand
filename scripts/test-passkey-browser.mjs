@@ -886,10 +886,17 @@ try {
   assert.ok(await saveAssessment.isDisabled());
   const rationale="Private assessment "+suffix;
   await reviewCard.getByLabel("Why did you decide this?").fill(rationale);
-  await saveAssessment.click();
-  await reviewCard.getByText(rationale,{exact:true}).waitFor();
+  // A controlled textarea can already match the reason before the POST finishes.
+  const [savedAssessment]=await Promise.all([
+    reader.waitForResponse(r=>r.url()===origin+"/api/demo/inbox"&&r.request().method()==="POST"),
+    saveAssessment.click()
+  ]);
+  assert.equal(savedAssessment.status(),200,await savedAssessment.text());
+  const recordedReason=reviewCard.locator("p").filter({hasText:rationale});
+  await saveAssessment.waitFor({state:"detached"});
+  await recordedReason.waitFor();
   await reader.reload({waitUntil:"networkidle"});
-  await reviewCard.getByText(rationale,{exact:true}).waitFor();
+  await recordedReason.waitFor();
   await reader.close();
   await publicPage.reload({waitUntil:"networkidle"});
   await publicPage.getByText(note,{exact:true}).waitFor();
