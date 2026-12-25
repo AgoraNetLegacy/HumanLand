@@ -12,7 +12,7 @@
 
 **V4-03 implementation.** [Workshop source paths](WORKSHOP-ORIGINS.md) connect visible citations to the graph. Readers can test a shared origin, dispute the link and reverse that choice in the open view. Shared dispute records remain pending.
 
-**V4-04 implementation.** The [workshop correction preview](CORRECTION-IMPACT.md) checks direct dependencies on pinned measurement fields within a visible round. Reviews stay in the open reader. Durable dependencies and permission-checked Inbox delivery remain open.
+**V4-04 implementation.** The [workshop correction preview](CORRECTION-IMPACT.md) checks direct dependencies on pinned measurement fields within a visible round. Those assessments stay in the open reader. [Private Inbox reviews](CORRECTION-REVIEWS.md) separately use the published finding and project version links. Workshop members who follow the finding can save one reasoned assessment per affected revision. Forecast links remain open.
 
 ## A first experiment
 

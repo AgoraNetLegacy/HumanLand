@@ -32,8 +32,8 @@ beforeAll(async()=>{
   await db.labFindingLink.createMany({data:[handle,other].map(membershipId=>({membershipId,workshopId,afterVersion:1}))});
   await db.finding.create({data:{...finding,version:1}});
   await db.labProjectEdition.create({data:{...project,version:1,publishedAt:new Date()}});
-  await db.labProjectEdition.create({data:{...project,version:2}});
-  await db.finding.create({data:{...finding,version:2,baseVersion:1,changeKind:"CORRECTION",summary:"Eighteen more"}});
+  await db.labProjectEdition.create({data:{...project,version:2,kind:"RESULT",observed:"72",resultNote:"Walking audit"}});
+  await db.finding.create({data:{...finding,version:2,baseVersion:1,changeKind:"CORRECTION",changeNote:"Gate closed",reviewAt:new Date(),summary:"Eighteen more"}});
 });
 afterAll(async()=>{
   if(safe){
@@ -90,7 +90,7 @@ describe("Private correction requests",()=>{
   });
   it("retires old requests on a newer finding without cascading through another revision",async()=>{
     const key=(await open())!.activity.reviews[0].key;
-    await db.finding.create({data:{...finding,version:3,baseVersion:2,changeKind:"CORRECTION"}});
+    await db.finding.create({data:{...finding,version:3,baseVersion:2,changeKind:"CORRECTION",changeNote:"Gate closed",reviewAt:new Date()}});
     try{
       expect((await open(key))!.review).toBeNull();
       expect((await open())!.activity.reviews).toHaveLength(1);

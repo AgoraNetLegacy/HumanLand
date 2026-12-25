@@ -26,8 +26,8 @@ The preview starts from the selected group's explicit dependencies. It compares 
 
 Only the loaded workshop projection is available. A fresh read recomputes the list after a withdrawal or access change. An already displayed page cannot retract what a reader saw. Edited or removed citation lines can stop matching. There is no live subscription, persistent review record, automatic follow-up or cross-workshop search.
 
-## Before Inbox delivery
+## Published findings
 
-Add durable links to exact finding, forecast and project revisions. Recheck the source and recipient permissions on delivery and open, and test simultaneous edits, duplicate events, withdrawal and revoked access. Require reviewed changes and fresh publication consent before carrying a correction further.
+[Private Inbox follow-up](CORRECTION-REVIEWS.md) uses published version links. This exercise remains local to the open reader.
 
 [Regression tests](../tests/correction-impact.test.ts) · [V4 plan](HumanLand-Implementation-Plan-v4.md#how-a-correction-should-travel) · [Review status](REVIEW-STATUS.md)
