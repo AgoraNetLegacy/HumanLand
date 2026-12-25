@@ -1,3 +1,4 @@
+import {checkExamination} from "./check-examination-browser.mjs";
 import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
 import {checkRegisterBrowser} from "./check-register-browser.mjs";
@@ -130,6 +131,11 @@ try {
   await guidePage.getByText("Compare the two arguments",{exact:true}).first().press("Enter");
   const comparison=guidePage.getByRole("region",{name:"Argument comparison"});
   await comparison.locator("p").filter({hasText:"ten-minute walk on a map"}).waitFor();
+  await comparison.getByRole("button",{name:"Examine this claim"}).first().press("Enter");
+  const examination=guidePage.getByRole("dialog",{name:"Examine this claim"});
+  await examination.getByText(/^Counterargument ·/).press("Enter");
+  await examination.locator("details p").filter({hasText:"ten-minute walk on a map"}).waitFor();
+  await examination.getByRole("button",{name:"Return to map"}).press("Enter");
   const left=comparison.getByRole("combobox",{name:"Argument A"});
   const right=comparison.getByRole("combobox",{name:"Argument B"});
   const first=await left.inputValue(),second=await right.inputValue();
@@ -221,6 +227,7 @@ try {
   await map.getByText("Showing 11 of 11 connections",{exact:false}).waitFor();
   await map.getByRole("button",{name:/Challenges/}).click();
   await map.getByLabel("Explore a statement").selectOption({index:2});
+  await checkExamination(guidePage,map);
   await map.getByText("Originals and sources (26)",{exact:true}).click();
   await map.getByText(/Reader 015 · Challenges the claim/).waitFor();
   assert.ok(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"The reasoning map should fit a narrow screen");
@@ -478,6 +485,12 @@ try {
  await page.getByRole("button",{name:"Explore reasoning map"}).click();
  const privateMap=page.getByRole("region",{name:"Reasoning map"});
  await privateMap.locator("p").filter({hasText:"A revised private workshop contribution."}).waitFor();
+ await privateMap.getByRole("button",{name:"Examine this claim"}).press("Enter");
+ const reading=page.getByRole("dialog",{name:"Examine this claim"});
+ await reading.getByText("Earlier wording",{exact:true}).first().waitFor();
+ await reading.getByText("https://example.org/evidence",{exact:true}).first().waitFor();
+ assert.ok(!(await reading.innerText()).includes(ben));
+ await reading.getByRole("button",{name:"Return to map"}).press("Enter");
  await privateMap.getByText("Originals and sources (1)",{exact:true}).click();
  assert.match(await privateMap.getByRole("link",{name:"Open original 1"}).getAttribute("href"),/^#contribution-/);
  await page.getByRole("button",{name:"Close reasoning map"}).click();

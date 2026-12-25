@@ -1,9 +1,11 @@
 "use client";
 
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
 import { compareText, branches, createReader } from "@/lib/reasoning";
+import {examineClaim} from "@/lib/claim-examination";
+import {ExaminationDialog} from "./claim-examination";
 import styles from "./reasoning-map.module.css";
 
 type Entry=IdeaInput & {alias?:string};
@@ -32,7 +34,15 @@ function Point({idea,lab}:{idea:Node;lab:boolean}){
   </>;
 }
 
-function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
+type Examine=(id:string,opener:HTMLButtonElement)=>void;
+function ExamineButton({entry,inspect}:{entry:Entry;inspect:Examine}){
+  return <div className={styles.actions}>
+    <button className={styles.inspect} type="button" aria-haspopup="dialog"
+      onClick={e=>inspect(entry.id,e.currentTarget)}>Examine this claim</button>
+  </div>;
+}
+
+function Branches({nodes,lab,inspect}:{nodes:Node[];lab:boolean;inspect:Examine}){
   const [branch,setBranch]=useState(all);
   const [selected,select]=useState("");
   const [disputed,setDisputed]=useState(new Set<string>());
@@ -74,6 +84,7 @@ function Branches({nodes,lab}:{nodes:Node[];lab:boolean}){
     </label>
     <div className={styles.focus} key={focus.first.id} aria-live="polite">
       <Point idea={focus} lab={lab}/>
+      <ExamineButton entry={focus.first} inspect={inspect}/>
     </div>
     <p>Follow replies or compare shared terms. A suggested link can connect opposite claims. Challenges affect only this view and reset when you leave this round or close the map.</p>
     {!links.length&&<p role="status">No direct replies or suggested links here. Explore another statement or check the questions and challenges.</p>}
@@ -116,7 +127,19 @@ function Statement({entry:c,lab}:{entry:Entry;lab:boolean}){
 
 // Compare individual originals rather than collapsing matching wording. The same
 // words can cite sources that disagree. The options come only from this cycle.
-function Reader({entries,lab,nodes,initialMode}:{nodes:Node[];initialMode:Mode}&ReaderProps){
+function Reader({entries,lab,nodes,initialMode,question}:{nodes:Node[];initialMode:Mode;question:string}&ReaderProps){
+  const [examining,setExamining]=useState<string>();
+  const opener=useRef<HTMLButtonElement|null>(null);
+  const inspect:Examine=(id,target)=>{opener.current=target;setExamining(id)};
+  // Store just the selection. Recompute against the current visible round so
+  // a removed or restricted original cannot linger in an open dialog.
+  const claim=examining?examineClaim(entries,examining,lab):undefined;
+  useEffect(()=>{if(examining&&!claim)setExamining(undefined)},[examining,claim]);
+  function close(){
+    const target=opener.current;
+    setExamining(undefined);
+    requestAnimationFrame(()=>target?.focus());
+  }
   const [mode,setMode]=useState<Mode>(initialMode);
   const [ids,setIds]=useState(["",""]);
   const left=entries.find(c=>c.id===ids[0])??entries[0];
@@ -131,14 +154,15 @@ function Reader({entries,lab,nodes,initialMode}:{nodes:Node[];initialMode:Mode}&
     setIds(next);
   }
   return <>
+    {claim&&<ExaminationDialog claim={claim} question={question} close={close}/>}
     <div className={styles.modes} role="group" aria-label="Reading format">
       <button type="button" aria-pressed={current==="map"} onClick={()=>setMode("map")}>Map</button>
       <button type="button" aria-pressed={current==="list"} onClick={()=>setMode("list")}>List view</button>
       {right&&<button type="button" aria-pressed={current==="compare"} onClick={()=>setMode("compare")}>Compare arguments</button>}
     </div>
-    {current==="map"?<Branches nodes={nodes} lab={lab}/>:current==="list"?
+    {current==="map"?<Branches nodes={nodes} lab={lab} inspect={inspect}/>:current==="list"?
       <ol className={styles.flat} aria-label="Statements in discussion order">
-        {entries.map(entry=><li key={entry.id}><Statement entry={entry} lab={lab}/></li>)}
+        {entries.map(entry=><li key={entry.id}><Statement entry={entry} lab={lab}/><ExamineButton entry={entry} inspect={inspect}/></li>)}
       </ol>:<section aria-label="Argument comparison">
         <p>Choose any two originals from this round. Selecting the opposite argument swaps sides.</p>
         <div className={styles.pair}>
@@ -148,7 +172,7 @@ function Reader({entries,lab,nodes,initialMode}:{nodes:Node[];initialMode:Mode}&
                 {entries.map((c,i)=><option key={c.id} value={c.id}>{i+1}. {typeName(c)} · {c.body.slice(0,90)}{c.body.length>90?"…":""}{c.sourceRole==="DISPUTES"?" · Disputing source":""}</option>)}
               </select>
             </label>
-            <Statement entry={entry} lab={lab}/>
+            <Statement entry={entry} lab={lab}/><ExamineButton entry={entry} inspect={inspect}/>
           </div>)}
         </div>
         <div className={styles.insight} role="status">
@@ -190,7 +214,7 @@ export const ReasoningMap=memo(function ReasoningMap({items,question,lab=false,i
       </select>
     </label>
     <div className={styles.root}>{question}</div>
-    <Reader nodes={nodes} entries={entries} initialMode={initialMode} key={scope} lab={lab}/>
+    <Reader question={question} nodes={nodes} entries={entries} initialMode={initialMode} key={scope} lab={lab}/>
     </fieldset>
   </section>;
 });

@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+
+const button=(root,name)=>root.getByRole("button",{name,exact:true});
+const title="Examine this claim";
+const noOverflow=async root=>assert.ok(await root.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+
+async function examineWater(root){
+  await root.getByText("One source, opposing readings.",{exact:true}).waitFor();
+  await root.getByText("26 originals with the same wording · 1 distinct URL").waitFor();
+  await button(root,"Read challenging citation").press("Enter");
+  const context=root.getByRole("region",{name:"Original context"});
+  assert.ok(await context.evaluate(el=>el===document.activeElement));
+  const current=context.getByLabel("Inspect an original");
+  assert.match(await current.locator("option:checked").innerText(),/Reader 015 · Challenges the claim/);
+  await button(context,"Back to selected statement ↑").press("Enter");
+  assert.ok(await root.getByRole("heading",{name:"Selected statement"}).evaluate(el=>el===document.activeElement));
+  assert.match(await current.locator("option:checked").innerText(),/Reader 014/);
+  await button(root,"Consequences").press("Enter");
+  await root.getByText(/who bears the cost/).waitFor();
+  await noOverflow(root);
+}
+
+// Called from the existing crowded Water fixture with the campaign selected.
+export async function checkExamination(page,map){
+  const opener=button(map,title);
+  const dialog=page.getByRole("dialog",{name:title});
+  const before=await map.getByLabel("Explore a statement").inputValue();
+  const url=page.url(),writes=[];
+  const observe=req=>{if(req.method()!=="GET")writes.push(req.method())};
+  page.on("request",observe);
+  try{
+    await opener.press("Enter");
+    await examineWater(dialog);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({state:"detached"});
+    await page.waitForFunction(()=>document.activeElement?.textContent==="Examine this claim");
+    assert.equal(await map.getByLabel("Explore a statement").inputValue(),before);
+    assert.equal(page.url(),url);
+    await opener.press("Enter");
+    assert.equal(await button(dialog,"Next test").getAttribute("aria-pressed"),"true");
+    await button(dialog,"Return to map").press("Enter");
+    await dialog.waitFor({state:"detached"});
+    assert.deepEqual(writes,[]);
+  }finally{page.off("request",observe)}
+}
+
+export async function checkOfflineClaims(browser,path,width=390){
+  const page=await browser.newPage({viewport:{width,height:820},offline:true});
+  const requests=[],errors=[];
+  page.on("request",r=>{if(!r.url().startsWith("file:"))requests.push(r.method())});
+  page.on("pageerror",e=>errors.push(e.message));
+  try{
+    await page.goto(pathToFileURL(path).href);
+    await examineWater(page.locator("main"));
+    await button(page,"Seven Days").press("Enter");
+    await page.getByText("Author correction",{exact:true}).first().waitFor();
+    await page.getByText(/^Counterargument ·/).press("Enter");
+    await page.getByText(/It does not say who agreed/).last().waitFor();
+    await noOverflow(page.locator("body"));
+    await button(page,"The Last Bus").press("Enter");
+    await page.getByText(/The origin is unknown/).waitFor();
+    await button(page,"Assumptions").press("Enter");
+    await page.getByText(/Whose experience/).waitFor();
+    await noOverflow(page.locator("body"));
+    assert.deepEqual(requests,[]);
+    assert.deepEqual(errors,[]);
+  }finally{await page.close()}
+}

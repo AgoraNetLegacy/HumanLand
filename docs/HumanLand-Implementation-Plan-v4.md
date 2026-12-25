@@ -1,10 +1,10 @@
 # HumanLand V4 · Evidence, corrections and institutional accountability
 
-24 December 2026 · First local experiment on `work/passkey-lab` · Fictional examples only
+24 December 2026 · Two local previews on `work/passkey-lab` · Fictional examples only
 
 **The question for V4** is what happens to a decision when the evidence behind it changes. A reader should be able to trace a claim to its source, find the strongest objection and see which decisions someone revisited. A contributor should be able to ask about a claim without endorsing it.
 
-**Current priority.** The [first Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) is ready for reader review. It exercises parts of V4-01 through V4-04 using a separate fictional fixture. The [V3](HumanLand-Implementation-Plan-v3.md#what-to-build-next) offline checks and local recovery rehearsal are available. Keep independent restoration ahead of any Midnight decision. See the [review register](REVIEW-STATUS.md) for the test boundary.
+**Current priority.** The [first Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) is ready for reader review. It exercises parts of V4-01 through V4-04 using a separate fictional fixture. The [workshop reader](REASONING-MAP.md) brings part of V4-02 into the existing seven phases. Track [all ten milestones](REVIEW-STATUS.md#v4-progress) at each review. The [V3](HumanLand-Implementation-Plan-v3.md#what-to-build-next) offline checks and local recovery rehearsal are available. Keep independent restoration ahead of any Midnight decision. See the [review register](REVIEW-STATUS.md) for the test boundary.
 
 ## A first experiment
 
@@ -32,11 +32,17 @@ Start on the exercise page. Have the reader try a source challenge, follow the a
 | Why are 18 and 28 both useful? | Reaching 18 more meets the target of 90. Reaching 28 more covers all 100. |
 | What remains unresolved? | The audit covered one weekday. Mobility, water quality and a disputed citation can remain open. |
 
-**Scope.** The proposed links and sample board response are scripted. Only the cited field on the immediate predecessor is eligible for a change flag. The example never searches private work, stores an objection, edits an edition or contacts the Inbox. The original citation opens in place, with a separate link to the exact full edition. The map in the seven-phase workshop remains unchanged. Broader intent labels, endorsements, source adjudication and persistent follow-up stay proposed until the reader test informs the design.
+**Scope.** The proposed links and sample board response are scripted. Only the cited field on the immediate predecessor is eligible for a change flag. The example never searches private work, stores an objection, edits an edition or contacts the Inbox. The original citation opens in place, with a separate link to the exact full edition. Broader intent labels, endorsements, source adjudication and persistent follow-up stay proposed until the reader test informs the design.
+
+## Examine a workshop claim
+
+From Map, List view or Compare arguments, open **Examine this claim**. A reader can trace opposing uses of the same URL back to the originals, inspect corrections, read direct replies and consider assumptions, incentives, consequences and what to test next. The reader works within one visible round. It cannot determine a source’s reliability, infer an author’s motives or rank the strongest objection.
+
+Ask a fresh reader to find the contrary citation in the [Water lab](REASONING-MAP.md#try-the-water-exercise). Ask how many independent observations they can establish, whether their actions expressed support, and how to return to their starting point. One shared URL leaves the number of independent observations unknown. Keep the exercise read-only while testing comprehension and accessibility.
 
 ## Work in priority order
 
-Milestone numbers are stable references. Only the first experiment is implemented so far. Promote further work when a test shows what a reader or participant still needs.
+Milestone numbers are stable references. The previews cover parts of the first four milestones. Promote further work when a test shows what a reader or participant still needs.
 
 | ID | Proposed change | Test that would justify keeping it |
 | --- | --- | --- |

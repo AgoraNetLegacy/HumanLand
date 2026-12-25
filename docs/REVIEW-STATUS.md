@@ -2,7 +2,7 @@
 
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
 
-**Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) is ready for review.
+**Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
 ## Workshop experiments and review · 24 December 2026
 
@@ -40,6 +40,25 @@ These are developer-authored examples with fixed assumptions. They do not predic
 **Local Water experiment · parts of V4-01 to V4-04.** [Examine this claim](http://localhost:3000/challenges/HL-WATER-0001/examine) uses editions 4, 5 and 6. Two fictional retellings point to one count, with a reversible source dispute. Follow a locked gate correction to the estimate that uses the old count. The target cites a different edition. An example water board review preserves the original record and objection. No app data is written. The exercise loads only the public teaching fixture.
 
 **Checks.** [Unit tests](../tests/claim-review.test.ts) cover edition pins, 20 retellings, unknown origins, direct predecessor and field matching, missing measurements and the two different shortfalls. The [browser walkthrough](../scripts/check-inquiry-browser.mjs) covers keyboard focus, dispute reversal, review, historical context, reset, reload and wrong-case routing. Local Chromium passed at 320, 390 and 1,240 pixels. Human comprehension and assistive technology review remain open. No endorsements, review assignments, persistent source links or notifications were added.
+
+### V4 progress
+
+These are HumanLand’s [design priorities and acceptance tests](HumanLand-Implementation-Plan-v4.md#work-in-priority-order), including ideas inspired by [Charles Hoskinson’s talk](HumanLand-Implementation-Plan-v4.md#limits-and-decisions). Keep each ID visible when reviewing unfinished work. A fictional example demonstrates a workflow only.
+
+| ID | Available for local review | Still open |
+| --- | --- | --- |
+| V4-01 · Intent | Readers can investigate without voting. | Distinct intent labels and explicit, withdrawable support for an exact revision. |
+| V4-02 · Examine a claim | Map, List and Compare show visible revisions, opposing citations, replies and prompts. | Test whether fresh readers can find dissent and explain uncertainty, including with assistive technology. |
+| V4-03 · Source origins | The reader groups identical URLs. The Water teaching case illustrates a disputed link. | Trace and contest underlying observations across different sources. |
+| V4-04 · Corrections | Scripted Water review of a dependent estimate. | Private, permission-checked follow-up and duplicate-safe Inbox requests. |
+| V4-05 · Forecasts | Simulations explore outcomes. | Voluntary predictions with confidence, resolution rules and preserved misses. No stakes or rewards. |
+| V4-10 · Institutional response | The Water case illustrates a board response. | Record who can act, why, safeguards, who follows up and when to reopen. |
+| V4-07 · Authorship | Human review remains required. | Distinguish disclosed AI help from participant statements and let people reject fabricated citations. |
+| V4-06 · Contribution history | Individual records show corrections. | Test a private history, consent, appeal and linkability risks. No global score or extra influence. |
+| V4-08 · Research assistance | Sentinel exercises cover service conditions only. | Evaluate optional, local, source-linked research help with a fully manual path. |
+| V4-09 · Community credentials | Passkeys demonstrate account control. | Evaluate scoped no-KYC attestations, revocation, recovery and exclusion. Unique humanity remains unproven. |
+
+**Workshop checks.** [Visibility and grouping tests](../tests/claim-examination.test.ts) and the [keyboard walkthrough](../scripts/check-examination-browser.mjs) cover conflicting citations, restricted material, focus restoration and offline examples. The reader makes no assignments, records no endorsement and sends no notifications. Keep persistence on hold pending reader review.
 
 ## V3 · Living library and Living Ledger · 24 December 2026
 

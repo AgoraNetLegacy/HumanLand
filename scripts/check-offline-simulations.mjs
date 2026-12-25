@@ -1,3 +1,4 @@
+import {checkOfflineClaims} from "./check-examination-browser.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdtemp,readFile,rm} from "node:fs/promises";
@@ -40,5 +41,9 @@ export async function checkOfflineSimulations(browser){
     assert.match(second.stderr,/already exists/);
     assert.deepEqual(await readFile(file),original);
     await exerciseOffline(browser,file);
+    const claims=join(dir,"claims.html");
+    const result=spawnSync(process.execPath,["scripts/build-simulations.mjs","--claims",claims],{encoding:"utf8",timeout:25000});
+    assert.equal(result.status,0,result.stderr);
+    await checkOfflineClaims(browser,claims);
   }finally{await rm(dir,{recursive:true,force:true})}
 }

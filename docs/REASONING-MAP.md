@@ -7,11 +7,25 @@
 Start the local demo, then open **Demo & research → Explore the reasoning map** at `/labs/reasoning`. All content, aliases, sources and participation patterns in this exercise are invented. No database setup specific to the exercise is needed.
 
 1. Compare the first two statements about leaking mains. The shared terms show why they are connected. Select **Challenge link**, explore the other idea and restore the suggestion. Both statements remain visible in either direction.
-2. Choose **Challenges** and select the third statement. Open **Originals and sources**. Reader 015 cites the same fictional report as 25 supporters but disputes the claim. The source is still one document. No membership tally settles the dispute.
+2. Choose **Challenges** and select the third statement under **Explore a statement**, “Only private operators can deliver clean water.” Open **Examine this claim**, then **Read challenging citation**. Reader 015 cites the same fictional report as 25 supporters but disputes the claim. The source is still one document. No membership tally settles the dispute. Choose **Back to selected statement** and try **Consequences**. Press Escape to return to the same statement in the map.
 3. Choose the fifth round, then **Questions**. Find the proposal for an elected cooperative phrased as a question. Compare it with the proposals in that round. A reader must decide whether anyone answered it.
 4. Inspect the 30 reference pairs below the map. Look at pair 14, which the word matcher misses. Water running off land and waste washing into a well can be related even when they share little vocabulary.
 
+## Try it offline
+
+From the project root after `npm ci`, choose an unused filename and run `npm run claims:offline -- HumanLand-Examine.html`. Open the resulting file in a browser with JavaScript enabled. No database, account or network connection is needed to use the file.
+
+- **Water** shows one report used on both sides of an argument.
+- **Seven Days** separates an author correction from a direct counterargument.
+- **The Last Bus** asks whose experience might contradict an assumption with no source.
+
+These examples use the same reader with invented data only. The file cannot import a workshop or save your choices.
+
 ## What happens inside a workshop
+
+**Examine this claim** works from Map, List view and either side of Compare arguments. It uses the current viewer’s shared, unrestricted statements from one round. Matching statements can have different citation labels. Direct replies to any matching original are shown separately. A reply’s source label applies to that reply alone. If its parent is unavailable, opening a reply cannot recover that parent.
+
+The reader displays author-supplied labels and visible revisions. It neither fetches URLs nor writes to the workshop. A question about incentives is an invitation to investigate. It makes no assertion about the author.
 
 Open responses and choose **Explore reasoning map**. The guided and account workshops use the same client component. The server still controls access. The browser first uses the existing shared, viewable, unrestricted projection and exact grouping, then examines one selected statement against other cards in the same phase and cycle. Direct replies follow their original target, including when it was the second copy in a group. Corrections retain explicit replies and are excluded from suggestions. Replies to different targets receive no inferred link. Neither the selector nor a suggestion can reveal a restricted parent.
 
