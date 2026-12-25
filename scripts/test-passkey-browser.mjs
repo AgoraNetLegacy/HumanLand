@@ -887,16 +887,20 @@ try {
   const rationale="Private assessment "+suffix;
   await reviewCard.getByLabel("Why did you decide this?").fill(rationale);
   // A controlled textarea can already match the reason before the POST finishes.
+  console.log("Checking private review submission");
   const [savedAssessment]=await Promise.all([
     reader.waitForResponse(r=>r.url()===origin+"/api/demo/inbox"&&r.request().method()==="POST"),
     saveAssessment.click()
   ]);
-  assert.equal(savedAssessment.status(),200,await savedAssessment.text());
+  assert.equal(savedAssessment.status(),200);
+  console.log("Private review submission acknowledged");
   const recordedReason=reviewCard.locator("p").filter({hasText:rationale});
   await saveAssessment.waitFor({state:"detached"});
   await recordedReason.waitFor();
   await reader.reload({waitUntil:"networkidle"});
   await recordedReason.waitFor();
+  assert.equal(await saveAssessment.count(),0);
+  console.log("Private review persisted after reload");
   await reader.close();
   await publicPage.reload({waitUntil:"networkidle"});
   await publicPage.getByText(note,{exact:true}).waitFor();
