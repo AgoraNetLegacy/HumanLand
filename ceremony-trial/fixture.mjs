@@ -16,18 +16,25 @@ const shuffled = values => {
   return result;
 };
 
-export function rehearsal() {
+export function rehearsal(policy = "baseline") {
+  if (!["baseline", "round", "group", "relaxed"].includes(policy)) throw Error("unknown policy");
+  const audited = policy !== "baseline";
   const round = randomUUID();
   const issuer = pair();
   const holders = Array.from({ length: 6 }, pair);
-  const observers = Array.from({ length: 4 }, pair);
+  const observers = Array.from({ length: audited ? 6 : 4 }, pair);
   const seats = shuffled(holders.map((_, i) => i));
-  const witnesses = shuffled(observers.map((_, i) => i));
+  const witnesses = shuffled([0, 1, 2, 3]);
+  const auditors = shuffled([4, 5]);
   const groups = [0, 1].map(i => ({
     seats: seats.slice(i * 3, i * 3 + 3),
-    witnesses: witnesses.slice(i * 2, i * 2 + 2)
+    witnesses: witnesses.slice(i * 2, i * 2 + 2),
+    ...(audited ? { auditor: auditors[i] } : {})
   }));
   const reports = new Map();
+  const changed = new Set();
+  const held = new Map();
+  let finalized = false;
   const active = new Map();
   const used = new Set();
   let tick = 0;
@@ -47,7 +54,8 @@ export function rehearsal() {
 
   function submit({ group, witness, present, signature }) {
     if (tick >= close) throw Error("window closed");
-    if (!Number.isInteger(group) || !groups[group]?.witnesses.includes(witness))
+    if (!Number.isInteger(group) || !groups[group] || !Number.isInteger(witness) ||
+        !(groups[group].witnesses.includes(witness) || groups[group].auditor === witness))
       throw Error("wrong assignment");
     if (!Array.isArray(present) || Array.from(present).some((s, i) =>
       !groups[group].seats.includes(s) || (i > 0 && s <= present[i - 1])) ||
@@ -57,7 +65,7 @@ export function rehearsal() {
     const previous = reports.get(witness);
     if (previous) {
       if (previous.join() !== present.join()) {
-        outcome = "hold: changed report";
+        changed.add(group);
         throw Error("changed report");
       }
       return;
@@ -72,17 +80,91 @@ export function rehearsal() {
     return { fields, signature: seal(issuer, fields) };
   }
 
+  function reason({ seats, witnesses: [a, b], auditor }, index) {
+    if (changed.has(index)) return "changed report";
+    if (!reports.has(a) || !reports.has(b)) return "missing report";
+    if (reports.get(a).join() !== reports.get(b).join()) return "disagreement";
+    if (audited && !reports.has(auditor)) return "missing auditor";
+    if (audited && reports.get(auditor).join() !== reports.get(a).join()) return "audit conflict";
+    if (reports.get(a).length !== seats.length) return "incomplete";
+  }
+
   function finalize() {
     if (tick < close || tick >= expiry) throw Error("outside issuance period");
-    if (outcome) return { status: outcome, credentials: [] };
-    for (const { seats, witnesses: [a, b] } of groups) {
-      if (!reports.has(a) || !reports.has(b)) outcome = "hold: missing report";
-      else if (reports.get(a).join() !== reports.get(b).join()) outcome = "hold: disagreement";
-      else if (reports.get(a).length !== seats.length) outcome = "hold: incomplete";
-      if (outcome) return { status: outcome, credentials: [] };
+    if (finalized) return { status: outcome, credentials: [] };
+    finalized = true;
+    const reasons = groups.map(reason);
+    const first = reasons.find(Boolean);
+    const credentials = [];
+    groups.forEach((group, index) => {
+      const problem = policy === "group" || policy === "relaxed" ? reasons[index] : first;
+      for (const seat of group.seats) {
+        if (problem) held.set(seat, reasons[index] ?? "round hold");
+        else credentials.push(issue(seat));
+      }
+    });
+    outcome = !first ? "sealed" : credentials.length ? "partial" : "hold: " + first;
+    return { status: outcome, credentials };
+  }
+
+  // Review can release only the original seat using its frozen attendance record.
+  const panel = [pair(), pair()];
+  const cases = new Map();
+  const helper = pair();
+  const request = (seat, route) =>
+    ["fictional-request-v1", round, seat, route, route === "assisted" ? id(helper) : null];
+  function authorize(seat, route) {
+    const fields = request(seat, route);
+    return { seat, route, consent: seal(holders[seat], fields),
+      delivery: route === "assisted" ? seal(helper, fields) : undefined };
+  }
+  function appeal({ seat, route, consent, delivery }) {
+    if (!audited || !held.has(seat) || tick >= expiry) throw Error("no eligible hold");
+    if (!["direct", "assisted"].includes(route)) throw Error("unknown route");
+    const fields = request(seat, route);
+    if (!valid(holders[seat], fields, consent) ||
+        (route === "assisted" && !valid(helper, fields, delivery))) throw Error("consent required");
+    if (!cases.has(seat)) {
+      const index = groups.findIndex(group => group.seats.includes(seat));
+      const { witnesses, auditor } = groups[index];
+      const local = witnesses.filter(w => reports.has(w));
+      const supported = !changed.has(index) && reports.get(auditor)?.includes(seat) === true &&
+        local.length >= (policy === "relaxed" ? 1 : 2) && local.every(w => reports.get(w).includes(seat));
+      cases.set(seat, { ticket: randomUUID(), reason: held.get(seat), supported, status: "pending", votes: new Map() });
     }
-    outcome = "sealed";
-    return { status: outcome, credentials: seats.map(issue) };
+    return inspect(seat);
+  }
+
+  function inspect(seat) {
+    const record = cases.get(seat);
+    if (!record) throw Error("unknown appeal");
+    const { reason, supported, status } = record;
+    return { reason, supported, status: tick >= expiry && status === "pending" ? "expired" : status };
+  }
+
+  const ballot = (seat, choice) =>
+    ["fictional-appeal-v1", round, seat, cases.get(seat).ticket, choice, expiry];
+  function vote(member, seat, choice) {
+    return { member, seat, choice, signature: seal(panel[member], ballot(seat, choice)) };
+  }
+  function decide({ member, seat, choice, signature }) {
+    const record = cases.get(seat);
+    if (!record || inspect(seat).status !== "pending") throw Error("appeal closed");
+    if (![0, 1].includes(member) || !["release", "deny", "recuse"].includes(choice) ||
+        !valid(panel[member], ballot(seat, choice), signature)) throw Error("invalid ballot");
+    if (record.votes.has(member)) throw Error("already reviewed");
+    record.votes.set(member, choice);
+    if (choice === "recuse") record.status = "recused";
+    else if (record.votes.size === 2) {
+      if (record.votes.get(0) !== record.votes.get(1)) record.status = "split";
+      else if (choice === "deny") record.status = "denied";
+      else if (!record.supported) record.status = "insufficient evidence";
+      else {
+        record.status = "released";
+        held.delete(seat);
+        return issue(seat);
+      }
+    }
   }
 
   // Model two separate human review decisions. Neither process is automated in the app.
@@ -123,7 +205,7 @@ export function rehearsal() {
   }
 
   return {
-    groups: structuredClone(groups), observe, submit, finalize, approve, review, present, redeem,
+    groups: structuredClone(groups), authorize, appeal, inspect, vote, decide, observe, submit, finalize, approve, review, present, redeem,
     advance(to) {
       if (!Number.isSafeInteger(to) || to < tick) throw Error("invalid clock");
       tick = to;
