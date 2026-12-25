@@ -8,6 +8,8 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 [Review an attributed draft](RESEARCH-NOTES.md) in the evidence section of a published fictional edition. The manual path needs no model. Optional local Qwen selections are limited to the bundled editions, with explicit decisions for every suggested source and review question. No generated prose, private material or public posting enters this path. The model adapter has been exercised with a simulated loopback service. Live Qwen quality, reader comprehension and the effect of suggested selections on minority evidence remain unmeasured.
 
+**Workshop handoff.** [Discuss a reviewed note](RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) reconstructs a source selection from published material for a private turn. It requires a fresh confirmation and an explicit append. The result is editable, and the ordinary contribution action remains separate. A visible citation points to the source edition without verifying that a participant retained its original wording.
+
 ## V3-07 · First guest contribution · 25 December 2026
 
 Unique-human issuance research is paused. Continue the discussion and evidence work with the existing account and turn limits. A turn belongs to a membership in a round. Several memberships may belong to the same person. Do not interpret membership totals as distinct people or poll results as evidence that a claim is true. Pilot approval and live enrollment remain separate decisions.

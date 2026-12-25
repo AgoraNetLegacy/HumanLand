@@ -31,7 +31,7 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Draft a first question.** On [Explore](http://localhost:3000), open the one-minute case and choose **Draft a question for the water board**. Test how much opening the gate could change. Preview and download a plain-text draft with both editions, the unresolved objection and your question. Use fictional text only. No sign-in, posting or account storage.
 
-**Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Choose findings, check their limits and download a draft that retains the correction and disagreement. [Optional Qwen suggestions](docs/RESEARCH-NOTES.md) use only bundled fictional editions. AI is off by default.
+**Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Choose findings, check their limits and download a draft that retains the correction and disagreement. [Optional Qwen suggestions](docs/RESEARCH-NOTES.md) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
 
 **New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
 

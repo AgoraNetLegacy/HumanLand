@@ -10,6 +10,20 @@ A proposal can sound persuasive even when it uses yesterday’s numbers. In Alde
 
 A review is local to the displayed edition. There is no automatic posting, permission change or approval. The existing publication workflow remains separate and does not depend on a model. Historical notes use only the edition being read. Check the latest edition before sharing an older interpretation.
 
+## Discuss a note in a private workshop
+
+1. After reviewing a note, choose **Discuss this note**. An active fictional membership is required for the workshop. If you need to sign in, use a separate tab and reload the destination afterward.
+2. Check the preview. Pick an existing workshop with a turn available to you or use the creation form. Creating a workshop is a separate action. It does not submit the note.
+3. In the open turn, choose **Review research before adding it to your turn**. Check the cited edition, any AI attribution and the remaining disagreement. Add your own reasoning in the editor. For example, “The audit covered one weekday. Would these detours still take more than ten minutes on Sunday?”
+4. Check your draft storage preference first. Choose **Keep this draft in memory only** if appropriate. Confirm the review for this turn and choose **Append research to draft**. Existing text stays first. A second copy with the same edition fingerprint or a draft exceeding 4,000 characters is refused. Select fewer findings or shorten your own text to make room.
+5. Read the complete draft. You can edit or remove it. Use the normal contribution controls to submit when ready. Ordinary turn limits, participation checks, response targets and reveal rules still apply. A reader who can view an unrestricted contribution can use **Check cited edition** to inspect the referenced evidence if the citation line remains intact.
+
+### What travels between pages
+
+The browser link carries the public issue and edition, a fingerprint, kept source numbers, attribution flags and an optional question key. The selections are in the fragment after the hash. They can appear in browser history and copied links. No workshop draft text, raw model response, rejected finding text or confirmation is copied into the link. Treat a shared link as someone’s proposed selection. The workshop checks the fingerprint against published material and reconstructs the note. An invalid link cannot fill the editor. Anyone can change selections or self-reported AI labels, so the recipient reviews them again.
+
+After appending, the note becomes editable contribution text. The fingerprint identifies the source edition. It does not certify the author’s words, prevent edits or prove independent review. The evidence link is a way to check a claim. It confers no extra voting weight.
+
 ## Try it with local Qwen
 
 The optional command uses an existing local llama.cpp server. With a server listening on port 8085, run this in a second terminal at the repository root on the same machine.
@@ -41,3 +55,5 @@ Run `npm run test:research` on Node 24. The tests cover all twelve bundled editi
 Before judging model quality, compare the same editions with a live local model and a human working without assistance. Record whether the reviewer notices the obsolete count, identifies the untested access assumption and retains the opposing view. Count unusable answers and time spent reviewing. A correctly formatted response alone says nothing about research quality.
 
 [GitHub checks for the implementation](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51843015681) passed on commit 91cf664, including the production build and Chrome exercises. No live model was available in the build workspace.
+
+[Workshop integration checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51846182933) passed on a687b6f. The browser exercise selects Water evidence, opens an existing private turn, preserves the participant’s own reasoning, appends once in memory and clears the draft without submitting. The automated handoff uses a manual note. The AI selection round trip is covered by the research unit tests.
