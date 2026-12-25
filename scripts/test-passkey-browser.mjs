@@ -538,6 +538,7 @@ try {
  await trace.getByLabel("Why might this link be wrong?").fill("The original survey date is missing.");
  await trace.getByRole("button",{name:"Dispute this link"}).press("Enter");
  await trace.getByText("The original survey date is missing.",{exact:true}).waitFor();
+ await trace.getByText("Original reason · The example describes a field visit.",{exact:true}).waitFor();
  await trace.getByText("1 unresolved step · Independence unknown",{exact:true}).waitFor();
  await trace.getByRole("button",{name:"Restore this link"}).press("Enter");
  await trace.getByText("0 matched source records · 1 reader hypothesis",{exact:true}).waitFor();

@@ -81,7 +81,10 @@ export function SourceTrace({refs}:{refs:Citations}){
           <textarea value={objection} maxLength={240} rows={2} autoComplete="off" spellCheck={false} onChange={e=>setObjection(e.target.value)}/>
         </label>
         <button type="button" disabled={!objection.trim()} onClick={()=>{
-          setReading({...reading,[ref.id]:{target:current.to,reason:current.reason,dispute:objection.trim()}});
+          // Preserve the reader’s "original" choice. The resolved graph node
+          // is a display target and cannot be submitted as a publication.
+          const proposal=reading[ref.id]??{target:current.to,reason:current.reason};
+          setReading({...reading,[ref.id]:{...proposal,dispute:objection.trim()}});
           setObjection("");
         }}>Dispute this link</button>
         {!ref.record&&<button type="button" onClick={clear}>Remove proposal</button>}
