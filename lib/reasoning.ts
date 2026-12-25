@@ -58,8 +58,8 @@ export function branches<T extends IdeaInput>(idea:Idea<T>){
   const {claimType,body}=idea.first;
   const labels:string[]=[];
   if(claimType==="COUNTERARGUMENT"||idea.originals.some(c=>c.sourceRole==="DISPUTES"))labels.push("Challenges");
-  if(/[?？]\s*$/.test(body))labels.push("Questions");
-  if(claimType==="EVIDENCE"||claimType==="OBSERVATION")labels.push("Evidence & observations");
+  if(claimType==="QUESTION"||/[?？]\s*$/.test(body))labels.push("Questions");
+  if(claimType==="EVIDENCE"||claimType==="OBSERVATION"||claimType==="FIRSTHAND")labels.push("Evidence & observations");
   if(claimType==="HYPOTHESIS")labels.push("Hypotheses");
   if(claimType==="ASSUMPTION")labels.push("Assumptions");
   if(claimType==="PROPOSAL")labels.push("Proposals");

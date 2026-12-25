@@ -7,9 +7,14 @@ import s from "./claim-examination.module.css";
 
 function Wording({entry}:{entry:Original}){
   return <>
+    <div className={s.intent}>
+      <strong>{entry.intent}</strong>
+      <small>{entry.turn} · Wording {entry.wording} · {entry.corrections===1?"1 correction":entry.corrections+" corrections"}</small>
+      {entry.source&&<small>Citation role · {roleText(entry.role)}</small>}
+    </div>
     <p className={s.words}>{entry.text}</p>
     {entry.history.map((change,i)=><div key={i} className={s.history}>
-      <strong>{change.label}</strong><p className={s.words}>{change.text}</p>
+      <strong>{change.label}</strong> · {change.version}<p className={s.words}>{change.text}</p>
     </div>)}
   </>;
 }
@@ -18,7 +23,7 @@ function Context({entry}:{entry:Original}){
   return <>
     <strong>{entry.label}</strong>
     <Wording entry={entry}/>
-    {entry.source?<p><strong>{roleText(entry.role)}</strong><br/><bdi>{entry.source}</bdi></p>:<p>No source attached.</p>}
+    {entry.source?<p><bdi>{entry.source}</bdi></p>:<p>No source attached.</p>}
   </>;
 }
 
@@ -53,7 +58,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
       <h3 ref={start} tabIndex={-1}>Selected statement</h3>
       <Wording entry={selected}/>
       <p className={s.scope}>{question}</p>
-      <small>Reading this adds no endorsement, vote or challenge.</small>
+      <small>Reading, asking and acknowledging a source add no endorsement. A source label describes how the author uses it.</small>
     </section>
     <div className={s.columns}>
       <div>
@@ -92,7 +97,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
           {!challenges.length&&<p>No direct reply is labelled as a counterargument. Silence doesn’t establish agreement.</p>}
           {replies.length>0&&<p>Each citation below refers to its own reply.</p>}
           {[...challenges,...others].map((reply,i)=><details key={i}>
-            <summary>{reply.counter?"Counterargument":"Direct reply"} · {reply.text.slice(0,75)}{reply.text.length>75?"…":""}</summary>
+            <summary>{reply.counter?"Counterargument":reply.label==="Question"?"Question":"Direct reply"} · {reply.text.slice(0,75)}{reply.text.length>75?"…":""}</summary>
             <Context entry={reply}/>
           </details>)}
         </section>}

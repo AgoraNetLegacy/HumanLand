@@ -76,3 +76,30 @@ export async function checkOfflineClaims(browser,path,width=390){
     assert.deepEqual(errors,[]);
   }finally{await page.close()}
 }
+
+export async function practiceEndorsement(page){
+  const lab=page.getByRole("region",{name:"Endorsement practice"});
+  const writes=[];
+  const capture=r=>{if(r.method()!=="GET")writes.push(r.method())};
+  page.on("request",capture);
+  try{
+    await button(lab,"Ask about the routes").press("Enter");
+    await lab.getByText(/Asking leaves your support unchanged/).waitFor();
+    await lab.getByText("No endorsement for edition 5.").waitFor();
+    await button(lab,"Consider supporting edition 5").press("Enter");
+    await button(lab,"Cancel").press("Enter");
+    await lab.getByText("No endorsement for edition 5.").waitFor();
+    await button(lab,"Consider supporting edition 5").press("Enter");
+    await button(lab,"Confirm support for edition 5").press("Enter");
+    await button(lab,"Reveal the correction").press("Enter");
+    await lab.getByText("You supported the count in edition 5.").waitFor();
+    await lab.getByText("No endorsement for edition 6.").waitFor();
+    await button(lab,"Withdraw support for edition 5").press("Enter");
+    await lab.getByText("Support withdrawn for edition 5.").waitFor();
+    await lab.getByText("No endorsement for edition 6.").waitFor();
+    await noOverflow(lab);
+    await button(lab,"Reset practice").press("Enter");
+    await lab.getByText("No endorsement for edition 5.").waitFor();
+    assert.deepEqual(writes,[]);
+  }finally{page.off("request",capture)}
+}

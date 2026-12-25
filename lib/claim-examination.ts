@@ -1,19 +1,30 @@
 import {available,groupIdeas,type IdeaInput} from "./idea-map";
-import {CLAIM_TYPES,SOURCE_ROLES,isClaimType,isSourceRole} from "./claim-types";
+import {CLAIM_TYPES,SOURCE_ROLES,isClaimType,isSourceRole,intentText} from "./claim-types";
 
 type Entry=IdeaInput & {alias?:string};
 
 // Project only fields already readable alongside the original. Don't copy
 // member IDs, private moderation records or the workshop's other metadata.
 function describe(c:Entry,index:number,lab:boolean){
+  // An edit stores the previous wording. A correction adds a note to the
+  // revealed wording, so it must never silently replace the original text.
+  const edits=c.revisions.filter(r=>r.kind==="EDIT").length;
+  let previous=0,corrections=0;
+  const history=c.revisions.flatMap(r=>{
+    if(r.kind!=="CORRECTION" && r.kind!=="EDIT")return [];
+    const edit=r.kind==="EDIT";
+    return [{label:edit?"Earlier wording":"Author correction",
+      version:edit?"Wording "+(++previous):"Correction "+(++corrections),
+      text:r.body||"Wording unavailable"}];
+  });
   return {
+    intent:intentText(c.claimType),turn:c.kind==="RESPONSE"?"Response":"Initial turn",
+    wording:edits+1,corrections,history,
     name:lab&&c.alias?c.alias:"Original "+(index+1),
     text:c.body,
     label:isClaimType(c.claimType)?CLAIM_TYPES[c.claimType]:"Contribution",
     source:c.sourceUrl||null,
     role:c.sourceUrl&&isSourceRole(c.sourceRole)?c.sourceRole:null,
-    history:c.revisions.flatMap(r=>r.kind==="CORRECTION"||r.kind==="EDIT"?
-      [{label:r.kind==="EDIT"?"Earlier wording":"Author correction",text:r.body||"Wording unavailable"}]:[])
   };
 }
 export type Original=ReturnType<typeof describe>;

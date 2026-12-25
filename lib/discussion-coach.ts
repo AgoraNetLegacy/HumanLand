@@ -12,7 +12,9 @@ export function draftPrompts(draft:Draft,visibleContributions:readonly string[])
   const result:string[]=[];
   if(draft.claimType==="EVIDENCE"&&!draft.sourceUrl.trim())result.push("Add a source, describe a firsthand observation, or explain the evidence gap.");
   if(draft.sourceUrl.trim()&&!draft.sourceRole)result.push("Explain whether the source supports, disputes or adds context to your claim.");
-  if(draft.response||draft.claimType==="COUNTERARGUMENT")result.push("Identify the point at issue and explain what evidence could resolve the disagreement.");
+  if(draft.claimType==="QUESTION")result.push("What would answer your question? Asking does not endorse the statement.");
+  else if(draft.claimType==="FIRSTHAND")result.push("Separate what you saw from what you inferred. Leave out identifying details.");
+  else if(draft.response||draft.claimType==="COUNTERARGUMENT")result.push("Identify the point at issue and explain what evidence could resolve the disagreement.");
   else if(draft.claimType==="HYPOTHESIS"||draft.claimType==="ASSUMPTION")result.push("Explain what evidence would make you reconsider this explanation.");
   else if(draft.claimType==="PROPOSAL")result.push("Identify the underlying cause this change addresses and who could act.");
   else if(draft.claimType==="UNCLASSIFIED")result.push("What does this add? Consider a new observation, a competing explanation or a way to test the idea.");

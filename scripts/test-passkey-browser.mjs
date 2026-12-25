@@ -1,5 +1,5 @@
 import {checkResearch,checkWorkshopResearch} from "./check-research-browser.mjs";
-import {checkExamination,openExamination} from "./check-examination-browser.mjs";
+import {checkExamination,openExamination,practiceEndorsement} from "./check-examination-browser.mjs";
 import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
 import {checkRegisterBrowser} from "./check-register-browser.mjs";
@@ -248,6 +248,7 @@ try {
   await guidePage.getByRole("link",{name:/Explore the reasoning map/}).click();
   await guidePage.getByRole("heading",{name:"Can one objection survive a crowd?"}).waitFor();
   await guidePage.waitForLoadState("networkidle");
+  await practiceEndorsement(guidePage);
   const map=guidePage.getByRole("region",{name:"Reasoning map"});
   await map.getByRole("button",{name:"Challenge link"}).first().click();
   await map.getByText("Link challenged",{exact:true}).waitFor();
@@ -520,6 +521,8 @@ try {
  const privateMap=page.getByRole("region",{name:"Reasoning map"});
  await privateMap.locator("p").filter({hasText:"A revised private workshop contribution."}).waitFor();
  const reading=await openExamination(page,privateMap.getByRole("button",{name:"Examine this claim"}));
+ await reading.getByText("Initial turn · Wording 2 · 0 corrections",{exact:true}).first().waitFor();
+ await reading.getByText("Presenting evidence",{exact:true}).first().waitFor();
  await reading.getByText("Earlier wording",{exact:true}).first().waitFor();
  await reading.getByText("https://example.org/evidence",{exact:true}).first().waitFor();
  assert.ok(!(await reading.innerText()).includes(ben));
@@ -549,6 +552,7 @@ try {
  await thanksPage.close();
  await page.getByLabel("Respond to").selectOption({index:1});
  await checkReplay(page);
+ await page.getByLabel("Contribution type").selectOption("QUESTION");
  await page.getByLabel("Fictional contribution").fill("A fictional response.");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
  await page.getByText("Fictional contribution recorded.").waitFor();
@@ -562,6 +566,7 @@ try {
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText("A fictional response.").waitFor();
  const responseArticle=page.locator("article").filter({hasText:"A fictional response."});
+ await responseArticle.getByText("Author label: Question").waitFor();
  await responseArticle.getByText("Report this fictional contribution").click();
  await responseArticle.getByLabel("Demo rule").selectOption("SPAM");
  await responseArticle.getByRole("button",{name:"Submit demo report"}).click();

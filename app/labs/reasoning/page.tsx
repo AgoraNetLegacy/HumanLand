@@ -1,3 +1,6 @@
+import EndorsementPractice from "./endorsement";
+import {waterInquiry} from "@/lib/issues/water-inquiry";
+import {waterId} from "@/lib/issues/claim-review";
 import { notFound } from "next/navigation";
 import { demoEnabled } from "@/lib/demo";
 import { waterQuestion, waterTrial } from "@/lib/water-trial";
@@ -10,6 +13,11 @@ export const dynamic="force-dynamic";
 export default function FacilitatorLab(){
   if(!demoEnabled())notFound();
   const trial=measureTrial();
+  const {map,walk,before,after}=waterInquiry();
+  function example(item:typeof map,value:number){
+    return {claim:{issue:waterId,edition:item.edition,digest:item.digest,field:"observed" as const,value},
+      finding:item.source.finding,limit:item.source.limit};
+  }
   const {items}=waterTrial();
   const {PARAPHRASE,DISPUTE,UNRELATED}=trial.counts;
   return <WorkspaceFrame active="labs" title="FACILITATOR LAB">
@@ -20,6 +28,7 @@ export default function FacilitatorLab(){
       <p>In each round, 25 accounts repeat a campaign statement and 13 rephrase it. One account repeats the exact words with a disputing source. Find it under <strong>Challenges</strong>. Look under <strong>Questions</strong> for a concern raised only once.</p>
       <p>All statements and citations are invented, including deliberately misleading claims. No model runs on this page.</p>
       <ReasoningMap items={items} question={waterQuestion} lab/>
+      <EndorsementPractice before={example(map,before)} after={example(walk,after)}/>
       <section className="review-box">
         <h2>Did the map connect the right ideas?</h2>
         <p>Out of 30 hand-labelled comparisons, the map linked {PARAPHRASE.suggested} of {PARAPHRASE.total} paraphrases,
