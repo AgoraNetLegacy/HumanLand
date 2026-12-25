@@ -934,6 +934,16 @@ try {
    await page.getByRole("button",{name:"Approve this version"}).click();
    await page.getByText("Your decision · Approved",{exact:true}).waitFor();
   };
+  const prediction=page.getByRole("region",{name:"Private forecast"});
+  const forecastReason="A fictional committee expects delays "+suffix;
+  await prediction.getByText("Make a private forecast",{exact:true}).click();
+  await prediction.getByLabel("Resolution rule").selectOption("AT_MOST");
+  await prediction.getByLabel("Predicted value").fill("7");
+  await prediction.getByLabel("Confidence in this prediction (%)").fill("65");
+  await prediction.getByLabel("Forecast rationale").fill(forecastReason);
+  await prediction.getByRole("button",{name:"Lock private forecast"}).click();
+  await prediction.locator("p").filter({hasText:forecastReason}).waitFor();
+  await page.getByText("Your decision · Pending",{exact:true}).waitFor();
   await approve();
   const publishProject=page.getByRole("button",{name:"Publish project version"});
   assert.ok(await publishProject.isDisabled());
@@ -942,6 +952,7 @@ try {
   assert.ok(!(await publicPage.content()).includes(committee));
   for(const reviewer of [ben,casey]){
    await signOut();await signIn(reviewer);await page.goto(projectUrl,{waitUntil:"networkidle"});
+   assert.ok(!(await page.content()).includes(forecastReason));
    await approve();
   }
   await signOut();await signIn(alice);await page.goto(projectUrl,{waitUntil:"networkidle"});
@@ -951,7 +962,9 @@ try {
   await publicPage.reload({waitUntil:"networkidle"});
   await publicPage.getByText(committee,{exact:true}).waitFor();
   assert.equal(await publicPage.getByRole("link",{name:/Read finding 2/}).getAttribute("href"),"/public-record/"+id+"#finding-2");
+  await prediction.getByText("Awaiting result",{exact:true}).waitFor();
   const projectHtml=await publicPage.content();
+  assert.ok(!projectHtml.includes(forecastReason));
   for(const value of [alice,ben,casey,"A revised private workshop contribution.","A fictional problem","What is known"])
     assert.ok(!projectHtml.includes(value),"Private material reached the public project");
   assert.deepEqual(await readExport(),corrected);

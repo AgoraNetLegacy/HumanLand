@@ -26,6 +26,7 @@ export default function CorrectionCard({review,handle}:{review:Review;handle:str
       {project&&<div className={s.note}>
         <h3>{project.institution} · Project {project.version}</h3>
         <p>This version used finding {before.version}. Check whether its evidence or target needs revision.</p>
+        {review.forecastHref&&<a href={review.forecastHref}>Revisit your private forecast</a>}
         <p>{project.ruleChange}</p><p>{project.evidence}</p>
         <p>{project.metric} · Target {project.target}</p>
       </div>}

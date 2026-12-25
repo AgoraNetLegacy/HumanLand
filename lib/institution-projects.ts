@@ -1,3 +1,4 @@
+import {deadline,disputeForecast,myForecast,recordForecast} from "./project-forecast";
 import {introductions,collaborate} from "./project-collaboration";
 import {stopIntroductions} from "./project-safety";
 import {purgeExpiredCollaboration} from "./project-retention.mjs";
@@ -77,6 +78,9 @@ async function editor(tx:Tx,workshopId:string,memberId:string,membershipId:strin
   ]);
   return {
     workshopId,title:w.title,source:w.findings[0],last,
+    forecast:await myForecast(tx,membershipId,workshopId),
+    forecastOpen:!!draft&&!last&&draft.kind==="PLAN"&&draft.sourceVersion===w.findings[0].version&&
+      !w.findings[0].invalidatedAt&&deadline(draft.reviewOn)>=Date.now(),
     facilitator:w.members.some(m=>m.memberId===memberId&&m.role==="facilitator"),
     introductions:last&&!w.findings[0].invalidatedAt&&last.sourceVersion===w.findings[0].version
       ?await introductions(tx,workshopId,last.version,membershipId,volunteers):null,
@@ -177,7 +181,7 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
       return collaborate(tx,workshopId,last.version,member.id,w.members.map(m=>m.memberId),input);
     }
     const draft=await tx.labProjectEdition.findFirst({where:{workshopId,publishedAt:null},select:{
-      id:true,sourceVersion:true,consents:{select:{memberId:true,decision:true}}
+      id:true,sourceVersion:true,reviewOn:true,kind:true,consents:{select:{memberId:true,decision:true}}
     }});
     if(input.baseVersion!==(last?.version??0)||input.draftId!==(draft?.id??null)||input.sourceVersion!==source.version)stale();
     const facilitator=w.members.some(m=>m.memberId===memberId&&m.role==="facilitator");
@@ -186,6 +190,15 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
       return;
     }
     if(source.invalidatedAt)throw new WorkshopError("Wait for a revised finding.",409);
+    if(action==="forecast"){
+      if(last||!draft||draft.kind!=="PLAN"||draft.sourceVersion!==source.version)stale();
+      if(typeof input.rule!=="string"||typeof input.confidence!=="number")throw new WorkshopError("Choose a rule and confidence.");
+      return recordForecast(tx,member.id,draft.id,draft.reviewOn,{prediction:quantity(input.prediction),
+        rule:input.rule,confidence:input.confidence,rationale:field(input,"rationale","Forecast rationale")});
+    }
+    if(action==="dispute-forecast"){
+      return disputeForecast(tx,member.id,workshopId,field(input,"dispute","Dispute reason"));
+    }
     if(action==="volunteer"&&last?.sourceVersion===source.version){
       await tx.labProjectVolunteer.upsert({where:{workshopId_membershipId:volunteer},create:volunteer,update:{}});
       return;

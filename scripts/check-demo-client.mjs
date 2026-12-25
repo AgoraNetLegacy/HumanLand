@@ -9,6 +9,7 @@ if(!hasExploreModel(db))missing.push("Explore preferences");
 if(!hasIssueModels(db))missing.push("Issue corrections");
 if(!hasProjectModels(db))missing.push("Institution projects and introductions");
 if(!hasContributionModels(db))missing.push("Contribution discovery");
+if(!db.labProjectForecast?.findFirst)missing.push("Project forecasts");
 if(!db.labCorrectionReview?.findMany)missing.push("Private correction reviews");
 if(!hasInboxModels(db))missing.push("Inbox and Following");
 if(!hasStewardshipModels(db))missing.push("Circle stewardship and workshop invitations");

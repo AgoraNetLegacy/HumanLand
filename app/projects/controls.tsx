@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import type {ProjectEditor} from "@/lib/institution-projects";
 import {editionLabel,planFields} from "@/lib/project-fields";
+import {Forecast} from "./forecast";
 import {Introductions} from "./introductions";
 import {EditionDetails} from "./edition";
 import s from "./projects.module.css";
@@ -36,6 +37,8 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
         const data=await response.json();
         if(!response.ok||!data.ok){setError(data.error||"Could not save. Please try again.");return}
         const notices:Record<string,string>={
+          forecast:"Private forecast recorded.",
+          "dispute-forecast":"Your private dispute was recorded.",
           "intro-report":"Report recorded locally. Volunteer blocked.",
           "intro-block":"Volunteer blocked. You can manage blocks in Circles.",
           "intro-decline":"Declined privately.",
@@ -69,9 +72,10 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
           {facilitator&&<button className={s.primary} disabled={!draft.approved} onClick={()=>send("publish")}>Publish project version</button>}
         </>:<p>This draft uses a historical finding. The facilitator must replace it.</p>}
         {facilitator&&<details><summary>Discard this draft</summary>
-          <p>Discarding removes the preview and all its decisions.</p>
+          <p>Discarding removes the preview, decisions and any forecasts on this draft.</p>
           <button onClick={()=>send("discard")}>Confirm discard</button></details>}
       </section>}
+      <Forecast state={state} send={send}/>
       {last&&<section className={s.card}>
         <small>Approved version {last.version}</small>
         <h2>{last.institution}</h2>
@@ -90,7 +94,7 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
       {!facilitator&&!draft&&<p>The facilitator can prepare a version for everyone to review.</p>}
       {facilitator&&!paused&&<details className={s.card} open={!draft}>
         <summary>{draft?"Replace the draft":last?"Report a result or correct the project":"Propose a project"}</summary>
-        <p>Use fictional, public-safe text. Every member can see the draft. Preparing a replacement clears all prior decisions on this draft.</p>
+        <p>Use fictional, public-safe text. Every member can see the draft. Preparing a replacement clears all prior decisions and forecasts on this draft.</p>
         <form method="post" autoComplete="off" onSubmit={e=>{
           e.preventDefault();
           send("prepare",{...Object.fromEntries(new FormData(e.currentTarget)),kind});

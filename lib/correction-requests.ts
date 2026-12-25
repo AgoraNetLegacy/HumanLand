@@ -73,9 +73,14 @@ export async function openCorrection(tx:Tx,membershipId:string,key:unknown){
   const after=await tx.finding.findUniqueOrThrow({where:{id:r.correctionId},select:{...select,changeNote:true}});
   const project=r.projectId?await tx.labProjectEdition.findUniqueOrThrow({where:{id:r.projectId},
     select:{version:true,institution:true,ruleChange:true,metric:true,target:true,evidence:true}}):null;
+  const forecast=project?await tx.labProjectForecast.findFirst({
+    where:{membershipId,plan:{workshopId:r.workshopId,version:1,sourceVersion:r.baseVersion,publishedAt:{not:null}}},
+    select:{plan:{select:{metric:true}}}
+  }):null;
   const answer=await tx.labCorrectionReview.findUnique({where:{membershipId_eventKey:{membershipId,eventKey:key}},
     select:{decision:true,reason:true}});
   return {key,title:r.title,label:r.label,before,after,project,answer,
+    forecastHref:forecast?"/projects?w="+encodeURIComponent(r.workshopId)+"#forecast":null,
     href:"/public-record/"+encodeURIComponent(r.workshopId)+"#finding-"+after.version};
 }
 

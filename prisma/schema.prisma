@@ -298,6 +298,7 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  forecasts LabProjectForecast[]
   correctionReviews LabCorrectionReview[]
   explorePreference LabExplorePreference?
   issueProposals LabIssueReview[] @relation("IssueAuthor")
@@ -636,6 +637,7 @@ model LabAcknowledgement {
 
 // One project per workshop. A replacement draft gets a new id and review.
 model LabProjectEdition {
+  forecasts LabProjectForecast[]
   correctionReviews LabCorrectionReview[]
   exchanges LabProjectExchange[]
   id            String @id @default(cuid())
@@ -786,4 +788,22 @@ model LabCorrectionReview {
   @@id([membershipId,eventKey])
   @@index([correctionId])
   @@index([projectId])
+}
+
+// The exact version-one plan supplies metric, units and review deadline.
+// Replacing an unpublished plan removes its private forecasts with the draft.
+model LabProjectForecast {
+  membershipId String
+  planId String
+  prediction String
+  rule String
+  confidence Int
+  rationale String
+  createdAt DateTime @default(now())
+  dispute String?
+  disputedAt DateTime?
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  plan LabProjectEdition @relation(fields:[planId], references:[id], onDelete:Cascade)
+  @@id([membershipId,planId])
+  @@index([planId])
 }
