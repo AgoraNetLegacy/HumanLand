@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {brief, prompts, readSuggestions, type Decision, type Material, type Review, type Suggestions} from "@/lib/issues/research";
+import {brief, researchLink, prompts, readSuggestions, type Decision, type Material, type Review, type Suggestions} from "@/lib/issues/research";
 import s from "./research-review.module.css";
 
 function Choices({label,value,choose}:{label:string;value?:Decision;choose:(d:Decision)=>void}) {
@@ -20,6 +20,7 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
   const [suggestion,setSuggestion] = useState<Suggestions|null>(null);
   const [review,setReview] = useState<Review>(empty);
   const draft = brief(m,suggestion,review);
+  const workshop = draft ? researchLink(m,suggestion,review) : "";
   function reset() {
     setInput(""); setError(false); setSuggestion(null); setReview(empty);
   }
@@ -84,6 +85,8 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
         onChange={e=>setReview({...review,checked:e.target.checked})}/>
         I checked the sources, uncertainty, fairness and attribution.</label>
       {draft && <div className={s.preview}><strong>Draft preview</strong><p>{draft}</p></div>}
+      {workshop && <div><a className={s.discuss} href={workshop}>Discuss this note →</a>
+        <p>Choose a private workshop and preview the note before adding it. The link includes your source choices. Nothing is posted.</p></div>}
       <div className={s.choices}>
         <button type="button" disabled={!draft} onClick={save}>Download research note</button>
         <button type="button" onClick={reset}>Reset to manual review</button>

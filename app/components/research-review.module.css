@@ -17,3 +17,4 @@
 .confirm {display:flex;align-items:flex-start;gap:10px}
 .confirm input {flex:none;accent-color:#215d4b;width:18px;height:18px}
 .preview p {white-space:pre-wrap;font-size:14px}
+.discuss {display:inline-block;color:#174f40;font-weight:700;text-underline-offset:4px;padding:10px 0}

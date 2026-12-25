@@ -1,4 +1,4 @@
-import {checkResearch} from "./check-research-browser.mjs";
+import {checkResearch,checkWorkshopResearch} from "./check-research-browser.mjs";
 import {checkExamination,openExamination} from "./check-examination-browser.mjs";
 import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
@@ -355,6 +355,7 @@ try {
  await checkTrialDraft(page);
  const workshopUrl=page.url().split("#")[0];
  const workshopId=new URL(workshopUrl).searchParams.get("w");
+ await checkWorkshopResearch(page,origin,workshopTitle);
  const visitorContext=await browser.newContext();
  try {
   const visitor=await visitorContext.newPage();

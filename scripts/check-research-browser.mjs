@@ -47,3 +47,43 @@ export async function checkResearch(page,waterURL) {
   assert.ok(await download.isDisabled());
   await button("Close research notes").press("Enter");
 }
+
+export async function checkWorkshopResearch(page,origin,title){
+  await page.goto(origin+"/challenges/HL-WATER-0001?edition=6",{waitUntil:"networkidle"});
+  const review=page.locator("[data-research]");
+  await review.getByRole("button",{name:"Build a research note"}).press("Enter");
+  await review.getByRole("group",{name:"Source 5",exact:true}).getByRole("button",{name:"Keep"}).press("Enter");
+  const link=review.getByRole("link",{name:"Discuss this note →"});
+  assert.equal(await link.count(),0);
+  await review.getByRole("checkbox").check();
+  await link.press("Enter");
+  const preview=page.getByRole("region",{name:"Research note preview"});
+  await preview.getByRole("link",{name:title+" →",exact:true}).press("Enter");
+  await page.waitForURL(/\?w=.*&research=HL-WATER-0001\.6#research=/,{waitUntil:"networkidle"});
+  const editor=page.getByRole("textbox",{name:"Fictional contribution",exact:true});
+  const memory=page.getByRole("checkbox",{name:"Keep this draft in memory only"});
+  const append=preview.getByRole("button",{name:"Append research to draft"});
+  await append.waitFor();
+  assert.ok(await append.isDisabled());
+  assert.equal(await editor.inputValue(),"");
+  const writes=[];
+  const capture=r=>{if(r.method()!=="GET")writes.push(r.method())};
+  page.on("request",capture);
+  try{
+    await memory.check();
+    const reasoning="What if we checked this route on Sunday?";
+    await editor.fill(reasoning);
+    await preview.getByRole("checkbox").press("Space");
+    await append.press("Enter");
+    await preview.getByText(/already in your draft/).waitFor();
+    const body=await editor.inputValue();
+    assert.ok(body.startsWith(reasoning+"\n\nResearch note · HL-WATER-0001 · Edition 6"));
+    for(const phrase of ["First route count","Walking audit","Unresolved disagreement","Edition SHA-256"])
+      assert.ok(body.includes(phrase),phrase);
+    assert.ok(!page.url().includes("Sunday"));
+    assert.ok(await page.evaluate(()=>!JSON.stringify([localStorage,sessionStorage]).includes("Sunday?")));
+    await editor.fill("");
+    await memory.uncheck();
+    assert.deepEqual(writes,[]);
+  }finally{page.off("request",capture)}
+}

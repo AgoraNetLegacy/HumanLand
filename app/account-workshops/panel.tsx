@@ -1,4 +1,6 @@
 "use client";
+import {ResearchPanel,useResearch,workshopWithResearch} from "./research";
+import {researchReferences,type Material} from "@/lib/issues/research";
 import {TrialBench,TrialDestination,TrialLinks,useIncomingTrial} from "./trials";
 import { useEffect,useRef,useState } from "react";
 import { useRouter } from "next/navigation";
@@ -17,11 +19,12 @@ import { PhasePath } from "../components/phase-path";
 import { LocalTime } from "../components/local-time";
 import { DraftCoach } from "../components/discussion-coach";
 export type Workshop=Awaited<ReturnType<typeof getAccountWorkshop>>;
-export default function Panel({handle,workshops,current,template,invitations}:{invitations:Invitations;template?:{title:string;question:string;issue?:{id:string;version:number}};handle:string;workshops:Awaited<ReturnType<typeof listAccountWorkshops>>;current:Workshop|null}){
+export default function Panel({handle,workshops,current,template,invitations,research}:{research?:Material;invitations:Invitations;template?:{title:string;question:string;issue?:{id:string;version:number}};handle:string;workshops:Awaited<ReturnType<typeof listAccountWorkshops>>;current:Workshop|null}){
  const router=useRouter();const [ready,setReady]=useState(false);const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);
  useEffect(()=>{setReady(true)},[]);
  const draft=useWorkshopDraft("account",handle,current?.id,current?.round?.id);
  const {key:draftKey,body,sourceUrl,reply,claimType,sourceRole,requestId}=draft;
+ const note=useResearch(research);
  const incoming=useIncomingTrial(template?.issue);
  const textbox=useRef<HTMLTextAreaElement>(null);
  const editor=current?.round&&!current.used&&!current.round.expired&&ready&&requestId&&!busy?{
@@ -44,7 +47,7 @@ export default function Panel({handle,workshops,current,template,invitations}:{i
   if(!r.ok)throw Error(x.error||"Request failed.");
   return x;
  }
- async function create(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setNotice("");const form=e.currentTarget;try{const x=await post({action:"create",expectedHandle:handle,...Object.fromEntries(new FormData(form).entries()),participationChecks:new FormData(form).get("participationChecks")==="on"});router.push("/account-workshops?w="+encodeURIComponent(x.id)+(template?.issue&&incoming?"#trial="+incoming.code:""));router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
+ async function create(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setNotice("");const form=e.currentTarget;try{const x=await post({action:"create",expectedHandle:handle,...Object.fromEntries(new FormData(form).entries()),participationChecks:new FormData(form).get("participationChecks")==="on"});router.push(note?workshopWithResearch(x.id,note):"/account-workshops?w="+encodeURIComponent(x.id)+(template?.issue&&incoming?"#trial="+incoming.code:""));router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function submit(e:React.FormEvent){e.preventDefault();if(!current?.round||contributionRetry.waiting)return;setBusy(true);setNotice("");try{await post({action:"submit",expectedHandle:handle,workshopId:current.id,roundId:current.round.id,body,sourceUrl:sourceUrl||null,claimType,sourceRole:sourceUrl.trim()?sourceRole||null:null,replyToId:reply||null,requestId},contributionRetry);draft.clear();setNotice("Fictional contribution recorded.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function pass(){if(!current?.round||!requestId||!window.confirm("Pass your turn in this round? You cannot submit a contribution in this round afterward."))return;setBusy(true);setNotice("");try{await post({action:"pass",expectedHandle:handle,workshopId:current.id,roundId:current.round.id,requestId:"pass-"+requestId});draft.clear();setNotice("Your demo turn was passed.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function addTime(){
@@ -84,6 +87,9 @@ export default function Panel({handle,workshops,current,template,invitations}:{i
  <div className="page-intro"><h1>My workshops</h1><p>Your private workshop space, signed in as <strong>{handle}</strong>.</p></div>
  <div className="preview-status"><span className="preview-dot"/><div><strong>Local fictional membership</strong><p>Passkeys authenticate accounts; demo invitations do not prove unique humanity.</p></div><a href="/passkeys">Manage membership →</a></div>
  {notice&&<p className="notice" role="status">{notice}</p>}
+ {note===null&&<p role="alert">This research link does not match an available edition. Nothing has been added.</p>}
+ {!current&&note&&<ResearchPanel note={note} workshops={workshops}/>}
+ {current&&note&&<p className="notice"><a href="#incoming-research" onClick={e=>{e.preventDefault();document.getElementById("incoming-research")?.focus()}}>Review research before adding it to your turn ↓</a></p>}
  {incoming===null&&<p role="alert">This simulation link is unavailable. You can still try either exercise during an open turn.</p>}
  {!current&&template?.issue&&incoming&&<TrialDestination incoming={incoming} workshops={workshops}/>}
  {incoming&&editor&&<p className="notice"><a href={"#trial="+incoming.code}>Review {incoming.title} in your open turn ↓</a></p>}
@@ -99,11 +105,13 @@ export default function Panel({handle,workshops,current,template,invitations}:{i
   <p>Reports and appeals here are a fictional human-review experiment. They do not provide an emergency response or real-world moderation.</p><h3>Ideas and responses</h3>
   <p><a href="/contribute">Find a useful contribution →</a></p>
   {current.contributions.length?<IdeaDiscussion question={current.question} key={current.id} items={current.contributions} renderOriginal={c=><article className="challenge" id={"contribution-"+c.id} key={c.id}><strong>{c.author} · {c.kind.toLowerCase()}</strong><p style={{whiteSpace:"pre-line"}}>{c.body}</p>
+  {c.canView&&!c.restricted&&researchReferences(c.body).map(path=><p key={path}><a href={path} target="_blank" rel="noreferrer">Check cited edition →</a></p>)}
   {c.canView&&!c.restricted&&<TrialLinks key={draftKey??current.id} body={c.body} editor={editor}/>}
   {isClaimType(c.claimType)&&c.claimType!=="UNCLASSIFIED"&&<p><strong>Author label:</strong> {CLAIM_TYPES[c.claimType]}</p>}{c.sourceUrl&&<p><a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">View source</a>{isSourceRole(c.sourceRole)&&<> · {SOURCE_ROLES[c.sourceRole]}</>}</p>}{c.revisions.filter(r=>r.kind==="CORRECTION").map(r=><p key={r.id}><strong>Author correction:</strong> {r.body}</p>)}{c.revisions.some(r=>r.kind==="EDIT")&&<details><summary>Earlier wording</summary>{c.revisions.filter(r=>r.kind==="EDIT").map(r=><p key={r.id}>{r.body}</p>)}</details>}{c.authorId===current.memberId&&<details><summary>{c.canEdit?"Edit before reveal":"Add a correction"}</summary><form method="post" onSubmit={e=>phaseAction(e,"revise-contribution",{contributionId:c.id})}><label>{c.canEdit?"Revised contribution":"Correction"}<textarea name="body" required maxLength={4000} defaultValue={c.canEdit?c.body:""}/></label><button disabled={!ready||busy}>{c.canEdit?"Save revision":"Add correction"}</button></form></details>}{c.shared&&!c.restricted&&(c.sourceUrl||c.claimType==="COUNTERARGUMENT")&&<p><a href={"/contribute?view=feedback#item-"+c.id}>{c.authorId===current.memberId?"Check acknowledgements":"Acknowledge this contribution"} →</a></p>}
   <ModerationPanel contribution={c} current={current} disabled={!ready||busy} act={phaseAction}/></article>}/>:<p>No visible contributions yet. Initial contributions remain private until responses open.</p>}
   {current.randomChecks&&<p>Random participation checks are enabled for this workshop. Passing a check does not establish unique humanity.</p>}
   {current.round&&current.roundCheck&&<CheckpointPanel key={current.round.id} state={current.roundCheck} workshopId={current.id} kind="ROUND" scopeId={current.round.id} disabled={!ready||busy}/>}
+  {note&&<div id="incoming-research" tabIndex={-1}><ResearchPanel key={JSON.stringify([draftKey,note.code])} note={note} editor={editor}/></div>}
   {editor&&<TrialBench key={draftKey} editor={editor} incoming={incoming}/>}
   {current.round&&<form method="post" onSubmit={submit}>{current.round.kind==="RESPONSE"&&<label>Respond to<select disabled={!ready||busy||!requestId} value={reply} onChange={e=>{draft.update({reply:e.target.value})}} required><option value="">Choose a contribution</option>{current.contributions.filter(c=>c.kind==="PRIMARY"&&!c.restricted&&c.cycleKey===current.round?.cycleKey).map(c=><option key={c.id} value={c.id}>{c.author}: {c.body.slice(0,70)}</option>)}</select></label>}{draft.controls(busy)}<label>Fictional contribution<textarea ref={textbox} disabled={!ready||busy||!requestId} value={body} onChange={e=>{draft.update({body:e.target.value})}} maxLength={4000} rows={3} required/></label><label>Contribution type<select disabled={!ready||busy||!requestId} value={claimType} onChange={e=>{if(isClaimType(e.target.value)){draft.update({claimType:e.target.value})}}}>{Object.entries(CLAIM_TYPES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><p>Labels are selected by the author, not a fact-check.</p><label>Source URL (optional)<input disabled={!ready||busy||!requestId} type="url" value={sourceUrl} onChange={e=>{draft.update({sourceUrl:e.target.value})}} maxLength={2048}/></label>{sourceUrl.trim()&&<label>How the source relates<select disabled={!ready||busy||!requestId} value={sourceRole} onChange={e=>{const value=e.target.value;if(value===""||isSourceRole(value)){draft.update({sourceRole:value})}}}><option value="">Not specified</option>{Object.entries(SOURCE_ROLES).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>}<DraftCoach draft={{body,claimType,sourceUrl,sourceRole,response:current.round.kind==="RESPONSE"}} visibleContributions={current.contributions.filter(c=>c.phase===current.round?.phase&&c.cycleKey===current.round?.cycleKey&&c.shared&&c.canView&&!c.restricted).map(c=>c.body)}/>{!current.used&&<RetryNotice pause={contributionRetry.current} action="contribution"/>}<button className="primary" disabled={!ready||busy||current.used||!requestId||contributionRetry.waiting}>{current.used?"Demo turn already used":"Submit demo contribution"}</button></form>}
   {current.round&&!current.used&&<button className="outline" disabled={!ready||busy||!requestId} onClick={pass}>Pass this round</button>}

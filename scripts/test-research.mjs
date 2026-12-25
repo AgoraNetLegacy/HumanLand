@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {catalogue} from "../lib/issues/catalogue.ts";
 import {preview} from "../lib/issues/edition.ts";
-import {brief,readSuggestions} from "../lib/issues/research.ts";
+import {brief,readSuggestions,researchLink,researchNote,appendResearch,researchReferences} from "../lib/issues/research.ts";
 import {suggest} from "./research-local.mjs";
 
 const water = catalogue[0];
@@ -100,4 +100,37 @@ test("the CLI adapter exchanges JSON over loopback with a simulated llama.cpp se
     if(oldPort===undefined)delete process.env.HUMANLAND_LLAMA_PORT;else process.env.HUMANLAND_LLAMA_PORT=oldPort;
     if(oldModel===undefined)delete process.env.HUMANLAND_RESEARCH_MODEL;else process.env.HUMANLAND_RESEARCH_MODEL=oldModel;
   }
+});
+
+test("only retained choices cross into a workshop and the exact edition reconstructs the context",()=>{
+  const review={checked:true,decisions:{1:"keep",5:"reject",6:"keep"},focus:"keep"};
+  assert.equal(researchLink(m,selection,{...review,checked:false}),"");
+  const url=researchLink(m,selection,review);
+  assert.equal(url,"/account-workshops?issue=HL-WATER-0001&edition=6#research=v1."+m.digest+".ai.m1,a6.access");
+  const code=url.split("#research=")[1];
+  const note=researchNote(m,code);
+  assert.ok(note.text.includes("AI suggestion retained by reviewer"));
+  assert.ok(note.text.includes("AI-selected review question"));
+  assert.ok(note.text.includes(m.dissent));
+  assert.ok(!note.text.includes("First route count"));
+  assert.equal(note.text.slice(note.text.indexOf("\n\n")),brief(m,selection,review).slice(brief(m,selection,review).indexOf("\n\n")));
+  assert.equal(researchNote({...m,digest:"a".repeat(64)},code),null);
+  for(const bad of [code+".extra",code.replace("a6","a7"),code.replace("a6","a1"),
+    code.replace("ai.","manual."),code.replace("access","constructor"),code.replace("m1","m01"),
+    code.replace("m1","a4,a5,a6"),code+"\n",code.replace("a6","m2<script>")])
+    assert.equal(researchNote(m,bad),null);
+});
+
+test("manual draft append preserves existing text, fits exactly once and links only to local editions",()=>{
+  const url=researchLink(m,null,{checked:true,decisions:{5:"keep"}});
+  const note=researchNote(m,url.split("#research=")[1]);
+  const before="x".repeat(4000-note.text.length-2);
+  const {next}=appendResearch(before,note);
+  assert.equal(next.length,4000);
+  assert.ok(next.startsWith(before+"\n\nResearch note"));
+  assert.ok(next.includes("Walking audit"));
+  assert.ok(appendResearch(before+"x",note).error);
+  assert.ok(appendResearch(note.text,note).error);
+  assert.deepEqual(researchReferences(next),["/challenges/HL-WATER-0001?edition=6#sources"]);
+  assert.deepEqual(researchReferences("https://example.org/challenges/HL-WATER-0001?edition=6#sources"),[]);
 });
