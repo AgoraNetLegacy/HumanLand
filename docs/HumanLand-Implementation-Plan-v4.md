@@ -4,11 +4,13 @@
 
 **The question for V4** is what happens to a decision when the evidence behind it changes. A reader should be able to trace a claim to its source, find the strongest objection and see which decisions someone revisited. A contributor should be able to ask about a claim without endorsing it.
 
-**Current priority.** The [first Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) is ready for reader review. It exercises parts of V4-01 through V4-04 using a separate fictional fixture. The [workshop reader](REASONING-MAP.md) brings part of V4-02 into the existing seven phases. Track [all ten milestones](REVIEW-STATUS.md#v4-progress) at each review. The [V3](HumanLand-Implementation-Plan-v3.md#what-to-build-next) offline checks and local recovery rehearsal are available. Keep independent restoration ahead of any Midnight decision. See the [review register](REVIEW-STATUS.md) for the test boundary.
+**Current priority.** The [first Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) is ready for reader review. It exercises parts of V4-01 through V4-04 using a separate fictional fixture. The [workshop reader](REASONING-MAP.md) brings parts of V4-02 and V4-03 into the existing seven phases. Track [all ten milestones](REVIEW-STATUS.md#v4-progress) at each review. The [V3](HumanLand-Implementation-Plan-v3.md#what-to-build-next) offline checks and local recovery rehearsal are available. Keep independent restoration ahead of any Midnight decision. See the [review register](REVIEW-STATUS.md) for the test boundary.
 
 **25 December audit.** See the [evidence and recommended build order](V3-V4-AUDIT.md). Start with a read-only check of claim intent and revision context. Reuse [V3-08 research notes](RESEARCH-NOTES.md) for the authorship and assistance work. V4-09 remains paused. The acceptance tests below preserve the original goals.
 
 **V4-01 implementation.** The [claim reader and endorsement practice](INTENT.md) separate declared intent from a citation role. A fictional Water count can be supported or withdrawn in memory. Test whether readers can explain the distinction and identify which revision has support before considering durable endorsements.
+
+**V4-03 implementation.** [Workshop source paths](WORKSHOP-ORIGINS.md) connect visible citations to the graph. Readers can test a shared origin, dispute the link and reverse that choice in the open view. Shared dispute records remain pending. The next read-only workshop step is a V4-04 preview of which claims depend on a corrected field.
 
 ## A first experiment
 

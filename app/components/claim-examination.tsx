@@ -24,7 +24,7 @@ function Context({entry}:{entry:Original}){
   return <>
     <strong>{entry.label}</strong>
     <Wording entry={entry}/>
-    {entry.source?<p><bdi>{entry.source}</bdi></p>:<p>No source attached.</p>}
+    {entry.source?<p><bdi>{entry.source}</bdi></p>:<p>No separate URL attached.</p>}
   </>;
 }
 
@@ -65,7 +65,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
       <div>
         <section className={s.card}>
           <h3>Where does it come from?</h3>
-          {sources.length===0?<p>No source attached. The origin is unknown.</p>:<>
+          {sources.length===0?<p>No separate URL attached. {claim.citations.some(r=>r.selected)?"See the research notes below.":"The origin is unknown."}</p>:<>
             <p>{originals.length===1?"1 original":originals.length+" originals with the same wording"} · {sources.length} {sources.length===1?"distinct URL":"distinct URLs"}</p>
             {claim.conflict&&<p className={s.warning}><strong>One source, opposing readings.</strong> The same URL was cited both for and against this statement.</p>}
             {claim.repeated&&<p>Repeated citations add no independent evidence.</p>}
@@ -83,7 +83,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
           <h3>Original context</h3>
           <label>Inspect an original
             <select value={index} onChange={e=>select(Number(e.target.value))}>
-              {originals.map((item,i)=><option key={i} value={i}>{item.name} · {item.source?roleText(item.role):"No source"}</option>)}
+              {originals.map((item,i)=><option key={i} value={i}>{item.name} · {item.source?roleText(item.role):"No URL"}</option>)}
             </select>
           </label>
           <div aria-live="polite"><Context entry={originals[index]??selected}/></div>
