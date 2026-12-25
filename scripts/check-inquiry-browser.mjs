@@ -48,6 +48,10 @@ export async function exerciseInquiry(page){
   await page.getByText("Original record · Edition 5").press("Enter");
   await fits();
   await button("Follow the correction →").press("Enter");
+  // The dispute is visible on both steps. Wait for the new heading's
+  // scheduled focus before sending Space to the radio control.
+  await page.waitForFunction(()=>document.activeElement?.id==="stage");
+  assert.equal(await heading.textContent(),"Which plan needs a second look?");
   await page.getByText(/Open source dispute/).waitFor();
   await page.getByLabel("Both plans",{exact:true}).press("Space");
   await page.getByText("Follow the number that changed.").waitFor();
@@ -62,6 +66,7 @@ export async function exerciseInquiry(page){
   await outcome.getByText(/Water quality requires/).waitFor();
   await fits();
   await button("Start over").press("Enter");
+  await page.waitForFunction(()=>document.activeElement?.id==="stage");
   await page.getByText("2 articles · 1 known origin").waitFor();
   assert.equal(await page.getByText(/Open source dispute/).count(),0);
 }
