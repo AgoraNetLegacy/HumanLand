@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
-import { passkeyLabConfig } from "@/lib/passkey-lab";
+import { getLabSession,passkeyLabConfig } from "@/lib/passkey-lab";
 import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { LAB_BUDGET_LIMITS } from "@/lib/lab-budget-policy.mjs";
@@ -22,6 +22,14 @@ export async function POST(request:Request){
   // ordinary workshop budgets. Apply limits before workshop mutations.
   const body=await readJsonLimited(request);
   await enforceLabBudgets(db,secret,workshopBudgetScope(body.action),body.workshopId);
+  // A second tab can change the session cookie underneath an open editor.
+  // Bind a turn or ballot to the account that opened it. The action still
+  // checks the session, membership and permissions inside its transaction.
+  if(["submit","pass","revise-contribution","poll-vote"].includes(body.action)){
+   const session=await getLabSession(db,secret);
+   if(!session)throw new WorkshopError("Sign in again before continuing.",401);
+   if(session.handle!==body.expectedHandle)throw new WorkshopError("Account changed. Return to the original account before continuing. Nothing was submitted.",409);
+  }
   if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{expectedHandle:body.expectedHandle,title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success,participationChecks:body.participationChecks===true});return Response.json({ok:true,id:w.id})}
   if(body.action==="accept-invite"||body.action==="decline-invite"||body.action==="block-inviter"){
    const id=await respondToInvitation(db,secret,body);

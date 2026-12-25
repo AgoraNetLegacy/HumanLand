@@ -7,14 +7,14 @@ Run commands from the repository root on `work/passkey-lab`. Use fictional data 
 | I want to… | Where to start |
 | --- | --- |
 | Investigate an issue | [Explore](#v3-07--explore-and-participate) · [Review a correction](#v3-02--review-a-correction) · [Verify a file](#check-a-saved-issue-edition-locally) |
-| Try a workshop | [Walkthrough](#local-demo-walkthrough) · [Follow up](#correct-a-finding-or-report-progress) · [Verify a record](#check-a-public-record) |
+| Try a workshop | [Discuss a simulation](#discuss-a-simulation) · [Walkthrough](#local-demo-walkthrough) · [Follow up](#correct-a-finding-or-report-progress) · [Verify a record](#check-a-public-record) |
 | Understand the software | [Architecture](#architecture) · [Experiments](#quick-start) · [Boundaries](#current-boundaries) |
 | Examine the research | [Admission](#proof-of-humanity-and-anti-sybil-strategy) · [Sentinel](#sentinel-in-house-security-intelligence) · [Post-quantum lab](#post-quantum-security-and-cryptographic-agility) · [Midnight](#midnight-private-participation-research) |
 | Fix a local setup | [Startup](#start-the-local-demonstration) · [Sidebar errors](#if-sidebar-pages-need-a-local-update) · [Docker](#alternative-run-the-fictional-demo-with-docker) · [Tests](#tests) |
 
 ## V3-07 · Explore and participate
 
-Stop an older local demo with Control + C. In HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Keep your existing `.data` folder. The launcher updates the database and generated client.
+Stop an older local demo with Control + C. In HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. Keep your existing `.data` folder. The launcher updates the database and generated client.
 
 Open [Explore](http://localhost:3000/). Try **Housing** and **Challenge an assumption**, then open the card to see the claim and competing causes. Switch to **What we’ve learned** for the edition comparison, **Needs your perspective** for the next question or **Help build a solution** for the proposed experiment. Try **Energy** to see a circle for a topic without an issue yet.
 
@@ -33,7 +33,7 @@ Guests can browse without signing in. An active demo member can choose **Prepare
 
 ### V3-02 · Review a correction
 
-Stop the previous demo with Control + C. On `work/passkey-lab`, run `git pull --ff-only && npm run demo` from the HumanLand folder. Keep your existing `.data`. The launcher regenerates the client, migrates the local database and checks the Water page.
+Stop the previous demo with Control + C. On `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo` from the HumanLand folder. Keep your existing `.data`. The launcher regenerates the client, migrates the local database and checks the Water page.
 
 1. Sign in with an active demo membership. Open [Water review](http://localhost:3000/challenges/HL-WATER-0001/review) or choose **Propose or review a correction** on any case.
 2. Try a fictional recount. For example, suppose one route was counted twice. Change the count to 71, explain that 29 homes are outside the measured area, describe the evidence and its limits, and select **Preview correction**. Inspect the JSON. A solo preview needs no other accounts. Closing it discards unsent text.
@@ -114,7 +114,7 @@ A hold covers the whole case because later editions repeat earlier text. Preserv
 
 ## HumanLand v2 · Volunteer introductions
 
-Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. The launcher regenerates Prisma, applies the migration and removes expired collaboration records. Keep your `.data` folder.
+Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. The launcher regenerates Prisma, applies the migration and removes expired collaboration records. Keep your `.data` folder.
 
 - **Try it immediately.** Open [Projects](http://localhost:3000/projects) and choose **Try a volunteer introduction**. Practice accepting, declining quietly or reporting a fictional request. This exercise stores nothing.
 - **With two fictional workshop accounts**, open the same approved project from **From your workshops**. Each participant chooses **Volunteer to help**, then **Allow introductions**. Check **Inbox** for requests or replies. Notices omit handles and message previews.
@@ -122,6 +122,18 @@ Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`,
 - **Reporting stays local.** The operator can inspect the fictional queue with `npm run projects:reports` while the demo is running. See [review and deletion rules](HumanLand-Implementation-Plan-v2.md#v2-07--optional-collaboration) before testing.
 
 Use fictional text only. A database operator can read stored content. Passkeys establish account control. Several accounts may share a single operator.
+
+## Discuss a simulation
+
+Use the running local app and an active fictional membership. The single-file offline exercises work independently and cannot submit to a workshop.
+
+1. Open [Seven Days](http://localhost:3000/projects/seven-days). Choose the meeting, set it as the comparison, then choose the clerk fallback. Look for two provisional dates.
+2. Choose **Discuss this comparison**. Select an existing workshop with an available turn, or adapt the edition 3 question and fill in the three prompts to create one. If you want another member to take part, invite them before contributing.
+3. In **Test an idea**, review the comparison. Change the delay or leave it alone. Choose **Preview for my draft** and read the exact text. Escape closes the experiment without changing your draft.
+4. Choose **Append to draft**. The controls keep your own text, source, label and reply target. Add your interpretation above or below the complete block. For example, should a provisional date count if nobody has agreed to act? Choose a label and submit separately.
+5. Once responses open, another participant can choose **Rerun Seven Days**, change the delay and preview the new result. Choose the original contribution under **Respond to** before submitting. Compare the two assumptions before proposing a finding.
+
+You can also open either exercise directly during an unused workshop turn. A completed turn allows inspection of a visible comparison without a second submission. Keep the generated block unchanged if you want the rerun control. Editing a figure leaves ordinary author text. A replay reproduces the model’s calculation and cannot verify anyone’s interpretation or an actual repair.
 
 ## Seven Days
 
@@ -157,7 +169,7 @@ Station Lane time starts when handover ends. Other times start at bus departure 
 
 ## HumanLand v2 · Institution projects
 
-Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.
+Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.
 
 1. Open **[Projects](http://localhost:3000/projects)** in the sidebar. Try the water access slider with the arrow keys. A locked gate changed the fictional result from 81 homes to 72. The target stays at 90.
 2. In **My workshops**, open an account-backed workshop with a published finding. Choose **Open institution project**. The facilitator proposes a rule change, evidence, safeguards, an experiment, a numeric target and a review date. Use fictional text suitable for public reading.
@@ -168,7 +180,7 @@ See the [project rules and limitations](HumanLand-Implementation-Plan-v2.md#v2-0
 
 ## HumanLand v2 · Find a useful contribution
 
-Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Contribution discovery check passed” and “HumanLand is ready”. Keep your existing `.data` folder.
+Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. Wait for “Contribution discovery check passed” and “HumanLand is ready”. Keep your existing `.data` folder.
 
 1. Open [Explore](http://localhost:3000/) and choose **Needs evidence**, **Question an assumption** or **Ready for a test**. Each path has two fictional exercises. You can try all six without an account.
 2. In the [water exercise](http://localhost:3000/contribute?view=evidence), open **Compare the two arguments**. Does a ten-minute walk on a map still count if the bridge is closed? Compare the arguments side by side or switch to **List view**. To bring a question to the group, open Water commons.

@@ -75,3 +75,6 @@
 .lab[data-simulation="seven-days"] .hero{background:linear-gradient(120deg,#282640,#454269)}
 .lab[data-simulation="seven-days"] .hero small{color:#ffdfad}
 .caveat{background:#fff4da;color:#64411b;border-radius:8px;padding:10px 12px;margin-top:12px}
+.discuss{background:#edf6ef;border-radius:12px;padding:18px;margin-top:20px}
+.discuss h3{margin-top:0}
+.discuss a{display:inline-block;margin-top:12px}

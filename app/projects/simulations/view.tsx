@@ -1,10 +1,12 @@
 "use client";
 import {useState,type ReactNode} from "react";
+import {trial,discussionUrl,type WorkshopOptions} from "../../../lib/simulations/trial";
 import {chosen,compare,proposal,sweep,type Model,type Proposal} from "../../../lib/simulations/model";
 import {simulationPath,simulations} from "../../../lib/simulations/catalogue";
 import s from "./simulation.module.css";
 
 type Exercise<P extends object,C extends number>={
+  workshop?:WorkshopOptions<P,C>;
   model:Model<P,C>;copy:Proposal<P,C>;offline?:boolean;art:ReactNode;
   topic:string;question:ReactNode;heading:string;intro:string;
   condition:string;conditionOption:(c:C)=>string;conditionHelp:string;context:(c:C)=>string;
@@ -22,20 +24,21 @@ function download(filename:string,text:string){
 }
 
 export function Simulation<P extends object,C extends number>(props:Exercise<P,C>){
-  const {model,copy,offline}=props;
+  const {model,copy,offline,workshop}=props;
   const {listing,initial,total,target,conditions,controls,label,unit}=model;
-  const [plan,setPlan]=useState(initial);
-  const [reference,setReference]=useState(initial);
-  const [condition,setCondition]=useState<C>(conditions[0]);
+  const [plan,setPlan]=useState(workshop?.start?.plan??initial);
+  const [reference,setReference]=useState(workshop?.start?.reference??initial);
+  const [condition,setCondition]=useState<C>(workshop?.start?.condition??conditions[0]);
   const {current,other,rows,gained,lost,losses}=compare(model,plan,reference,condition);
+  const snapshot=trial(model,{plan,reference,condition});
   const same=(Object.keys(initial) as (keyof P)[]).every(key=>plan[key]===reference[key]);
   const scenarios=sweep(model,plan);
   function reset(){setPlan(initial);setReference(initial);setCondition(conditions[0])}
 
   return <div className={s.lab} data-simulation={listing.slug}>
     <div className={s.top}>
-      {offline?<b>HumanLand · Projects</b>:<a href="/projects">← All projects</a>}
-      <span>Fictional simulation · No sign-in</span>
+      {workshop?<b>Workshop experiment</b>:offline?<b>HumanLand · Projects</b>:<a href="/projects">← All projects</a>}
+      <span>Fictional simulation · {workshop?"Private preview":"No sign-in"}</span>
     </div>
     <header className={s.hero}>
       <div><small>{props.topic}</small><h1>{listing.title}</h1><p>{props.question}</p></div>
@@ -46,7 +49,7 @@ export function Simulation<P extends object,C extends number>(props:Exercise<P,C
       <section className={s.card} aria-label="Plan controls">
         <h2>{props.heading}</h2>
         <p>{props.intro}</p>
-        <a className={s.mobile} href="#service">{current.count} of {total} {unit} · {lost} lost · See results ↓</a>
+        <a className={s.mobile} href="#service" onClick={e=>{if(workshop){e.preventDefault();document.getElementById("service")?.focus()}}}>{current.count} of {total} {unit} · {lost} lost · See results ↓</a>
         {controls.map(({legend,options},index)=><fieldset key={legend} className={options.some(o=>o.detail)?s.route:s.choices}>
           <legend>{legend}</legend>
           {options.map(o=><label key={o.label}>
@@ -107,10 +110,17 @@ export function Simulation<P extends object,C extends number>(props:Exercise<P,C
       <p>{props.prompt(plan)}</p>
       <div className={s.actions}>
         <button className={s.primary} onClick={()=>download(copy.filename,proposal(model,copy,plan,reference,condition))}>Download trial proposal (.md)</button>
-        {!offline&&<a href={"/challenges/"+listing.issueId+"?edition="+listing.edition+"#experiment"}>Read the original {listing.topic} trial →</a>}
+        {!offline&&!workshop&&<a href={"/challenges/"+listing.issueId+"?edition="+listing.edition+"#experiment"}>Read the original {listing.topic} trial →</a>}
       </div>
-      <p className={s.note}>{props.limits} Your choices reset on reload. Only a download keeps a copy.</p>
-      {!offline&&<nav className={s.actions} aria-label="Other simulations">
+      <p className={s.note}>{props.limits} {workshop?"Close to leave without changing your draft.":"Download to keep a copy before leaving."}</p>
+      {workshop?.review?<div className={s.actions}>
+        <button type="button" className={s.primary} onClick={()=>workshop.review?.(snapshot)}>Preview for my draft →</button>
+      </div>:!offline&&!workshop&&<div className={s.discuss}>
+        <h3>Bring this comparison to a workshop</h3>
+        <p>Discuss what the model misses. Choose a private workshop or start one from {listing.topic} edition {listing.edition}. You’ll review the result before adding it to a draft.</p>
+        <a href={discussionUrl(listing,snapshot.code)}>Discuss this comparison →</a>
+      </div>}
+      {!offline&&!workshop&&<nav className={s.actions} aria-label="Other simulations">
         {simulations.filter(item=>item.slug!==listing.slug).map(item=><a key={item.slug} href={simulationPath(item)}>Try {item.title} →</a>)}
       </nav>}
     </section>

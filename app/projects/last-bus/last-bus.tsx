@@ -1,10 +1,11 @@
 "use client";
-import {busModel,busProposal,handovers,target} from "../../../lib/last-bus";
+import {busModel,busProposal,handovers,target,type Plan,type Handover} from "../../../lib/last-bus";
+import type {WorkshopOptions} from "../../../lib/simulations/trial";
 import {Simulation} from "../simulations/view";
 import {Night} from "./night";
 
-export default function LastBus({offline=false}:{offline?:boolean}){
-  return <Simulation model={busModel} copy={busProposal} offline={offline} art={<Night/>}
+export default function LastBus({offline=false,workshop}:{offline?:boolean;workshop?:WorkshopOptions<Plan,Handover>}){
+  return <Simulation workshop={workshop} model={busModel} copy={busProposal} offline={offline} art={<Night/>}
     topic="Housing & transit"
     question={<>A hospital shift ends at midnight. Can you get workers to at least <strong>30 of 40 homes by 00:30</strong> without leaving a neighbourhood behind?</>}
     heading="Design a night service"

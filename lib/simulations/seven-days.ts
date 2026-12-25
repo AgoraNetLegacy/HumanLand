@@ -40,6 +40,8 @@ function run({rule}:Policy,delay:Delay){
 }
 
 export const registerModel:Model<Policy,Delay,ReturnType<typeof run>>={
+  planKey:p=>p.rule,
+  limit:"A provisional check-in counts by day seven. It does not establish agreement or a completed repair.",
   listing:registerListing,initial:{rule:"wait"},conditions:delays,total:10,target:10,unit:"updates",
   conditionLabel:d=>d===0?"On schedule":d===1?"1 day late":d+" days late",label:p=>policies[p.rule].label,run,
   controls:[{legend:"Who sets the review date?",options:(Object.keys(policies) as Policy["rule"][]).map(rule=>({

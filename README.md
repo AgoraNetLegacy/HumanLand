@@ -35,6 +35,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Can a town meet its target while two offices still disagree?** In [Seven Days](http://localhost:3000/projects/seven-days), compare three rules for reporting overdue repairs. [Build both exercises as one offline file or contribute a simulation](docs/SIMULATIONS.md).
 
+**Bring a comparison to a private workshop.** Choose **Discuss this comparison** in either simulation, or use **Test an idea** during your turn. Preview the result, add your reasoning and submit when ready. After the normal reveal, other participants can rerun the same plans and change an assumption in their response. [Walk through a comparison](docs/DEMO-GUIDE.md#discuss-a-simulation).
+
 ## Quick start
 
 Use Git, Node.js 24 and npm as a regular user. The demo includes PostgreSQL on supported platforms. No separate database, wallet, AI model, service keys or account required.

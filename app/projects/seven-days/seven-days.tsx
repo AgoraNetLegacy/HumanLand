@@ -1,5 +1,6 @@
 "use client";
-import {registerModel,registerProposal} from "../../../lib/simulations/seven-days";
+import {registerModel,registerProposal,type Policy,type Delay} from "../../../lib/simulations/seven-days";
+import type {WorkshopOptions} from "../../../lib/simulations/trial";
 import {Simulation} from "../simulations/view";
 
 function TownHall(){
@@ -32,8 +33,8 @@ function TownHall(){
   </svg>;
 }
 
-export default function SevenDays({offline=false}:{offline?:boolean}){
-  return <Simulation model={registerModel} copy={registerProposal} offline={offline} art={<TownHall/>}
+export default function SevenDays({offline=false,workshop}:{offline?:boolean;workshop?:WorkshopOptions<Policy,Delay>}){
+  return <Simulation workshop={workshop} model={registerModel} copy={registerProposal} offline={offline} art={<TownHall/>}
     topic="Governance & public works"
     question={<>Ten public repairs are overdue. Can every resident get <strong>an office, a reason and a review date by day seven</strong>?</>}
     heading="Set the reporting rule"

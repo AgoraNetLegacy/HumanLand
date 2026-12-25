@@ -4,6 +4,25 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) is ready for review.
 
+## Workshop experiments and review · 24 December 2026
+
+**Decision.** Continue local development with fictional data. Keep the pilot on hold under the [pilot criteria](PILOT.md). This review covers the V3 work after `e734026`, the V4 teaching case, both exercises and the workshop integration. Projects and volunteer introductions remain part of the regression suite.
+
+[Discuss a simulation](DEMO-GUIDE.md#discuss-a-simulation) from Projects or a private workshop. Review an exact result, append it to an existing draft and submit through the ordinary turn. The [replay checks](../tests/trial-replay.test.ts) cover 576 transit and 36 reporting comparisons. Only an unchanged, visible result block can offer a rerun. No new database tables, workshop submission paths or public archive fields were added.
+
+| Area reviewed | What the checks cover | Remaining question |
+| --- | --- | --- |
+| Setup and discovery | Dependency checks, demo startup, guest navigation, filters, chronological ordering and private bookmarks | Check a real upgrade from an older local installation. Save unsent text and preserve `.data`. |
+| World challenges | Three fictional histories, correction approval, preservation of prior editions and dissent, exact downloads and offline recovery after losing a copy | Independent reference custody, withdrawal instructions and operator recovery remain open. |
+| Water investigation | Shared source, a correction from 81 to 72, unchanged target of 90 and a request for review | Can an unfamiliar reader distinguish an objection from a verdict? |
+| Workshop experiments | Scoped drafts, memory-only editing, duplicate and size limits, reply targets, reveal, manual retries and author edits | Test real devices, screen readers and whether readers understand provisional dates. |
+| Account changes | An older tab could act under a different signed-in member. Submission, passing, revision and voting now check the displayed handle against the session. Existing transaction checks still determine authority. | Close other tabs on shared devices. A stale page may still display its earlier content. |
+| Access and publication | Membership and one-turn controls, invitation consent, restricted contributions, separate poll checks, public finding projection | Passkeys demonstrate account control. Unique humanity, independent review and real-world moderation remain unproven. |
+
+The [browser walkthrough](../scripts/test-passkey-browser.mjs) includes separate tabs for account changes, a competing ballot and a private contribution. The [simulation checks](../scripts/check-workshop-trials.mjs) verify no writes during preview. The [isolated read test](../scripts/check-workshop-reads.mjs) checks index selection with 50,000 contributions. These tests exercise a local prototype and do not establish public capacity, real identity, accessibility conformance or live Midnight deployment.
+
+**Next review.** Have a fresh reader compare the two 10/10 reporting plans, identify the two provisional dates and challenge one assumption in a response. Then check that they can explain why a model result and a vote cannot establish a fact. Record confusion before adding another model.
+
 ## Shared simulations and Seven Days · 24 December 2026
 
 [Seven Days](DEMO-GUIDE.md#seven-days) and The Last Bus use the same [simulation framework](SIMULATIONS.md) and work together in a downloadable offline file. Compare plans under the same delay and inspect each group before exporting. Governance tests cover 36 comparisons, including two plans with ten updates but different levels of agreement. The [offline browser check](../scripts/check-offline-simulations.mjs) runs both exercises with networking disabled.

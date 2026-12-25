@@ -1,3 +1,4 @@
+import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
 import {checkRegisterBrowser} from "./check-register-browser.mjs";
 import {checkBusBrowser} from "./check-bus-browser.mjs";
@@ -303,7 +304,7 @@ try {
  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
  await page.getByRole("link",{name:"Open the account-backed workshop experiment"}).click();
  await page.waitForLoadState("networkidle");
- await page.getByText("Create a fictional workshop").click();
+ await bringTrial(page,origin);
  const form=page.locator("form").filter({has:page.getByRole("button",{name:"Create lab workshop"})});
  for(const [name,value] of Object.entries({title:workshopTitle,question:"What should we improve?",solving:"A fictional problem",needToKnow:"What is known",success:"A testable next step"})) await form.locator(`[name="${name}"]`).fill(value);
  await form.getByRole("button",{name:"Create lab workshop"}).click();
@@ -311,7 +312,8 @@ try {
  await page.getByText("Turn open; see available actions",{exact:false}).waitFor();
  await page.getByRole("heading",{name:"Your next actions"}).waitFor();
  await page.getByRole("link",{name:/Define the problem — initial turn/}).waitFor();
- const workshopUrl=page.url();
+ await checkTrialDraft(page);
+ const workshopUrl=page.url().split("#")[0];
  const workshopId=new URL(workshopUrl).searchParams.get("w");
  const visitorContext=await browser.newContext();
  try {
@@ -409,6 +411,14 @@ try {
  }
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText(new RegExp(`Participants:.*${casey}`)).waitFor();
+ await bringTrial(page,origin,workshopTitle);
+ await page.getByRole("button",{name:"Review my Seven Days comparison"}).waitFor();
+ assert.equal(await page.getByLabel("Fictional contribution").inputValue(),"");
+ const stale=await context.newPage();
+ await stale.goto(workshopUrl,{waitUntil:"networkidle"});
+ await stale.getByRole("checkbox",{name:"Keep this draft in memory only"}).check();
+ await stale.getByLabel("Fictional contribution").fill("A different tab still belongs to the first account.");
+ const staleText=await appendBus(stale);
  await page.getByLabel("Fictional contribution").fill("Clear this on sign-out.");
  const accountDraftKeys=()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("humanland:draft:v2:account:")));
  assert.equal((await accountDraftKeys()).length,1);
@@ -416,6 +426,12 @@ try {
  assert.equal((await accountDraftKeys()).length,0);
  // The second account contributes; the facilitator cannot see it until reveal.
  await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ const rejected=stale.waitForResponse(r=>r.url().endsWith("/api/demo/account-workshops")&&r.request().method()==="POST");
+ await stale.getByRole("button",{name:"Submit demo contribution"}).click();
+ assert.equal((await rejected).status(),409);
+ await stale.getByText(/Account changed/).waitFor();
+ assert.equal(await stale.getByLabel("Fictional contribution").inputValue(),staleText);
+ await stale.close();
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
  await page.getByLabel("Contribution type").selectOption("EVIDENCE");
  await page.getByText("Add a source, describe a firsthand observation, or explain the evidence gap.",{exact:true}).waitFor();
@@ -435,11 +451,13 @@ try {
  assert.equal(await page.getByLabel("Source URL (optional)").inputValue(),"https://example.org/evidence","The local draft should survive a reload");
  assert.equal(await page.getByLabel("Contribution type").inputValue(),"EVIDENCE");
  assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
+ const busBody=await appendBus(page);
+ assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
  await checkManualRetry("submit","Submit demo contribution","contribution");
  await page.getByText("Fictional contribution recorded.").waitFor();
  assert.equal((await accountDraftKeys()).length,0);
  await page.getByText("Edit before reveal").click();
- await page.getByLabel("Revised contribution").fill("A revised private workshop contribution.");
+ await page.getByLabel("Revised contribution").fill(busBody.replace("A private fictional workshop contribution.","A revised private workshop contribution."));
  await page.getByRole("button",{name:"Save revision"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
  assert.equal(await page.getByRole("button",{name:"Explore reasoning map"}).count(),0,"Private drafts cannot start a map");
@@ -452,6 +470,7 @@ try {
  await passProtectedTurn();
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  assert.equal(await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).count(),0,"Initial contribution must stay hidden before reveal");
+ assert.equal(await page.getByRole("button",{name:"Rerun The Last Bus"}).count(),0);
  assert.ok(await page.getByRole("button",{name:"Open responses"}).isDisabled());
  await passProtectedTurn();
  await page.getByRole("button",{name:"Open responses"}).click();
@@ -483,6 +502,7 @@ try {
  await thanksPage.locator('button[aria-pressed="false"]').filter({hasText:"This source helped"}).waitFor();
  await thanksPage.close();
  await page.getByLabel("Respond to").selectOption({index:1});
+ await checkReplay(page);
  await page.getByLabel("Fictional contribution").fill("A fictional response.");
  await page.getByRole("button",{name:"Submit demo contribution"}).click();
  await page.getByText("Fictional contribution recorded.").waitFor();
@@ -553,7 +573,15 @@ try {
  await page.getByLabel("Major decision — require a fresh participation check from every voter").check();
  await page.getByRole("button",{name:"Open demo poll"}).click();
  await page.getByRole("heading",{name:"Which fictional next step?"}).waitFor();
+ const oldBallot=await context.newPage();
+ await oldBallot.goto(workshopUrl,{waitUntil:"networkidle"});
+ await oldBallot.getByLabel("Second option").check();
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ const wrongVoter=oldBallot.waitForResponse(r=>r.url().endsWith("/api/demo/account-workshops")&&r.request().method()==="POST");
+ await oldBallot.getByRole("button",{name:"Cast demo vote"}).click();
+ assert.equal((await wrongVoter).status(),409);
+ await oldBallot.getByText(/Account changed/).waitFor();
+ await oldBallot.close();
  await page.getByLabel("First option").check();
  await page.getByRole("button",{name:"Cast demo vote"}).click();
  await page.getByText("Complete the fresh participation check for this action first.",{exact:true}).waitFor();

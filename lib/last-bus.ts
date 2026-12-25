@@ -59,6 +59,8 @@ function run(plan:Plan,delay:Handover){
 }
 
 export const busModel:Model<Plan,Handover,ReturnType<typeof run>>={
+  planKey:p=>p.route+"-"+p.departure,
+  limit:"Counts homes within reach by 00:30. Actual ridership and lease availability are unknown.",
   listing,total,target,unit:"homes",initial:trial,conditions:handovers,
   conditionLabel:d=>d+" min handover",label,run,
   controls:[

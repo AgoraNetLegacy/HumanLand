@@ -14,6 +14,16 @@ Choose a new filename each time. Open the file in a browser that runs JavaScript
 
 The local app also offers the exercises under [Projects](http://localhost:3000/projects). Explore and World challenges link to them from the corresponding topic starting at the edition that inspired the model. A simulation can never change that edition.
 
+## Private discussion handoff
+
+[Try the workshop flow](DEMO-GUIDE.md#discuss-a-simulation) with a local fictional membership. Both simulations run inside the workshop without navigating away from an unsent draft. The prompt follows the current phase. Appending is separate from submitting. Initial contributions retain the workshop’s reveal rules, responses require a target, and publication requires its own review.
+
+From a standalone app page, the link carries an issue ID, edition and a fragment containing versioned public choices. Browser history can retain those choices. The fragment contains no account, workshop, draft, ballot, source or participant text. Choosing an existing private workshop uses its normal private URL. Avoid sharing a workshop URL. The offline file has no route to an account.
+
+The [decoder](../lib/simulations/replay.ts) matches only known plan keys and delays. It recalculates the result. The [workshop controls](../app/account-workshops/trials.tsx) offer replay for unchanged generated blocks in visible, unrestricted contributions. Edits to surrounding text are allowed. This is a consistency check, never a signature, source endorsement or proof that a member performed the exercise.
+
+A new model needs a stable plan key, a plain-language limitation, a decoder, a workshop component and [round-trip tests](../tests/trial-replay.test.ts). Keep the meaning of v1 stable. If the rules or result text change, retain the original rendering for old blocks or retire their replay controls. Never reinterpret an old comparison under new rules.
+
 ## What the totals leave out
 
 [The Last Bus](DEMO-GUIDE.md#the-last-bus) asks which neighbourhoods a change in night service would leave behind. The same number of workers can get home under different plans while six lose access and six gain it.

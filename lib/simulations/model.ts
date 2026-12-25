@@ -14,6 +14,8 @@ export type Model<P extends object,C extends number,R extends Run=Run>={
   initial:P;conditions:readonly [C,...C[]];
   controls:{legend:string;options:Choice<P>[]}[];
   conditionLabel:(c:C)=>string;
+  planKey:(plan:P)=>string;
+  limit:string;
   label:(plan:P)=>string;
   run:(plan:P,c:C)=>R;
 };

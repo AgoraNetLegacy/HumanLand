@@ -16,7 +16,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
  const {origin}=passkeyLabConfig(),host=(await headers()).get("host");
  if(host!==new URL(origin).host)return <main className="disabled"><h1>Account workshop</h1><p>Open this experiment at <a href={origin+"/account-workshops"}>{origin}/account-workshops</a>.</p></main>;
  const secret=(await cookies()).get("humanland-passkey-lab-session")?.value,session=await getLabSession(db,secret);
- if(!session || session.labMembership!=="ACTIVE")return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session?.handle}><main className="content product-content"><div className="page-intro"><h1>My workshops</h1><p>Sign in with a passkey and activate a fictional membership before creating or joining a private workshop.</p><a className="primary button-link" href="/passkeys">Continue to membership →</a><p><a href="/workshop">Try the guided workshop instead</a></p></div></main></WorkspaceFrame>;
+ if(!session || session.labMembership!=="ACTIVE")return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session?.handle}><main className="content product-content"><div className="page-intro"><h1>My workshops</h1><p>Sign in with a passkey and activate a fictional membership before creating or joining a private workshop.</p><p>If you brought a simulation, open Membership in a separate tab, then reload this page to keep your comparison.</p><a className="primary button-link" href="/passkeys">Continue to membership →</a><p><a href="/workshop">Try the guided workshop instead</a></p></div></main></WorkspaceFrame>;
  try {
   const list=await listAccountWorkshops(db,secret),query=await searchParams;
   const invitations=await workshopInbox(db,secret,session.handle);
