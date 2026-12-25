@@ -131,7 +131,11 @@ try {
   await guidePage.getByText("Compare the two arguments",{exact:true}).first().press("Enter");
   const comparison=guidePage.getByRole("region",{name:"Argument comparison"});
   await comparison.locator("p").filter({hasText:"ten-minute walk on a map"}).waitFor();
-  await comparison.getByRole("button",{name:"Examine this claim"}).first().press("Enter");
+  // Enter on a disabled fieldset stays on the summary and closes it.
+  // Wait for React to enable the controls before testing keyboard access.
+  const examineButton=comparison.getByRole("button",{name:"Examine this claim"}).first();
+  await examineButton.and(guidePage.locator("button:enabled")).waitFor();
+  await examineButton.press("Enter");
   const examination=guidePage.getByRole("dialog",{name:"Examine this claim"});
   await examination.getByText(/^Counterargument ·/).press("Enter");
   await examination.locator("details p").filter({hasText:"ten-minute walk on a map"}).waitFor();
