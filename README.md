@@ -33,6 +33,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Choose findings, check their limits and download a draft that retains the correction and disagreement. [Optional Qwen suggestions](docs/RESEARCH-NOTES.md) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
 
+**What does a question mean?** Label a workshop turn as a question or firsthand account. [Read the revision history](docs/INTENT.md) or [try supporting a single fictional count](http://localhost:3000/labs/reasoning#endorsement). Support in the exercise stays on that page.
+
 **New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
 
 **Try it in a workshop.** In the [reasoning lab](http://localhost:3000/labs/reasoning), choose **Challenges** and the third statement. Open **Examine this claim** and select **Read challenging citation**. Can you find the one reader who disputes how 25 others use the same report? You can also [build three offline examples](docs/REASONING-MAP.md#try-it-offline) with `npm run claims:offline -- HumanLand-Examine.html` after installing dependencies.

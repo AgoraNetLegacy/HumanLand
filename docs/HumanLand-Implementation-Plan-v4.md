@@ -8,6 +8,8 @@
 
 **25 December audit.** See the [evidence and recommended build order](V3-V4-AUDIT.md). Start with a read-only check of claim intent and revision context. Reuse [V3-08 research notes](RESEARCH-NOTES.md) for the authorship and assistance work. V4-09 remains paused. The acceptance tests below preserve the original goals.
 
+**V4-01 implementation.** The [claim reader and endorsement practice](INTENT.md) separate declared intent from a citation role. A fictional Water count can be supported or withdrawn in memory. Test whether readers can explain the distinction and identify which revision has support before considering durable endorsements.
+
 ## A first experiment
 
 Open the fictional [Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) in the [local demo](../README.md#quick-start). Edition 5 reports 81 of 100 homes within a ten-minute walk. A locked gate rules out nine routes in edition 6. The revised count is 72. The target stays at 90. The walking audit covered one weekday and says nothing about water quality.

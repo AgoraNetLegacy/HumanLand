@@ -2,7 +2,7 @@
 
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
 
-**Current implementation audit.** The [V3/V4 audit](V3-V4-AUDIT.md) maps all 18 milestones to code, tests and outstanding evidence. The recommended next build is a read-only check of intent, source role and exact revision in the existing workshop claim reader. Unique-human research is paused. A membership count is not a count of distinct people.
+**Current implementation audit.** The [V3/V4 audit](V3-V4-AUDIT.md) maps all 18 milestones to code, tests and outstanding evidence. The [read-only intent and revision check](INTENT.md) is ready for reader review. A separate Water rehearsal explores support and withdrawal. Unique-human research is paused. A membership count is not a count of distinct people.
 
 **Parallel checks.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
@@ -77,7 +77,7 @@ These are HumanLand’s [design priorities and acceptance tests](HumanLand-Imple
 
 | ID | Available for local review | Still open |
 | --- | --- | --- |
-| V4-01 · Intent | Readers can investigate without voting. Existing author labels describe claim type and source role. | Distinct intent labels and explicit, withdrawable support for an exact revision. |
+| V4-01 · Intent | [Question and firsthand labels](INTENT.md), turn, visible wording history, corrections and citation roles. Separate local practice binds support and withdrawal to an exact Water count. | Fresh-reader comprehension and accessibility. Persistent workshop endorsements remain outside the rehearsal. |
 | V4-02 · Examine a claim | Map, List and Compare show visible revisions, opposing citations, replies and prompts. | Test whether fresh readers can find dissent and explain uncertainty, including with assistive technology. |
 | V4-03 · Source origins | The reader groups identical URLs. The Water teaching case now traverses direct and indirect fictional citations using the source provenance engine, with reversible disputes and visible reasons. All six [source graph cases](../tests/source-provenance.test.ts) passed in [CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51847307292). | Workshop integration, persistent permission-checked disputes, optional AI discovery, regression and reader tests. |
 | V4-04 · Corrections | Water illustrates a dependent estimate. Project publication already pauses when a finding changes. | Private, permission-checked follow-up and duplicate-safe Inbox requests. |
