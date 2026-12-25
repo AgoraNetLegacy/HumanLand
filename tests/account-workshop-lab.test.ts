@@ -102,6 +102,27 @@ describe("account-backed fictional workshop",()=>{
   const round=await db.round.findFirstOrThrow({where:{workshopId:ordinary.id}});
   await expect(submitAccountWorkshopContribution(db,sessions[0],{workshopId:ordinary.id,roundId:round.id,body:"Wrong workshop",requestId:"account-req-4"})).rejects.toThrow("Lab workshop not found");
  });
+ it("stores declared intent for each turn without creating an endorsement",async()=>{
+  const w=await createAccountWorkshop(db,sessions[0],frame);
+  await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
+  const initial=await getAccountWorkshop(db,sessions[1],w.id);
+  const first={workshopId:w.id,roundId:initial.round!.id,body:"I walked this route.",requestId:"intent-firsthand-turn",claimType:"FIRSTHAND"};
+  await submitAccountWorkshopContribution(db,sessions[1],first);
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).contributions).toHaveLength(0);
+  await advanceAccountWorkshop(db,sessions[0],w.id,first.roundId);
+  const revealed=await getAccountWorkshop(db,sessions[0],w.id);
+  const parent=revealed.contributions[0];
+  expect(parent.claimType).toBe("FIRSTHAND");
+  const reply={workshopId:w.id,roundId:revealed.round!.id,body:"Was the gate open?",requestId:"intent-question-turn",replyToId:parent.id,claimType:"QUESTION"};
+  await expect(submitAccountWorkshopContribution(db,sessions[0],{...reply,claimType:"ENDORSE"})).rejects.toThrow("contribution type");
+  expect((await getAccountWorkshop(db,sessions[0],w.id)).used).toBe(false);
+  await submitAccountWorkshopContribution(db,sessions[0],reply);
+  expect((await submitAccountWorkshopContribution(db,sessions[0],reply)).replayed).toBe(true);
+  const read=await getAccountWorkshop(db,sessions[1],w.id);
+  expect(read.contributions.filter(c=>c.replyToId===parent.id).map(c=>c.claimType)).toEqual(["QUESTION"]);
+  expect(await db.labAcknowledgement.count({where:{contributionId:parent.id}})).toBe(0);
+  await expect(db.contribution.update({where:{id:parent.id},data:{claimType:"ENDORSE"}})).rejects.toThrow();
+ });
  it("lets only the author revise before reveal and add a correction afterwards",async()=>{
   const w=await createAccountWorkshop(db,sessions[0],frame);await addAccountWorkshopMember(db,sessions[0],w.id,"labfixture1");
   let view=await getAccountWorkshop(db,sessions[1],w.id);if(!view.round)throw Error("Missing round");
