@@ -1,8 +1,9 @@
 "use client";
 import {useRef,useState} from "react";
 import type {Inquiry} from "../../../../lib/issues/water-inquiry";
-import {reviewStatus,shortfall,traceOrigins,waterPath} from "../../../../lib/issues/claim-review";
+import {reviewStatus,shortfall,waterPath} from "../../../../lib/issues/claim-review";
 import s from "./investigation.module.css";
+import {traceSourceGraph,type SourceNode,type SourceLink} from "../../../../lib/issues/source-provenance";
 
 const steps=["Trace the claim","Check the routes","Review the plans"];
 const objections=["The article gives no map date.","The wording suggests a second survey."];
@@ -46,7 +47,15 @@ export default function Investigation({inquiry:q,offline=false}:{inquiry:Inquiry
   const heading=useRef<HTMLHeadingElement>(null);
   const {map,walk,plan,before,after,articles,decisions}=q;
   const {target,total}=plan.measure;
-  const {origins,unresolved}=traceOrigins(articles,reason?1:null);
+  const origin=map.digest+"#measure.observed";
+  const nodes:SourceNode[]=[{id:"gazette",kind:"publication"},{id:"bulletin",kind:"publication"},{id:"briefing",kind:"publication"},{id:origin,kind:"dataset"}];
+  const links:SourceLink[]=[
+    {id:"gazette-map",from:"gazette",to:origin,status:"accepted",attribution:"human",reason:"Fictional explicit map citation"},
+    {id:"bulletin-briefing",from:"bulletin",to:"briefing",status:reason?"disputed":"accepted",attribution:"human",reason:reason||"Fictional briefing citation"},
+    {id:"briefing-map",from:"briefing",to:origin,status:"accepted",attribution:"human",reason:"Fictional briefing cites the map"}
+  ];
+  const provenance=traceSourceGraph(nodes,links,["gazette","bulletin"]);
+  const origins=provenance.origins.length,unresolved=provenance.unresolved.length;
   const gap=shortfall(target,before),revised=shortfall(target,after);
   const [estimate,pledge]=decisions;
   function go(index:number){
@@ -82,7 +91,7 @@ export default function Investigation({inquiry:q,offline=false}:{inquiry:Inquiry
           <div className={s.reports}>
             {articles.map((article,i)=><div key={article.title}>
               <h3>{article.title}</h3><p>“{article.text}”</p>
-              <b>{i===1&&reason?"Link disputed":"Cites the route map"}</b>
+              <b>{i===1?(reason?"Link disputed":"Cites a briefing"):"Cites the route map"}</b>
             </div>)}
           </div>
           <div className={s.origin} role="status">
@@ -92,6 +101,14 @@ export default function Investigation({inquiry:q,offline=false}:{inquiry:Inquiry
             <p>{map.source.limit}</p>
             <p><strong>Assumption</strong> · {map.assumption}</p>
           </div>
+          <details className={s.citation}>
+            <summary>Trace the citation paths</summary>
+            <p>Fictional relationships, not independently verified evidence.</p>
+            <p>Gazette → route map</p>
+            <p>Bulletin → town briefing → route map</p>
+            <ul>{links.map(link=><li key={link.id}>{link.id}: {link.status} — {link.reason}</li>)}</ul>
+            <p>Independence: unknown. Different publications do not establish independent observations.</p>
+          </details>
           <Citation item={map} offline={offline}/>
           <details className={s.citation}>
             <summary>Challenge the Bulletin’s source link</summary>
