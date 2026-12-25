@@ -1,3 +1,4 @@
+import {waterId,inquiryPath} from "@/lib/issues/claim-review";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
 import {issueDocument} from "@/lib/issues/library";
@@ -99,6 +100,7 @@ export default async function Page({params,searchParams}:Props){
       </header>
       <nav className={s.jump} aria-label="Issue sections">
         <a href="#sources">Evidence</a><a href="#dissent">Disagreement</a>
+        {id===waterId&&version>=5&&<a href={inquiryPath}>Examine this claim →</a>}
         <a href="#history">Progress history</a><a href="#comparison">Compare editions</a><a href="#next">Take part</a>
         <a href={path+"/review"}>Propose or review a correction →</a>
       </nav>

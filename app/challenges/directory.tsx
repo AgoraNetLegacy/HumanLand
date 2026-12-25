@@ -1,4 +1,5 @@
 "use client";
+import {inquiryPath} from "@/lib/issues/claim-review";
 import {useEffect,useState} from "react";
 import {areas,defaults,discover,initialPreferences,regions,suggestCircles,type Filters,type Preferences} from "@/lib/explore";
 import {topics,examples} from "@/lib/circle-topics.mjs";
@@ -94,6 +95,7 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
         <div>
           <Heading id="library-heading">World challenges</Heading>
           <p>Fictional cases · Inspect the evidence, question a claim or try a proposal.</p>
+          <a className={s.inquiry} href={inquiryPath}>Examine a claim · Can 81 homes reach a tap? →</a>
         </div>
         <label className={s.search}>
           <span className="sr-only">Search world challenges</span>

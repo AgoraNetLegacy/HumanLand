@@ -56,3 +56,5 @@
   .tour > summary small {margin:0}
   .tour > summary i {grid-column:2;grid-row:1/4}
 }
+
+.body .examine{margin:14px 0 0;padding:10px 14px;background:#215d4b;color:white;border-radius:8px;text-decoration:none}

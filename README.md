@@ -29,6 +29,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 ![Explore showing the one-minute Water case, three questions a visitor can investigate and a link to compare editions 5 and 6](docs/images/explore.webp)
 
+**New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
+
 ## Quick start
 
 Use Git, Node.js 24 and npm as a regular user. The demo includes PostgreSQL on supported platforms. No separate database, wallet, AI model, service keys or account required.
@@ -62,7 +64,7 @@ Our next test is for an independent operator to repeat the recovery drill, detec
 - **Designers and community reviewers** can [walk through Water](CONTRIBUTING.md#review-without-writing-code) and tell us where the explanation breaks down.
 - **Potential pilot hosts** can challenge the [recovery, privacy and accessibility criteria](docs/PILOT.md).
 
-[Contributor guide](CONTRIBUTING.md) · [V3 roadmap](docs/HumanLand-Implementation-Plan-v3.md) · [V4 proposal](docs/HumanLand-Implementation-Plan-v4.md) · [Draft review](https://github.com/AgoraNetLegacy/HumanLand/pull/1)
+[Contributor guide](CONTRIBUTING.md) · [V3 roadmap](docs/HumanLand-Implementation-Plan-v3.md) · [V4 experiment and roadmap](docs/HumanLand-Implementation-Plan-v4.md) · [Draft review](https://github.com/AgoraNetLegacy/HumanLand/pull/1)
 
 ## What the software can demonstrate
 

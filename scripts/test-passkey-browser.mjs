@@ -1,3 +1,4 @@
+import {checkInquiryBrowser} from "./check-inquiry-browser.mjs";
 // Optional isolated browser check. It creates three fictional test accounts on a running LOCAL lab.
 import {checkLibraryBrowser} from "./check-library-browser.mjs";
 import { chromium } from "playwright-core";
@@ -100,6 +101,7 @@ try {
   const oldWater=await guidePage.request.get(waterURL+"/download?edition=5");
   assert.equal((await oldWater.json()).record.measure.observed,81);
   await checkLibraryBrowser(guidePage,origin);
+  await checkInquiryBrowser(guidePage,origin);
   await guidePage.goto(origin,{waitUntil:"networkidle"});
   await guidePage.getByRole("link",{name:"Projects",exact:true}).press("Enter");
   await guidePage.waitForURL(origin+"/projects",{waitUntil:"networkidle"});

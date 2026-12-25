@@ -26,7 +26,7 @@ Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `li
 
 **Next.** Repeat recovery with an independent operator and separately held verification material. Test the flow with a person on a narrow screen and keyboard. Keep restoration ahead of any Midnight release decision.
 
-**Planning ahead for V4.** The [evidence and accountability proposal](HumanLand-Implementation-Plan-v4.md) explores inquiry versus endorsement, shared sources and corrections that reach dependent decisions. As part of V3-03, check that readers can resolve a citation to one exact approved edition and distinguish it from the latest version. Use the existing Water comparison as the example. Keep personal endorsements, derived dependencies and notifications outside the archive. No new public fields, migration or V4 feature is needed to finish V3-03.
+**V4 reader test.** The [evidence and accountability exercise](HumanLand-Implementation-Plan-v4.md) explores inquiry versus endorsement, shared sources and corrections that reach dependent decisions. As part of V3-03, check that readers can resolve a citation to one exact approved edition and distinguish it from the latest version. Use the existing Water comparison as the example. Keep personal endorsements, derived dependencies and notifications outside the archive. No new public fields, migration or V4 feature is needed to finish V3-03.
 
 ## What to build next
 

@@ -2,7 +2,13 @@
 
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
 
-**Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 plan](HumanLand-Implementation-Plan-v4.md) proposes ways to trace evidence and revisit decisions after a correction. Its milestones are unimplemented. The existing Water comparison, source labels, reasoning map and project measurements provide starting points.
+**Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) is ready for review.
+
+## V4 · Evidence and accountability · 24 December 2026
+
+**Local Water experiment · parts of V4-01 to V4-04.** [Examine this claim](http://localhost:3000/challenges/HL-WATER-0001/examine) uses editions 4, 5 and 6. Two fictional retellings point to one count, with a reversible source dispute. Follow a locked gate correction to the estimate that uses the old count. The target cites a different edition. An example water board review preserves the original record and objection. No app data is written. The exercise loads only the public teaching fixture.
+
+**Checks.** [Unit tests](../tests/claim-review.test.ts) cover edition pins, 20 retellings, unknown origins, direct predecessor and field matching, missing measurements and the two different shortfalls. The [browser walkthrough](../scripts/check-inquiry-browser.mjs) covers keyboard focus, dispute reversal, review, historical context, reset, reload and wrong-case routing. Local Chromium passed at 320, 390 and 1,240 pixels. Human comprehension and assistive technology review remain open. No endorsements, review assignments, persistent source links or notifications were added.
 
 ## V3 · Living library and Living Ledger · 24 December 2026
 

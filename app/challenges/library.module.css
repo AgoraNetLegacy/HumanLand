@@ -119,3 +119,5 @@
 .archive a{font-size:13px;font-weight:600}
 .archive a:global(.primary){color:white;text-decoration:none}
 .archive a:focus-visible{outline:3px solid var(--tone);outline-offset:3px}
+
+.inquiry{display:inline-block;color:#205d4d;font-weight:650;margin-top:8px;text-underline-offset:4px;line-height:1.6}

@@ -1,16 +1,16 @@
 # HumanLand V4 · Evidence, corrections and institutional accountability
 
-24 December 2026 · Proposed work for `work/passkey-lab` · Fictional examples only
+24 December 2026 · First local experiment on `work/passkey-lab` · Fictional examples only
 
 **The question for V4** is what happens to a decision when the evidence behind it changes. A reader should be able to trace a claim to its source, find the strongest objection and see which decisions someone revisited. A contributor should be able to ask about a claim without endorsing it.
 
-**Current priority.** Continue [V3](HumanLand-Implementation-Plan-v3.md#what-to-build-next). The next engineering milestone is V3-03, offline verification of local editions and the complete directory. Continue keyboard and narrow-screen review. Keep preservation and independent restoration ahead of any Midnight decision. V4 adds no dependency to those milestones. The [review register](REVIEW-STATUS.md) records what works today.
+**Current priority.** The [first Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) is ready for reader review. It exercises parts of V4-01 through V4-04 using a separate fictional fixture. The [V3](HumanLand-Implementation-Plan-v3.md#what-to-build-next) offline checks and local recovery rehearsal are available. Keep independent restoration ahead of any Midnight decision. See the [review register](REVIEW-STATUS.md) for the test boundary.
 
 ## A first experiment
 
 Open the fictional [Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) in the [local demo](../README.md#quick-start). Edition 5 reports 81 of 100 homes within a ten-minute walk. A locked gate rules out nine routes in edition 6. The revised count is 72. The target stays at 90. The walking audit covered one weekday and says nothing about water quality.
 
-The comparison exists today. The following exercise is proposed. Start with a read-only, keyboard-accessible prototype using fictional records in a separate fixture. Leave the twelve bundled editions and their checksums untouched.
+From Explore or World challenges, open **Examine this claim**. You can also enter from Water edition 5 or later. This read-only exercise uses the [public editions and teaching fixture](../lib/issues/water-inquiry.ts) and [direct citation checks](../lib/issues/claim-review.ts). It leaves the twelve bundled editions and their checksums untouched.
 
 1. A reader asks **Can all 81 routes actually be walked?** Mark it **Investigating**. The question carries no endorsement.
 2. Two articles cite the same map. Show the shared origin, the map's limits and the later walking audit. Allow a reviewer to challenge the source link.
@@ -20,9 +20,23 @@ The comparison exists today. The following exercise is proposed. Start with a re
 
 **Stop condition.** If readers mistake an inquiry for an endorsement, a repeated source for independent evidence or a review flag for a verdict, revise the prototype before expanding it.
 
+## Review with a fresh reader
+
+Start on the exercise page. Have the reader try a source challenge, follow the audit and choose a decision before opening the board’s response. Avoid explaining the answers in advance. Repeat using keyboard navigation and a narrow screen. Record the first confusing step and the expectation in the reader’s own words, omitting personal data.
+
+| Ask after the exercise | Look for |
+| --- | --- |
+| What did you express by opening this question? | Inquiry alone conveys no support or vote. |
+| What did the two articles establish? | Both initially cite one map count. A disputed link creates uncertainty, never another observation. |
+| What triggered a review? What changed automatically? | The estimate used the old count. Flagging it asks for review and leaves the record intact. |
+| Why are 18 and 28 both useful? | Reaching 18 more meets the target of 90. Reaching 28 more covers all 100. |
+| What remains unresolved? | The audit covered one weekday. Mobility, water quality and a disputed citation can remain open. |
+
+**Scope.** The proposed links and sample board response are scripted. Only the cited field on the immediate predecessor is eligible for a change flag. The example never searches private work, stores an objection, edits an edition or contacts the Inbox. The original citation opens in place, with a separate link to the exact full edition. The map in the seven-phase workshop remains unchanged. Broader intent labels, endorsements, source adjudication and persistent follow-up stay proposed until the reader test informs the design.
+
 ## Work in priority order
 
-Milestone numbers are stable references. Only the first experiment is proposed for initial design. Promote further work when a test shows what a reader or participant still needs.
+Milestone numbers are stable references. Only the first experiment is implemented so far. Promote further work when a test shows what a reader or participant still needs.
 
 | ID | Proposed change | Test that would justify keeping it |
 | --- | --- | --- |

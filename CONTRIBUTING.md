@@ -10,6 +10,8 @@ Start with one question you can answer using fictional material. A walkthrough, 
 2. If you have the demo running, open [Explore](http://localhost:3000/) signed out. Use Tab to reach the one-minute case and Enter or Space to open a question. Follow **Compare editions 5 and 6**. Repeat at phone width or with your usual assistive technology.
 3. Explain in your own words why the shortfall changed. Find an objection and something the audit could not establish. Where did you expect to find them? If you got stuck, that step is useful feedback.
 
+**V4 reader test.** Try [Examine this claim](http://localhost:3000/challenges/HL-WATER-0001/examine) before reading the [review notes](docs/HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader). What did opening the question commit you to? How many independent counts did you find in the articles? What changed when you flagged a decision? Describe any point where the interface led you to expect something else.
+
 For a non-sensitive finding, [open an issue](https://github.com/AgoraNetLegacy/HumanLand/issues/new). One observation is enough.
 
 ```text

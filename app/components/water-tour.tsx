@@ -1,3 +1,4 @@
+import {inquiryPath} from "@/lib/issues/claim-review";
 import type {Issue} from "@/lib/issues/catalogue";
 import {editionAt,pathForIssue} from "@/lib/issues/reading";
 import s from "./water-tour.module.css";
@@ -35,6 +36,7 @@ export default function WaterTour({library}:{library:Issue[]}) {
         <p>{walk.source.limit} How would you test the route with someone who uses a wheelchair or has to carry water back?</p>
         <a href={pathForIssue(issue.id,walk.version)+"#dissent"}>Read the unresolved disagreement →</a>
       </details>
+      <a className={s.examine} href={inquiryPath}>Examine this claim →</a>
       <p>Explore all three. Nothing you select here is submitted or saved to an account.</p>
     </div>
   </details>;
