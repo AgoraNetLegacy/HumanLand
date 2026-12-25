@@ -1,3 +1,4 @@
+import {correctionImpact} from "./issues/correction-impact";
 import {visibleCitations} from "./issues/workshop-origins";
 import {available,groupIdeas,type IdeaInput} from "./idea-map";
 import {CLAIM_TYPES,SOURCE_ROLES,isClaimType,isSourceRole,intentText} from "./claim-types";
@@ -62,7 +63,7 @@ export function examineClaim(items:readonly Entry[],id:string,lab=false){
     .map((c,i)=>({...describe(c,i,lab),counter:c.claimType==="COUNTERARGUMENT"})):[];
   const parent=selected.kind==="RESPONSE"?round.find(c=>c.id===selected.replyToId&&c.kind==="PRIMARY"):undefined;
   return {
-    phase:selected.phase,originals,sources,replies,citations:visibleCitations(round,subjects),
+    phase:selected.phase,impact:correctionImpact(round,subjects),originals,sources,replies,citations:visibleCitations(round,subjects),
     selectedIndex:group.originals.indexOf(selected),
     response:selected.kind==="RESPONSE",
     parent:parent?describe(parent,0,lab):null,

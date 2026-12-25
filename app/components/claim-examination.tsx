@@ -1,5 +1,6 @@
 "use client";
 
+import {CorrectionPreview} from "./correction-preview";
 import {SourceTrace} from "./source-trace";
 import {useEffect,useId,useRef,useState} from "react";
 import {createPortal} from "react-dom";
@@ -65,7 +66,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
       <div>
         <section className={s.card}>
           <h3>Where does it come from?</h3>
-          {sources.length===0?<p>No separate URL attached. {claim.citations.some(r=>r.selected)?"See the research notes below.":"The origin is unknown."}</p>:<>
+          {sources.length===0?<p>No separate URL attached. {claim.citations.some(r=>r.selected)?"See the research notes below.":claim.impact.checks.length||claim.impact.background.length?"See the measurement citation.":"The origin is unknown."}</p>:<>
             <p>{originals.length===1?"1 original":originals.length+" originals with the same wording"} · {sources.length} {sources.length===1?"distinct URL":"distinct URLs"}</p>
             {claim.conflict&&<p className={s.warning}><strong>One source, opposing readings.</strong> The same URL was cited both for and against this statement.</p>}
             {claim.repeated&&<p>Repeated citations add no independent evidence.</p>}
@@ -91,6 +92,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
         </section>
       </div>
       <div>
+        <CorrectionPreview impact={claim.impact}/>
         {claim.response?<section className={s.card}>
           <h3>What prompted this reply?</h3>
           {parent?<Context entry={parent}/>:<p>No parent statement is available here.</p>}
