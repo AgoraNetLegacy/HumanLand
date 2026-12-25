@@ -123,6 +123,29 @@ Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`,
 
 Use fictional text only. A database operator can read stored content. Passkeys establish account control. Several accounts may share a single operator.
 
+## The Last Bus
+
+Open [The Last Bus](http://localhost:3000/projects/last-bus) through Projects, the Housing card on Explore, or the [Housing trial](http://localhost:3000/challenges/HL-HOUSING-0001?edition=3). This fictional exercise works without an account.
+
+**Try a comparison.**
+
+1. Leave the bus at 00:05 with no handover. Select **Bypass Mill Row**. Which six homes lost their stop even though the plan meets the target?
+2. Choose **Compare against this plan**. Try **Open the footbridge** and set departure to 00:15. Both plans reach 34 homes. The second regains Mill Row and loses Heights.
+3. Allow ten minutes for handover. This changes both plans. The worker reaches the stop at 00:15, catches the later bus and misses the earlier one. Increase handover to fifteen minutes. What does the hospital control? What would require cooperation from the transit agency or town?
+4. Download the Markdown proposal to keep a copy of both schedules, the selected assumptions and their effects. Reset restores the original comparison and settings. Reloading clears the choices. No draft, vote, account link or project is created.
+
+**Model.** Housing edition 3 supplies the 12 and 24 reachable listings, the 40 homes, the 30-home target and the half-hour window. The groupings below, route times and policy options are invented for this exercise. Each listing belongs to one group. The worker starts at midnight and finishes handover before leaving. A five-minute walk gets them to the only bus. Boarding at departure counts. The deadline stays at 00:30 inclusive, even if handover runs late.
+
+| Area | Listings | All stops | Bypass Mill Row | Open the footbridge |
+| --- | ---: | --- | --- | --- |
+| Station Lane | 12 | Walk 12 min | Walk 12 min | Walk 12 min |
+| Mill Row | 6 | 10 min | Stop skipped | 10 min |
+| Orchard | 6 | 15 min | 15 min | 15 min |
+| Northbank | 10 | 27 min | 17 min | 15 min |
+| Heights | 6 | 34 min | 24 min | 34 min |
+
+Station Lane time starts when handover ends. Other times start at bus departure and include the final walk. Each choice models one service design. The exercise ignores real addresses, capacity, lease availability and operating costs. Weekend travel, accessibility and effects on existing service need separate review. The [model](../lib/last-bus.ts) and [tests](../tests/last-bus.test.ts) contain all 48 scenarios.
+
 ## HumanLand v2 · Institution projects
 
 Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.

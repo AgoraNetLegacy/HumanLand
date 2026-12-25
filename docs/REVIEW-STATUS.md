@@ -4,6 +4,12 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) is ready for review.
 
+## Housing · The Last Bus · 24 December 2026
+
+[Try the timetable](DEMO-GUIDE.md#the-last-bus) from Explore, Projects or Housing edition 3. This local extension of V2-06 and V3-07 uses fixed fictional choices. A visitor can compare routes at the same handover delay, find which areas gained or lost service and export a Markdown proposal. No credentials, addresses, private workshops or archive writes are involved. The exercise does not predict real travel times or authorize a service change.
+
+[Scenario tests](../tests/last-bus.test.ts) check all 48 combinations against all 12 reference plans, including a case with equal totals and different households served. The [keyboard walkthrough](../scripts/check-bus-browser.mjs) checks the comparison, Markdown download, reset and reload. Human comprehension and accessibility review remain open.
+
 ## V4 · Evidence and accountability · 24 December 2026
 
 **Local Water experiment · parts of V4-01 to V4-04.** [Examine this claim](http://localhost:3000/challenges/HL-WATER-0001/examine) uses editions 4, 5 and 6. Two fictional retellings point to one count, with a reversible source dispute. Follow a locked gate correction to the estimate that uses the old count. The target cites a different edition. An example water board review preserves the original record and objection. No app data is written. The exercise loads only the public teaching fixture.

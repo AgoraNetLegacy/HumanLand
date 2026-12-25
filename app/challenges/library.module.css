@@ -121,3 +121,5 @@
 .archive a:focus-visible{outline:3px solid var(--tone);outline-offset:3px}
 
 .inquiry{display:inline-block;color:#205d4d;font-weight:650;margin-top:8px;text-underline-offset:4px;line-height:1.6}
+
+.tile .bus{display:block;color:var(--tone);font-weight:650;margin-top:10px;text-underline-offset:4px;padding:6px 0}

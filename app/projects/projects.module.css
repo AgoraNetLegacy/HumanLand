@@ -74,3 +74,8 @@
 .sample button {font-size:13px}
 .bubble {padding:12px;background:#e4f5eb;border-radius:10px}
 @media(max-width:900px){.example {grid-template-columns:minmax(0,1fr);gap:6px}}
+
+.bus{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:18px 0;background:#163c46;border-radius:12px;padding:18px 22px;text-decoration:none}
+.bus b{color:#b1ecd2;font:600 21px Georgia,serif}
+.bus span{color:white;font-size:14px}
+.bus:hover b{text-decoration:underline}

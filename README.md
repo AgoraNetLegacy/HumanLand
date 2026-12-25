@@ -31,6 +31,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
 
+**Try a different problem.** In [The Last Bus](http://localhost:3000/projects/last-bus), design a night service for hospital workers. Two routes can reach the same number of homes and serve different neighbourhoods. Compare them, test a longer handover and download a fictional trial proposal. [How the model works](docs/DEMO-GUIDE.md#the-last-bus).
+
 ## Quick start
 
 Use Git, Node.js 24 and npm as a regular user. The demo includes PostgreSQL on supported platforms. No separate database, wallet, AI model, service keys or account required.
