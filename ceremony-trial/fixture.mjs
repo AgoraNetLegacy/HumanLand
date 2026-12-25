@@ -1,4 +1,5 @@
 // Disposable fictional rehearsal. No imports from the app, real keys or storage.
+import { journal, savedReport } from "./receipts.mjs";
 import { generateKeyPairSync, randomInt, randomUUID, sign, verify } from "node:crypto";
 
 const pair = () => generateKeyPairSync("ed25519");
@@ -17,8 +18,9 @@ const shuffled = values => {
 };
 
 export function rehearsal(policy = "baseline") {
-  if (!["baseline", "round", "group", "relaxed", "reserve", "unanimous"].includes(policy)) throw Error("unknown policy");
-  const withReserve = policy === "reserve" || policy === "unanimous";
+  if (!["baseline", "round", "group", "relaxed", "reserve", "unanimous", "receipts"].includes(policy)) throw Error("unknown policy");
+  const receipted = policy === "receipts";
+  const withReserve = receipted || policy === "reserve" || policy === "unanimous";
   const audited = policy !== "baseline";
   const round = randomUUID();
   const issuer = pair();
@@ -34,6 +36,8 @@ export function rehearsal(policy = "baseline") {
     ...(audited ? { auditor: auditors[i] } : {}),
     ...(withReserve ? { reserve: reserves[i] } : {})
   }));
+  const log = receipted ? journal(round, issuer, groups) : null;
+  const working = new Map();
   const reports = new Map();
   const changed = new Set();
   const held = new Map();
@@ -72,9 +76,44 @@ export function rehearsal(policy = "baseline") {
         changed.add(group);
         throw Error("changed report");
       }
-      return;
+    } else {
+      reports.set(witness, [...present]);
     }
-    reports.set(witness, [...present]);
+    if (log) {
+      const copy = savedReport({ group, witness, present, signature });
+      working.set(witness, copy);
+      return log.acknowledge(copy);
+    }
+  }
+
+  // Synthetic fault injection is confined to publication in the receipt lab.
+  const reviewEnd = 15;
+  function publish(group, fault = null) {
+    if (tick !== close || !Number.isInteger(group) || !groups[group])
+      throw Error("publish at close");
+    const snapshot = new Map(working);
+    if (fault) {
+      const { witness, kind } = fault;
+      const copy = snapshot.get(witness);
+      if (!copy || copy.group !== group) throw Error("invalid fault");
+      if (kind === "omit") snapshot.delete(witness);
+      else if (kind === "alter")
+        snapshot.set(witness, { ...copy, present: copy.present.length ? [] : groups[group].seats });
+      else throw Error("invalid fault");
+    }
+    const list = log.publish(group, snapshot);
+    // The candidate and the decision must refer to exactly the same snapshot.
+    for (const w of log.pins[group].assigned) {
+      if (snapshot.has(w)) reports.set(w, [...snapshot.get(w).present]);
+      else reports.delete(w);
+    }
+    return list;
+  }
+
+  function challenge(group, receipt) {
+    if (!Number.isInteger(group) || !groups[group]) throw Error("unknown group");
+    if (tick < close || tick >= reviewEnd) throw Error("outside challenge window");
+    return log.challenge(group, receipt);
   }
 
   function issue(seat) {
@@ -85,6 +124,8 @@ export function rehearsal(policy = "baseline") {
   }
 
   function reason({ seats, witnesses: [a, b], auditor, reserve }, index) {
+    const discrepancy = log?.reconcile(index);
+    if (discrepancy) return discrepancy;
     if (changed.has(index)) return "changed report";
     if (!reports.has(a) || !reports.has(b)) return "missing report";
     if (reports.get(a).join() !== reports.get(b).join()) return "disagreement";
@@ -96,7 +137,7 @@ export function rehearsal(policy = "baseline") {
   }
 
   function finalize() {
-    if (tick < close || tick >= expiry) throw Error("outside issuance period");
+    if (tick < (log ? reviewEnd : close) || tick >= expiry) throw Error("outside issuance period");
     if (finalized) return { status: outcome, credentials: [] };
     finalized = true;
     const reasons = groups.map(reason);
@@ -130,7 +171,7 @@ export function rehearsal(policy = "baseline") {
     if (withReserve) assigned.push(reserve);
     const received = assigned.filter(w => reports.has(w));
     if (!received.every(w => reports.get(w).includes(seat))) return false;
-    if (withReserve) return received.length >= (policy === "reserve" ? 3 : 4);
+    if (withReserve) return received.length >= (policy === "unanimous" ? 4 : 3);
     return reports.has(auditor) && received.length >= (policy === "relaxed" ? 2 : 3);
   }
 
@@ -142,7 +183,7 @@ export function rehearsal(policy = "baseline") {
         (route === "assisted" && !valid(helper, fields, delivery))) throw Error("consent required");
     if (!cases.has(seat)) {
       const index = groups.findIndex(group => group.seats.includes(seat));
-      const supported = !changed.has(index) && supportsSeat(groups[index], seat);
+      const supported = !log?.reconcile(index) && !changed.has(index) && supportsSeat(groups[index], seat);
       cases.set(seat, { ticket: randomUUID(), reason: held.get(seat), supported, status: "pending", votes: new Map() });
     }
     return inspect(seat);
@@ -218,6 +259,7 @@ export function rehearsal(policy = "baseline") {
   }
 
   return {
+    ...(log ? { pins: structuredClone(log.pins), publish, challenge } : {}),
     groups: structuredClone(groups), authorize, appeal, inspect, vote, decide, observe, submit, finalize, approve, review, present, redeem,
     advance(to) {
       if (!Number.isSafeInteger(to) || to < tick) throw Error("invalid clock");

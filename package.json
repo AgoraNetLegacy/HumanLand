@@ -35,7 +35,7 @@
     "check": "npm run typecheck && npm test && npm run build",
     "test:passkey-browser": "node scripts/test-passkey-browser.mjs",
     "ceremony:appeal": "node ceremony-trial/walkthrough.mjs",
-    "ceremony:trial": "node --test ceremony-trial/check.mjs ceremony-trial/oversight-check.mjs ceremony-trial/reserve-check.mjs && node ceremony-trial/report.mjs",
+    "ceremony:trial": "node --test ceremony-trial/check.mjs ceremony-trial/oversight-check.mjs ceremony-trial/reserve-check.mjs ceremony-trial/receipt-check.mjs && node ceremony-trial/report.mjs",
     "admission:trial": "node scripts/admission-trial.mjs",
     "test:reads": "node scripts/test-reads.mjs",
     "test:isolated": "node scripts/test-isolated.mjs",

@@ -6,7 +6,7 @@
 
 ## Reproduce
 
-From the repository root run `npm --silent run ceremony:trial`. Node runs 17 checks and prints the original six scenarios, 32 oversight comparisons and a summary of 189 observer combinations. The first table describes the original baseline. No database, wallet, app server, external service or participant data is involved. All keys and records live in one process and disappear on exit. A restart creates a new round. The experiment cannot enforce spending across restarts or hosts.
+From the repository root run `npm --silent run ceremony:trial`. Node runs 23 checks and prints the original six scenarios, 32 oversight comparisons, a summary of 189 observer combinations and six receipt cases. The first table describes the original baseline. No database, wallet, app server, external service or participant data is involved. Private keys and decision state stay in the fixture process and disappear on exit. The receipt check sends fictional verification copies to a temporary child process. A restart creates a new round. The experiment cannot enforce spending across restarts or hosts.
 
 Six fictional seats are shuffled into two groups of three. Four separate witness keys are randomly assigned in pairs. Both groups use the same simulated time window [0, 10). The issuer requires two matching, complete signed rosters per group. A changed report, missing witness, different roster or empty seat holds the entire round. Matching totals alone cannot resolve different lists. Tests use a simulated clock and scripted observations. No physical presence or timing was measured.
 
@@ -97,3 +97,32 @@ The 189 cases exhaust these choices for one seat. They do not estimate fraud rat
 **Why silence matters.** In report order (two witnesses, auditor, reserve), YYYN blocks the disputed seat. YYY- permits an appeal. A truthful reserve can stop three false confirmations by submitting a contrary report. If that report never arrives, three colluding observers can obtain a sixth poll use for five people. The issuer cannot tell an ordinary absence from a suppressed report. Requiring all four blocks that case but loses all single-absence recovery. Four coordinated false confirmations defeat both four-observer policies.
 
 **Decision.** Keep the strict group policy as the research baseline. The reserve policy improves availability under one missing report. It does not raise the minimum number of false confirmations needed to admit a duplicate when one report can go missing. The next question is whether an observer can independently verify receipt of their report and flag an omitted submission before a release. The current in-memory simulation assumes a single issuer, simulated time and separate keys controlled by one process. It demonstrates neither independent observers nor unique humanity. No live enrollment or voting behavior changed.
+
+## How an observer checks a receipt
+
+Suppose three observers list an extra attendee. You saw only two people and submitted a list of two. How do you know the issuer used your report?
+
+1. Before attendance, obtain the issuer public key, round, group and assigned observer numbers through a trusted channel. The lab supplies this information directly. A key supplied only with a disputed list cannot independently identify the issuer.
+2. Keep your signed report and the issuer's signed receipt. The receipt binds the round, group and observer number to a SHA-256 digest of the exact signed report. Retrying the identical submission returns the same receipt.
+3. At simulated tick 10, submissions close. The issuer signs one fixed list of observer numbers and report digests per group. Compare your copy with the receipt and check that the list contains the same digest under your number. A separate Node process performs this check with JSON copies and no private keys.
+4. Before tick 15, present the receipt alone to flag an omission or conflicting digest. The challenge does not need your attendance list. A forged receipt cannot freeze another group. The issuer also compares the list with its retained receipts before release, even when an observer stays offline.
+5. At tick 15 or later, a missing list, omission or conflicting digest holds the entire affected group through appeals. The other group can proceed. The trial has no automatic repair or retry after a discrepancy. Credentials still expire at tick 40.
+
+### What the six cases show
+
+The [receipt trial](../ceremony-trial/receipt-trial.mjs) uses two groups of three seats. It attempts unanimous approval for every held seat. In the dissent cases, the reserve observer leaves one disputed seat off their list. The other three observers include it.
+
+| What happened | Observer's check | Initial credentials | Poll uses after appeals | Disputed seat used |
+| --- | --- | ---: | ---: | --- |
+| All four agreed | Included | 6 | 6 | Yes |
+| Objection included | Included | 3 | 5 | No |
+| Acknowledged objection omitted | Omitted | 3 | 3 | No |
+| Acknowledged report altered | Conflict | 3 | 3 | No |
+| Affected group's list unavailable | Unverified list | 3 | 3 | No |
+| Objection never delivered | No receipt | 3 | 6 | Yes |
+
+**What a receipt establishes.** The issuer acknowledged a particular signed report. A matching entry shows that the issuer listed its digest. Neither statement proves the observation was truthful. In the last case, the reserve appeal rule accepts three positive reports. If the extra seat belongs to someone who already voted, five people still get six uses. This experiment retains that failure as a test.
+
+**Trust and privacy.** The [verifier](../ceremony-trial/receipts.mjs) can compare signed copies offline. Its inputs cannot establish whether other readers received different lists. Observer numbers, participation and matching digests can link copies. Keep the original roster private. The issuer controls the simulated journal, signing key, working data and release process. A separate verification process does not establish independent custody or compel a dishonest issuer to obey a hold.
+
+**Decision.** Keep the strict three-observer group as the baseline. Test delivery to a separately operated witness and compare signed lists across readers before considering any change to real admission. Measure the additional metadata exposure and how many legitimate seats are delayed when a delivery service fails. No participant data, public ledger or live enrollment is involved.
