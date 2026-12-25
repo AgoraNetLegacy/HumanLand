@@ -2,7 +2,9 @@
 
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
 
-**Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
+**Current implementation audit.** The [V3/V4 audit](V3-V4-AUDIT.md) maps all 18 milestones to code, tests and outstanding evidence. The recommended next build is a read-only check of intent, source role and exact revision in the existing workshop claim reader. Unique-human research is paused. A membership count is not a count of distinct people.
+
+**Parallel checks.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
 ## V3-08 · Local research notes · 25 December 2026
 
@@ -75,16 +77,16 @@ These are HumanLand’s [design priorities and acceptance tests](HumanLand-Imple
 
 | ID | Available for local review | Still open |
 | --- | --- | --- |
-| V4-01 · Intent | Readers can investigate without voting. | Distinct intent labels and explicit, withdrawable support for an exact revision. |
+| V4-01 · Intent | Readers can investigate without voting. Existing author labels describe claim type and source role. | Distinct intent labels and explicit, withdrawable support for an exact revision. |
 | V4-02 · Examine a claim | Map, List and Compare show visible revisions, opposing citations, replies and prompts. | Test whether fresh readers can find dissent and explain uncertainty, including with assistive technology. |
-| V4-03 · Source origins | The reader groups identical URLs. The Water teaching case now traverses direct and indirect fictional citations using the source provenance engine, with reversible disputes and visible reasons. Six new unit cases are written, not yet executed. | Workshop integration, persistent permission-checked disputes, optional AI discovery, regression and reader tests. |
-| V4-04 · Corrections | Scripted Water review of a dependent estimate. | Private, permission-checked follow-up and duplicate-safe Inbox requests. |
+| V4-03 · Source origins | The reader groups identical URLs. The Water teaching case now traverses direct and indirect fictional citations using the source provenance engine, with reversible disputes and visible reasons. All six [source graph cases](../tests/source-provenance.test.ts) passed in [CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51847307292). | Workshop integration, persistent permission-checked disputes, optional AI discovery, regression and reader tests. |
+| V4-04 · Corrections | Water illustrates a dependent estimate. Project publication already pauses when a finding changes. | Private, permission-checked follow-up and duplicate-safe Inbox requests. |
 | V4-05 · Forecasts | Simulations explore outcomes. | Voluntary predictions with confidence, resolution rules and preserved misses. No stakes or rewards. |
-| V4-10 · Institutional response | The Water case illustrates a board response. | Record who can act, why, safeguards, who follows up and when to reopen. |
-| V4-07 · Authorship | Human review remains required. | Distinguish disclosed AI help from participant statements and let people reject fabricated citations. |
+| V4-10 · Institutional response | Project editions record the institution, authority, safeguards, measurements, results and review date. | Record the response decision, reason and follow-up owner. Connect a failed test to an explicit reopening decision. |
+| V4-07 · Authorship | V3-08 checks citation IDs and labels retained suggestions before draft insertion. | Test disclosure after edits, reveal, corrections and export. Attribution remains self-reported. |
 | V4-06 · Contribution history | Individual records show corrections. | Test a private history, consent, appeal and linkability risks. No global score or extra influence. |
-| V4-08 · Research assistance | Sentinel exercises cover service conditions only. | Evaluate optional, local, source-linked research help with a fully manual path. |
-| V4-09 · Community credentials | Passkeys demonstrate account control. | Evaluate scoped no-KYC attestations, revocation, recovery and exclusion. Unique humanity remains unproven. |
+| V4-08 · Research assistance | Manual notes and optional local Qwen selections use V3-08. The adapter passed a simulated HTTP exchange. | Compare live suggestions with manual work. Evaluate counterarguments and permission-limited archive search. |
+| V4-09 · Community credentials | [Synthetic credentials](CEREMONY-TRIAL.md) exercise expiry, recovery, revocation, exclusion and collusion. | Paused by the founder. No live issuer or verified uniqueness. |
 
 **Workshop checks.** [Visibility and grouping tests](../tests/claim-examination.test.ts) and the [keyboard walkthrough](../scripts/check-examination-browser.mjs) cover conflicting citations, restricted material, focus restoration and offline examples. The reader makes no assignments, records no endorsement and sends no notifications. Keep persistence on hold pending reader review.
 
@@ -122,7 +124,7 @@ Explore offers topic choices, optional fictional region, search, a chronological
 
 **Tests.** `tests/issue-review.test.ts` covers the three roles, edit and revert, independent holds, conflicting successors, retry, malformed data, revocation, blocking and historical downloads. The passkey browser walkthrough adds a Governance correction from three fictional accounts, checks the public page before release, then compares the approved download.
 
-**Open before real use.** Reviewers are author-selected. No independent authority, invitation opt-in, appeals, publisher succession, signed release receipt, retention schedule or post-release withdrawal is implemented for issue corrections. Private submissions remain in the local database until withdrawn or removed with their account. Free text screening is partial. A local operator can inspect the database or replace both a file and its checksum. The CLI checks bundled editions only. Independent directory comparison, archive recovery and broader governance remain future work.
+**Open before real use.** Reviewers are author-selected. No independent authority, invitation opt-in, appeals, publisher succession, signed release receipt, retention schedule or post-release withdrawal is implemented for issue corrections. Private submissions remain in the local database until withdrawn or removed with their account. Free text screening is partial. A local operator can inspect the database or replace both a file and its checksum. The directory and recovery tools also verify local corrections against their predecessors. Independent operation and broader governance remain open.
 
 ## V2-07 · Optional collaboration · 23 December 2026
 

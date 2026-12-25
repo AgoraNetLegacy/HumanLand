@@ -10,6 +10,10 @@ This plan extends the [original implementation plan](HumanLand-Implementation-Pl
 
 ## Current build checkpoint
 
+The [V3/V4 implementation audit](V3-V4-AUDIT.md) records what has been tested and what still requires independent evidence. Unique-human research is paused. Keep existing participation limits and avoid describing membership totals as distinct people.
+
+**V3-08 local research.** [Research notes and workshop handoff](RESEARCH-NOTES.md) support manual review and optional selections from bundled evidence. Live model quality and reader comprehension remain open.
+
 See [the pilot plan](PILOT.md) for the next contributions, required demonstrations and conditions for stopping. All pilot reviews remain open.
 
 V2-07 volunteer introductions remain in place. V3-01 reading, V3-02 local correction review and local parts of V3-03, V3-05 and V3-06 are available in the [local library](http://localhost:3000/challenges). Three fictional cases start with twelve editions. An issue ID resolves to the latest local edition. Add `?edition=5` to cite a particular version or use [the Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Only the selected edition supplies its evidence, workshop starter and download.
@@ -45,7 +49,7 @@ Keep the milestone numbers as stable references. The order below reflects depend
 | 4 | V3-04 · Midnight evaluation | Compare a local directory receipt on an isolated devnet with independently held signed snapshots | Document the additional protection, public metadata, costs, latency, failure recovery and independent verification. Keep the simpler approach if it meets the same need. Any public-network trial requires separate authorization. |
 | Later | V3-08 · AI-assisted research | Test local tools for organizing sources, flagging assumptions and drafting attributed summaries | Human reviewers can trace every proposed claim, reject invented citations, retain minority views and publish with AI disabled. |
 
-The existing [HL-01 through HL-15 obligations](REVIEW-STATUS.md#implementation-plan-traceability) stay open where evidence is missing. Prioritize privacy regressions, accessible appeals, recovery and admission research throughout. Keep the separate Midnight private speaking-turn experiment reproducible. Its public-testnet and application receipt work remains unresolved. Library work can proceed offline.
+The existing [HL-01 through HL-15 obligations](REVIEW-STATUS.md#implementation-plan-traceability) stay open where evidence is missing. Prioritize privacy regressions, accessible appeals and recovery. Retain the existing admission regression tests. Keep the separate Midnight private speaking-turn experiment reproducible. Its public-testnet and application receipt work remains unresolved. Library work can proceed offline.
 
 ## First build and content strategy
 
