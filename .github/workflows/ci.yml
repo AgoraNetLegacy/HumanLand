@@ -123,6 +123,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:water-note
+      - run: npm run test:research
       - run: npm run build
       - name: Test the local passkey workshop in Chrome
         env:

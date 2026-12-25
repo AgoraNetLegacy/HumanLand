@@ -1,3 +1,4 @@
+import {checkResearch} from "./check-research-browser.mjs";
 import {checkExamination,openExamination} from "./check-examination-browser.mjs";
 import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
@@ -123,6 +124,7 @@ try {
   const waterURL=origin+"/challenges/HL-WATER-0001";
   await guidePage.locator("#challenges").getByRole("link",{name:/Universal access/}).press("Enter");
   await guidePage.waitForURL(waterURL,{waitUntil:"networkidle"});
+  await checkResearch(guidePage,waterURL);
   await guidePage.getByRole("complementary",{name:"Experiment results"}).getByText("18 short",{exact:true}).waitFor();
   await guidePage.locator("#sources").getByText("First route count",{exact:true}).press("Enter");
   await guidePage.getByText("81 homes appear within a ten-minute walk.",{exact:true}).waitFor();

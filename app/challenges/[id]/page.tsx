@@ -1,3 +1,5 @@
+import ResearchReview from "../../components/research-review";
+import researchPins from "@/lib/issues/releases.json";
 import {simulationFor,simulationPath} from "@/lib/simulations/catalogue";
 import {waterId,inquiryPath} from "@/lib/issues/claim-review";
 import {notFound} from "next/navigation";
@@ -123,6 +125,10 @@ export default async function Page({params,searchParams}:Props){
               <p>{source.finding}</p><p><strong>Method</strong> · {source.method}</p>
               <p><strong>Limitation</strong> · {source.limit}</p>
             </details>)}
+            <ResearchReview key={file.manifest.digest}
+              bundled={(researchPins as Record<string,string[]>)[id]?.[version-1]===file.manifest.digest}
+              material={{id,version,digest:file.manifest.digest,question:current.question,
+                reason:current.reason,assumption:current.assumption,dissent:current.dissent,sources:current.sources}}/>
           </section>
           <section className={s.panel}>
             <small>03 · Test the explanation</small><h2 id="assumptions">{fields.assumption}</h2><p>{current.assumption}</p>
