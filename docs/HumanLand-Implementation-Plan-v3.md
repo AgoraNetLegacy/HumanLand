@@ -28,6 +28,8 @@ Keep the bundled records in `lib/issues/catalogue.ts` and their checksums in `li
 
 **V4 reader test.** The [evidence and accountability exercise](HumanLand-Implementation-Plan-v4.md) explores inquiry versus endorsement, shared sources and corrections that reach dependent decisions. As part of V3-03, check that readers can resolve a citation to one exact approved edition and distinguish it from the latest version. Use the existing Water comparison as the example. Keep personal endorsements, derived dependencies and notifications outside the archive. No new public fields, migration or V4 feature is needed to finish V3-03.
 
+**V3-04 local evaluation.** The [archive comparison](MIDNIGHT-ARCHIVE.md) tests two conflicting, validly signed histories against a known local contract. Signed copies remain the offline baseline. A separate reader process on the same host is only a rehearsal for an independent witness.
+
 ## What to build next
 
 Keep the milestone numbers as stable references. The order below reflects dependencies. The social improvements in V3-07 can start as soon as there is one usable issue. The preservation and recovery trials precede a decision about blockchain.

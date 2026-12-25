@@ -87,7 +87,7 @@ Our next test is for an independent operator to repeat the recovery drill, detec
 | [Deliberation](docs/IDEAS-AND-INFLUENCE.md) | Private initial turns, grouped claims, linked evidence, objections and consent for an exact publication preview | More accounts repeating a claim add no independent evidence. Polls express preferences. |
 | [Participation without KYC](docs/PASSKEY-PRESENCE.md) | Passkeys, bounded invitations, turn limits and fresh checks for major polls | Passkeys demonstrate account control. Unique humanity remains unproven. |
 | [Sentinel](docs/SENTINEL.md) | Aggregate service signals, deterministic controls and optional local model trials | Traffic patterns cannot establish identity. The model has no authority to sanction people. |
-| [Midnight](midnight-demo/README.md) | A separate local devnet experiment limits repeat credential use within a scope | Public testnet deployment and integration with the app remain unverified. |
+| [Midnight](midnight-demo/README.md) | Local devnet experiments limit repeat credential use and [compare signed archive releases with a checkpoint](docs/MIDNIGHT-ARCHIVE.md) | Public testnet deployment and integration with the app remain unverified. |
 | [Post-quantum research](docs/POST-QUANTUM.md) | Separate tests for ML-KEM-768, ML-DSA-65, SLH-DSA, hybrid TLS and AES-256-GCM | These experiments do not establish production transport or database protection. |
 
 ## Tests

@@ -4,6 +4,10 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
+## V3-04 · Local archive experiment · 25 December 2026
+
+[Evaluation and limits](MIDNIGHT-ARCHIVE.md). The [first isolated run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51818193875) recorded two successive manifest digests and rejected stale calls before balancing. The second reader caught a conflicting signed release that an older saved reference alone permitted. A current saved reference also detected the conflict. Keep the signed archive and offline recovery primary. Separate custody, independent network verification, key succession and public deployment remain unproven.
+
 ## V3-03, V3-05 and V3-06 · 25 December 2026
 
 [Signed release rehearsal](SIGNED-RELEASES.md) adds explicit, ordered directory checkpoints for the fictional registry. Node 24 passed the local extension, rollback, conflict, signature, missing copy and withholding checks. [GitHub checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51807870135) passed the Chrome walkthrough at e02070a. Existing unsigned snapshots still work. Release creation is a manual operator step.
@@ -12,7 +16,7 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **V3-06 standalone reader.** Build the [operator package](OFFLINE-RESTORE.md) with `npm run issues:reader -- NEW_FOLDER`. The operator needs Node 24 and separate verification material. The reader validates baseline editions against bundled pins and rebuilds correction fields from checked predecessors. It carries no case catalogue. Signed recovery writes an unsigned restoration.json checklist alongside the HTML. The Water exercise route is a navigation aid. The archive contains no immutable V2 project snapshots.
 
-Before claiming independent recovery, repeat with a second operator, separately authenticated key and recent checkpoint, current withdrawal instructions and separate storage. Test project references, key rotation, distribution delays and reader comprehension. Keep V3-04 pending that comparison.
+Before claiming independent recovery, repeat with a second operator, separately authenticated key and recent checkpoint, current withdrawal instructions and separate storage. Test project references, key rotation, distribution delays and reader comprehension. Keep independent recovery open even after the isolated V3-04 comparison.
 
 ## Workshop experiments and review · 24 December 2026
 
