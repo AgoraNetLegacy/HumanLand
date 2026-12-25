@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {examples,assess,comparison} from './archive.mjs';
+import {examples,assess,comparison,readStatus} from './archive.mjs';
 import {publicKey,chain,checkSnapshot} from '../../lib/issues/checkpoints.ts';
 
 const fixture=await examples();
@@ -31,4 +31,14 @@ test("verify the content and publisher separately from the checkpoint",async()=>
   const missing=structuredClone(bundle);
   missing.histories.pop();
   await assert.rejects(checkSnapshot(missing,two));
+});
+test("failed and stalled lookups cannot reuse a previous match",async()=>{
+  assert.equal(await readStatus(two,pin,async()=>state),"matches");
+  assert.equal(await readStatus(two,pin,async()=>{throw Error("offline")}),"unavailable");
+  assert.equal(await readStatus(two,pin,()=>new Promise(()=>{}),10),"unavailable");
+});
+test("a different signing key cannot silently take over after key loss",async()=>{
+  const other=await examples();
+  await assert.rejects(chain(two.releases,await publicKey(other.key)));
+  await assert.rejects(chain(other.two.releases,await publicKey(key)));
 });

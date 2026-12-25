@@ -7,7 +7,7 @@ import {ContractState} from '@midnightntwrk/midnight-js-protocol/v9/compact-runt
 import {ledger} from '../managed/archive/contract/index.js';
 import {chain,checkSnapshot,publicKey} from '../../lib/issues/checkpoints.ts';
 import {read} from '../../scripts/issue-file.mjs';
-import {assess} from './archive.mjs';
+import {readStatus} from './archive.mjs';
 
 export async function lookup(address){
   if(!/^[a-f0-9]{64}$/.test(address))throw Error("Invalid deployment");
@@ -27,7 +27,7 @@ async function main([dir,address,publisher,expectedKey]){
   await checkSnapshot(read(dir+"/library.json"),candidate);
   const signedMs=performance.now()-start;
   const before=performance.now();
-  const status=assess(candidate,{address,publisher},await lookup(address));
+  const status=await readStatus(candidate,{address,publisher},lookup);
   console.log(JSON.stringify({status,signedMs,indexerMs:performance.now()-before}));
   if(status!=="matches")throw Error();
 }

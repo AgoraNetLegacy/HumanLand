@@ -5,6 +5,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {NodeZkConfigProvider} from '@midnightntwrk/midnight-js-node-zk-config-provider';
+import * as ledger from '@midnightntwrk/midnight-js-protocol/v9';
 import {CompiledContract} from '@midnightntwrk/midnight-js-protocol/v9/compact-js';
 import {deployContract,submitCallTx} from '@midnightntwrk/midnight-js-contracts';
 import * as contract from '../managed/archive/contract/index.js';
@@ -29,15 +30,19 @@ async function experiment(providers,dir){
   const publisher=Buffer.from(authority).toString("hex");
   const costs=[];
   const wallet=providers.walletProvider;
-  // Estimate before balancing. Do not expose wallet state or serialize transactions.
+  // Read declared SPECK on the balanced transaction. Never retain wallet
+  // data, a serialized transaction or individual spend details.
   providers.walletProvider=new Proxy(wallet,{get(target,prop){
-    if(prop==="balanceTx")return async(tx,...args)=>{
-      let estimate=null;
-      try{const fee=await target.wallet.estimateTransactionFee(tx);
-        if(typeof fee==="bigint")estimate=fee.toString();
-      }catch{/* an unavailable estimate must not be reported as zero */}
-      costs.push(estimate);
-      return target.balanceTx(tx,...args);
+    if(prop==="balanceTx")return async(...args)=>{
+      const balanced=await target.balanceTx(...args);
+      const tx=balanced.intents?balanced:ledger.Transaction.deserialize("signature","proof","binding",balanced.serialize());
+      let fee=0n;
+      for(const [,intent] of tx.intents??[]){
+        for(const spend of intent.dustActions?.spends??[])fee+=spend.vFee;
+      }
+      assert.ok(fee>0n,"Expected a funded devnet transaction");
+      costs.push(fee.toString());
+      return balanced;
     };
     const value=target[prop];
     return typeof value==="function"?value.bind(target):value;
@@ -74,9 +79,10 @@ async function experiment(providers,dir){
   write("release.json",two.releases);
   const verification=JSON.parse(execFileSync(process.execPath,["--experimental-strip-types",join(here,"archive-reader.mjs"),
     dir,address,publisher,key.ed25519],{encoding:"utf8",timeout:60000,env:{NODE_NO_WARNINGS:"1"}}));
+  assert.equal(costs.length,2);
   const report={format:"humanland-archive-devnet-v1",network:"undeployed",fictional:true,
     address,publisher,ed25519:key.ed25519,deployment,advance,deployMs,advanceMs,
-    estimatedSpeck:costs,first:one.digest,second:two.digest,verification,rows,
+    declaredSpeck:costs,first:one.digest,second:two.digest,verification,rows,
     rejectedBeforeBalancing:["other publisher","duplicate","competing successor"]};
   write("report.json",report);
   console.log("ARCHIVE_RESULT",JSON.stringify(report));

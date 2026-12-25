@@ -46,6 +46,17 @@ export function assess(candidate,pin,state){
   if(candidate.history[state.sequence-1]!==state.digest)return "conflict";
   return candidate.history.length===state.sequence?"matches":"pending";
 }
+// Bound stalled indexers and keep an unavailable lookup distinct from a mismatch.
+export async function readStatus(candidate,pin,lookup,timeoutMs=15000){
+  let timer;
+  try{
+    const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),timeoutMs)});
+    const state=await Promise.race([lookup(pin.address),timeout]);
+    return assess(candidate,pin,state);
+  }catch{return "unavailable"}
+  finally{clearTimeout(timer)}
+}
+
 export function comparison({one,two,fork},pin,state){
   return [one,two,fork].map((candidate,i)=>{
     const against=reference=>{
