@@ -1,17 +1,19 @@
+import {traceSourceGraph,type SourceNode,type SourceLink} from "./source-provenance.ts";
+
 export const waterId="HL-WATER-0001";
 export const waterPath="/challenges/"+waterId;
 export const inquiryPath=waterPath+"/examine";
 
-// Unknown or contested links cannot create an extra observation. Shared
-// provenance is an editorial assertion here, never inferred from similar text.
-export function traceOrigins(articles:readonly {origin:string|null}[],challenged:number|null){
-  const known=new Set<string>();
-  let unresolved=0;
-  for(const [i,article] of articles.entries()){
-    if(i===challenged||!article.origin)unresolved++;
-    else known.add(article.origin);
-  }
-  return {origins:known.size,unresolved};
+// Both paths end at the same published measurement. A disputed link stays unresolved.
+export function traceWaterSources(mapDigest:string,reason:string){
+  const origin=mapDigest+"#measure.observed";
+  const nodes:SourceNode[]=[{id:"gazette",kind:"publication"},{id:"bulletin",kind:"publication"},{id:"briefing",kind:"publication"},{id:origin,kind:"dataset"}];
+  const links:SourceLink[]=[
+    {id:"gazette-map",from:"gazette",to:origin,status:"accepted",attribution:"human",reason:"Fictional explicit map citation"},
+    {id:"bulletin-briefing",from:"bulletin",to:"briefing",status:reason?"disputed":"accepted",attribution:"human",reason:reason||"Fictional briefing citation"},
+    {id:"briefing-map",from:"briefing",to:origin,status:"accepted",attribution:"human",reason:"Fictional briefing cites the map"}
+  ];
+  return traceSourceGraph(nodes,links,["gazette","bulletin"]);
 }
 
 type Citation={citation:string;field:"observed"|"target";value:number};

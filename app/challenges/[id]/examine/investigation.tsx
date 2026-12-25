@@ -1,9 +1,8 @@
 "use client";
 import {useRef,useState} from "react";
 import type {Inquiry} from "../../../../lib/issues/water-inquiry";
-import {reviewStatus,shortfall,waterPath} from "../../../../lib/issues/claim-review";
+import {traceWaterSources,reviewStatus,shortfall,waterPath} from "../../../../lib/issues/claim-review";
 import s from "./investigation.module.css";
-import {traceSourceGraph,type SourceNode,type SourceLink} from "../../../../lib/issues/source-provenance";
 
 const steps=["Trace the claim","Check the routes","Review the plans"];
 const objections=["The article gives no map date.","The wording suggests a second survey."];
@@ -47,14 +46,7 @@ export default function Investigation({inquiry:q,offline=false}:{inquiry:Inquiry
   const heading=useRef<HTMLHeadingElement>(null);
   const {map,walk,plan,before,after,articles,decisions}=q;
   const {target,total}=plan.measure;
-  const origin=map.digest+"#measure.observed";
-  const nodes:SourceNode[]=[{id:"gazette",kind:"publication"},{id:"bulletin",kind:"publication"},{id:"briefing",kind:"publication"},{id:origin,kind:"dataset"}];
-  const links:SourceLink[]=[
-    {id:"gazette-map",from:"gazette",to:origin,status:"accepted",attribution:"human",reason:"Fictional explicit map citation"},
-    {id:"bulletin-briefing",from:"bulletin",to:"briefing",status:reason?"disputed":"accepted",attribution:"human",reason:reason||"Fictional briefing citation"},
-    {id:"briefing-map",from:"briefing",to:origin,status:"accepted",attribution:"human",reason:"Fictional briefing cites the map"}
-  ];
-  const provenance=traceSourceGraph(nodes,links,["gazette","bulletin"]);
+  const provenance=traceWaterSources(map.digest,reason);
   const origins=provenance.origins.length,unresolved=provenance.unresolved.length;
   const gap=shortfall(target,before),revised=shortfall(target,after);
   const [estimate,pledge]=decisions;

@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {waterInquiry} from "../lib/issues/water-inquiry";
-import {waterId,traceOrigins,reviewStatus,shortfall} from "../lib/issues/claim-review";
+import {waterId,traceWaterSources,reviewStatus,shortfall} from "../lib/issues/claim-review";
 import {library,issueDocument} from "../lib/issues/library";
 import pins from "../lib/issues/releases.json";
 
@@ -21,14 +21,17 @@ describe("Water claim examination",()=>{
     expect(library.flatMap(i=>i.editions)).toHaveLength(12);
     expect(issueDocument(waterId,"5")?.record.measure?.observed).toBe(81);
   });
-  it("preserves one known origin across twenty retellings without inferring independence",()=>{
-    const {articles}=waterInquiry();
-    const repeated=Array.from({length:20},(_,i)=>({...articles[0],title:"Report "+i}));
-    expect(traceOrigins(repeated,null)).toEqual({origins:1,unresolved:0});
-    expect(traceOrigins(articles,1)).toEqual({origins:1,unresolved:1});
-    expect(traceOrigins([...articles,{origin:null}],0)).toEqual({origins:1,unresolved:2});
-    expect(traceOrigins(articles.slice(1),0)).toEqual({origins:0,unresolved:1});
-    expect(traceOrigins(articles,null)).toEqual({origins:1,unresolved:0});
+  it("follows both Water paths and preserves a disputed briefing without counting another origin",()=>{
+    const {map}=waterInquiry();
+    const clear=traceWaterSources(map.digest,"");
+    expect(clear.origins).toEqual([map.digest+"#measure.observed"]);
+    expect(clear.unresolved).toEqual([]);
+    expect(clear.independence).toBe("unknown");
+    const disputed=traceWaterSources(map.digest,"The article gives no map date.");
+    expect(disputed.origins).toEqual(clear.origins);
+    expect(disputed.disputes).toEqual(["bulletin-briefing"]);
+    expect(disputed.unresolved).toEqual(["bulletin"]);
+    expect(traceWaterSources(map.digest,"")).toEqual(clear);
   });
   it("flags only the directly cited field on the original revision",()=>{
     const {map,walk,decisions:[estimate,pledge]}=waterInquiry();

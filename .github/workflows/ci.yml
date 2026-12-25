@@ -61,6 +61,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:generate
+      - name: Verify signed directory and offline recovery
+        run: npm run test:checkpoints
       - name: Verify schema and workshop read plans on isolated fixtures
         run: npm run test:reads
       - name: Check synthetic attendance and credential issuance
