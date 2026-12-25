@@ -4,6 +4,14 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Current work.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
+## V3-07 · First guest contribution · 25 December 2026
+
+Unique-human issuance research is paused. Continue the discussion and evidence work with the existing account and turn limits. A turn belongs to a membership in a round. Several memberships may belong to the same person. Do not interpret membership totals as distinct people or poll results as evidence that a claim is true. Pilot approval and live enrollment remain separate decisions.
+
+On signed-out Explore, open the Water case and draft a question for the board. The exercise keeps the audited count separate from the hypothetical result of restoring routes. Visitors can preview and download a plain-text note with the edition references, dissent and audit limits. No question goes to a workshop automatically. Clear the exercise to discard the current draft. Downloaded files remain on the device.
+
+**Reader check.** Ask a first-time reader why 81 became 72 and why reopening the gate still leaves a gap. Can they propose a check the weekday audit missed and locate the objection in their download? Record where they got stuck without collecting their draft. Automated checks cannot establish comprehension.
+
 ## V3-04 · Local archive experiment · 25 December 2026
 
 [Evaluation and limits](MIDNIGHT-ARCHIVE.md). The [first isolated run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51818193875) recorded two successive manifest digests and rejected stale calls before balancing. The second reader caught a conflicting signed release that an older saved reference alone permitted. A current saved reference also detected the conflict. Keep the signed archive and offline recovery primary. Separate custody, independent network verification, key succession and public deployment remain unproven.

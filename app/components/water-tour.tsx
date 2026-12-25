@@ -1,3 +1,5 @@
+import WaterNote from "./water-note";
+import {waterEvidence} from "@/lib/issues/water-note";
 import {inquiryPath} from "@/lib/issues/claim-review";
 import type {Issue} from "@/lib/issues/catalogue";
 import {editionAt,pathForIssue} from "@/lib/issues/reading";
@@ -12,6 +14,7 @@ export default function WaterTour({library}:{library:Issue[]}) {
   const count=map?.measure?.observed, actual=walk?.measure?.observed;
   if(!map?.measure||!walk?.measure||count==null||actual==null)return null;
   const {target,total}=map.measure;
+  const evidence=waterEvidence(map,walk);
   return <details className={s.tour} data-water-tour="">
     <summary>
       <span>One-minute case</span>
@@ -36,8 +39,9 @@ export default function WaterTour({library}:{library:Issue[]}) {
         <p>{walk.source.limit} How would you test the route with someone who uses a wheelchair or has to carry water back?</p>
         <a href={pathForIssue(issue.id,walk.version)+"#dissent"}>Read the unresolved disagreement →</a>
       </details>
+      {evidence&&<WaterNote e={evidence}/>}
       <a className={s.examine} href={inquiryPath}>Examine this claim →</a>
-      <p>Explore all three. Nothing you select here is submitted or saved to an account.</p>
+      <p>Nothing you select here is submitted or saved to an account.</p>
     </div>
   </details>;
 }

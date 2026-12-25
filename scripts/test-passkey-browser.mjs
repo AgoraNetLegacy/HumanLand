@@ -70,6 +70,38 @@ try {
   assert.equal(await tour.getByRole("link",{name:/Compare editions 5 and 6/}).getAttribute("href"),
     "/challenges/HL-WATER-0001?edition=6&compare=5#comparison");
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The open exercise must fit on mobile");
+  {
+    const note=tour.locator("[data-water-note]");
+    await note.locator(":scope > summary").press("Enter");
+    const answer=note.getByRole("combobox");
+    await answer.selectOption("target");
+    await note.getByText(/The target stayed the same/).waitFor();
+    await answer.selectOption("gate");
+    await note.getByText(/Yes. The locked gate/).waitFor();
+    const slider=note.getByRole("slider");
+    await slider.press("End");
+    await note.getByText("81 homes would qualify · 9 short of 90",{exact:true}).waitFor();
+    const draftButton=note.getByRole("button",{name:"Download draft (.txt)"});
+    const question=note.getByRole("textbox");
+    assert.ok(await draftButton.isDisabled());
+    await question.fill("Can we test the route on Sunday?");
+    await note.getByText("Preview discussion draft",{exact:true}).press("Space");
+    await note.getByText(/My next question[\s\S]*Can we test the route on Sunday/).waitFor();
+    const pending=guidePage.waitForEvent("download");
+    await draftButton.press("Enter");
+    const file=await pending;
+    assert.equal(file.suggestedFilename(),"Alder-Bay-question.txt");
+    const text=await (await import("node:fs/promises")).readFile(await file.path(),"utf8");
+    assert.ok(text.includes("Hypothesis only") && text.includes("Can we test the route on Sunday?"));
+    assert.ok(text.includes("Walking audit") && text.includes("Unresolved objection"));
+    await file.delete();
+    assert.ok(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await note.getByRole("button",{name:"Clear exercise"}).press("Enter");
+    assert.equal(await question.inputValue(),"");
+    assert.equal(await slider.inputValue(),"0");
+    assert.equal(await answer.inputValue(),"");
+    assert.ok(await draftButton.isDisabled());
+  }
   await startTour.press("Enter");
   const challengeArea=guidePage.locator("#challenges");
   await challengeArea.getByRole("button",{name:"Energy",exact:true}).press("Enter");

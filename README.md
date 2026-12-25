@@ -29,6 +29,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 ![Explore showing the one-minute Water case, three questions a visitor can investigate and a link to compare editions 5 and 6](docs/images/explore.webp)
 
+**Draft a first question.** On [Explore](http://localhost:3000), open the one-minute case and choose **Draft a question for the water board**. Test how much opening the gate could change. Preview and download a plain-text draft with both editions, the unresolved objection and your question. Use fictional text only. No sign-in, posting or account storage.
+
 **New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
 
 **Try it in a workshop.** In the [reasoning lab](http://localhost:3000/labs/reasoning), choose **Challenges** and the third statement. Open **Examine this claim** and select **Read challenging citation**. Can you find the one reader who disputes how 25 others use the same report? You can also [build three offline examples](docs/REASONING-MAP.md#try-it-offline) with `npm run claims:offline -- HumanLand-Examine.html` after installing dependencies.

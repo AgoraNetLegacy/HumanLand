@@ -58,3 +58,24 @@
 }
 
 .body .examine{margin:14px 0 0;padding:10px 14px;background:#215d4b;color:white;border-radius:8px;text-decoration:none}
+
+.body .note {background:#ecf5ef;border:1px solid #bddbcc}
+.steps {display:grid;gap:10px;padding:0 16px;max-width:620px;overflow-wrap:anywhere}
+.steps > * {min-width:0}
+.steps label {display:grid;gap:6px;font-weight:600}
+.steps textarea,.steps select {
+  width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #618374;
+  background:white;border-radius:8px;font:400 16px/1.45 system-ui;color:#173c32;
+}
+.steps input {width:100%;height:36px;margin:0;accent-color:#215d4b}
+.steps :focus-visible {outline:3px solid #286452;outline-offset:2px}
+.scenario {background:white;border-left:4px solid #34765e;padding:10px 14px;margin-bottom:6px}
+.steps small {font-size:13px}
+.preview {white-space:pre-wrap;padding:0 16px}
+.actions {display:flex;flex-wrap:wrap;gap:8px}
+.actions button {
+  padding:10px 14px;min-height:44px;border:1px solid #215d4b;font:inherit;
+  font-weight:600;border-radius:8px;background:white;color:#215d4b;cursor:pointer;
+}
+.actions button:first-child {background:#215d4b;color:white}
+.actions button:disabled {background:#dae6df;color:#496356;border-color:#b2c6bc;cursor:default}
