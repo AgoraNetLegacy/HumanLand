@@ -49,7 +49,7 @@ These are HumanLand’s [design priorities and acceptance tests](HumanLand-Imple
 | --- | --- | --- |
 | V4-01 · Intent | Readers can investigate without voting. | Distinct intent labels and explicit, withdrawable support for an exact revision. |
 | V4-02 · Examine a claim | Map, List and Compare show visible revisions, opposing citations, replies and prompts. | Test whether fresh readers can find dissent and explain uncertainty, including with assistive technology. |
-| V4-03 · Source origins | The reader groups identical URLs. The Water teaching case illustrates a disputed link. | Trace and contest underlying observations across different sources. |
+| V4-03 · Source origins | The reader groups identical URLs. The Water teaching case now traverses direct and indirect fictional citations using the source provenance engine, with reversible disputes and visible reasons. Six new unit cases are written, not yet executed. | Workshop integration, persistent permission-checked disputes, optional AI discovery, regression and reader tests. |
 | V4-04 · Corrections | Scripted Water review of a dependent estimate. | Private, permission-checked follow-up and duplicate-safe Inbox requests. |
 | V4-05 · Forecasts | Simulations explore outcomes. | Voluntary predictions with confidence, resolution rules and preserved misses. No stakes or rewards. |
 | V4-10 · Institutional response | The Water case illustrates a board response. | Record who can act, why, safeguards, who follows up and when to reopen. |
