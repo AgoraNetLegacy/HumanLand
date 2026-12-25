@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync} from "node:fs";
+import {copyFileSync,mkdirSync,renameSync,linkSync,mkdtempSync,writeFileSync,readFileSync,rmSync,existsSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import {spawnSync} from "node:child_process";
@@ -15,8 +15,11 @@ test("signed directory and offline recovery",async t=>{
   const cwd=mkdtempSync(join(tmpdir(),"hl-check-"));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
   function run(...args){
-    const script=["preserve","signed"].includes(args[0])?"issue-recovery":"issue-checkpoint";
-    const path=fileURLToPath(new URL("./"+script+".mjs",import.meta.url));
+    return execute(cwd,fileURLToPath(new URL(".",import.meta.url)),...args);
+  }
+  function execute(cwd,scripts,...args){
+    const script=["build","audit"].includes(args[0])?"issue-mirror":["preserve","signed"].includes(args[0])?"issue-recovery":"issue-checkpoint";
+    const path=join(scripts,script+".mjs");
     const result=spawnSync(process.execPath,["--experimental-strip-types",path,...args],{cwd,encoding:"utf8",timeout:15000});
     assert.equal(result.status,0,result.stdout+result.stderr);
     return result.stdout;
@@ -61,6 +64,65 @@ test("signed directory and offline recovery",async t=>{
       const rows=load("two");edit(rows);save("altered",rows);
       assert.throws(()=>run("check",pub,"next","altered"));
     }
+  });
+  await t.test("independent folder maintenance, repair, withdrawal and clean offline restore",()=>{
+    run("preserve","base","initial");
+    run("preserve","next","newer");
+    const a="initial/mirror-a",b="newer/mirror-b";
+    const name=issue.id+".json";
+    const initial=run("build",pub,"one","one","operator-a",a);
+    assert.match(initial,/12 editions/);
+    assert.throws(()=>run("audit",pub,"one","two","operator-a"),/older/);
+    assert.throws(()=>run("build",pub,"two","one","stale",a),/Newer release/);
+    assert.throws(()=>run("build",pub,"one","two","operator-a",b),/unused/);
+    assert.throws(()=>run("build",pub,"one","two","incomplete",a),/Missing a permitted/);
+    assert.ok(!existsSync(join(cwd,"incomplete")));
+    assert.throws(()=>run("build",pub,"one","two",join(b,"nested"),b),/outside/);
+    const second=run("build",pub,"one","two","operator-b",b);
+    assert.match(second,/13 editions/);
+    const first=all[0].id+".json";
+    rmSync(join(cwd,"operator-b",first));
+    assert.throws(()=>run("audit",pub,"two","two","operator-b"),/missing/);
+    const repaired=run("build",pub,"one","two","repaired","operator-a","operator-b");
+    const digest=output=>output.match(/Recovery index SHA-256 ([0-9a-f]{64})/)[1];
+    assert.equal(digest(repaired),digest(second));
+    save("operator-b/"+name,[{draft:"PRIVATE_MARKER"}]);
+    assert.throws(()=>run("audit",pub,"two","two","operator-b"),e=>
+      /invalid or unreadable/.test(e.message)&&!e.message.includes("PRIVATE_MARKER"));
+    assert.throws(()=>run("audit",pub,"two","three","repaired"),/withheld material/);
+    const limited=run("build",pub,"two","three","restricted","repaired");
+    assert.ok(!existsSync(join(cwd,"restricted",name)));
+    save("restricted/PRIVATE_MARKER",[]);
+    assert.throws(()=>run("audit",pub,"three","three","restricted"),e=>
+      /Unexpected/.test(e.message)&&!e.message.includes("PRIVATE_MARKER"));
+    rmSync(join(cwd,"restricted/PRIVATE_MARKER"));
+    linkSync(join(cwd,"restricted",first),join(cwd,"alias"));
+    assert.throws(()=>run("audit",pub,"three","three","restricted"),/invalid or unreadable/);
+    rmSync(join(cwd,"alias"));
+
+    // A second installation gets only reader code, public verification
+    // material and one surviving mirror. No npm install or database.
+    const clean=join(cwd,"clean");
+    for(const dir of ["scripts","lib/issues"])mkdirSync(join(clean,dir),{recursive:true});
+    for(const file of ["scripts/issue-file.mjs","scripts/issue-mirror.mjs","scripts/issue-recovery.mjs",
+      "lib/public-record-schema.mjs","lib/workshop-error.ts","lib/issues/releases.json",
+      ...["catalogue","checkpoints","directory","recovery","offline-reader","public-edition","correction-fields"].map(n=>"lib/issues/"+n+".ts")]){
+      copyFileSync(new URL("../"+file,import.meta.url),join(clean,file));
+    }
+    for(const file of [pub,"two","three"])copyFileSync(join(cwd,file),join(clean,file===pub?"public":file));
+    for(const dir of ["initial","newer","operator-a","operator-b"])rmSync(join(cwd,dir),{recursive:true});
+    renameSync(join(cwd,"repaired"),join(clean,"mirror"));
+    const reader=(...args)=>execute(clean,join(clean,"scripts"),...args);
+    const audit=reader("audit","public","two","two","mirror");
+    assert.equal(digest(audit),digest(second));
+    const full=reader("signed","two","result","public","two","mirror");
+    assert.deepEqual(load("clean/result/library.json"),load("next"));
+    assert.equal(load("clean/result/reference.json").manifest.digest,digest(audit));
+    const redacted=reader("build","public","two","three","held","mirror");
+    assert.equal(digest(redacted),digest(limited));
+    assert.doesNotMatch(reader("signed","three","safe","public","three","held"),/Gate inspection/);
+    assert.ok(!existsSync(join(clean,"safe",name)));
+    console.log("Clean reader",audit.trim(),full.trim(),redacted.trim());
   });
   await t.test("survive loss of one mirror and suppress held history",()=>{
     run("preserve","next","copies");

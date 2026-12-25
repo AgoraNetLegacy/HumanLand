@@ -6,7 +6,9 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 ## V3-03, V3-05 and V3-06 · 25 December 2026
 
-[Signed release rehearsal](SIGNED-RELEASES.md) adds explicit, ordered directory checkpoints for the fictional registry. Node 24 passed the local extension, rollback, conflict, signature, missing copy and withholding checks. Browser integration has a walkthrough awaiting confirmation. Existing unsigned snapshots still work. Release creation is a manual operator step.
+[Signed release rehearsal](SIGNED-RELEASES.md) adds explicit, ordered directory checkpoints for the fictional registry. Node 24 passed the local extension, rollback, conflict, signature, missing copy and withholding checks. [GitHub checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51807870135) passed the Chrome walkthrough at e02070a. Existing unsigned snapshots still work. Release creation is a manual operator step.
+
+**Mirror maintenance drill.** [Build and audit](SIGNED-RELEASES.md#maintain-one-mirror-per-operator) now check a dedicated operator folder and reconstruct its recovery index. A Node 24 run with one extra fictional correction recovered all 13 editions from a surviving 30,582-byte copy. The local audit took 26 ms and recovery took 37 ms, excluding process startup. After the Water hold, six editions remained in 12,293 bytes. The test also repaired complementary gaps, identified an outdated copy and rejected undeclared files. These figures describe a single run on one machine.
 
 Before claiming independent recovery, repeat with a second operator, separately authenticated key and recent checkpoint, current withdrawal instructions and separate storage. Test project references, key rotation, distribution delays and reader comprehension. Keep V3-04 pending that comparison.
 

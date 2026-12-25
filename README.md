@@ -68,6 +68,8 @@ Open [World challenges](http://localhost:3000/challenges), choose **Download sna
 
 [Check signed releases](docs/SIGNED-RELEASES.md) with a separately obtained public key. The local rehearsal detects rollback against a retained chain and applies signed holds during recovery.
 
+[Build and audit a separate mirror](docs/SIGNED-RELEASES.md#maintain-one-mirror-per-operator) or run `npm run test:checkpoints` for the offline recovery drill.
+
 Our next test is for an independent operator to repeat the recovery drill, detect a missing correction and keep a withheld case out of the result. In parallel, we're testing whether readers can explain what changed using a keyboard or a phone.
 
 - **Developers** can trace [the verification path](lib/issues/directory.ts) and propose a failing case with fictional data.
