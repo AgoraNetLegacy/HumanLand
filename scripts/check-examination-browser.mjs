@@ -8,6 +8,11 @@ const noOverflow=async root=>assert.ok(await root.evaluate(el=>el.scrollWidth<=e
 async function examineWater(root){
   await root.getByText("One source, opposing readings.",{exact:true}).waitFor();
   await root.getByText("26 originals with the same wording · 1 distinct URL").waitFor();
+  const trace=root.getByRole("region",{name:"Source paths"});
+  await trace.getByText("Trace a citation",{exact:true}).press("Enter");
+  await trace.getByText("26 uses in the selected wording · 38 in this round",{exact:true}).waitFor();
+  await trace.getByText("31 supporting · 3 challenging · 4 for context",{exact:true}).waitFor();
+  await trace.getByText("Trace a citation",{exact:true}).press("Enter");
   await button(root,"Read challenging citation").press("Enter");
   const context=root.getByRole("region",{name:"Original context"});
   assert.ok(await context.evaluate(el=>el===document.activeElement));

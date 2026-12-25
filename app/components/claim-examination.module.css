@@ -39,3 +39,8 @@
 .intent{margin:12px 0 8px;padding-inline-start:12px;border-inline-start:3px solid #75bb9c}
 .intent small{margin-top:3px}
 
+.traceStatus,.tracePath{padding:12px 14px;border-radius:10px;background:#ebf6f0;color:#174e40;margin:12px 0}
+.tracePath{background:#fff4de;color:#67410c}
+.traceForm textarea{box-sizing:border-box;display:block;width:100%;min-width:0;resize:vertical;font:400 16px/1.4 system-ui;color:#183f34;padding:9px;background:white;border:1px solid #739586;border-radius:8px;margin:6px 0}
+.traceForm button{margin:0 6px 10px 0}
+.traceForm button:disabled{background:#e8efec;color:#546660;cursor:default}

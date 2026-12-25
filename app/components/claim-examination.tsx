@@ -1,5 +1,6 @@
 "use client";
 
+import {SourceTrace} from "./source-trace";
 import {useEffect,useId,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {readingQuestions,roleText,type Examination,type Original} from "../../lib/claim-examination";
@@ -77,6 +78,7 @@ export function ClaimView({claim,question}:{claim:Examination;question:string}){
             </li>)}</ul>
           </>}
         </section>
+        <SourceTrace key={JSON.stringify(claim.citations)} refs={claim.citations}/>
         <section className={s.card} aria-label="Original context" ref={context} tabIndex={-1}>
           <h3>Original context</h3>
           <label>Inspect an original
