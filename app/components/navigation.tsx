@@ -17,7 +17,7 @@ export function Sidebar({ active }: { active: Destination }) {
   return <aside className="sidebar product-sidebar">
     <a className="brand" href="/" aria-label="HumanLand home">
       <img className="brand-mark" src="/flower-of-life.svg" width={36} height={36} alt="" />
-      <span>humanland<small>THE HUMAN COMMONS</small></span>
+      <span>Human<span style={{color:"#4d896c"}}>Land</span><small>THE HUMAN COMMONS</small></span>
     </a>
     <nav aria-label="Main navigation" className="product-nav">
       {links.map(({ key, href, icon, label }) => <a key={key} href={href} className={"nav-item" +(active===key?" active":"")} aria-current={active===key?"page":undefined}><span aria-hidden="true">{icon}</span><span className="nav-text">{label}</span></a>)}
