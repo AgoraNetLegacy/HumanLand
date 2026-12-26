@@ -67,7 +67,7 @@ export function issueUnavailable(error:unknown):undefined{
 export async function workshopNotes(tx:Tx){
   const groups=await Promise.all(library.map(async ({id})=>{
     const issues=await publishedLibrary(tx,id).catch(issueUnavailable);
-    return issues?.flatMap(issue=>noteEditions(issue,(pins as Record<string,string[]>)[id]))??[];
+    return {id,editions:issues?.flatMap(issue=>noteEditions(issue,(pins as Record<string,string[]>)[id]))};
   }));
-  return groups.flat();
+  return {editions:groups.flatMap(g=>g.editions??[]),unavailable:groups.filter(g=>!g.editions).map(g=>g.id)};
 }

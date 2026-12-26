@@ -505,6 +505,15 @@ try {
  assert.ok(await attach.isDisabled());
  await page.getByLabel("Why cite this number?").fill("The shortfall uses the walking count.");
  await attach.press("Enter");
+ const picker=page.getByLabel("Measurement to cite");
+ const govUnit="complete updates within seven days";
+ await picker.selectOption({label:"HL-GOVERNANCE-0001 · Edition 4 · Observed 7 "+govUnit});
+ await picker.selectOption({label:"HL-GOVERNANCE-0001 · Edition 3 · Target 10 "+govUnit});
+ await page.getByText(/Edition 4 · One update used the wrong date.*This field stayed the same/).waitFor();
+ await picker.selectOption({label:"HL-GOVERNANCE-0001 · Edition 3 · Observed 8 "+govUnit});
+ await page.getByLabel("How you use this measurement").selectOption("Depends on");
+ await page.getByLabel("Why cite this number?").fill("Compare the register to its original count.");
+ await attach.press("Enter");
  const busBody=await appendBus(page);
  assert.ok(busBody.includes("Measurement · Depends on · HL-WATER-0001"));
  assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
@@ -542,7 +551,10 @@ try {
  await reading.getByText("Earlier wording",{exact:true}).first().waitFor();
  await reading.getByText("https://example.org/evidence",{exact:true}).first().waitFor();
  assert.ok(!(await reading.innerText()).includes(ben));
- const impact=reading.getByRole("region",{name:"Correction impact"});
+ const previewImpact=reading.getByRole("region",{name:"Correction impact"});
+ await previewImpact.getByText("8 → 7 "+govUnit,{exact:true}).waitFor();
+ await previewImpact.getByText("Review needed · Edition 4",{exact:true}).waitFor();
+ const impact=previewImpact.getByRole("group",{name:"HL-WATER-0001 · Edition 5 · Observed 81 homes within ten minutes",exact:true});
  await impact.getByText("81 → 72 homes within ten minutes",{exact:true}).waitFor();
  await impact.getByText("1 visible revision to review",{exact:true}).waitFor();
  await impact.locator("summary").filter({hasText:"Wording 2"}).press("Enter");

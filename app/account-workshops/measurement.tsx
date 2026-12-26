@@ -1,13 +1,16 @@
 "use client";
 
-import {useState} from "react";
-import {measurements,measurementLine,type Relation} from "@/lib/issues/correction-impact";
+import {useNoteLibrary} from "../components/note-library";
+import {useMemo,useState} from "react";
+import {measurementsFor,measurementLine,type Relation} from "@/lib/issues/correction-impact";
 
 export function MeasurementPicker({body,append}:{body:string;append:(text:string)=>void}){
-  const [index,choose]=useState("");
+  const editions=useNoteLibrary();
+  const measurements=useMemo(()=>measurementsFor(editions),[editions]);
+  const [selection,choose]=useState("");
   const [relation,setRelation]=useState<Relation>("Background");
   const [reason,explain]=useState("");
-  const m=index?measurements[Number(index)]:undefined;
+  const m=measurements.find(item=>item.digest+"."+item.field===selection);
   const line=m?measurementLine(m,relation,reason):"";
   const next=body+(body?"\n\n":"")+line;
   const duplicate=!!line&&body.split(/\r?\n/).includes(line);
@@ -15,9 +18,9 @@ export function MeasurementPicker({body,append}:{body:string;append:(text:string
     <summary>Cite a measurement</summary>
     <p>Choose a fictional record. The citation and your reason become part of your contribution when you submit it.</p>
     <label>Measurement to cite
-      <select value={index} onChange={e=>{choose(e.target.value);explain("");setRelation("Background");}}>
+      <select value={m?selection:""} onChange={e=>{choose(e.target.value);explain("");setRelation("Background");}}>
         <option value="">Choose an edition and field</option>
-        {measurements.map((item,i)=><option key={item.title} value={i}>{item.title}</option>)}
+        {measurements.map(item=><option key={item.title} value={item.digest+"."+item.field}>{item.title}</option>)}
       </select>
     </label>
     {m&&<>

@@ -45,20 +45,21 @@ export function CorrectionPreview({impact}:{impact:Impact}){
   if(!unmatched&&!checks.length&&!background.length)return null;
   return <section aria-label="Correction impact" className={s.card}>
     <h3>What needs another look?</h3>
-    <p>Only explicit dependencies in this visible round are checked against bundled fictional editions. Your assessment clears when the reader closes. No messages are sent.</p>
-    {unmatched&&<p className={s.warning}>Unrecognized measurement citation. Check the original wording.</p>}
+    <p>Only explicit dependencies in this visible round are checked against the fictional editions loaded in this view. Your assessment clears when the reader closes. No messages are sent.</p>
+    {unmatched&&<p className={s.warning}>Measurement unavailable or citation changed. Check the cited edition and wording.</p>}
     {background.map(title=><p key={title}>Background only · {title}</p>)}
     {checks.map(({measurement:m,affected})=>{
       const path="/challenges/"+m.issue+"?edition=";
-      return <div key={m.title}>
+      return <div key={m.title} role="group" aria-label={m.title}>
         <p><strong>{m.title}</strong></p>
         {m.correction?<div className={affected.length?s.tracePath:s.traceStatus}>
           <strong>{m.status} · Edition {m.correction.edition}</strong>
           <p>{m.correction.reason}</p>
           {affected.length>0&&<p>{m.value} → {m.correction.measure[m.field]} {m.unit}</p>}
-        </div>:<p>No comparable correction in the next bundled edition.</p>}
+        </div>:<p>No comparable next correction is available in this view.</p>}
         <a href={path+m.edition} target="_blank" rel="noreferrer">Cited edition {m.edition}</a>
-        {" · "}<a href={path+m.latest} target="_blank" rel="noreferrer">Latest bundled edition {m.latest}</a>
+        {m.correction&&m.correction.edition!==m.latest&&<> · <a href={path+m.correction.edition} target="_blank" rel="noreferrer">Correction {m.correction.edition}</a></>}
+        {" · "}<a href={path+m.latest} target="_blank" rel="noreferrer">Latest loaded edition {m.latest}</a>
         {affected.length>0&&<p><strong>{affected.length} visible {affected.length===1?"revision":"revisions"} to review</strong></p>}
         {affected.map((row,i)=><Review key={i} row={row}/>)}
       </div>;

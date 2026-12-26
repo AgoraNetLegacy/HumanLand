@@ -1,7 +1,11 @@
+import {catalogue} from "../lib/issues/catalogue";
+import pins from "../lib/issues/releases.json";
+import {noteEditions} from "../lib/issues/edition";
+import {correction} from "../lib/issues/public-edition";
 import {describe,it,expect} from "vitest";
 import {examineClaim} from "../lib/claim-examination";
 import type {IdeaInput} from "../lib/idea-map";
-import {measurements,measurementLine} from "../lib/issues/correction-impact";
+import {measurements,measurementsFor,measurementLine} from "../lib/issues/correction-impact";
 
 const count=measurements.find(m=>m.issue==="HL-WATER-0001"&&m.edition===5&&m.field==="observed")!;
 const target=measurements.find(m=>m.issue===count.issue&&m.edition===5&&m.field==="target")!;
@@ -59,5 +63,50 @@ describe("Workshop correction preview",()=>{
     expect(read(a).checks).toEqual([]);
     const earlier=measurements.find(m=>m.issue===count.issue&&m.edition===4)!;
     expect(read(claim("a",measurementLine(earlier,"Depends on","Original plan"))).checks[0].affected).toEqual([]);
+  });
+});
+
+describe("Published measurement successors",()=>{
+  const water=catalogue[0];
+  const editions=[...water.editions];
+  for(const observed of ["71","69"]){
+    editions.push(correction(editions.at(-1)!,{
+      title:"Repeat walk",reason:"Updated count "+observed,impact:"Fewer homes qualified.",
+      experiment:"Repeat.",next:"What changed?",observed,sourceTitle:"Walk "+observed,
+      sourceDate:"2026-10-10",method:"Walk the route.",finding:observed+" homes qualify.",limit:"One day."
+    },"2026-11-11"));
+  }
+  const extra=noteEditions({...water,editions},pins["HL-WATER-0001"]);
+  const all=measurementsFor(extra);
+  const field=(edition:number,name="observed")=>all.find(x=>x.issue===water.id&&x.edition===edition&&x.field===name)!;
+  const depends=(edition:number,name="observed")=>measurementLine(field(edition,name),"Depends on","Compare the gap");
+  it("keeps each citation on its immediate correction even with later publications",()=>{
+    const body=[line,depends(6),depends(7),depends(8)].join("\n");
+    const {checks}=examineClaim([claim("a",body)],"a",true,extra)!.impact;
+    expect(checks.map(({measurement:m,affected})=>[m.value,m.correction?.measure.observed,affected.length]))
+      .toEqual([[81,72,1],[72,71,1],[71,69,1],[69,undefined,0]]);
+    expect(checks.every(c=>c.measurement.latest===8)).toBe(true);
+    expect(checks[1].measurement.correction?.previous).toBe(field(6).digest);
+    expect(read(claim("a",depends(7)))).toMatchObject({unmatched:true,checks:[]});
+    expect(read(claim("a",depends(6))).checks[0].measurement.correction).toBeNull();
+  });
+  it("preserves unchanged targets, background, deduplication and round visibility",()=>{
+    const a=claim("a",[depends(6),depends(6),depends(6,"target"),
+      measurementLine(field(7),"Background","Context")].join("\n"));
+    const hidden=claim("b","Hidden\n"+depends(6),{restricted:true});
+    const impact=examineClaim([a,hidden],"a",true,extra)!.impact;
+    expect(impact.checks.map(c=>c.affected.length)).toEqual([1,0]);
+    expect(impact.checks[1].measurement.status).toBe("Unchanged");
+    expect(impact.background).toEqual([field(7).title]);
+    expect(JSON.stringify(impact)).not.toContain("Hidden");
+  });
+  it("never bridges a gap, conflicting version, unrelated history or changed units",()=>{
+    const [first,second]=extra;
+    for(const rows of [[second],[first,first],[{...first,previous:"wrong"}],[{...first,id:"unknown"}],
+      [{...first,measure:{...first.measure!,unit:"other"}}],[{...first,measure:{...first.measure!,total:99}}]]){
+      expect(measurementsFor(rows)).toEqual(measurements);
+    }
+    const changed=depends(7).replace(field(7).digest,field(8).digest);
+    expect(examineClaim([claim("a",changed)],"a",true,extra)!.impact).toMatchObject({unmatched:true,checks:[]});
   });
 });

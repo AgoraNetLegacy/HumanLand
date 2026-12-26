@@ -6,7 +6,7 @@ import {noteEditions,preview} from "../lib/issues/edition.ts";
 import {correction} from "../lib/issues/public-edition.ts";
 import {researchLink,researchNote,appendResearch} from "../lib/issues/research.ts";
 import {inspectResearch} from "../lib/issues/workshop-origins.ts";
-import {measurements,measurementLine,correctionImpact} from "../lib/issues/correction-impact.ts";
+import {measurementsFor,measurementLine,correctionImpact} from "../lib/issues/correction-impact.ts";
 
 function inspect(issue,edition,numbers) {
   const digest=preview(issue)[edition.version-1].manifest.digest;
@@ -45,11 +45,13 @@ const next=correction(water.editions[5],{
 },"2026-11-11");
 const extended={...water,editions:[...water.editions,next]};
 console.log("In-memory Water edition 7",inspect(extended,next,[7]));
-for(const version of [5,6]){
+const extras=noteEditions(extended,pins[water.id]);
+const measurements=measurementsFor(extras);
+for(const version of [5,6,7]){
   const m=measurements.find(x=>x.issue===water.id&&x.edition===version&&x.field==="observed");
   const body=measurementLine(m,"Depends on","This count sets the gap.");
-  const impact=correctionImpact([{id:"example",body,revisions:[]}],new Set(["example"]));
-  console.log("Water",version,"observed",m.value,"bundled successor",m.correction?.edition??"none",
+  const impact=correctionImpact([{id:"example",body,revisions:[]}],new Set(["example"]),extras);
+  console.log("Water",version,"observed",m.value,"direct successor",m.correction?.edition??"none",
     "affected contributions",impact.checks[0].affected.length);
 }
 

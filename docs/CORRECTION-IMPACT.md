@@ -15,16 +15,24 @@ The workshop flags a direct dependency for a reader to examine. It never changes
 1. In an open turn in the [account workshop](http://localhost:3000/account-workshops), write “We need to reach nine more homes.” Expand **Cite a measurement**. Choose **HL-WATER-0001 · Edition 5 · Observed 81 homes within ten minutes**. The picker warns about the later correction before you use the historical value.
 2. Choose **My argument depends on it**. Explain “I subtracted this count from the target of 90.” Select **Add measurement to draft**. Check the inserted line. It is editable and shares the normal draft, submission and reveal rules. Your reason is part of your contribution.
 3. A second participant can cite that measurement for “We missed the target.” To compare, use **Background only** on a contribution that merely mentions the study.
-4. After normal reveal, choose **Explore reasoning map** and **Examine this claim** on the first statement. Under **What needs another look?**, compare the cited edition and latest bundled edition. Expand a revision to inspect its wording and reasons.
+4. After normal reveal, choose **Explore reasoning map** and **Examine this claim** on the first statement. Under **What needs another look?**, compare the cited edition and latest loaded edition. Expand a revision to inspect its wording and reasons.
 5. Try **Conclusion stands** for the second statement. Explain why both counts miss the target. This private assessment lasts only in the open view. Clear it or close the reader to discard it. Nobody receives a message.
 
 ## How the preview works
 
 The [reader](../lib/claim-examination.ts) first limits the discussion to visible, shared contributions in one phase and cycle. The [comparison](../lib/issues/correction-impact.ts) recognizes a complete measurement line with the issue, edition, field, value, unit, pinned digest, relationship and reason. Anyone can copy a line. A match establishes what it cites, without authenticating the writer.
 
-The preview starts from the selected group's explicit dependencies. It compares the immediate correction in the bundled fictional catalogue, then finds other visible revisions relying on the same field. Repeated reasons share one review item per affected revision. A background citation, a reply, a research excerpt or the number 81 alone cannot trigger a review. A later author correction remains visible in the history. Check it before reaching a conclusion.
+The preview starts from the selected group's explicit dependencies. It compares the immediate correction in the loaded public history, then finds other visible revisions relying on the same field. Repeated reasons share one review item per affected revision. A background citation, a reply, a research excerpt or the number 81 alone cannot trigger a review. A later author correction remains visible in the history. Check it before reaching a conclusion.
 
 Only the loaded workshop projection is available. A fresh read recomputes the list after a withdrawal or access change. An already displayed page cannot retract what a reader saw. Edited or removed citation lines can stop matching. There is no live subscription, persistent review record, automatic follow-up or cross-workshop search.
+
+## After a new library correction
+
+Reopen the workshop after publication. Preserve any in-memory draft first. The picker and reader share a snapshot of the bundled catalogue and validated local publications. A pending proposal supplies no measurements. An unavailable history shows a warning and leaves that issue’s bundled references usable. Offline exercises have only bundled records.
+
+A dependency on Water edition 5 still compares 81 with 72 in edition 6. If a subsequent edition 7 records 71, a dependency on edition 6 compares 72 with 71. The target remains 90. When the direct correction differs from the latest edition, the reader links to both. The comparison requires an adjacent edition, the matching previous digest, the same units and the same total. The picker keeps the exact digest and field selected even if the list changes.
+
+Run `node scripts/audit-edition-handoff.mjs` to try the seventh edition in memory. The Chrome exercise also publishes Governance edition 4, checks the unchanged target of 10, and examines a contribution citing the earlier count of 8 alongside the corrected count of 7.
 
 ## Published findings
 
