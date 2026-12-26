@@ -24,6 +24,8 @@ The browser link carries the public issue and edition, a fingerprint, kept sourc
 
 After appending, the note becomes editable contribution text. The fingerprint identifies the source edition. It does not certify the author’s words, prevent edits or prove independent review. The evidence link is a way to check a claim. It confers no extra voting weight.
 
+See [writing disclosures](WRITING-ASSISTANCE.md) for retained suggestion labels, restoring a missing disagreement in a bundled note and removing an unmatched block.
+
 ## Try it with local Qwen
 
 The optional command uses an existing local llama.cpp server. With a server listening on port 8085, run this in a second terminal at the repository root on the same machine.

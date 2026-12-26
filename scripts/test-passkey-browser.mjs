@@ -475,7 +475,7 @@ try {
  assert.equal(await stale.getByLabel("Fictional contribution").inputValue(),staleText);
  await stale.close();
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
- await page.getByLabel("Writing assistance (optional)",{exact:true}).selectOption("AI_EDIT");
+ await page.getByRole("combobox",{name:"Writing assistance (optional)",exact:true}).selectOption("AI_EDIT");
  await page.getByLabel("Contribution type").selectOption("EVIDENCE");
  await page.getByText("Add a source, describe a firsthand observation, or explain the evidence gap.",{exact:true}).waitFor();
  await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
@@ -494,7 +494,7 @@ try {
  assert.equal(await page.getByLabel("Source URL (optional)").inputValue(),"https://example.org/evidence","The local draft should survive a reload");
  assert.equal(await page.getByLabel("Contribution type").inputValue(),"EVIDENCE");
  assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
- assert.equal(await page.getByLabel("Writing assistance (optional)",{exact:true}).inputValue(),"AI_EDIT");
+ assert.equal(await page.getByRole("combobox",{name:"Writing assistance (optional)",exact:true}).inputValue(),"AI_EDIT");
  await page.getByText("Cite a measurement",{exact:true}).press("Enter");
  await page.getByLabel("Measurement to cite").selectOption({label:"HL-WATER-0001 · Edition 5 · Observed 81 homes within ten minutes"});
  await page.getByLabel("How you use this measurement").selectOption("Depends on");

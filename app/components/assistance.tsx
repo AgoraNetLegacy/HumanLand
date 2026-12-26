@@ -1,16 +1,16 @@
 "use client";
 
-import {useState} from "react";
+import {useId,useState} from "react";
 import {assistanceLabels,disclosure,isAssistance,type Assistance} from "@/lib/assistance";
 import {inspectResearch} from "@/lib/issues/workshop-origins";
 
 const options=Object.entries(assistanceLabels).map(([value,label])=><option key={value} value={value}>{label}</option>);
 
 export function DraftDisclosure({value,change,disabled}:{value:Assistance;change:(value:Assistance)=>void;disabled:boolean}){
+  const field=useId();
   return <>
-    <label>Writing assistance (optional)
-      <select disabled={disabled} value={value} onChange={e=>{if(isAssistance(e.target.value))change(e.target.value)}}>{options}</select>
-    </label>
+    <label htmlFor={field}>Writing assistance (optional)</label>
+    <select id={field} disabled={disabled} value={value} onChange={e=>{if(isAssistance(e.target.value))change(e.target.value)}}>{options}</select>
     <small>Describe your own contribution. Research suggestions carry separate labels. These statements are self-reported.</small>
   </>;
 }
