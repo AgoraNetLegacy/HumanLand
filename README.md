@@ -1,4 +1,4 @@
-# HumanLand
+# ![HumanLand](docs/images/humanland-wordmark.svg)
 
 **What happens when the evidence changes after a public decision?**
 
