@@ -7,9 +7,11 @@ HumanLand asks for fresh evidence of account control during participation. The p
 ## Try the default flow
 
 1. Run `npm ci` and `npm run demo` from the development checkout. Leave the existing `.data` in place. The migration starts each session without assurance and invalidates old unbound Turnstile challenges. It preserves contributions, votes and memberships.
-2. Create a fictional passkey, activate a demo membership and open **My workshops**. Start a private workshop, enter a draft and try submitting it before confirming. The server should keep the turn available and require a check.
-3. Choose **Start or renew check**, then **Confirm with passkey**. Use your registered authenticator. Confirming never submits text. Submit separately within the five-minute window.
+2. Sign in with your demo passkey, activate a fictional membership if needed and open **My workshops**. Choose a workshop with an open turn. Follow **Write now**, enter a draft and select **Submit contribution**.
+3. When prompted, choose **Back to draft** to keep editing or **Confirm and submit with passkey** to verify and submit. A scheduled Cloudflare check offers **Load Cloudflare check**, then **Verify and submit**, or a passkey alternative. If no check is due, submitting records the contribution immediately. Look for **Fictional contribution recorded**.
 4. Confirm poll creation with your passkey, select an option and click **Review vote**. Read the choice before selecting **Confirm and cast with passkey**. Approving casts that exact vote immediately. No workshop setting exempts an ordinary poll.
+
+If your session ends, keep the tab open and use **Sign in again** in the workshop. Review your draft and submit when ready. Signing in alone sends no contribution. Memory-only drafts disappear on reload or navigation. A contribution check authorizes a turn and the interface then submits the text in a separate request. The check does not sign the exact wording or prove authorship.
 
 ## Server rules
 

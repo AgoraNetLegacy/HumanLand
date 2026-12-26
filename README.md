@@ -73,6 +73,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Draft a first question.** On [Explore](http://localhost:3000), open the one-minute case and choose **Draft a question for the water board**. Test how much opening the gate could change. Preview and download a plain-text draft with both editions, the unresolved objection and your question. Use fictional text only. No sign-in, posting or account storage.
 
+**Take a turn.** Sign in and open [My workshops](http://localhost:3000/account-workshops). Choose a workshop and follow **Your next step**. Select **Write now** on an open turn, then **Submit contribution**. If your session ends, sign in again from the same tab to keep your draft.
+
 **What did I contribute?** In a passkey workshop, [open your private history](docs/PRIVATE-HISTORY.md) to revisit shared turns, corrections and your original forecast outcome. Close the view to clear it.
 
 **Who wrote this?** [Follow writing disclosures through revisions](docs/WRITING-ASSISTANCE.md), inspect retained AI suggestions and decide what belongs in the public finding. All authorship labels are self-reported.

@@ -39,23 +39,34 @@ try{
  }
  await createWorkshop(1);
  const draft=page.getByLabel("Fictional contribution");
- const confirm=async()=>{
-  await click("Start or renew check");
-  await click("Confirm with passkey");
-  await page.getByText(/Check accepted until/).waitFor();
- };
- await draft.fill("Check that this fictional draft survives.");
- await click("Submit demo contribution");
- await page.getByText(/Complete the fresh participation check/).waitFor();
- await confirm();
- assert.equal(await draft.inputValue(),"Check that this fictional draft survives.");
- await click("Submit demo contribution");
- await page.getByText("Fictional contribution recorded.").waitFor();
- await page.getByText("Your turn is used",{exact:false}).waitFor();
+ const check=page.getByRole("dialog",{name:"Confirm your contribution"});
+ const recorded=page.getByText("Fictional contribution recorded.",{exact:true});
+ const submit=()=>click("Submit contribution");
+ await page.getByRole("link",{name:/Write now/}).click();
+ await page.getByText("Draft privacy and storage",{exact:true}).click();
+ await page.getByLabel("Keep this draft in memory only").check();
+ const text="Check that this fictional draft survives.";
+ await draft.fill(text);
+ // Losing the session while typing must not navigate, reload or silently submit.
+ await page.context().clearCookies({name:"humanland-passkey-lab-session"});
+ await submit();
+ await click("Sign in again as "+handle);
+ await page.getByText(/Signed in again. Review your draft/).waitFor();
+ assert.equal(await draft.inputValue(),text);
+ assert.equal(await recorded.count(),0);
+ await submit();
+ await click("Back to draft");
+ assert.equal(await draft.inputValue(),text);
+ await submit();
+ await click("Confirm and submit with passkey");
+ await recorded.waitFor();
+ await draft.waitFor({state:"detached"});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ console.log("In-place sign-in and cancellation preserved the memory-only draft.");
  // Exercise real draws through the UI. Each single-member workshop gives
  // one initial turn and one response. Never read or set the stored allowance.
  const firstWorkshop=page.url();
- const check=page.getByRole("region",{name:"Participation check"});
+
  for(let turn=1;turn<=7;turn++){
   if(turn%2){
    await click("Open responses");
@@ -63,26 +74,29 @@ try{
   }else await createWorkshop(1+turn/2);
   const body="Fictional follow-up contribution "+turn+" for this discussion.";
   await draft.fill(body);
+  await submit();
+  await check.or(recorded).waitFor();
   const due=await check.isVisible();
-  await click("Submit demo contribution");
   if(due){
-   await page.getByText(/Complete the fresh participation check/).waitFor();
+   await click("Back to draft");
    assert.equal(await draft.inputValue(),body);
-   await page.reload({waitUntil:"networkidle"});
-   await check.waitFor();
+   assert.ok(await page.evaluate(expected=>Object.keys(sessionStorage).some(key=>
+    key.startsWith("humanland:draft:v2:account:")&&JSON.parse(sessionStorage.getItem(key)).body===expected),body),
+    "The draft must be saved before reloading");
+   await page.reload({waitUntil:"domcontentloaded"});
+   // Server HTML contains an empty, disabled field until the tab draft is restored.
+   await page.locator("#write textarea:enabled").first().waitFor();
    assert.equal(await draft.inputValue(),body);
    if(turn%2)await page.getByLabel("Respond to").selectOption({index:1});
-   if(await check.getByText(/Optional Cloudflare challenge/).isVisible()){
-    await click("Start or renew check");
-    await click("Verify check");
-    await page.getByText(/Check accepted until/).waitFor();
-   }else await confirm();
-   await click("Submit demo contribution");
+   await submit();
+   await check.waitFor();
+   if(await check.getByText(/Cloudflare checks for automation/).isVisible()){
+    await click("Load Cloudflare check");
+    await click("Verify and submit");
+   }else await click("Confirm and submit with passkey");
   }
-  await page.getByText("Fictional contribution recorded.").waitFor();
-  const here=new URL(page.url());
-  await page.locator("li").filter({has:page.locator('a[href="'+here.pathname+here.search+'"]')})
-   .filter({hasText:"Your turn is used"}).waitFor();
+  await recorded.waitFor();
+  await draft.waitFor({state:"detached"});
   if(due){
    console.log("Scheduled check on subsequent turn",turn,"survived refresh and preserved draft.");
    break;
