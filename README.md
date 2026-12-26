@@ -1,8 +1,8 @@
 # ![HumanLand — Seed of Life](docs/images/humanland-wordmark.svg)
 
-**Think from first principles. Investigate together. Show what changed.**
+**A space for humans, built for humans.**
 
-HumanLand is a free, open-source, human-led platform for investigating shared problems, developing testable solutions and holding decisions accountable to evidence. Our aim is to help communities address root causes rather than repeatedly treating symptoms.
+HumanLand is a free, open-source platform designed to create a human-only space for first-principles thinking, collective intelligence and constructive problem-solving. Our aim is to protect meaningful human discourse from automated manipulation through bot-resistant participation, privacy and human agency, without requiring government-issued identification. Communities investigate root causes, develop testable solutions and hold decisions accountable to evidence.
 
 [Try the demo](#quick-start) · [Explore capabilities](#what-humanland-can-do) · [Contribute](#build-with-us) · [Master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md) · [Knowledge Corpus](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/corpus/REGISTRY.md)
 
@@ -19,6 +19,17 @@ Conventional discussion platforms reward attention, repetition and popularity. H
 - **Accountability:** Record evidence, objections, decisions, forecasts, observed outcomes and subsequent corrections.
 - **Open verification:** Make the rules and technical mechanisms inspectable. Open source reduces reliance on operator assurances but does not eliminate trust or security risks.
 - **Privacy and fair participation:** Avoid mandatory government ID and wallets; constrain participation without claiming every account represents a unique person.
+
+## Human-only by design
+
+HumanLand's founding mission is to create a space for human participants, not autonomous bots or AI agents. We aim to make automated manipulation and coordinated flooding harder without requiring government-issued identification.
+
+- Passkeys, bounded invitations, scoped turns and fresh checks for major polls constrain participation.
+- Grouping repeated claims helps prevent repetition from being mistaken for independent evidence.
+- [Sentinel](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) investigates aggregate traffic anomalies using deterministic controls and optional advisory AI.
+- AI may assist human research and writing, but does not receive a participant seat, vote or autonomous sanction authority.
+
+**Human-only is our design objective, not a verified guarantee.** Passkeys establish account control, not personhood; multiple accounts may belong to one person, and automation can still evade controls. Unique-human issuance research is paused. See [participation without KYC](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-PRESENCE.md) and the [current review status](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md).
 
 ## What HumanLand can do
 
