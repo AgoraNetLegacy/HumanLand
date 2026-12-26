@@ -1,24 +1,55 @@
 # ![HumanLand — Seed of Life](docs/images/humanland-wordmark.svg)
 
-**Think from first principles. Investigate together. Show what changed.**
+**Reclaiming the digital space for humanity.**
 
-HumanLand is a free, open-source, human-led platform for investigating shared problems, developing testable solutions and holding decisions accountable to evidence. Our aim is to help communities address root causes rather than repeatedly treating symptoms.
+*Human by design. Open by principle. Constructive by purpose.*
 
-[Try the demo](#quick-start) · [Explore capabilities](#what-humanland-can-do) · [Contribute](#build-with-us) · [Master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md) · [Knowledge Corpus](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/corpus/REGISTRY.md)
+HumanLand is a free, open-source platform being built to create a **human-only digital space** for first-principles thinking, collective intelligence and constructive problem-solving. We want people, not autonomous bots or AI agents, to shape discussions and decisions about the problems we share.
 
-**Development prototype · Fictional data only · Public code review welcome · [AGPL-3.0-only](LICENSE)**
+Built for understanding rather than engagement. Evidence rather than popularity. Solutions rather than endless arguments.
 
-The active application is on [`work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab). The default branch contains older application code. Use the development branch to run the current demo. Hosted testing and real enrollment remain on hold.
+[Try the demo](#quick-start) · [What sets us apart](#what-sets-humanland-apart) · [Human-only by design](#human-only-by-design) · [Contribute](#build-with-us) · [Master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md)
 
-## Why HumanLand?
+**Project status:** Local development prototype with fictional data. Public code review welcome. Human-only participation is our design objective, not a demonstrated guarantee of bot exclusion. Hosted testing and real enrollment remain on hold.
 
-Conventional discussion platforms reward attention, repetition and popularity. HumanLand explores a different approach: give participants structured opportunities to reason, examine sources, challenge assumptions and preserve disagreement. A popular claim is not necessarily true, and a corrected claim should not disappear from history.
+**License:** [AGPL-3.0-only](LICENSE). The current application runs from [`work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab); the default branch contains older application code.
 
-- **First principles:** Define the problem, identify assumptions and investigate causes before selecting interventions.
-- **Human agency:** People retain responsibility for contributions, decisions, publication and appeals. AI assists but does not vote or autonomously sanction participants.
-- **Accountability:** Record evidence, objections, decisions, forecasts, observed outcomes and subsequent corrections.
-- **Open verification:** Make the rules and technical mechanisms inspectable. Open source reduces reliance on operator assurances but does not eliminate trust or security risks.
-- **Privacy and fair participation:** Avoid mandatory government ID and wallets; constrain participation without claiming every account represents a unique person.
+## Why HumanLand matters
+
+Online discussion can be distorted by automated accounts, coordinated repetition and incentives that reward attention rather than understanding. Generative AI makes it easier to produce convincing content at scale. Meanwhile, communities face difficult problems that require careful reasoning, cooperation and the willingness to revise decisions.
+
+HumanLand explores a different model: protect human participation, organize disagreement into constructive inquiry, investigate underlying causes and preserve an inspectable record of what people learned. A community should be able to change its mind and show its work.
+
+## What sets HumanLand apart
+
+| Design principle | How HumanLand approaches it |
+| --- | --- |
+| Human-only participation | Ongoing human-presence assurance, not just account registration; no autonomous bot or AI participant seats. |
+| Privacy without mandatory KYC | No required government ID or wallet. Human participation is the goal; one person per account is not a prerequisite. |
+| First-principles thinking | Define the problem, examine assumptions and root causes before proposing interventions. |
+| Structured collective intelligence | Seven-phase workshops, scoped turns, evidence, objections and explicit publication consent rather than unrestricted posting. |
+| Evidence over popularity | Repeated claims do not create independent evidence; polls express preferences rather than establish truth. |
+| Institutional accountability | Testable proposals, forecasts, observed outcomes, responsible bodies and traceable corrections. |
+| Human-controlled AI | Optional research and writing assistance; no AI vote, final appeal or autonomous sanction authority. |
+| Open-source transparency | Inspectable rules, reproducible experiments and research into independent operation and verifiable records. |
+
+## Human-only by design
+
+Our goal is to establish that humans are participating, not to establish their legal identity or require every human to hold only one account. Authentication alone cannot prevent an account from being handed to automation.
+
+**What exists today:**
+
+- Passkeys, bounded invitations and scoped participation limits.
+- Optional randomized workshop checkpoints selecting approximately one quarter of member-rounds, with a configured puzzle, Cloudflare Turnstile or passkey provider.
+- Server-side Turnstile token validation in the localhost integration; real configured keys are required.
+- Fresh scoped checks for major polls and server-side challenge expiry.
+- [Sentinel](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) aggregate traffic monitoring, deterministic controls and optional advisory AI.
+
+**What we intend to strengthen:** Mandatory randomized participation checks, unpredictable selection between Turnstile and stronger human-verification puzzles, additional checks for consequential or suspicious activity, session integrity, accessible alternatives and independent adversarial evaluation. This layered policy is proposed, not yet implemented as a platform-wide requirement.
+
+**What we do not claim:** Passkeys establish credential control, simple arithmetic puzzles are readily automated, and Turnstile is a bot-resistance mechanism rather than proof of physical humanity. Neither the current controls nor the proposed architecture establish a guarantee of zero bots. Unique-human issuance research remains paused.
+
+See [participation checkpoints](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-PRESENCE.md), [checkpoint implementation](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/participation-checkpoints.ts) and [current readiness](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md).
 
 ## What HumanLand can do
 
