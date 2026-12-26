@@ -1,5 +1,5 @@
 # HumanLand — Master Future Roadmap
-Version 1.0 · 25 December 2026 · Development branch: work/passkey-lab
+Version 1.1 · 25 December 2026 · Development branch: work/passkey-lab
 
 ## Purpose and baseline
 Companion to [Knowledge Corpus](corpus/REGISTRY.md). This is a consolidated backlog, not a claim of completion or authorization to deploy. Existing milestone IDs remain authoritative; MR IDs below are stable tracking identifiers. The current [review register](REVIEW-STATUS.md) reports local fixes for all three V3/V4 audit findings. Local fictional demonstrations are available; independent validation, hosted testing and real enrollment remain open. No dates are promised.
@@ -100,6 +100,25 @@ Editorial categories: Housing, Water, Healthcare, Education, Governance, Artific
 | MR-055 | Matching algorithms and cross-instance voting | Deferred; evaluate only with explicit need, consent, security and governance. |
 | MR-056 | Autonomous AI participants or moderators | Excluded from current human-authority design; advisory AI only. |
 | MR-057 | Mandatory wallets and blockchain-dependent social features | Excluded; core workshop must work without chain, wallet or model. |
+
+## V5 — Proof of Contribution and Founding Contributors Program (P2/P3)
+Proposed 25 December 2026. Recognition for meaningful accepted contributions, not a financial bounty, equity grant or legal co-founder appointment. Start with GitHub and signed certificates; optional NFT and Midnight research follow only if useful. Public launch, issuance and transactions require separate approval.
+
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-058 | BUILD | Publish proposed bounty issues linked to roadmap IDs, with scope, deliverables, acceptance tests, recognition tier, claim process and reviewer. Include engineering, security, research, infrastructure, design/accessibility, documentation, community and QA. Use responsible private vulnerability disclosure. |
+| MR-059 | BUILD | Establish Founding Contributors Registry and transparent human review: submission, independent acceptance, conflict disclosure, duplicate-credit checks, shared credit, appeal and correction. Recognition follows accepted work, not account creation or popularity. Public attribution opt-in; pseudonyms allowed. |
+| MR-060 | BUILD | Define four proposed tiers: Founding Contributor (meaningful accepted work), Founding Builder (multiple substantial contributions or major milestone), Founding Architect (foundational technical/research/design work), Founding Steward (exceptional sustained contribution). Publish objective criteria before awards; no automatic promotion or authority. |
+| MR-061 | BUILD | Prototype signed, verifiable contribution certificates with Seed of Life branding, issuance reference, tier, approved evidence, expiry policy if needed, correction/revocation and recovery. No wallet required; test forged and duplicate certificates. |
+| MR-062 | RESEARCH | Evaluate optional non-transferable founder NFT versus signed credential; prevent resale of earned recognition, consider key loss, account transfer, consent, metadata privacy, issuance cost and legal implications. No speculative value, mandatory wallet or public mint without approval. |
+| MR-063 | RESEARCH | Midnight Proof of Contribution: demonstrate privately proving recognized tier and valid issuer/credential without disclosing legal identity, wallet history or full contribution history. Compare offline baseline; test revocation, linkability and replay; fictional local experiment first. |
+| MR-064 | VALIDATE | Review program fairness, licensing, contributor consent, legal terminology, privacy, accessibility, reviewer workload and abuse resistance before launch. Pilot recognition on accepted contributions; measure usefulness without promising financial return. |
+
+**Recognition boundaries:** Optional profile distinction, historical contributor credit, certificate/NFT and advisory invitations only. No equity, ownership, revenue rights, extra votes, speaking turns, evidence weight, moderation immunity or private-data access. Recognition is distinct from proof of unique humanity. This narrow non-financial recognition proposal does not reopen MR-054 economic rewards or MR-057 mandatory wallets.
+
+**Example bounty:** HL-BOUNTY-001 (MR-002), independent archive recovery: maintain a separate copy, restore without founder assistance, detect missing/modified records, document reproducible results and obtain independent review. Proposed reward: Founding Builder recognition, subject to approved tier criteria.
+
+**Dependencies:** MR-049 developer onboarding and MR-046 governance; MR-058–060 before MR-061; signed credential baseline before MR-062–063; MR-064 before public launch. No displacement of P0 readiness gates.
 
 ## Hoskinson inspiration traceability
 The prior discussion of [Bots Bots Bots, AI Slop, and the Death of the Internet](https://www.youtube.com/watch?v=89_sG1ZQW2E) inspired the following HumanLand adaptations, not a claim of endorsement or a verbatim video transcript: human-only aspiration (MR-040/043), privacy-preserving credentials (MR-038–042), human/AI distinction (MR-018), epistemic funnel (MR-013), inquiry versus vouching (MR-012), provenance (MR-014), AI evidence research (MR-019), credibility history (MR-017), forecasts (MR-016), self-correcting governance (MR-015/020), durable records (MR-028–030/037), anonymous communities/private communications (MR-041/042). Keep these visible even where paused.
