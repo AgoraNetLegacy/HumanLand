@@ -1049,7 +1049,14 @@ try {
   const invitationNotice=page.locator("article").filter({hasText:"Review a volunteer introduction"});
   await invitationNotice.getByRole("link",{name:workshopTitle,exact:true}).click();
   await page.waitForURL(projectUrl+"#introductions",{waitUntil:"networkidle"});
-  await page.getByRole("button",{name:"Accept introduction"}).press("Enter");
+  // The server renders the controls in a disabled fieldset until React is ready.
+  // A keyboard press alone does not wait for an enabled button.
+  const acceptIntro=page.getByRole("button",{name:"Accept introduction",exact:true}).and(page.locator("button:enabled"));
+  await acceptIntro.waitFor();
+  const accepted=page.waitForResponse(r=>r.url()===origin+"/api/demo/projects"&&
+    r.request().method()==="POST"&&r.request().postDataJSON().action==="intro-accept");
+  await acceptIntro.press("Enter");
+  assert.equal((await accepted).status(),200,"Keyboard acceptance must reach the project server");
   const noteBox=page.getByLabel("Project note for "+ben);
   const privateNote="Fictional project note "+suffix;
   await noteBox.fill(privateNote);
