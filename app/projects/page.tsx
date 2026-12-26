@@ -1,3 +1,4 @@
+import {NextAction} from "../components/next-action";
 import {ResponseDetails} from "./response-details";
 import {simulations,simulationPath} from "@/lib/simulations/catalogue";
 import {cookies,headers} from "next/headers";
@@ -71,6 +72,8 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
   return <>
     <h1>Institution projects</h1>
     <p>Turn a finding into a small experiment. Name who can change the rule, set a target and report what happened.</p>
+    {space?.options.length?<NextAction title="Continue from a workshop" description="Choose a published finding to plan or review an experiment." href="#my-projects" label="Find my project"/>:
+      <NextAction title="Try a water access experiment" description="Change the number of homes within a ten-minute walk and see whether the town meets its target." href="#refill" label="Try the example"/>}
     <section className={s.exercises} aria-label="Fictional simulations">
       {simulations.map(item=><a key={item.slug} href={simulationPath(item)} data-topic={item.topic}>
         <small>{item.topic} · Fictional · No sign-in</small>
@@ -78,7 +81,7 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
         <span>{item.prompt}</span>
       </a>)}
     </section>
-    <section className={s.banner} id="refill">
+    <section className={s.banner} id="refill" tabIndex={-1}>
       <div>
         <small>Fictional case study · Water access</small>
         <h2>How far is a free refill?</h2>
@@ -105,7 +108,7 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
       </section>
       <section className={s.card}>
         <small>Private · Members only</small>
-        <h2>From your workshops</h2>
+        <h2 id="my-projects" tabIndex={-1}>From your workshops</h2>
         {space?.options.map(w=><div className={s.row} key={w.id}><a href={"/projects?w="+encodeURIComponent(w.id)}>{w.title} →</a></div>)}
         {!space?.options.length&&<><p>Start with a published finding. The facilitator drafts the plan and each participant reviews it.</p>
           {space?<a href="/account-workshops">Open my workshops →</a>:<a href="/passkeys?start=1">Try demo membership →</a>}</>}

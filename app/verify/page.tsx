@@ -9,8 +9,13 @@ export default function VerifyPage(){
  return <WorkspaceFrame active="verify" title="VERIFY A RECORD"><main className="content product-content membership-content">
   <a href="/">← Return to HumanLand</a>
   <h1>Verify a public record</h1>
-  <p>Check a workshop finding below or <a href="#library">compare World challenges downloads</a>.</p>
-  <VerifyRecord/>
+  <p>Choose the kind of file you saved. Checks run in this browser without uploading the file.</p>
+  <nav className="file-choices" aria-label="Choose a file type">
+   <a href="#finding">Workshop finding ↓</a>
+   <a href="#library">World challenges download ↓</a>
+   <a href="#rules">Participation rules ↓</a>
+  </nav>
+  <div id="finding" tabIndex={-1}><VerifyRecord/></div>
   <LibraryPanel/>
   <section className="review-box">
    <h2>What does a matching checksum establish?</h2>

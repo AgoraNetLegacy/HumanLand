@@ -16,7 +16,7 @@ export default async function Page(){
   const library=await publishedLibrary(db).catch(archiveFailure);
   if(library==="restart")return <ArchiveNotice update/>;
   if(!library)return <ArchiveNotice/>;
-  return <WorkspaceFrame active="challenges" title="ISSUE LIBRARY">
+  return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES">
     <main data-archive="ready" className={"content product-content "+s.main}>
       <a href="/">← Explore</a>
       <Directory items={library.map(indexIssue)} full/>

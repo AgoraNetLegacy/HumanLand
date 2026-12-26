@@ -37,12 +37,14 @@ export default function Welcome({signedIn}:{signedIn:boolean}){
     <div>
       <span className={s.kicker}>The human commons</span>
       <h1>What could we <em>solve together?</em></h1>
-      <p>Pick a problem. Trace its causes, challenge the evidence and help design a better institution.</p>
+      <p>Start with a real-world problem. Explore a fictional case, check the evidence and try a solution.</p>
       <div className="hero-actions">
         <a className="primary" href="/passkeys?start=1">{signedIn?"Continue account setup":"Create account"} →</a>
-        {!signedIn&&<a className="hero-secondary" href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>}
         <a className="hero-secondary" href="#challenges">Explore world challenges <span aria-hidden="true">↓</span></a>
-        <a className="hero-secondary" href="/workshop">Try the guided workshop</a>
+      </div>
+      <div className={s.alternatives}>
+        {!signedIn&&<a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>}
+        <a href="/workshop">Try the guided workshop</a>
       </div>
     </div>
     <RiverTown/>

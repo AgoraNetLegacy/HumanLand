@@ -69,8 +69,8 @@ try{
 
  for(let turn=1;turn<=7;turn++){
   if(turn%2){
-   await click("Open responses");
-   await page.getByLabel("Respond to").selectOption({index:1});
+   await page.getByRole("region",{name:"Next step"}).getByRole("button",{name:"Open responses"}).click();
+   assert.ok(await page.getByLabel("Respond to").inputValue(),"The sole eligible idea should be selected");
   }else await createWorkshop(1+turn/2);
   const body="Fictional follow-up contribution "+turn+" for this discussion.";
   await draft.fill(body);
@@ -87,7 +87,7 @@ try{
    // Server HTML contains an empty, disabled field until the tab draft is restored.
    await page.locator("#write textarea:enabled").first().waitFor();
    assert.equal(await draft.inputValue(),body);
-   if(turn%2)await page.getByLabel("Respond to").selectOption({index:1});
+   if(turn%2)assert.ok(await page.getByLabel("Respond to").inputValue());
    await submit();
    await check.waitFor();
    if(await check.getByText(/Cloudflare checks for automation/).isVisible()){

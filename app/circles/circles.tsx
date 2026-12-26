@@ -1,4 +1,5 @@
 "use client";
+import {NextAction} from "../components/next-action";
 import {Charter,Reviews,Safety} from "./stewardship";
 import {Identity} from "../profile/avatar";
 import {useState,useTransition} from "react";
@@ -44,7 +45,7 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
   const membership=<a className={s.button} href={"/passkeys?start=1"+(chosen?"&circle="+encodeURIComponent(chosen.id):"")}>Create account or sign in →</a>;
   if(!chosen) return <div className={s.area}>
     <div className="page-intro"><h1>Circles</h1>
-      <p>Meet around a shared purpose. Bring one question, compare ideas and take one into a private workshop. Use fictional details only.</p>
+      <p>Choose a circle to read its opening question. Join to share your own and take an idea into a workshop. Use fictional details only.</p>
     </div>
     {active?<details className={s.box}>
       <summary>Start a circle</summary>
@@ -69,7 +70,10 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
       {active&&["All","Joined","Saved","Following","Muted","Archived"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}
       <button disabled={!results.length} onClick={()=>router.push("/circles?c="+encodeURIComponent(results[Math.floor(Math.random()*results.length)].id))}>Surprise me ↗</button>
     </div>
-    {results.length?<Cards items={results}/>:<p role="status">No circles here yet. Try a different search or filter.</p>}
+    {results.length?<Cards items={results}/>:<div className={s.box} role="status">
+      <p>No circles here yet. Try a different search or filter.</p>
+      {(query||filter!=="All")&&<button className={s.button} onClick={()=>{setQuery("");setFilter("All")}}>Show all current circles</button>}
+    </div>}
   </div>;
 
   const workshop="/account-workshops?circle="+encodeURIComponent(chosen.id);
@@ -98,6 +102,10 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
         {chosen.muted&&<p>Muted circles stay off your home page. Unmuting leaves following off.</p>}
       </div>
     </section>
+    {chosen.joined&&!chosen.archived&&<NextAction
+      title={own?"Read the other questions":"What would you ask?"}
+      description={own?"Compare the questions before choosing one for a workshop.":"Read the board and add a question for this circle."}
+      href="#question-board" label="View questions"/>}
     <Charter view={view} busy={busy} act={act}/>
     <Reviews view={view} busy={busy} act={act}/>
     <section className={s.box}>
@@ -106,7 +114,7 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
       {chosen.archived?null:chosen.joined?<a href={workshop}>Start a private workshop →</a>:<p>Join to see the question board and choose a question for a new workshop.</p>}
     </section>
     {chosen.joined&&<section className={s.box}>
-      <h2>Question board</h2>
+      <h2 id="question-board" tabIndex={-1}>Question board</h2>
       {!chosen.archived&&!view.reviews.some(r=>r.own&&r.decision==="Hide"&&r.outcome!=="Restore")&&<>
       <p>Anyone with active demo membership can join. Members can see your handle, any <a href="/profile">profile details you share</a> and reuse your question in a separate workshop. Use fictional examples only.</p>
       <form method="post" onSubmit={e=>{e.preventDefault();act("ask",e.currentTarget)}}>

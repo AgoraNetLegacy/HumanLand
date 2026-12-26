@@ -7,3 +7,5 @@
 .town{position:absolute;z-index:-1;bottom:0;right:0;width:41%;height:auto}
 @media(max-width:1130px){.welcome>div{width:76%}.town{width:36%}}
 @media(max-width:730px){.welcome>div{width:100%;padding-bottom:112px}.town{width:275px;max-width:100%}.welcome h1 em{white-space:normal}.welcome>div>div{gap:12px 20px}}
+.welcome .alternatives{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:20px;font-size:13px;color:#245340}
+.alternatives a{padding:6px 0;text-underline-offset:3px}

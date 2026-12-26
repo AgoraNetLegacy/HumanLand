@@ -131,3 +131,6 @@
   html { scroll-behavior: auto; }
 }
 @media(min-width:601px){.product-sidebar{overflow-y:auto}}
+.file-choices{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.file-choices a{border:1px solid #bfd7ca;background:white;border-radius:9px;text-decoration:none;color:#255942;font-weight:600;padding:13px}
+.file-choices a:hover{background:#e5f2ea}

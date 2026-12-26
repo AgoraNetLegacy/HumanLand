@@ -5,20 +5,21 @@ import type {Workshop} from "./panel";
 import {TurnstileWidget,type Challenge} from "./checkpoint-panel";
 import s from "./guidance.module.css";
 
-export function NextStep({workshop:w}:{workshop:Workshop}){
+export function NextStep({workshop:w,singleTarget,openResponses,disabled}:{workshop:Workshop;singleTarget:boolean;openResponses?:()=>void;disabled:boolean}){
  const r=w.round, response=r?.kind==="RESPONSE", facilitator=w.role==="facilitator";
  const poll=w.polls.some(p=>!p.closed&&p.eligible&&!p.voted);
  const step=r&&!w.used&&!r.expired
-  ? [response?"Respond to an idea":"Share your idea",response?"Choose a contribution and write a reply.":"Write one contribution for this round. Your idea stays private until responses open.","Write now","write"]
-  : r&&facilitator&&!response&&!r.waitingForTurns&&w.used
-  ? ["Open the response round","Opening responses reveals the initial ideas to participants.","Go to round controls","round-controls"]
+  ? [response?"Respond to an idea":"Share your idea",response?(singleTarget?"Your reply will go under the one available idea.":"Choose a contribution and write a reply."):"Write one contribution for this round. Your idea stays private until responses open.","Write now","write"]
+  : openResponses
+  ? ["Open the response round","Opening responses reveals the initial ideas to participants.","Open responses","round-controls"]
   : poll?["Review an open poll","Read the options before confirming your vote.","View poll","polls"]
   : w.reviews.some(review=>review.status==="PENDING")||w.publication||facilitator&&response
   ? ["Review the discussion","Check the summary and any open questions before moving on.","View review","review"]
   : ["Catch up on the discussion",r?.expired?"This round has ended.":w.used?"You’ve used this turn. You can still read the discussion.":"Check for updates from your workshop.","Read ideas","ideas"];
  return <section className={s.next} aria-label="Next step">
   <div><small>YOUR NEXT STEP</small><h3>{step[0]}</h3><p>{step[1]}</p></div>
-  <a href={"#"+step[3]} onClick={()=>document.getElementById(step[3])?.focus()}>{step[2]} ↓</a>
+  {openResponses?<button type="button" className="primary" onClick={openResponses} disabled={disabled}>Open responses</button>:
+  <a href={"#"+step[3]} onClick={()=>document.getElementById(step[3])?.focus()}>{step[2]} ↓</a>}
  </section>;
 }
 

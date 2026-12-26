@@ -103,15 +103,8 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
           <input type="search" autoComplete="off" placeholder="Search issues or evidence" value={query}
             onChange={e=>setQuery(e.target.value)} maxLength={100}/>
         </label>
+        {full&&<a href="#downloads">Offline copies ↓</a>}
       </div>
-      {full&&<aside className={s.archive} aria-label="Library downloads">
-        <div><strong>Keep a copy of the library</strong>
-          <p>Read every published edition offline. Keep the JSON snapshot to check changes or restore the library.</p>
-        </div>
-        <a className="primary" download href="/challenges/offline">Save offline reader (HTML)</a>
-        <a download href="/challenges/archive">Download snapshot (JSON)</a>
-        <a href="/verify#library">Check saved files →</a>
-      </aside>}
       {!full&&<fieldset className={d.filters} disabled={busy}>
         <legend>What matters to you?</legend>
         <div className={d.chips}>
@@ -172,6 +165,14 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
           </article>;
         })}
       </div>
+      {full&&<aside id="downloads" tabIndex={-1} className={s.archive} aria-label="Library downloads">
+        <div><strong>Keep a copy of the library</strong>
+          <p>Read every published edition offline. Keep the JSON snapshot to check changes or restore the library.</p>
+        </div>
+        <a className="primary" download href="/challenges/offline">Save offline reader (HTML)</a>
+        <a download href="/challenges/archive">Download snapshot (JSON)</a>
+        <a href="/verify#library">Check saved files →</a>
+      </aside>}
       {!full&&<a className={s.browse} href="/challenges">Browse the issue library →</a>}
     </section>
     {!full&&<section className={d.circles} aria-labelledby="open-circles">

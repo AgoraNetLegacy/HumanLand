@@ -1,4 +1,5 @@
 "use client";
+import {NextAction} from "../components/next-action";
 import {useState} from "react";
 import type {Activity} from "@/lib/inbox";
 import {topics} from "@/lib/circle-topics.mjs";
@@ -19,6 +20,7 @@ export default function Inbox({handle,activity,view,selected}:{handle:string;act
   const subscriptions=records.filter(r=>r.following);
   const joined=circles;
   const pending=(n:Activity["inbox"][number])=>n.kind==="turn"||n.kind==="invitation"||n.kind==="collaboration";
+  const next=shown.find(n=>!n.read&&pending(n));
   function notices(rows:Activity["inbox"],heading:string){
     if(!rows.length)return null;
     return <section aria-label={heading}>
@@ -59,12 +61,16 @@ export default function Inbox({handle,activity,view,selected}:{handle:string;act
             <strong>{unread} unread</strong>
             <label><input type="checkbox" checked={unreadOnly} onChange={e=>setUnreadOnly(e.target.checked)}/> Unread only</label>
           </div>
+          {next&&<NextAction title={next.title} description={next.label} href={next.href}
+            label={next.kind==="invitation"?"View invitation":next.kind==="turn"?"View turn":"View project"}/>}
           {notices(shown.filter(pending),"Coming up")}
           {notices(shown.filter(n=>!pending(n)),"Latest updates")}
           {!shown.length&&<section className={s.blank}>
             <h2>{unreadOnly?"You’re caught up":"No updates yet"}</h2>
-            <p>Follow a topic to discover new circles or follow a published finding to hear about corrections.</p>
-            <a href="/inbox?view=manage">Choose subscriptions →</a>
+            {unreadOnly&&inbox.length>0?<button className="outline" onClick={()=>setUnreadOnly(false)}>Show all updates</button>:<>
+              <p>Follow topics for new circles or follow a finding for corrections.</p>
+              <a href="/inbox?view=manage">Choose subscriptions →</a>
+            </>}
           </section>}
         </>}
         {current==="reviews"&&<section>

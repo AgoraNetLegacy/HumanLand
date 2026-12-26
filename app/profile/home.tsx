@@ -15,11 +15,13 @@ export default function PersonalHome({me,children}:{me:MemberHome;children:React
           <a href="/profile">Edit my profile →</a></div>
       </div>
       <div className={s.turn}>
-        <span className={s.kicker}>{turn?"Your next turn":"Start a discussion"}</span>
+        <span className={s.kicker}>{turn?"Your next turn":me.invitationCount?"Your next step":"Start a discussion"}</span>
         {turn?<><h2>{turn.title}</h2>
           <p>{turn.phase} · {turn.kind==="RESPONSE"?"Response":"Initial contribution"} · Due <LocalTime iso={turn.due}/></p>
           <a href={"/account-workshops?w="+encodeURIComponent(turn.id)}>Continue workshop →</a></>:
-          <><h2>Open a workshop</h2><p>Choose My workshops, then Create a fictional workshop. You can also check existing polls and reviews.</p>
+          me.invitationCount?<><h2>Workshop invitations</h2><p>See who invited you and decide whether to join.</p>
+          <a href="/account-workshops#invitations">View invitations →</a></>:
+          <><h2>Open a workshop</h2><p>Start a discussion or check your polls and reviews.</p>
           <a href="/account-workshops">My workshops →</a></>}
       </div>
     </div>
@@ -28,7 +30,7 @@ export default function PersonalHome({me,children}:{me:MemberHome;children:React
       <a href="/inbox?view=saved"><strong>Reading list</strong><span>Saved circles and findings</span></a>
       <a href="/inbox?view=manage"><strong>Follow topics</strong><span>Choose what you see</span></a>
     </nav>
-    {me.invitationCount>0&&<a className={s.invites} href="/account-workshops#invitations">
+    {turn&&me.invitationCount>0&&<a className={s.invites} href="/account-workshops#invitations">
       <span>Workshop invitations · {me.invitationCount}</span><span>Review invitations →</span>
     </a>}
     {me.explore.reviewIds.length>0&&<nav aria-label="Private correction reviews" className={s.assignments}>

@@ -20,7 +20,25 @@ try {
   const click=name=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
   const go=path=>page.goto(origin+path,{waitUntil:"networkidle"});
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Narrow screen should fit");
-  await page.setViewportSize({width:1280,height:900});
+  await go("/");
+  const mainNav=page.getByRole("navigation",{name:"Main navigation"});
+  for(const width of [320,390,768,1280]){
+    await page.setViewportSize({width,height:900});
+    await fits();
+    const labels=await mainNav.locator(".nav-text").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
+    assert.equal(labels.length,8);
+    assert.ok(labels.every(w=>w>10),"Navigation labels must stay readable");
+    assert.equal(await mainNav.locator('[aria-current="page"]').count(),1);
+  }
+  await page.getByRole("link",{name:"Skip navigation"}).press("Enter");
+  assert.ok(await page.locator("#workspace").evaluate(el=>el===document.activeElement));
+  await go("/circles");
+  await page.getByRole("searchbox",{name:"Search circles"}).fill("no-match-849321");
+  await click("Show all current circles");
+  assert.equal(await page.getByRole("searchbox",{name:"Search circles"}).inputValue(),"");
+  await go("/projects");
+  await page.getByRole("link",{name:"Try the example"}).click();
+  assert.ok(await page.locator("#refill").evaluate(el=>el===document.activeElement));
   await go("/");
   await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}).click();
   await page.waitForURL(origin+"/passkeys");

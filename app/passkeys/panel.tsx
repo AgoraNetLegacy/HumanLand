@@ -1,4 +1,5 @@
 "use client";
+import {NextAction} from "../components/next-action";
 import {returnCircle} from "@/lib/profile-fields";
 import styles from "../profile/member.module.css";
 import { useEffect,useState } from "react";
@@ -75,8 +76,11 @@ export default function PasskeyLab({signInOnly,session,reconciliation,turn,cohor
  <div className="preview-status"><span className="preview-dot"/><div><strong>Fictional onboarding only</strong><p>Passkey access and invitations are implemented; unique-human verification is not. Use a fictional handle, not real information.</p></div><a href="/verify#rules">Read participation rules →</a></div>
  <ol className="onboarding-steps" aria-label="Membership progress"><li className={session?"complete":"current"}><span>1</span><div><strong>Account access</strong><small>{session?"Signed in":"Create a passkey or sign in"}</small></div></li><li className={session?.labMembership==="ACTIVE"?"complete":session?"current":""}><span>2</span><div><strong>Demo membership</strong><small>{session?.labMembership==="ACTIVE"?"Active fictional membership":session?.labMembership==="REVOKED"?"Membership revoked":"Use a demo invitation"}</small></div></li><li className={session?.labMembership==="ACTIVE"?"current":""}><span>3</span><div><strong>Participate</strong><small>Open your private workshops</small></div></li></ol>
  {notice&&<p role="status" className="notice">{notice}</p>}
- {!session?.labMembership&&!cohort&&<p><a className="primary button-link" href="/passkeys?start=1">{session?"Continue account setup →":"Guided account setup →"}</a></p>}
- {session?.labMembership==="ACTIVE"&&<p><a className="primary button-link" href="/profile">Edit my profile →</a></p>}
+ {!session?.labMembership&&!cohort&&<NextAction
+   title={session?"Activate your membership":"Join with a fictional handle"}
+   description={session?"Use a demo invitation to unlock private workshops.":"New here? Follow the short setup. If you already have a passkey, use the sign-in form below."}
+   href="/passkeys?start=1" label={session?"Continue account setup":"Guided account setup"}/>}
+ {session?.labMembership==="ACTIVE"&&<p><a className="directory-link" href="/profile">Edit my profile →</a></p>}
  {session?<><section className="review-box"><p>Signed in to this lab as <strong>{session.handle}</strong>.</p><button className="outline" disabled={!ready||busy} onClick={logout}>Sign out</button></section>{session.labMembership==="ACTIVE"&&<section className="membership-next"><div><h2>You're ready to try a workshop.</h2><p>Access is based on a fictional membership, not proof of humanity.</p></div><a className="primary button-link" href="/account-workshops">Open the account-backed workshop experiment →</a></section>}
  {reconciliation?.witness?<section className="review-box">
   <h2>Witness attendance</h2>
