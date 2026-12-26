@@ -1,0 +1,24 @@
+.review {margin-top:18px;color:#183f35;overflow-wrap:anywhere}
+.body {display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+.body :is(p,h3,h4) {margin:0;line-height:1.5}
+.body :is(summary,label) {cursor:pointer;font-weight:600}
+.body details {padding:14px;border:1px solid #bad6cb;border-radius:12px}
+.body details > * + * {display:block;margin-top:12px}
+.body code {white-space:pre-wrap;overflow-wrap:anywhere}
+.body textarea {display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:8px;border:1px solid #618374;border-radius:6px;font-size:16px}
+.card,.preview {display:grid;gap:8px;background:#f3f8f5;padding:16px;border-radius:10px}
+.card small {font-size:13px;color:#225c4c;font-weight:600}
+.choices {display:flex;gap:8px;flex-wrap:wrap}
+.review button {min-height:44px;padding:9px 14px;border:1px solid #215d4b;border-radius:8px;color:#215d4b;background:white;cursor:pointer;font:inherit;font-weight:600}
+.review button[aria-pressed=true],.review > button {background:#215d4b;color:white}
+.review button[aria-pressed=true]::before {content:"✓ "}
+.review button:disabled {background:#e4ece8;color:#546860;cursor:default}
+.review :focus-visible {outline:3px solid #27634f;outline-offset:2px}
+.confirm {display:flex;align-items:flex-start;gap:10px}
+.confirm input {flex:none;accent-color:#215d4b;width:18px;height:18px}
+.preview p {white-space:pre-wrap;font-size:14px}
+.discuss {display:inline-block;color:#174f40;font-weight:700;text-underline-offset:4px;padding:10px 0}
+.card input[type=search] {display:block;width:100%;min-width:0;box-sizing:border-box;padding:10px;margin-top:6px;border:1px solid #618374;border-radius:6px;font-size:16px}
+.comparison {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0}
+.comparison .card {background:white;align-content:start}
+.card,.card label,.choices button {min-width:0;overflow-wrap:anywhere}

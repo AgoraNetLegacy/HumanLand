@@ -1,0 +1,63 @@
+name: Midnight fictional devnet
+on:
+  push:
+    branches: [main, work/passkey-lab]
+    paths:
+      - 'lib/issues/checkpoints.ts'
+      - 'midnight-demo/network/**'
+      - 'midnight-demo/contracts/**'
+      - 'midnight-demo/compose.yml'
+      - 'midnight-demo/package.json'
+      - 'midnight-demo/package-lock.json'
+      - '.github/workflows/midnight-devnet.yml'
+  workflow_dispatch:
+jobs:
+  fictional-devnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HUMANLAND_MIDNIGHT_NETWORK: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned SDK dependencies
+        run: npm ci --prefix midnight-demo
+      - name: Install and check the pinned compiler
+        run: |
+          set -eu
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/compactc.zip" https://github.com/midnightntwrk/compact/releases/download/compactc-v0.37.0/compactc_v0.37.0_x86_64-unknown-linux-musl.zip
+          printf '%s  %s\n' 883166d4f9aff4eca22173728335d6697dc5ff00ca447892905b57d903391f27 "$RUNNER_TEMP/compactc.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/compactc"
+          unzip -oq "$RUNNER_TEMP/compactc.zip" -d "$RUNNER_TEMP/compactc"
+          chmod +x "$RUNNER_TEMP/compactc/compactc" "$RUNNER_TEMP/compactc/compactc.bin" "$RUNNER_TEMP/compactc/zkir-v3"
+          cd midnight-demo
+          "$RUNNER_TEMP/compactc/compactc" contracts/fictional-turn.compact managed/fictional-turn
+          "$RUNNER_TEMP/compactc/compactc" contracts/archive.compact managed/archive
+          node --experimental-strip-types --test network/archive.test.mjs
+          node scripts/copy-compiled.mjs
+          npm run network:check-artifacts
+      - name: Start isolated fictional devnet
+        run: docker compose -f midnight-demo/compose.yml up -d --wait
+      - name: Deploy and exercise fictional contract on devnet
+        run: |
+          set -eu
+          node midnight-demo/network/run.mjs --evidence-file "$RUNNER_TEMP/humanland-scope-evidence.json"
+          node midnight-demo/network/verify-scope-evidence.mjs "$RUNNER_TEMP/humanland-scope-evidence.json"
+      - name: Compare signed releases with the local archive checkpoint
+        run: node --experimental-strip-types midnight-demo/network/archive-devnet.mjs "$RUNNER_TEMP/archive"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fictional-archive-comparison
+          path: ${{ runner.temp }}/archive/
+          retention-days: 14
+      - name: Retain selected fictional public evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: fictional-midnight-scope-evidence
+          path: ${{ runner.temp }}/humanland-scope-evidence.json
+          retention-days: 14
+      - name: Stop devnet
+        if: always()
+        run: docker compose -f midnight-demo/compose.yml down -v

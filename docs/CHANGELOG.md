@@ -1,5 +1,22 @@
 # Development history
 
+## Unreleased
+
+- Replaced the temporary star brand mark with an original mint-green Flower of Life symbol and favicon, retaining the existing visual palette.
+
+- Added author-selected claim types and source relationships in the account-backed workshop, persisted in browser drafts and enforced by replay validation. These are not fact-checking badges.
+
+- Added a versioned fictional Midnight scope mapping, ledger scope comparison in the network harness, canonical public evidence consistency check, and devnet CI artifact. These do not establish a production scope authority or real human verification.
+
+- Added authenticated in-app reminders for available turns, phase review, objections, overdue rounds, pending votes and publication decisions. External delivery is not implemented.
+
+- Added a separate public-record reader and restricted unpublished account-backed workshops to the authenticated lab. Added a synthetic backup/restore drill to CI.
+- Added a Verify page that checks a public export locally in the browser, with an optional independent reference checksum, using the same schema and canonicalization as the offline verifier.
+
+- Gated new passkey registration on an available slot in sealed mode. Verified registration, membership and code consumption commit atomically.
+- Added an optional sealed fictional cohort: fixed numbered slots, one-time organizer issuance, cancellation, closure, aggregate reconciliation and server-side enforcement. Self-issued codes remain only in the default fixture mode.
+- Added database concurrency checks and a separate bounded browser exercise. A finite cohort is not proof of unique humanity.
+
 ## 0.4.0
 
 - Added a versioned public export with a deterministic SHA-256 checksum and a standalone offline verification command.

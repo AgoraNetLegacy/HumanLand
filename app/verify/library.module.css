@@ -1,0 +1,11 @@
+.panel {scroll-margin-top:24px;overflow-wrap:anywhere}
+.fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:18px 0}
+.fields label,.fields input {display:block;min-width:0;width:100%}
+.fields input {padding:10px;background:#f7faf8;border:1px solid #cadbd2;border-radius:8px}
+.fields input::file-selector-button {border:1px solid #b1cebd;border-radius:5px;padding:7px;background:white;color:#174d40;cursor:pointer}
+.actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.actions a {font-weight:600;color:#215e51;font-size:13px}
+.result,.panel p.failure {margin:16px 0 0;padding:16px;border-radius:8px;background:#edf6f1}
+.result h3 {font-size:16px;margin:0}
+.panel p.failure {color:#842d23;background:#fff1e9}
+.panel :focus-visible {outline:3px solid #286452;outline-offset:2px}

@@ -1,0 +1,89 @@
+# V3-08 · Review evidence before drafting a research note
+
+A proposal can sound persuasive even when it uses yesterday’s numbers. In Alder Bay, the route map counted 81 homes. A walking audit found that nine routes passed through a locked gate. A reader who keeps only the map still needs to see the correction, the limitations of the audit and the unresolved objection about accessibility.
+
+## Try it with AI off
+
+1. Run the [local demo](../README.md#quick-start). Open [Water, edition 6](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) and choose **Build a research note** under Evidence. No account is needed.
+2. Keep **First route count**. Read the audit, the method and the remaining disagreement. Mark the review confirmation only after checking the evidence. The preview shows the earlier source alongside the edition context.
+3. Download the plain-text draft. Look for the original map, the current edition’s finding, its limit, the unresolved disagreement and the edition fingerprint. Changing a decision clears confirmation. **Reset to manual review** clears the selections. The file you downloaded stays on your device.
+
+A review is local to the displayed edition. There is no automatic posting, permission change or approval. The existing publication workflow remains separate and does not depend on a model. Historical notes use only the edition being read. Check the latest edition before sharing an older interpretation.
+
+## Workshop space
+
+After confirmation, check **Workshop space** above the preview. The count uses the exact text that would arrive in an empty turn, including the edition, latest finding, limits, disagreement and attribution. The downloaded file has a different heading, so its size can differ.
+
+A 4,000-character workshop note fits an empty turn exactly. At 4,001 the link disappears and the warning shows the excess. Keep fewer findings and confirm again, or download the complete note. Nothing is automatically cut. In the workshop, the counter checks the current draft plus two separating line breaks whenever the draft is nonempty. If the combined text is too long, the editor preserves your text and withholds the append action. Counts follow the editor’s JavaScript string length, so some emoji use two positions.
+
+Run `node scripts/audit-edition-handoff.mjs` to reproduce the long Water example. The seven-source block uses 5,070 characters. Keeping only the new source uses 3,558. The Chrome walkthrough checks that an oversized Governance selection remains downloadable with dissent and that a shorter selection reaches the workshop.
+
+## Discuss a note in a private workshop
+
+1. After reviewing a note, choose **Discuss this note**. An active fictional membership is required for the workshop. If you need to sign in, use a separate tab and reload the destination afterward.
+2. Check the preview. Pick an existing workshop with a turn available to you or use the creation form. Creating a workshop is a separate action. It does not submit the note.
+3. In the open turn, choose **Review research before adding it to your turn**. Check the cited edition, any AI attribution and the remaining disagreement. Add your own reasoning in the editor. For example, “The audit covered one weekday. Would these detours still take more than ten minutes on Sunday?”
+4. Check your draft storage preference first. Choose **Keep this draft in memory only** if appropriate. Confirm the review for this turn and choose **Append research to draft**. Existing text stays first. A second copy with the same edition fingerprint or a draft exceeding 4,000 characters is refused. Select fewer findings or shorten your own text to make room.
+5. Read the complete draft. You can edit or remove it. Use the normal contribution controls to submit when ready. Ordinary turn limits, participation checks, response targets and reveal rules still apply. A reader who can view an unrestricted contribution can use **Check cited edition** to inspect the referenced evidence if the citation line remains intact.
+
+### What travels between pages
+
+The browser link carries the public issue and edition, a fingerprint, kept source numbers, attribution flags and an optional question key. The selections are in the fragment after the hash. They can appear in browser history and copied links. No workshop draft text, raw model response, rejected finding text or confirmation is copied into the link. Treat a shared link as someone’s proposed selection. The workshop checks the fingerprint against published material and reconstructs the note. An invalid link cannot fill the editor. Anyone can change selections or self-reported AI labels, so the recipient reviews them again.
+
+After appending, the note becomes editable contribution text. The fingerprint identifies the source edition. It does not certify the author’s words, prevent edits or prove independent review. The evidence link is a way to check a claim. It confers no extra voting weight.
+
+See [writing disclosures](WRITING-ASSISTANCE.md) for retained suggestion labels, restoring a missing disagreement in a bundled note and removing an unmatched block.
+
+## Try it with local Qwen
+
+The optional command uses an existing local llama.cpp server. With a server listening on port 8085, run this in a second terminal at the repository root on the same machine.
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:local -- HL-WATER-0001 6
+```
+
+The default port is 8080. The adapter looks for a single loaded 35B Qwen model. If needed, set `HUMANLAND_RESEARCH_MODEL` to the exact loaded Qwen name without its directory. The adapter sends no API key. Check which service is listening and its logging and forwarding settings before use. A loopback address alone cannot establish how the service handles a prompt.
+
+Open **Optional · Review local Qwen suggestions** and paste only the resulting JSON object. Load it to begin a fresh review. Decide whether to keep or reject each marked source and the proposed question. You can keep additional unmarked sources. At least one finding and a fresh human confirmation are required for download. If the model is missing, the results are invalid or the edition has changed, use manual review.
+
+## V4-08 · Compare sources and test an objection
+
+In Water edition 6, search for `S5`, choose **First route count**, then search for `weekday detours` and choose **Walking audit**. Compare the map with the measured walk. The audit changes 81 to 72, but a weekday walk cannot settle wheelchair access. Try the same search in edition 5. It cannot see the later audit.
+
+Search looks for all words across a source’s title, date, method, finding and limit in the displayed edition. Search text lives in the open tab and stays out of model requests, downloads and workshop links. The full decision list stays visible. Dismiss the comparison to select another pair without changing your review.
+
+For assisted review, append one optional task to the command above. For example, run
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:local -- HL-WATER-0001 6 compare
+```
+
+| Task | What to check |
+| --- | --- |
+| `compare` | Requests two different sources, ideally a claim and its correction. Requires at least two available sources. |
+| `challenge` | Requests sources whose limits could undermine the assumption. Check the suggested objection against the edition’s recorded dissent. |
+| `access`, `timing` or `evidence` | Searches the pinned edition by a fixed question about missing experiences, observation times or disconfirming evidence. Check relevance yourself. |
+
+Only the first two suggested sources open for comparison. Every suggested source still needs a decision. The model selects a predefined question. The browser pairs it with a possible objection written in advance. The objection is a hypothesis for review and stays out of the draft. Reject the question to dismiss it, or reset to remove all assistance. No task can read participant data, trigger Sentinel or make decisions.
+
+## Who decides what?
+
+| Step | Responsibility |
+| --- | --- |
+| Select the material | The command checks the bundled fictional catalogue against the repository’s release fingerprints. It accepts an issue ID and exact edition number. It cannot read a workshop, an arbitrary file, a custom URL or a private draft as research input. |
+| Suggest a focus | The local model sees the question, assumption, disagreement, change reason, source notes with methods and limits, and three predefined review questions. It can select up to three source numbers and one question key. |
+| Check the selection | The browser checks the packet format, issue, edition, fingerprint, source numbers and question key. Extra claims, invented references, repeated selections and mismatched editions are refused. A malformed import leaves prior decisions untouched. |
+| Review the evidence | The reader checks the method, uncertainty, attribution, omissions and fairness. Rejecting a suggestion removes it from the optional selections. The edition’s latest finding and unresolved disagreement remain visible as context. |
+| Assemble the draft | HumanLand copies the selected findings verbatim from the edition. It labels AI-selected items, includes limitations and dissent and links back to the edition. The output is an unpublished text file. |
+
+The digest binds the selection to an edition. It cannot prove that a model created the packet, that a claim is true or that the reviewer is independent. Anyone can construct a correctly shaped selection. The AI label records the import route. Release pins protect against accidental changes within this checkout. They do not establish external approval or withdrawal status. The command uses only the shipped fictional material and does not query a live registry.
+
+## Verification and remaining work
+
+Run `npm run test:research` on Node 24. The tests cover all twelve bundled editions, isolation of historical evidence, unsupported references, omitted human decisions, mandatory dissent and a simulated llama.cpp HTTP exchange. The [Chrome walkthrough](../scripts/check-research-browser.mjs) uses a constructed suggestion packet and checks manual review, rejection, revision, mobile width, download and reset.
+
+Before judging model quality, compare the same editions with a live local model and a human working without assistance. Record whether the reviewer notices the obsolete count, identifies the untested access assumption and retains the opposing view. Count unusable answers and time spent reviewing. A correctly formatted response alone says nothing about research quality.
+
+[GitHub checks for the implementation](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51843015681) passed on commit 91cf664, including the production build and Chrome exercises. No live model was available in the build workspace.
+
+[Workshop integration checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51846182933) passed on a687b6f. The browser exercise selects Water evidence, opens an existing private turn, preserves the participant’s own reasoning, appends once in memory and clears the draft without submitting. The automated handoff uses a manual note. The AI selection round trip is covered by the research unit tests.

@@ -1,0 +1,81 @@
+.tour {
+  margin: 16px 0 0;
+  border: 1px solid #c8dfd7;
+  border-radius: 14px;
+  background: #fff;
+  color: #1d4439;
+}
+.tour summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 48px;
+  padding: 10px 16px;
+}
+.tour summary::-webkit-details-marker {display:none}
+.tour summary:focus-visible, .tour a:focus-visible {
+  outline: 3px solid #286452;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tour > summary {padding:16px 20px}
+.tour > summary strong {font: 600 20px/1.3 Georgia,serif}
+.tour > summary span {
+  background: #e2f2ef;
+  color: #1a5c53;
+  font: 700 11px/1.4 system-ui,sans-serif;
+  padding: 5px 9px;
+  border-radius: 6px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.tour > summary small {margin-left:auto;color:#47675d;font-size:13px}
+.tour summary i, .body summary::after {
+  content:"";
+  flex: none;
+  width:8px;
+  height:8px;
+  border: solid currentColor;
+  border-width:0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.tour[open] > summary i, .body details[open] summary::after {transform:translateY(2px) rotate(225deg)}
+.body {padding:0 20px 18px;line-height:1.6;font-size:15px}
+.body p {max-width:76ch;margin:0 0 14px}
+.body > p:last-child {margin:14px 0 0;font-size:13px;color:#47675d}
+.body details {background:#f4f9f6;border-radius:8px;margin-top:6px}
+.body summary {justify-content:space-between;font-weight:600}
+.body details[open] {padding-bottom:14px}
+.body details p {margin:0 16px 8px}
+.body a {display:inline-block;margin:0 16px;color:#1c5746;font-weight:600;text-underline-offset:3px}
+@media (max-width: 920px) {
+  .tour > summary {display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+  .tour > summary span {justify-self:start}
+  .tour > summary small {margin:0}
+  .tour > summary i {grid-column:2;grid-row:1/4}
+}
+
+.body .examine{margin:14px 0 0;padding:10px 14px;background:#215d4b;color:white;border-radius:8px;text-decoration:none}
+
+.body .note {background:#ecf5ef;border:1px solid #bddbcc}
+.steps {display:grid;gap:10px;padding:0 16px;max-width:620px;overflow-wrap:anywhere}
+.steps > * {min-width:0}
+.steps label {display:grid;gap:6px;font-weight:600}
+.steps textarea,.steps select {
+  width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #618374;
+  background:white;border-radius:8px;font:400 16px/1.45 system-ui;color:#173c32;
+}
+.steps input {width:100%;height:36px;margin:0;accent-color:#215d4b}
+.steps :focus-visible {outline:3px solid #286452;outline-offset:2px}
+.scenario {background:white;border-left:4px solid #34765e;padding:10px 14px;margin-bottom:6px}
+.steps small {font-size:13px}
+.preview {white-space:pre-wrap;padding:0 16px}
+.actions {display:flex;flex-wrap:wrap;gap:8px}
+.actions button {
+  padding:10px 14px;min-height:44px;border:1px solid #215d4b;font:inherit;
+  font-weight:600;border-radius:8px;background:white;color:#215d4b;cursor:pointer;
+}
+.actions button:first-child {background:#215d4b;color:white}
+.actions button:disabled {background:#dae6df;color:#496356;border-color:#b2c6bc;cursor:default}

@@ -1,7 +1,12 @@
 node_modules/
 .next/
 .env
+.env.*
+!.env.example
+.midnight-state/
+wallet-state-*.json
 .data/
 coverage/
+logs/
 *.tsbuildinfo
 midnight-demo/managed/

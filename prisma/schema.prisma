@@ -15,8 +15,12 @@ model Member {
   humanityApplications DemoHumanityApplication[] @relation("Applicant")
   humanityReviews DemoHumanityReview[] @relation("Reviewer")
   humanityAppealReviews DemoHumanityAppeal[] @relation("AppealReviewer")
+  passkeyLabMembership PasskeyLabMembership? @relation("LabDiscussionMember")
+  labPollVoters LabPollVoter[]
 }
 model Workshop {
+  projectVolunteers LabProjectVolunteer[]
+  readingList LabFindingLink[]
   id            String @id @default(cuid())
   title         String
   question      String
@@ -32,6 +36,9 @@ model Workshop {
   findings      Finding[]
   publicationDrafts PublicationDraft[]
   reopenings PhaseReopening[]
+  passkeyLabWorkshop PasskeyLabWorkshop?
+  labPolls LabPoll[]
+  labModerationCases LabModerationCase[]
 }
 model WorkshopMember {
   workshopId String
@@ -39,7 +46,9 @@ model WorkshopMember {
   role       String
   workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
   member     Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  checkpoints LabParticipationCheckpoint[]
   @@id([workshopId, memberId])
+  @@index([memberId, workshopId])
 }
 model FrameRevision {
   id         String @id @default(cuid())
@@ -51,6 +60,8 @@ model FrameRevision {
   workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
 }
 model Round {
+  accessOriginalDeadline DateTime?
+  accessExtendedAt DateTime?
   id            String @id @default(cuid())
   workshopId    String
   phase         String
@@ -61,7 +72,19 @@ model Round {
   workshop      Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
   turns         TurnUse[]
   contributions Contribution[]
+  extensions    RoundExtension[]
   @@index([workshopId, state])
+}
+model RoundExtension {
+  id         String @id @default(cuid())
+  roundId    String
+  memberId   String
+  reason     String
+  previousClosesAt DateTime
+  closesAt   DateTime
+  createdAt  DateTime @default(now())
+  round      Round @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  @@index([roundId, createdAt])
 }
 model TurnUse {
   id             String @id @default(cuid())
@@ -76,6 +99,8 @@ model TurnUse {
   @@unique([memberId, requestId])
 }
 model Contribution {
+  assistance String @default("UNDECLARED")
+  acknowledgements LabAcknowledgement[]
   id          String @id @default(cuid())
   workshopId  String
   roundId     String
@@ -84,6 +109,8 @@ model Contribution {
   kind        String
   body        String
   sourceUrl   String?
+  claimType   String @default("UNCLASSIFIED")
+  sourceRole  String?
   replyToId   String?
   createdAt   DateTime @default(now())
   workshop    Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
@@ -93,14 +120,18 @@ model Contribution {
   replyTo     Contribution? @relation("Replies", fields: [replyToId], references: [id], onDelete: Restrict)
   replies     Contribution[] @relation("Replies")
   revisions   ContributionRevision[]
+  labModerationCases LabModerationCase[]
+  @@index([workshopId, createdAt])
 }
 model ContributionRevision {
+  assistance String @default("UNDECLARED")
   id             String @id @default(cuid())
   contributionId String
   body           String
   kind           String @default("EDIT")
   createdAt      DateTime @default(now())
   contribution   Contribution @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  @@index([contributionId, createdAt])
 }
 model PhaseReview {
   id          String @id @default(cuid())
@@ -110,6 +141,7 @@ model PhaseReview {
   status      String @default("PENDING")
   summary     String
   dissent     String
+  evidenceIds String[] @default([])
   proposerId  String
   reviewerId  String?
   challengeUntil DateTime @default(now())
@@ -133,6 +165,12 @@ model PhaseChallenge {
   @@index([reviewId, status])
 }
 model Finding {
+  correctionReviews LabCorrectionReview[]
+  projectEditions LabProjectEdition[]
+  changeKind  String?
+  changeNote  String?
+  baseVersion Int?
+  reviewAt    DateTime?
   id          String @id @default(cuid())
   workshopId  String
   version     Int
@@ -150,6 +188,7 @@ model ReviewRevision {
   reviewId  String
   summary   String
   dissent   String
+  evidenceIds String[] @default([])
   changedBy String
   createdAt DateTime @default(now())
   review    PhaseReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
@@ -157,6 +196,9 @@ model ReviewRevision {
 }
 
 model PublicationDraft {
+  changeKind  String?
+  changeNote  String?
+  baseVersion Int?
   id          String @id @default(cuid())
   workshopId  String
   authorId    String
@@ -220,4 +262,577 @@ model DemoHumanityAppeal {
   decidedAt     DateTime?
   application   DemoHumanityApplication @relation(fields:[applicationId], references:[id], onDelete:Cascade)
   reviewer      Member? @relation("AppealReviewer", fields:[reviewerId], references:[id], onDelete:SetNull)
+}
+
+// Separate local experiment: not a HumanLand membership or proof of humanity.
+model PasskeyLabAccount {
+  id           String @id @default(cuid())
+  handle       String @unique
+  credentialId String @unique
+  publicKey    Bytes
+  counter      BigInt @default(0)
+  transports   String[] @default([])
+  sessions     PasskeyLabSession[]
+  membership   PasskeyLabMembership?
+  issuedInvites PasskeyLabInvite[] @relation("PilotIssuer")
+  recoveryCode PasskeyLabRecoveryCode?
+  witnessSeats LabAttendanceWitness[]
+}
+model PasskeyLabChallenge {
+  id        String @id
+  purpose   String
+  handle    String
+  challenge String
+  recoveryHash String?
+  invitationHash String?
+  expiresAt DateTime
+  @@index([expiresAt])
+  @@index([invitationHash])
+}
+model PasskeyLabSession {
+  lastPresenceAt DateTime?
+  presenceChecks LabParticipationCheckpoint[]
+  id        String @id
+  accountId String
+  expiresAt DateTime
+  account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  @@index([expiresAt])
+}
+
+// Fictional invitation admission test; not evidence of human uniqueness.
+model PasskeyLabMembership {
+  uncheckedTurns Int @default(0)
+  forecasts LabProjectForecast[]
+  correctionReviews LabCorrectionReview[]
+  explorePreference LabExplorePreference?
+  issueProposals LabIssueReview[] @relation("IssueAuthor")
+  evidenceReviews LabIssueReview[] @relation("IssueReviewer")
+  publicationReviews LabIssueReview[] @relation("IssuePublisher")
+  firstExchanges LabProjectExchange[] @relation("ExchangeFirst")
+  secondExchanges LabProjectExchange[] @relation("ExchangeSecond")
+  projectRoles LabProjectVolunteer[]
+  acknowledgements LabAcknowledgement[]
+  topicWatches LabTopicWatch[]
+  readingList LabFindingLink[]
+  inboxMarks LabInboxMark[]
+  id        String @id @default(cuid())
+  accountId String @unique
+  memberId String? @unique
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  member    Member? @relation("LabDiscussionMember", fields:[memberId], references:[id], onDelete:SetNull)
+  account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+  invite    PasskeyLabInvite?
+  turns     PasskeyLabTurn[]
+  circles   LabCircle[]
+  circleLinks LabCircleLink[]
+  profile LabMemberProfile?
+  sentWorkshopInvites LabWorkshopInvitation[] @relation("Sender")
+  receivedWorkshopInvites LabWorkshopInvitation[] @relation("Recipient")
+  blocked LabMemberBlock[] @relation("Blocker")
+  blockedBy LabMemberBlock[] @relation("Blocked")
+  muted LabCircleMute[]
+}
+model PasskeyLabInvite {
+  id               String @id
+  issuedById       String?
+  cohortId         String?
+  slot             Int?
+  membershipId     String? @unique
+  expiresAt        DateTime
+  usedAt           DateTime?
+  revokedAt        DateTime?
+  issuedBy         PasskeyLabAccount? @relation("PilotIssuer", fields:[issuedById], references:[id], onDelete:Cascade)
+  cohort           LabAdmissionCohort? @relation(fields:[cohortId], references:[id], onDelete:Restrict)
+  membership       PasskeyLabMembership? @relation(fields:[membershipId], references:[id], onDelete:SetNull)
+  @@index([expiresAt])
+  @@unique([cohortId,slot])
+}
+
+// An optional, sealed fictional cohort. The operator issues a finite batch once.
+model LabAdmissionCohort {
+  id        String @id
+  capacity  Int
+  createdAt DateTime @default(now())
+  closedAt  DateTime?
+  invites   PasskeyLabInvite[]
+  witnessed Boolean @default(false)
+  releasedAt DateTime?
+  witnesses LabAttendanceWitness[]
+}
+
+model LabAttendanceWitness {
+  cohortId String
+  accountId String
+  seat Int
+  observed Int?
+  submittedAt DateTime?
+  cohort LabAdmissionCohort @relation(fields:[cohortId], references:[id], onDelete:Cascade)
+  account PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Restrict)
+  @@id([cohortId,accountId])
+  @@unique([cohortId,seat])
+}
+
+model PasskeyLabRecoveryCode {
+  id        String @id
+  accountId String @unique
+  expiresAt DateTime
+  account   PasskeyLabAccount @relation(fields:[accountId], references:[id], onDelete:Cascade)
+}
+
+// One local fictional round. Not a real workshop or verified-human entitlement.
+model PasskeyLabRound {
+  id    String @id
+  turns PasskeyLabTurn[]
+}
+model PasskeyLabTurn {
+  id           String @id @default(cuid())
+  roundId      String
+  membershipId String
+  requestId    String
+  body         String
+  createdAt    DateTime @default(now())
+  round        PasskeyLabRound @relation(fields:[roundId], references:[id], onDelete:Cascade)
+  membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@unique([roundId,membershipId])
+  @@unique([membershipId,requestId])
+}
+
+// Marker prevents lab authentication from accessing ordinary demo workshops.
+model PasskeyLabWorkshop {
+  invitations LabWorkshopInvitation[]
+  workshopId String @id
+  checkpointProvider String @default("OFF")
+  checkpointSeed String?
+  workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+}
+
+// Fixed-window traffic budgets for the localhost-only lab, not a Sybil defense.
+model LabRequestBudget {
+  id        String @id
+  count     Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+// Fictional account-workshop poll. Votes are not secret from the operator.
+model LabPoll {
+  id         String @id @default(cuid())
+  checkpointProvider String @default("OFF")
+  workshopId String
+  question   String
+  options    Json
+  closesAt   DateTime
+  closedAt   DateTime?
+  createdAt  DateTime @default(now())
+  workshop   Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+  voters     LabPollVoter[]
+  extensionRequested Boolean @default(false)
+  originalClosesAt DateTime?
+  extendedAt DateTime?
+  @@index([workshopId])
+}
+model LabPollVoter {
+  pollId    String
+  memberId  String
+  choice    Int?
+  requestId String?
+  votedAt   DateTime?
+  poll      LabPoll @relation(fields:[pollId], references:[id], onDelete:Cascade)
+  member    Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  @@id([pollId,memberId])
+}
+
+// A local fictional report; no automatic classification or real safety service.
+model LabModerationCase {
+ id String @id @default(cuid())
+ workshopId String
+ contributionId String
+ reporterId String
+ authorId String
+ rule String
+ status String @default("OPEN")
+ disposition String?
+ reviewerId String?
+ reviewReason String?
+ resolvedAt DateTime?
+ appealById String?
+ appealStatus String?
+ appealReviewerId String?
+ appealReason String?
+ createdAt DateTime @default(now())
+ workshop Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+ contribution Contribution @relation(fields:[contributionId], references:[id], onDelete:Cascade)
+ @@unique([contributionId,reporterId])
+ @@index([workshopId,status])
+}
+
+
+// Scoped challenge freshness, not a personhood credential.
+model LabParticipationCheckpoint {
+  sessionId String?
+  session PasskeyLabSession? @relation(fields:[sessionId], references:[id], onDelete:Cascade)
+  @@index([sessionId])
+  workshopId String
+  memberId String
+  kind String
+  scopeId String
+  provider String
+  nonce String @unique
+  puzzleA Int?
+  puzzleB Int?
+  expiresAt DateTime
+  verifiedUntil DateTime?
+  failedAnswers Int @default(0)
+  retryAt DateTime?
+  participant WorkshopMember @relation(fields:[workshopId,memberId], references:[workshopId,memberId], onDelete:Cascade)
+  @@id([workshopId,memberId,kind,scopeId])
+}
+
+// No relation to Workshop. A circle is a place to find questions, never an access grant.
+model LabCircle {
+  namedSteward Boolean @default(false)
+  revision Int @default(1)
+  rules String @default("Challenge ideas respectfully. Explain your reasoning and use fictional examples only.")
+  archivedAt DateTime?
+  history LabCircleRevision[]
+  mutes LabCircleMute[]
+  id        String @id @default(cuid())
+  name      String
+  nameKey   String @unique
+  topic     String
+  purpose   String
+  starter   String
+  createdAt DateTime @default(now())
+  ownerId   String?
+  owner     PasskeyLabMembership? @relation(fields:[ownerId], references:[id], onDelete:Cascade)
+  links     LabCircleLink[]
+  @@index([ownerId])
+}
+
+model LabCircleLink {
+  reviewRole String @default("MEMBER")
+  following Boolean @default(false)
+  postedAt DateTime?
+  questionKey String? @unique
+  review LabCircleReview?
+  id           String @id @default(cuid())
+  membershipId String
+  circleId     String
+  saved        Boolean @default(false)
+  joinedAt     DateTime?
+  question     String?
+  membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  circle       LabCircle @relation(fields:[circleId], references:[id], onDelete:Cascade)
+  @@unique([membershipId,circleId])
+  @@index([circleId,joinedAt])
+}
+
+model LabMemberProfile {
+  membershipId String @id
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  revision String
+  avatar String
+  bio String
+  interests String[]
+  shareAvatar Boolean @default(false)
+  shareBio Boolean @default(false)
+  shareInterests Boolean @default(false)
+}
+
+model LabWorkshopInvitation {
+  id String @id @default(cuid())
+  workshopId String
+  senderId String
+  recipientId String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  closedAt DateTime?
+  workshop PasskeyLabWorkshop @relation(fields:[workshopId], references:[workshopId], onDelete:Cascade)
+  sender PasskeyLabMembership @relation("Sender", fields:[senderId], references:[id], onDelete:Cascade)
+  recipient PasskeyLabMembership @relation("Recipient", fields:[recipientId], references:[id], onDelete:Cascade)
+  @@unique([workshopId,recipientId])
+  @@index([recipientId,closedAt,expiresAt])
+  @@index([senderId,createdAt])
+}
+
+model LabCircleRevision {
+  circleId String
+  revision Int
+  purpose String
+  rules String
+  replacedAt DateTime @default(now())
+  circle LabCircle @relation(fields:[circleId],references:[id],onDelete:Cascade)
+  @@id([circleId,revision])
+}
+
+model LabCircleMute {
+  membershipId String
+  circleId String
+  membership PasskeyLabMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  circle LabCircle @relation(fields:[circleId],references:[id],onDelete:Cascade)
+  @@id([membershipId,circleId])
+}
+
+model LabMemberBlock {
+  blockerId String
+  blockedId String
+  blocker PasskeyLabMembership @relation("Blocker",fields:[blockerId],references:[id],onDelete:Cascade)
+  blocked PasskeyLabMembership @relation("Blocked",fields:[blockedId],references:[id],onDelete:Cascade)
+  @@id([blockerId,blockedId])
+  @@index([blockedId])
+}
+
+// The report follows only the current question. Removing it erases review data.
+model LabCircleReview {
+  id String @id @default(cuid())
+  linkId String @unique
+  link LabCircleLink @relation(fields:[linkId], references:[id], onDelete:Cascade)
+  reporterId String
+  category String
+  reviewerId String?
+  decision String?
+  reason String?
+  appeal String?
+  appealReviewerId String?
+  outcome String?
+  explanation String?
+}
+
+// Opt-in preferences only. Profile interests never create subscriptions.
+model LabTopicWatch {
+  membershipId String
+  topic String
+  since DateTime @default(now())
+  muted Boolean @default(false)
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@id([membershipId,topic])
+}
+
+model LabFindingLink {
+  membershipId String
+  workshopId String
+  savedAt DateTime?
+  afterVersion Int?
+  muted Boolean @default(false)
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  workshop Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+  @@id([membershipId,workshopId])
+}
+
+// Opaque event identifiers only. No notification text or destinations.
+model LabInboxMark {
+  membershipId String
+  eventKey String
+  cleared Boolean @default(false)
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@id([membershipId,eventKey])
+}
+
+model LabAcknowledgement {
+  contributionId String
+  membershipId String
+  kind String
+  correctionCount Int
+  contribution Contribution @relation(fields:[contributionId],references:[id],onDelete:Cascade)
+  membership PasskeyLabMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  @@id([contributionId,membershipId,kind])
+}
+
+// One project per workshop. A replacement draft gets a new id and review.
+model LabProjectEdition {
+  response LabInstitutionResponse?
+  forecasts LabProjectForecast[]
+  correctionReviews LabCorrectionReview[]
+  exchanges LabProjectExchange[]
+  id            String @id @default(cuid())
+  workshopId    String
+  sourceVersion Int
+  source        Finding @relation(fields:[workshopId, sourceVersion], references:[workshopId, version], onDelete:Cascade)
+  version       Int
+  kind          String
+  institution   String
+  authority     String
+  ruleChange    String
+  safeguards    String
+  evidence      String
+  experiment    String
+  metric        String
+  direction     String
+  target        String
+  reviewOn      String
+  observed      String?
+  resultNote    String?
+  changeNote    String?
+  createdAt     DateTime @default(now())
+  publishedAt   DateTime?
+  consents      LabProjectConsent[]
+  @@unique([workshopId, version])
+  @@index([publishedAt])
+}
+
+model LabProjectConsent {
+  editionId String
+  memberId  String
+  decision  String @default("PENDING")
+  edition   LabProjectEdition @relation(fields:[editionId], references:[id], onDelete:Cascade)
+  @@id([editionId, memberId])
+}
+
+model LabProjectVolunteer {
+  introVersion Int?
+  introKey String? @unique
+  workshopId   String
+  membershipId String
+  workshop     Workshop @relation(fields:[workshopId], references:[id], onDelete:Cascade)
+  membership   PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  @@id([workshopId, membershipId])
+}
+
+// Canonical pair order keeps crossed requests from creating two exchanges.
+// A closed row protects the cooldown. Its notes are erased on closure.
+model LabProjectExchange {
+  id          String @id @default(cuid())
+  workshopId  String
+  version     Int
+  edition     LabProjectEdition @relation(fields:[workshopId,version], references:[workshopId,version], onDelete:Cascade)
+  firstId     String
+  secondId    String
+  first       PasskeyLabMembership @relation("ExchangeFirst", fields:[firstId], references:[id], onDelete:Cascade)
+  second      PasskeyLabMembership @relation("ExchangeSecond", fields:[secondId], references:[id], onDelete:Cascade)
+  firstSent   Boolean
+  status      String @default("PENDING")
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  notes       LabProjectNote[]
+  @@unique([workshopId,firstId,secondId])
+  @@index([firstId,createdAt])
+  @@index([secondId,createdAt])
+  @@index([expiresAt])
+}
+
+model LabProjectNote {
+  exchangeId String
+  exchange   LabProjectExchange @relation(fields:[exchangeId], references:[id], onDelete:Cascade)
+  position   Int
+  fromFirst  Boolean
+  body       String
+  createdAt  DateTime @default(now())
+  @@id([exchangeId,position])
+}
+
+// Keep a separately disclosed report after erasing the original conversation.
+model LabProjectReport {
+  id         String @id @default(cuid())
+  subjectId  String
+  reason     String
+  excerpt    String?
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  @@index([expiresAt])
+}
+
+// Private decisions. Never join these rows into the public catalogue.
+model LabIssueReview {
+  id          String @id @default(cuid())
+  issueId     String
+  version     Int
+  authorId    String
+  reviewerId  String
+  publisherId String
+  revision    String
+  digest      String
+  preview     String
+  approved    String?
+  reviewHold  Boolean @default(false)
+  publishHold Boolean @default(false)
+  publishedAt DateTime?
+  author      PasskeyLabMembership @relation("IssueAuthor", fields:[authorId], references:[id], onDelete:Cascade)
+  reviewer    PasskeyLabMembership @relation("IssueReviewer", fields:[reviewerId], references:[id], onDelete:Cascade)
+  publisher   PasskeyLabMembership @relation("IssuePublisher", fields:[publisherId], references:[id], onDelete:Cascade)
+  @@index([issueId,authorId])
+  @@index([issueId,reviewerId])
+  @@index([issueId,publisherId])
+}
+
+// One immutable, ready-to-download local export per released edition.
+// Deliberately independent of the lifetime of private accounts.
+model LabIssueEdition {
+  issueId     String
+  version     Int
+  digest      String
+  document    String
+  releasedAt  DateTime @default(now())
+  @@id([issueId,version])
+}
+
+// Private Explore settings. Never project these into a shared profile.
+model LabExplorePreference {
+  membershipId String @id
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  revision String
+  topics String[] @default([])
+  region String?
+  newest Boolean @default(false)
+  pinnedIssue String?
+  pinnedVersion Int?
+}
+
+// Per-recipient decisions only. Pending tasks are projections, never queued copies.
+model LabCorrectionReview {
+  membershipId String
+  eventKey String
+  correctionId String
+  projectId String?
+  decision String
+  reason String
+  createdAt DateTime @default(now())
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  correction Finding @relation(fields:[correctionId], references:[id], onDelete:Cascade)
+  project LabProjectEdition? @relation(fields:[projectId], references:[id], onDelete:Cascade)
+  @@id([membershipId,eventKey])
+  @@index([correctionId])
+  @@index([projectId])
+}
+
+// The exact version-one plan supplies metric, units and review deadline.
+// Replacing an unpublished plan removes its private forecasts with the draft.
+model LabProjectForecast {
+  membershipId String
+  planId String
+  prediction String
+  rule String
+  confidence Int
+  rationale String
+  createdAt DateTime @default(now())
+  dispute String?
+  disputedAt DateTime?
+  membership PasskeyLabMembership @relation(fields:[membershipId], references:[id], onDelete:Cascade)
+  plan LabProjectEdition @relation(fields:[planId], references:[id], onDelete:Cascade)
+  @@id([membershipId,planId])
+  @@index([planId])
+}
+
+// Exactly one response per result edition. Replacing a private proposal
+// creates a fresh identity with new decisions. Published text is immutable.
+model LabInstitutionResponse {
+  id String @id @default(cuid())
+  editionId String @unique
+  edition LabProjectEdition @relation(fields:[editionId], references:[id], onDelete:Cascade)
+  decision String
+  reason String
+  owner String
+  nextReview String
+  phase String?
+  publishedAt DateTime?
+  reopenedAt DateTime?
+  consents LabResponseConsent[]
+}
+
+model LabResponseConsent {
+  responseId String
+  memberId String
+  decision String @default("PENDING")
+  response LabInstitutionResponse @relation(fields:[responseId], references:[id], onDelete:Cascade)
+  @@id([responseId,memberId])
 }

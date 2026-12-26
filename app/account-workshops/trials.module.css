@@ -1,0 +1,15 @@
+.panel{margin:16px 0;border:1px solid #cfe1d5;border-radius:12px;background:#f4f9f5;padding:clamp(14px,2vw,22px);overflow-wrap:anywhere}
+.panel :is(h2,h3,p){margin:0 0 10px}
+.panel p,.question{font-size:15px;line-height:1.55;color:#355448}
+.panel summary{cursor:pointer}
+.panel .note{white-space:pre-line;background:white;border-radius:8px;padding:16px;margin:12px 0}
+.actions,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.actions{margin:10px 0}
+.incoming{border-left:3px solid #39815e;padding:6px 12px}
+.dialog{width:min(1160px,98vw);max-width:98vw;box-sizing:border-box;max-height:94dvh;padding:0 clamp(10px,2vw,25px) 24px;background:#f5f8f2;color:#173f37;border:0;border-radius:16px;overscroll-behavior:contain}
+.dialog::backdrop{background:rgb(10 37 31 / 58%)}
+.bar{position:sticky;top:0;z-index:2;background:#f5f8f2;padding:12px 0;justify-content:space-between;border-bottom:1px solid #cfddd2;margin-bottom:12px}
+.bar h2{margin:0;font-size:20px}
+.dialog :is(button,label,summary,section){scroll-margin-top:120px}
+.actions button,.bar button,.incoming button{min-height:42px;white-space:normal;max-width:100%}
+@media(max-width:500px){.bar h2{font-size:16px}.bar button{font-size:13px}}

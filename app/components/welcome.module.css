@@ -1,0 +1,9 @@
+.welcome{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d4e7dc;border-radius:18px;background:#e1f1e7}
+.welcome>div{padding:clamp(22px,2.3vw,36px);width:68%}
+.kicker{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:bold;color:#396454}
+.welcome h1{font:600 clamp(34px,3.3vw,54px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:10px 0 13px;color:#173f34}
+.welcome h1 em{font-weight:500;color:#397b5c;white-space:nowrap}
+.welcome p{font-size:15px;line-height:1.55;color:#385a4d;max-width:495px;margin:0 0 20px}
+.town{position:absolute;z-index:-1;bottom:0;right:0;width:41%;height:auto}
+@media(max-width:1130px){.welcome>div{width:76%}.town{width:36%}}
+@media(max-width:730px){.welcome>div{width:100%;padding-bottom:112px}.town{width:275px;max-width:100%}.welcome h1 em{white-space:normal}.welcome>div>div{gap:12px 20px}}

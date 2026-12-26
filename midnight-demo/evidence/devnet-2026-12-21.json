@@ -1,0 +1,21 @@
+{
+  "network": "undeployed",
+  "networkDescription": "Ephemeral isolated local devnet; destroyed after the run",
+  "recordedAtUtc": "2026-12-21T22:32:32Z",
+  "sourceRevision": "3ccba0de943f58ca9b51765afe67b6f67de7bf77",
+  "workflowUrl": "https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50914607022",
+  "components": {"compactCompiler": "0.37.0", "compactRuntime": "0.22.0", "midnightJs": "6.0.0", "walletSdk": "2.0.1", "proofServer": "9.0.2", "node": "2.1.101", "indexer": "4.4.101"},
+  "fictionalCohort": true,
+  "proofOfHumanity": false,
+  "publicNetwork": false,
+  "scopeDescription": "Two separate fictional deployments use a 32-byte scope filled with 1 or 2, respectively. This is not a canonical workshop mapping.",
+  "events": [
+    {"step": "deploy-round-1", "address": "b39eace9de1fca410efe85f65e27c8cc787776bbdd44943403eea99168656f10", "txId": "00f22ccd9fc4512faef18af6515edf0f6977cd16d2f5355fbda3c0e4fc81a3d6e4", "blockHeight": 9, "status": "SucceedEntirely"},
+    {"step": "alice-first", "txId": "0034c6c2c3333e148d842779b62ba896d520ae43f966a5d51a95870899be1f0035", "blockHeight": 14, "status": "SucceedEntirely"},
+    {"step": "alice-repeat", "outcome": "rejected-before-confirmation"},
+    {"step": "outsider", "outcome": "rejected-before-confirmation"},
+    {"step": "ben-first", "txId": "00e47d8071445c068ac94a2389383c7b9029b9ca88c385b9869de65231d9feef15", "blockHeight": 19, "status": "SucceedEntirely"},
+    {"step": "deploy-round-2", "address": "7b83f06546119a446e74e2759d035c9056885663802ad97bcad81a98ab2e3b08", "txId": "00a452f5b44c2c247f807da2a8970c62715f008f76bbd547243df8705de4975b53", "blockHeight": 22, "status": "SucceedEntirely"},
+    {"step": "alice-next-round", "txId": "00e2563d1672ae866e99d3cbcefee5bf4656f024e51f5a8d406d98b18473e240e9", "blockHeight": 27, "status": "SucceedEntirely"}
+  ]
+}

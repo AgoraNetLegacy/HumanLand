@@ -1,0 +1,28 @@
+// Disposable V3-04 experiment. One fictional archive per contract.
+pragma language_version 0.29;
+import CompactStandardLibrary;
+
+export ledger publisher: Bytes<32>;
+export ledger sequence: Uint<64>;
+export ledger head: Bytes<32>;
+witness operatorSecret(): Bytes<32>;
+
+export pure circuit publisherKey(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "humanland:archive:v1"), sk]);
+}
+
+constructor(authority: Bytes<32>, firstDigest: Bytes<32>) {
+  publisher = disclose(authority);
+  sequence = 1;
+  head = disclose(firstDigest);
+}
+
+export circuit advance(prior: Uint<64>, previousDigest: Bytes<32>, nextDigest: Bytes<32>): [] {
+  assert(disclose(publisherKey(operatorSecret())) == publisher, "wrong archive publisher");
+  assert(disclose(prior) == sequence, "stale sequence");
+  assert(disclose(previousDigest) == head, "wrong predecessor");
+  assert(disclose(nextDigest) != head, "unchanged checkpoint");
+  assert(sequence < 1024, "release limit");
+  sequence = (sequence + 1) as Uint<64>;
+  head = disclose(nextDigest);
+}

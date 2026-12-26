@@ -1,3 +1,4 @@
+import { readPublicRecord } from "@/lib/public-finding";
 import { readJsonLimited } from "@/lib/request-body";
 import { createPublicRecord } from "@/lib/public-record.mjs";
 import { demoEnabled } from "@/lib/demo";
@@ -19,8 +20,7 @@ export async function GET(request:Request) {
  if(!demoEnabled()) return Response.json({error:"Demo access is unavailable."},{status:404});
  const id=new URL(request.url).searchParams.get("workshopId");
  if(!id) return Response.json({error:"Workshop is required."},{status:400});
- const workshop=await db.workshop.findUnique({where:{id},select:{title:true,question:true,findings:{orderBy:{version:"desc"},select:{version:true,summary:true,dissent:true,nextStep:true,publishedAt:true,invalidatedAt:true}}}});
- if(!workshop || !workshop.findings.length) return Response.json({error:"No public finding yet."},{status:404});
- const record={title:workshop.title,question:workshop.question,findings:workshop.findings.map(f=>({...f,publishedAt:f.publishedAt.toISOString(),invalidatedAt:f.invalidatedAt?.toISOString()??null}))};
+ const record=await readPublicRecord(db,id);
+ if(!record) return Response.json({error:"No public finding yet."},{status:404});
  return Response.json(createPublicRecord(record),{headers:{"Content-Disposition":'attachment; filename="humanland-public-record.json"',"Cache-Control":"no-store"}});
 }

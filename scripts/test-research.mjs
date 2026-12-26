@@ -1,0 +1,206 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {catalogue} from "../lib/issues/catalogue.ts";
+import {preview} from "../lib/issues/edition.ts";
+import {brief,findSources,readSuggestions,researchHandoff,researchLink,researchNote,appendResearch,researchReferences} from "../lib/issues/research.ts";
+import {suggest} from "./research-local.mjs";
+
+const water = catalogue[0];
+const m = {...water.editions[5],id:water.id,digest:preview(water)[5].manifest.digest};
+const selection = {sources:[5,6],focus:"access"};
+function mock(answer=selection, inspect=()=>{}) {
+  return async (url,options)=>{
+    assert.equal(new URL(url).hostname,"127.0.0.1");
+    assert.equal(options.redirect,"error");
+    if (url.endsWith("/v1/models"))
+      return Response.json({data:[{id:"/private/models/Qwen-35B",owned_by:"llamacpp"}]});
+    assert.ok(url.endsWith("/v1/chat/completions"));
+    inspect(JSON.parse(options.body));
+    return Response.json({choices:[{finish_reason:"stop",message:{content:JSON.stringify(answer)}}]});
+  };
+}
+test("a local suggestion is scoped to one pinned edition and contains no model prose or path",async()=>{
+  const packet=await suggest(water.id,"6",mock(selection,body=>{
+    const prompt=JSON.parse(body.messages[1].content);
+    assert.deepEqual(Object.keys(prompt).sort(),["assumption","context","dissent","prompts","question","sources"]);
+    assert.equal(prompt.sources.length,6);
+    assert.equal(prompt.dissent,m.dissent);
+    assert.ok(!body.tools);
+  }));
+  assert.doesNotMatch(JSON.stringify(packet),/private|models|Walking audit/);
+  assert.deepEqual(readSuggestions(JSON.stringify(packet),m),selection);
+  for(const edit of [{edition:5},{issue:"other"},{digest:"other"},{reviewed:true},
+    {selection:{...selection,sources:[7]}},{selection:{...selection,focus:"constructor"}}])
+    assert.throws(()=>readSuggestions(JSON.stringify({...packet,...edit}),m));
+});
+test("a historical edition never sends later material and invalid requests never contact a model",async()=>{
+  await suggest(water.id,"5",mock({sources:[5],focus:"timing"},body=>{
+    assert.doesNotMatch(body.messages[1].content,/Walking audit/);
+    assert.equal(JSON.parse(body.messages[1].content).sources.length,5);
+  }));
+  let calls=0;
+  for(const args of [["private", "1"],[water.id,"06"],[water.id,"7"]])
+    await assert.rejects(suggest(...args,()=>{calls++}));
+  assert.equal(calls,0);
+});
+test("reject unsupported citations, added claims, incomplete selections and oversized output",async()=>{
+  for(const answer of [{...selection,summary:"invented"}, {sources:[1,1],focus:"access"},
+    {sources:[0],focus:"access"}, {sources:[99],focus:"access"}, {sources:["1"],focus:"access"},
+    {sources:[1],focus:"publish"}, {sources:[]}, "x".repeat(66000)])
+    await assert.rejects(suggest(water.id,"6",mock(answer)));
+});
+test("AI review needs every decision, human confirmation and at least one retained finding",()=>{
+  const review={checked:true,decisions:{5:"reject",6:"keep"},focus:"reject"};
+  assert.equal(brief(m,selection,{...review,checked:false}),"");
+  assert.equal(brief(m,selection,{...review,focus:undefined}),"");
+  assert.equal(brief(m,selection,{...review,decisions:{6:"keep"}}),"");
+  assert.equal(brief(m,selection,{...review,decisions:{5:"reject",6:"reject"}}),"");
+  const text=brief(m,selection,review);
+  assert.doesNotMatch(text,/First route count|AI-selected review question/);
+  assert.match(text,/AI suggestion retained by reviewer/);
+  assert.match(brief(m,selection,{...review,focus:"keep"}),/AI-selected review question/);
+});
+test("a manual note keeps correction context, limits and dissent even when only an older source is selected",()=>{
+  for(const issue of catalogue) for(const [index,edition] of issue.editions.entries()) {
+    const material={...edition,id:issue.id,digest:preview(issue)[index].manifest.digest};
+    const text=brief(material,null,{checked:true,decisions:{1:"keep"}});
+    for(const line of ["Manual review",edition.reason,edition.source.finding,edition.source.limit,
+      edition.dissent,edition.assumption,material.digest,edition.sources[0].method])assert.ok(text.includes(line));
+  }
+});
+
+test("the CLI adapter exchanges JSON over loopback with a simulated llama.cpp server",async()=>{
+  const {createServer}=await import("node:http");
+  const {once}=await import("node:events");
+  const oldPort=process.env.HUMANLAND_LLAMA_PORT;
+  const oldModel=process.env.HUMANLAND_RESEARCH_MODEL;
+  const paths=[];
+  const server=createServer(async(req,res)=>{
+    paths.push(req.url);
+    res.setHeader("Content-Type","application/json");
+    if(req.url==="/v1/models") return res.end(JSON.stringify({data:[{id:"Qwen-test",owned_by:"llamacpp"}]}));
+    let body="";
+    for await(const chunk of req)body+=chunk;
+    const payload=JSON.parse(body);
+    if(payload.model!=="Qwen-test"||payload.stream!==false||!payload.messages[1].content.includes("Walking audit")){
+      res.statusCode=400;res.end();return;
+    }
+    res.end(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify(selection)}}]}));
+  });
+  server.listen(0,"127.0.0.1");
+  await once(server,"listening");
+  try {
+    process.env.HUMANLAND_LLAMA_PORT=String(server.address().port);
+    process.env.HUMANLAND_RESEARCH_MODEL="Qwen-test";
+    const packet=await suggest(water.id,"6");
+    assert.deepEqual(readSuggestions(JSON.stringify(packet),m),selection);
+    assert.deepEqual(paths,["/v1/models","/v1/chat/completions"]);
+  } finally {
+    server.close();
+    if(oldPort===undefined)delete process.env.HUMANLAND_LLAMA_PORT;else process.env.HUMANLAND_LLAMA_PORT=oldPort;
+    if(oldModel===undefined)delete process.env.HUMANLAND_RESEARCH_MODEL;else process.env.HUMANLAND_RESEARCH_MODEL=oldModel;
+  }
+});
+
+test("only retained choices cross into a workshop and the exact edition reconstructs the context",()=>{
+  const review={checked:true,decisions:{1:"keep",5:"reject",6:"keep"},focus:"keep"};
+  assert.equal(researchLink(m,selection,{...review,checked:false}),"");
+  const url=researchLink(m,selection,review);
+  assert.equal(url,"/account-workshops?issue=HL-WATER-0001&edition=6#research=v1."+m.digest+".ai.m1,a6.access");
+  const code=url.split("#research=")[1];
+  const note=researchNote(m,code);
+  assert.ok(note.text.includes("AI suggestion retained by reviewer"));
+  assert.ok(note.text.includes("AI-selected review question"));
+  assert.ok(note.text.includes(m.dissent));
+  assert.ok(!note.text.includes("First route count"));
+  assert.equal(note.text.slice(note.text.indexOf("\n\n")),brief(m,selection,review).slice(brief(m,selection,review).indexOf("\n\n")));
+  assert.equal(researchNote({...m,digest:"a".repeat(64)},code),null);
+  for(const bad of [code+".extra",code.replace("a6","a7"),code.replace("a6","a1"),
+    code.replace("ai.","manual."),code.replace("access","constructor"),code.replace("m1","m01"),
+    code.replace("m1","a4,a5,a6"),code+"\n",code.replace("a6","m2<script>")])
+    assert.equal(researchNote(m,bad),null);
+});
+
+test("manual draft append preserves existing text, fits exactly once and links only to local editions",()=>{
+  const url=researchLink(m,null,{checked:true,decisions:{5:"keep"}});
+  const note=researchNote(m,url.split("#research=")[1]);
+  const before="x".repeat(4000-note.text.length-2);
+  const {next}=appendResearch(before,note);
+  assert.equal(next.length,4000);
+  assert.ok(next.startsWith(before+"\n\nResearch note"));
+  assert.ok(next.includes("Walking audit"));
+  assert.ok(appendResearch(before+"x",note).error);
+  assert.ok(appendResearch(note.text,note).error);
+  assert.deepEqual(researchReferences(next),["/challenges/HL-WATER-0001?edition=6#sources"]);
+  assert.deepEqual(researchReferences("https://example.org/challenges/HL-WATER-0001?edition=6#sources"),[]);
+});
+
+test("comparison and challenge select only edition sources and share the review format",async()=>{
+  for (const task of ["compare","challenge"]) {
+    const packet=await suggest(water.id,"6",mock(selection,body=>{
+      assert.match(body.messages[0].content,task==="compare"?/exactly two/:/strongest reason/);
+      assert.deepEqual(JSON.parse(body.messages[1].content).sources,
+        m.sources.map((source,i)=>({...source,number:i+1})));
+    }),task);
+    assert.deepEqual(readSuggestions(JSON.stringify(packet),m),selection);
+  }
+  for(const sources of [[1],[1,2,3],[2,2]])
+    await assert.rejects(suggest(water.id,"6",mock({...selection,sources}),"compare"));
+  let calls=0;
+  for(const [edition,task] of [["1","compare"],["6","private draft"],["6","constructor"],["6","__proto__"]])
+    await assert.rejects(suggest(water.id,edition,()=>{calls++},task));
+  assert.equal(calls,0);
+});
+
+test("topic searches constrain the focus and exclude future corrections",async()=>{
+  for(const focus of ["access","timing","evidence"]){
+    const answer={sources:[5],focus};
+    const packet=await suggest(water.id,"5",mock(answer,body=>{
+      assert.doesNotMatch(JSON.stringify(body.messages),/Walking audit/);
+      assert.match(body.messages[0].content,new RegExp("Use focus "+focus));
+    }),focus);
+    assert.deepEqual(packet.selection,answer);
+  }
+  await assert.rejects(suggest(water.id,"6",mock(selection),"timing"));
+});
+
+test("local search uses the displayed edition including methods, limits and dates",()=>{
+  assert.deepEqual(findSources(m,"  WEEKDAY  detours "),[6]);
+  assert.deepEqual(findSources(m,"S5 2026-06-01"),[5]);
+  assert.deepEqual(findSources({...m,...water.editions[4]},"Walking audit"),[]);
+  assert.deepEqual(findSources(m,"   "),[]);
+  assert.deepEqual(findSources(m,".*"),[]);
+});
+
+test("workshop preflight measures the exact reconstruction for manual and assisted reviews",()=>{
+  const review={checked:true,decisions:{5:"keep",6:"reject"},focus:"keep"};
+  for(const suggestions of [null,selection]){
+    const size=researchHandoff(m,suggestions,review).note.text.length;
+    const exact={...m,reason:m.reason+"x".repeat(4000-size)};
+    const ready=researchHandoff(exact,suggestions,review);
+    assert.equal(ready.remaining,0);
+    assert.equal(researchLink(exact,suggestions,review),ready.href);
+    assert.equal(researchNote(exact,ready.href.split("#research=")[1]).text.length,4000);
+    assert.equal(appendResearch("",ready.note).next.length,4000);
+    assert.ok(brief(exact,suggestions,review).length>4000);
+    const long={...exact,reason:exact.reason+"x"};
+    const blocked=researchHandoff(long,suggestions,review);
+    assert.equal(blocked.remaining,-1);
+    assert.equal(blocked.href,"");
+    assert.equal(researchLink(long,suggestions,review),"");
+    assert.match(appendResearch("",blocked.note).error,/by 1\./);
+    const download=brief(long,suggestions,review);
+    for(const part of [long.reason,m.dissent,m.digest,m.sources[4].finding,m.sources[5].limit])
+      assert.ok(download.includes(part));
+    assert.equal(researchHandoff(long,suggestions,{...review,checked:false}),null);
+  }
+});
+
+test("existing text and both separators count against the editor limit",()=>{
+  const {note,remaining}=researchHandoff(m,null,{checked:true,decisions:{5:"keep"}});
+  const body="x".repeat(remaining-2);
+  assert.equal(appendResearch(body,note).remaining,0);
+  assert.equal(appendResearch(body,note).next,body+"\n\n"+note.text);
+  assert.match(appendResearch(body+"x",note).error,/by 1\./);
+  assert.match(appendResearch(body+"\n\n"+note.text,note).error,/already/);
+});

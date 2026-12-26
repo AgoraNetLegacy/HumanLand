@@ -4,7 +4,100 @@ on:
   pull_request:
 permissions:
   contents: read
+env:
+  CHECKPOINT_DISABLE: "1"
 jobs:
+  midnight-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: midnight-demo/package-lock.json
+      - name: Check both dependency trees
+        run: |
+          npm audit --audit-level=moderate
+          npm audit --prefix midnight-demo --audit-level=moderate
+      - run: npm ci --prefix midnight-demo
+      - name: Rebuild and compare the fictional contract
+        run: |
+          set -eu
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/compactc.zip" https://github.com/midnightntwrk/compact/releases/download/compactc-v0.37.0/compactc_v0.37.0_x86_64-unknown-linux-musl.zip
+          printf '%s  %s\n' 883166d4f9aff4eca22173728335d6697dc5ff00ca447892905b57d903391f27 "$RUNNER_TEMP/compactc.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/compactc"
+          unzip -oq "$RUNNER_TEMP/compactc.zip" -d "$RUNNER_TEMP/compactc"
+          chmod +x "$RUNNER_TEMP/compactc/compactc" "$RUNNER_TEMP/compactc/compactc.bin" "$RUNNER_TEMP/compactc/zkir-v3"
+          cd midnight-demo
+          "$RUNNER_TEMP/compactc/compactc" contracts/fictional-turn.compact managed/fictional-turn
+          test -s managed/fictional-turn/compiler/contract-manifest.json
+          diff -u generated/contract/index.js managed/fictional-turn/contract/index.js
+          diff -u generated/contract/index.d.ts managed/fictional-turn/contract/index.d.ts
+      - name: Test the fictional model and require SDK artifact loading
+        env:
+          HUMANLAND_REQUIRE_ARTIFACTS: "1"
+        run: npm test --prefix midnight-demo
+  post-quantum-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Exercise native post-quantum primitives and loopback hybrid TLS
+        run: |
+          npm run test:pq
+          npm run pq:lab
+  sentinel-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Verify signed directory and offline recovery
+        run: npm run test:checkpoints
+      - name: Verify schema and workshop read plans on isolated fixtures
+        run: npm run test:reads
+      - name: Check synthetic attendance and credential issuance
+        run: npm --silent run ceremony:trial
+      - name: Compare fictional admission methods against recorded outcomes
+        run: npm --silent run admission:trial
+      - run: npm --silent run sentinel:trial
+      - run: npm --silent run sentinel:benchmark
+      - run: npm --silent run sentinel:patterns
+      - run: npm --silent run sentinel:sweep
+      - run: npm --silent run sentinel:study
+      - run: npm --silent run sentinel:blind
+  container-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated fictional demonstration
+        run: |
+          set -eu
+          docker compose -f compose.demo.yml up --build -d
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null &&
+               curl --silent --fail 'http://127.0.0.1:3000/circles?c=water' > /tmp/humanland-circle.html &&
+               grep -q 'data-circle-id="water"' /tmp/humanland-circle.html &&
+               curl --silent --fail -H 'Host: localhost:3000' http://127.0.0.1:3000/passkeys > /tmp/humanland-membership.html &&
+               grep -q 'data-membership="ready"' /tmp/humanland-membership.html; then exit 0; fi
+            sleep 1
+          done
+          docker compose -f compose.demo.yml logs
+          exit 1
+      - name: Stop demo and erase its fictional data
+        if: always()
+        run: docker compose -f compose.demo.yml down -v
   test:
     runs-on: ubuntu-latest
     services:
@@ -33,4 +126,86 @@ jobs:
       - run: npm run db:migrate
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:water-note
+      - run: npm run test:research
+      - run: node scripts/test-upgrade.mjs
       - run: npm run build
+      - run: node scripts/test-production-guard.mjs
+      - name: Verify mandatory workshop checks in Chrome
+        env:
+          HUMANLAND_ASSURANCE_FIXTURE: ""
+          DATABASE_URL: postgresql://humanland:humanland@127.0.0.1:55432/humanland_assurance_test?schema=public
+          HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3003
+          HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3003
+          HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          docker exec "${{ job.services.postgres.id }}" createdb -U humanland humanland_assurance_test
+          npm run db:migrate
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3003 > /tmp/humanland-assurance-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3003/passkeys > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run db:seed
+          node scripts/test-assurance-browser.mjs
+
+      - name: Exercise legacy puzzle and seven-phase workshop fixtures in Chrome
+        env:
+          HUMANLAND_ASSURANCE_FIXTURE: "1"
+          HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3001
+          HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3001
+          HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3001 > /tmp/humanland-browser-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3001/passkeys > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run db:seed
+          node scripts/test-study-browser.mjs
+          npm run test:passkey-browser || { tail -100 /tmp/humanland-browser-ci.log; exit 1; }
+          node scripts/test-profile-browser.mjs
+          node scripts/test-stewardship-browser.mjs
+          npm --silent run sentinel:lab -- scan
+
+      - name: Test the sealed fictional cohort in Chrome
+        env:
+          DATABASE_URL: postgresql://humanland:humanland@127.0.0.1:55432/humanland_cohort_browser?schema=public
+          HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3002
+          HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3002
+          HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          docker exec "${{ job.services.postgres.id }}" createdb -U humanland humanland_cohort_browser
+          npm run db:migrate
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3002 > /tmp/humanland-cohort-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3002/passkeys > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:cohort-browser
+
+      - name: Restore the fictional cohort to a separate database
+        env:
+          HUMANLAND_RESTORE_SOURCE: postgresql://humanland:humanland@127.0.0.1:55432/humanland_cohort_browser?schema=public
+          HUMANLAND_RESTORE_TARGET: postgresql://humanland:humanland@127.0.0.1:55432/humanland_restore_test?schema=public
+        run: |
+          set -euo pipefail
+          service="${{ job.services.postgres.id }}"
+          docker exec "$service" createdb -U humanland humanland_restore_test
+          docker exec "$service" pg_dump -U humanland -Fc humanland_cohort_browser | docker exec -i "$service" pg_restore -U humanland --exit-on-error -d humanland_restore_test
+          node scripts/check-restore.mjs

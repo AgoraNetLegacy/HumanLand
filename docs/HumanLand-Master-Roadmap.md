@@ -1,0 +1,142 @@
+# HumanLand — Master Future Roadmap
+Version 1.1 · 25 December 2026 · Development branch: work/passkey-lab
+
+## Purpose and baseline
+Companion to [Knowledge Corpus](corpus/REGISTRY.md). This is a consolidated backlog, not a claim of completion or authorization to deploy. Existing milestone IDs remain authoritative; MR IDs below are stable tracking identifiers. The current [review register](REVIEW-STATUS.md) reports local fixes for all three V3/V4 audit findings. Local fictional demonstrations are available; independent validation, hosted testing and real enrollment remain open. No dates are promised.
+
+Status: VALIDATE = local capability needs evidence; BUILD = proposed extension; RESEARCH = investigate before selecting; PAUSED = explicit hold; DEFERRED = outside current scope, not a commitment. Priority P0 = readiness gates; P1 = next product work; P2 = subsequent work; P3 = longer-term research. Ordering is a proposed synthesis, not a replacement for founder decisions.
+
+## Non-negotiable boundaries
+- Preserve AgoraNet independently; no KYC, mandatory wallets, biometric repository or dual identity.
+- Human-led deliberation, equal scoped turns, minority objections, explicit consent and reversible review. AI never receives a member seat, vote, final appeal or autonomous sanction authority.
+- Account control is not unique humanity. Do not make unique-human issuance a dependency for the next discussion/evidence work.
+- No paid influence, popularity ranking, global reputation or automatic truth score. No public private-data hashes or membership links.
+- Open source AGPL-3.0-only; independent operation and reproducibility; no claim of trustlessness merely because code is public.
+- Real data, recruitment, external deployment, public chain transactions and outreach require separate approval.
+
+## P0 — Validate and protect what exists
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-001 | VALIDATE | HL-10/V3-03: independent clean install, pinned dependencies, upgrade preserving .data, compare browser/CLI verification; record exact revision and reproducibility. |
+| MR-002 | VALIDATE | V3-05/06: second operator with separate key/checkpoint and storage; recover permitted issue editions and dissent after losing original host; detect rollback/conflicts and apply current holds; measure time and storage. |
+| MR-003 | VALIDATE | V3-07/V4-01/02: first-time readers on phone, keyboard and assistive technology explain 81→72, target 90, dissent, inquiry versus endorsement and return to original claim. |
+| MR-004 | VALIDATE | Regress all three recent audit fixes: new-edition citations, direct correction dependencies, exact 4,000/4,001-character note boundary; preserve drafts and dissent. |
+| MR-005 | VALIDATE | Live local Qwen evaluation against manual baseline; measure citation accuracy, omitted minority evidence, latency, refusal and model-off operation. Keep private drafts and Sentinel separate. |
+| MR-006 | VALIDATE | Real-device passkeys, accessible alternatives, shared devices, lost-device recovery, revocation, retry and outage extensions using fictional accounts. |
+| MR-007 | VALIDATE | Privacy inventory, retention/deletion, backup lifetime, session isolation, stale links, blocks, consent refusal and withdrawal; test cross-account and export leakage. |
+| MR-008 | VALIDATE | Independent moderation/appeals, conflicts of interest, deadline fairness and unavailable reviewer behavior; preserve pending state rather than bypassing. |
+| MR-009 | BUILD | Harden separate deployment: disable demo selector and fixture writes, least privilege, TLS, dependency scanning, secrets, ingress, incident response, rollback and restore. Never expose demo ports. |
+| MR-010 | VALIDATE | Founder and contributor review of corpus, README, exact source references and tests; verify seven-circle Seed of Life and green Land on mobile/desktop. |
+
+## P1 — Deliberation, evidence and participation
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-011 | BUILD | Refine seven-phase workshop: neutral framing, root causes, competing hypotheses, testable solutions, review and dissent; improve progress and resume guidance without weakening equal turns. |
+| MR-012 | BUILD | V4-01 durable revision-scoped endorsements/vouching only after reader validation; inquiry never counts as support; withdrawal and editing never transfer backing. |
+| MR-013 | BUILD | V4-02 epistemic funnel: examine origin, incentives, assumptions, uncertainty, counterevidence and falsifiers; retain exact context and accessible list view. |
+| MR-014 | BUILD | V4-03 permission-aware durable source disputes and underlying observation/dataset provenance; record reasons and appeals; distinct URLs do not prove independence. |
+| MR-015 | BUILD | V4-04 correction propagation beyond direct local links only after privacy review; idempotent Inbox notices, cycles, multiple paths, revocation and fresh consent; never auto-rewrite conclusions. |
+| MR-016 | BUILD | V4-05 richer forecast resolution, confidence, calibration and inconclusive outcomes; preserve original misses; no betting, prizes or voting advantage. |
+| MR-017 | BUILD | V4-06 private credibility history refinement; optional consented public contribution history only after linkability/appeal review; no global score. |
+| MR-018 | BUILD | V4-07 authorship disclosures and revision-level AI attribution; distinguish human statements from assistance without claiming reliable AI detection. |
+| MR-019 | BUILD | V4-08 research assistant: edition-aware source selection, comparison, missing evidence, objections and uncertainty; manual fallback, no fabricated citations or autonomous publication. |
+| MR-020 | BUILD | V4-10 institutional accountability: responsible body, actual authority, safeguards, owner, review date, retain/revise/repeat/stop; preserve missed targets and reopen with consent. |
+| MR-021 | BUILD | Extend simulations beyond Last Bus and Seven Days with transparent assumptions, sensitivity tests, replayable results and workshop handoff; distinguish scenarios from predictions. |
+| MR-022 | BUILD | Improve Explore, chronological Following, private bookmarks, interests, broad voluntary regions, actionable prompts, accessibility and explanation of why items appear. |
+| MR-023 | BUILD | Circles stewardship, invitation consent, mute/block/report/appeal, private Inbox and correction reminders; no unsolicited contact or inferred location. |
+| MR-024 | BUILD | Opt-in volunteer collaboration and project notes; evaluate retention, revocation, reporting and workload before expanding private conversations. |
+| MR-025 | RESEARCH | Seven Pillars as optional reasoning lenses; Neural Pollinator-style questions, revisions and source cards; evaluate against existing workshop rather than importing legacy complexity. |
+
+## P1/P2 — Living library and resilient records
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-026 | BUILD | Expand issue catalogue from three fictional cases toward editorial target of 12 categories × 5 issues × 5 prompts (60 issues, 300 prompts); real content only after editorial and privacy approval. |
+| MR-027 | BUILD | Each issue: affected groups, scope, baseline, evidence/method/limits, assumptions, root causes, institutions, alternatives, experiment, dissent and dated history. Verify source rights and review dates. |
+| MR-028 | BUILD | Preserve immutable approved project/finding editions and their references in recoverable public archive; exclude private data; test independent restoration. |
+| MR-029 | BUILD | Signed release key rotation/succession, separately authenticated checkpoints, withdrawal distribution, mirror maintenance and conflict handling. |
+| MR-030 | RESEARCH | Founder-resistant independent hosting and governance; compare ordinary signed archives, distributed storage and optional ledger checkpoints on cost, privacy and recoverability. |
+
+Editorial categories: Housing, Water, Healthcare, Education, Governance, Artificial intelligence, Environment, Justice, Food, Peace, Economics, Information. Preserve Energy and existing subscriptions. Prompts: who is affected; what evidence changes our view; alternative explanation; who can change the rule; what outcome changes the intervention.
+
+## P1/P2 — Sentinel and infrastructure
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-031 | VALIDATE | Evaluate deterministic baseline and local Qwen on synthetic and controlled traffic: flash crowds, coordinated low-volume accounts, retries, provider outages, missed anomalies and false alerts. |
+| MR-032 | RESEARCH | Sentinel training/evaluation corpus, held-out cases, versioned labels, replay and calibration; assess whether ML adds measurable value before fine-tuning. |
+| MR-033 | BUILD | Dedicated read-only database role/view, bounded queues, separate service identities, validated schemas, local-only runtime and retention limits; no private text, votes or credentials. |
+| MR-034 | BUILD | Layered ingress and DDoS resilience: payload limits, account/workshop/global budgets, cacheable public reads, separate admission/appeal capacity, optional AI shedding, draft preservation and fair restart. |
+| MR-035 | RESEARCH | Time-limited reversible traffic responses with operator-approved policy, audit and appeal; no autonomous account sanctions or bot identity claims. |
+| MR-036 | BUILD | Operational metrics, backup/restore drills, capacity and failure testing, monitoring and incident runbooks; measure actual performance rather than extrapolating local fixtures. |
+
+## P2/P3 — Privacy, Midnight and cryptographic research
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-037 | VALIDATE | V3-04A–F archive checkpoint comparison: independent network reader, key custody, sequence/digest conflict, stale calls, recovery, metadata, latency and cost. Signed offline archive remains primary. |
+| MR-038 | RESEARCH | HL-13/14 public Midnight testnet one-use speaking-turn demo: fixed fictional cohort, repeat/nonmember rejection, next round, receipt reconciliation and independent verifier. Separate approval before transactions. |
+| MR-039 | RESEARCH | Optional app receipt binding and scoped nullifiers; compare offline credentials; test expiry, revocation, recovery, replay and linkability. No private content on chain. |
+| MR-040 | PAUSED | V4-09 unique-human issuance and optional community credentials: credible independent issuer, duplicate resistance, accessible appeals, no KYC or biometric collection. Resume only by explicit decision. |
+| MR-041 | RESEARCH | Selective disclosure, anonymous/pseudonymous communities and private communications; evaluate issuer trust, metadata leakage, moderation and recovery; no dual identity or mandatory wallet. |
+| MR-042 | RESEARCH | Evaluate Passport/DIDs, confidential notifications and Nightstream as candidate concepts; verify actual capabilities and maturity before adoption; no dependency selected. |
+| MR-043 | RESEARCH | Compare Turnstile, Privacy Pass, witnessed admission, synchronized attention windows, BrightID/Idena and other no-KYC approaches only when admission research resumes; distinguish friction from personhood. |
+| MR-044 | BUILD | Post-quantum inventory and migration plan: hybrid TLS, standardized ML-KEM/ML-DSA/SLH-DSA, algorithm agility, downgrade prevention, key rotation, archival signature migration and data minimization. |
+| MR-045 | VALIDATE | Independent PQ lab reproduction and production transport/storage review; no platform-wide quantum-security claim from isolated tests. |
+
+## P2 — Pilot, governance and public presentation
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-046 | BUILD | Define host governance, admission rules, independent appeals, consent/withdrawal, exit, funding and operator responsibilities; resolve open decisions before pilot. |
+| MR-047 | PAUSED | HL-11 hosted pilot only after all [pilot gates](PILOT.md) pass and owner/host approve: proposed one host, one issue, up to 12 invited participants, four weeks, follow-up 30 days later. |
+| MR-048 | BUILD | Pilot measurement plan: comprehension, access failures, unresolved appeals, privacy incidents, operator workload, correction and recovery outcomes; consented retrospective and stop/revise/repeat decision. |
+| MR-049 | BUILD | Developer onboarding, reproducible demo, contribution issues, architecture diagrams, corpus maintenance, accessible screenshots and accurate README; no simulated community activity. |
+| MR-050 | BUILD | HL-15 three-minute public-ready walkthrough: equal turns, minority objection, evidence correction, failed checks, independent receipts and limitations; prepare reproducibility notes. |
+| MR-051 | PAUSED | Outreach sequence: release approved demo/recording, seek Midnight community reproduction, consider Ecosystem Catalog, then concise invitation to Charles Hoskinson for technical criticism. No affiliation or endorsement assumed; contact requires approval. |
+
+## Deferred idea register — retain without committing
+| ID | Idea | Boundary |
+|---|---|---|
+| MR-052 | Reputation-based pacing / likes-based turn acceleration / Light Score | Earlier brainstorm superseded by equal scoped turns and no popularity advantage. Do not implement without explicit policy reconsideration. |
+| MR-053 | Global feed, unsolicited DMs, anonymous aliases/dual identity, legacy account migration | Outside first release; privacy and governance review required; preserve AgoraNet separately. |
+| MR-054 | Tokens, fees, treasury, rewards, paid actions, tournaments, council seats | Outside current civic deliberation scope; no economic influence. |
+| MR-055 | Matching algorithms and cross-instance voting | Deferred; evaluate only with explicit need, consent, security and governance. |
+| MR-056 | Autonomous AI participants or moderators | Excluded from current human-authority design; advisory AI only. |
+| MR-057 | Mandatory wallets and blockchain-dependent social features | Excluded; core workshop must work without chain, wallet or model. |
+
+## V5 — Proof of Contribution and Founding Contributors Program (P2/P3)
+Proposed 25 December 2026. Recognition for meaningful accepted contributions, not a financial bounty, equity grant or legal co-founder appointment. Start with GitHub and signed certificates; optional NFT and Midnight research follow only if useful. Public launch, issuance and transactions require separate approval.
+
+| ID | Status | Work and acceptance evidence |
+|---|---|---|
+| MR-058 | BUILD | Publish proposed bounty issues linked to roadmap IDs, with scope, deliverables, acceptance tests, recognition tier, claim process and reviewer. Include engineering, security, research, infrastructure, design/accessibility, documentation, community and QA. Use responsible private vulnerability disclosure. |
+| MR-059 | BUILD | Establish Founding Contributors Registry and transparent human review: submission, independent acceptance, conflict disclosure, duplicate-credit checks, shared credit, appeal and correction. Recognition follows accepted work, not account creation or popularity. Public attribution opt-in; pseudonyms allowed. |
+| MR-060 | BUILD | Define four proposed tiers: Founding Contributor (meaningful accepted work), Founding Builder (multiple substantial contributions or major milestone), Founding Architect (foundational technical/research/design work), Founding Steward (exceptional sustained contribution). Publish objective criteria before awards; no automatic promotion or authority. |
+| MR-061 | BUILD | Prototype signed, verifiable contribution certificates with Seed of Life branding, issuance reference, tier, approved evidence, expiry policy if needed, correction/revocation and recovery. No wallet required; test forged and duplicate certificates. |
+| MR-062 | RESEARCH | Evaluate optional non-transferable founder NFT versus signed credential; prevent resale of earned recognition, consider key loss, account transfer, consent, metadata privacy, issuance cost and legal implications. No speculative value, mandatory wallet or public mint without approval. |
+| MR-063 | RESEARCH | Midnight Proof of Contribution: demonstrate privately proving recognized tier and valid issuer/credential without disclosing legal identity, wallet history or full contribution history. Compare offline baseline; test revocation, linkability and replay; fictional local experiment first. |
+| MR-064 | VALIDATE | Review program fairness, licensing, contributor consent, legal terminology, privacy, accessibility, reviewer workload and abuse resistance before launch. Pilot recognition on accepted contributions; measure usefulness without promising financial return. |
+
+**Recognition boundaries:** Optional profile distinction, historical contributor credit, certificate/NFT and advisory invitations only. No equity, ownership, revenue rights, extra votes, speaking turns, evidence weight, moderation immunity or private-data access. Recognition is distinct from proof of unique humanity. This narrow non-financial recognition proposal does not reopen MR-054 economic rewards or MR-057 mandatory wallets.
+
+**Example bounty:** HL-BOUNTY-001 (MR-002), independent archive recovery: maintain a separate copy, restore without founder assistance, detect missing/modified records, document reproducible results and obtain independent review. Proposed reward: Founding Builder recognition, subject to approved tier criteria.
+
+**Dependencies:** MR-049 developer onboarding and MR-046 governance; MR-058–060 before MR-061; signed credential baseline before MR-062–063; MR-064 before public launch. No displacement of P0 readiness gates.
+
+## Hoskinson inspiration traceability
+The prior discussion of [Bots Bots Bots, AI Slop, and the Death of the Internet](https://www.youtube.com/watch?v=89_sG1ZQW2E) inspired the following HumanLand adaptations, not a claim of endorsement or a verbatim video transcript: human-only aspiration (MR-040/043), privacy-preserving credentials (MR-038–042), human/AI distinction (MR-018), epistemic funnel (MR-013), inquiry versus vouching (MR-012), provenance (MR-014), AI evidence research (MR-019), credibility history (MR-017), forecasts (MR-016), self-correcting governance (MR-015/020), durable records (MR-028–030/037), anonymous communities/private communications (MR-041/042). Keep these visible even where paused.
+
+## Delivery order and change control
+1. P0 independent reader and recovery exercises in parallel; local Qwen and regression validation where equipment is available.
+2. Address failures before expanding; prioritize evidence, accessibility and workshop usefulness over unique-human research.
+3. Extend library preservation, institutional accountability and simulations; harden operations in parallel.
+4. Evaluate Midnight only after independent offline baseline; no public transactions without approval.
+5. Pilot only after independent gates and explicit approval; outreach separately approved.
+
+For each MR item record owner, status, dependencies, exact commit, acceptance test, evidence, residual risk and decision date. Update the corpus when implementation changes and README when public claims change. Do not delete paused ideas; record superseding decisions. No task is complete merely because code exists.
+
+## Source plans
+- [Original HL-01–15 plan](HumanLand-Implementation-Plan-v1.1.md)
+- [V2 community plan](HumanLand-Implementation-Plan-v2.md)
+- [V3 living library](HumanLand-Implementation-Plan-v3.md)
+- [V4 evidence and accountability](HumanLand-Implementation-Plan-v4.md)
+- [Current review](REVIEW-STATUS.md), [readiness audit](V3-V4-READINESS.md), [pilot gates](PILOT.md)
+- [Sentinel](SENTINEL.md), [Midnight archive](MIDNIGHT-ARCHIVE.md), [PQ research](POST-QUANTUM.md)
+- Earlier founder discussions and prior-plan summaries supplement these sources; deferred brainstorms are not approved requirements.

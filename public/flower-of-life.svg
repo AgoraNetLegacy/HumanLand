@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none" role="img" aria-label="HumanLand Seed of Life">
+  <!-- Seven equal circles: six centers spaced 60 degrees apart, one radius from the center. -->
+  <g stroke="#4d896c" stroke-width="2" stroke-linecap="round">
+    <circle cx="36.000000" cy="36.000000" r="16.5"/>
+    <circle cx="52.500000" cy="36.000000" r="16.5"/>
+    <circle cx="44.250000" cy="50.289419" r="16.5"/>
+    <circle cx="27.750000" cy="50.289419" r="16.5"/>
+    <circle cx="19.500000" cy="36.000000" r="16.5"/>
+    <circle cx="27.750000" cy="21.710581" r="16.5"/>
+    <circle cx="44.250000" cy="21.710581" r="16.5"/>
+  </g>
+</svg>
