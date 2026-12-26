@@ -149,6 +149,12 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
      if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId)}
     }catch{requestId=crypto.randomUUID()}
    }
+   // A time request is a shared signal. Send neither the handle nor a ballot.
+   if(data.action==="poll-request-time"){
+    await post({action:data.action,pollId:data.pollId,workshopId:current.id});
+    router.refresh();
+    return;
+   }
    const ballot={...data,workshopId:current.id,requestId,expectedHandle:handle};
    if(vote&&current.assurance){
     const review=await post({...ballot,action:"checkpoint-vote-start"},voteRetry);
