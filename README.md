@@ -33,6 +33,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Choose findings, check their limits and download a draft that retains the correction and disagreement. [Optional Qwen suggestions](docs/RESEARCH-NOTES.md) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
 
+**What happens after a missed target?** [Review an institutional response](docs/INSTITUTIONAL-RESPONSES.md). Decide whether to retain, revise, repeat or stop, record who follows up and when, then choose whether to reopen discussion.
+
 **What do you expect to happen?** [Make a private forecast](docs/PROJECT-FORECASTS.md) before the first project plan is published. Compare the prediction with the observed result and see why a project can meet its target even when a prediction misses.
 
 **Follow a published correction.** Workshop members who follow a finding can [review the corrected finding and its affected project in the Inbox](docs/CORRECTION-REVIEWS.md) and save a separate private assessment for each.

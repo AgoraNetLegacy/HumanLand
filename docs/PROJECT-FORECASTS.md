@@ -34,6 +34,6 @@ The cutoff is the earlier of plan publication and the end of its review date in 
 - The forecast belongs to the member and the exact draft. Replacing or discarding that unpublished draft removes its forecasts. A replacement needs a fresh prediction. Published plans retain the prediction and any dispute across later revisions.
 - The project workspace shows only your forecast. Public history, other members' views and approval records exclude it. The local database operator can read the stored values. Forecasts grant no rewards, influence or additional votes.
 - If the source finding changes, the workspace warns you. A qualifying [private project correction review](CORRECTION-REVIEWS.md) links back to your forecast when it used that exact finding. This adds no subscription or extra notification.
-- A dispute is a private explanation. It does not change the project, start a public appeal or automatically reopen discussion. Institutional responses are a separate V4-10 step.
+- A dispute is a private explanation. It does not change the project, start a public appeal or automatically reopen discussion. [Institutional responses](INSTITUTIONAL-RESPONSES.md) use a separate approval process after publication of the result.
 
 [Comparison code](../lib/project-forecast.ts) · [Database and comparison tests](../tests/project-forecast.test.ts) · [Browser exercise](../scripts/test-passkey-browser.mjs)

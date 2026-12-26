@@ -16,6 +16,8 @@
 
 **V4-05 implementation.** [Optional private forecasts](PROJECT-FORECASTS.md) close at publication of the initial plan or the review deadline, whichever comes first. The first result determines the original outcome when it is timely and directly comparable. Later corrections remain visible. A private dispute preserves the original comparison.
 
+**V4-10 implementation.** [Institutional responses](INSTITUTIONAL-RESPONSES.md) require a decision, reason, follow-up role, future review date and explicit reopening choice. Publication requires fresh approval of the response. A facilitator can then confirm reopening the chosen phase under the existing workshop rules.
+
 ## A first experiment
 
 Open the fictional [Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) in the [local demo](../README.md#quick-start). Edition 5 reports 81 of 100 homes within a ten-minute walk. A locked gate rules out nine routes in edition 6. The revised count is 72. The target stays at 90. The walking audit covered one weekday and says nothing about water quality.
@@ -52,7 +54,7 @@ Ask a fresh reader to find the contrary citation in the [Water lab](REASONING-MA
 
 ## Work in priority order
 
-Milestone numbers are stable references. The previews cover parts of the first four milestones. Promote further work when a test shows what a reader or participant still needs.
+Milestone numbers are stable references. The workshop and project demos now cover parts of the first six rows. Promote further work when a test shows what a reader or participant still needs.
 
 | ID | Proposed change | Test that would justify keeping it |
 | --- | --- | --- |
