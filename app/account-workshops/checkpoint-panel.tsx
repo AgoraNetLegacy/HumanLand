@@ -6,11 +6,11 @@ import {LocalTime} from "../components/local-time";
 import type {CheckpointKind,CheckpointProvider} from "@/lib/participation-checkpoints";
 
 type State={provider:CheckpointProvider;verifiedUntil:string|null};
-type Challenge=State&{options:PublicKeyCredentialRequestOptionsJSON|null;nonce:string;expiresAt:string;prompt:string|null;sitekey:string|null;action:string};
+export type Challenge=State&{options:PublicKeyCredentialRequestOptionsJSON|null;nonce:string;expiresAt:string;prompt:string|null;sitekey:string|null;action:string};
 type TurnstileAPI={render:(el:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void;reset:(id:string)=>void};
 declare global {interface Window {turnstile?:TurnstileAPI}}
 const scriptURL="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-function TurnstileWidget({challenge,onToken,onError}:{challenge:Challenge;onToken:(value:string)=>void;onError:(message:string)=>void}){
+export function TurnstileWidget({challenge,onToken,onError}:{challenge:Challenge;onToken:(value:string)=>void;onError:(message:string)=>void}){
  const host=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   let active=true,widget:string|undefined;
@@ -19,7 +19,7 @@ function TurnstileWidget({challenge,onToken,onError}:{challenge:Challenge;onToke
    try{widget=window.turnstile.render(host.current,{sitekey:challenge.sitekey,action:challenge.action,cData:challenge.nonce,callback:(token:string)=>onToken(token),"expired-callback":()=>onToken(""),"error-callback":()=>{onToken("");onError("Turnstile could not complete the check. Retry the widget.")}})}
    catch{onError("Turnstile could not load. Try again later.")}
   };
-  const fail=()=>{script?.remove();onError("Cloudflare is unavailable. No turn or vote was spent.")};
+  const fail=()=>{script?.remove();onError("Cloudflare is unavailable. No action was spent.")};
   let script=document.querySelector<HTMLScriptElement>('script[data-humanland-turnstile]');
   if(!script&&!window.turnstile){script=document.createElement("script");script.src=scriptURL;script.async=true;script.defer=true;script.referrerPolicy="no-referrer";script.dataset.humanlandTurnstile="true";document.head.appendChild(script)}
   script?.addEventListener("load",render);script?.addEventListener("error",fail);render();

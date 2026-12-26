@@ -1,0 +1,55 @@
+"use client";
+import {createRoot} from "react-dom/client";
+import {useState} from "react";
+import {startAuthentication} from "@simplewebauthn/browser";
+import {TurnstileWidget,type Challenge} from "../account-workshops/checkpoint-panel";
+import {protectedDecision,type DecisionArea} from "@/lib/decision-policy";
+
+function Prompt({challenge,label,finish}:{challenge:Challenge;label:string;finish:(token?:string)=>void}){
+ const [load,setLoad]=useState(false),[token,setToken]=useState(""),[error,setError]=useState("");
+ return <>
+  <h2 id="confirm-title">Confirm {label}</h2>
+  <p>This decision requires a fresh passkey check. Cancel to leave it unchanged.</p>
+  {challenge.sitekey&&<>
+   <p>This lab also requires Cloudflare Turnstile. Loading it shares browser and network information with Cloudflare.</p>
+   {load?<TurnstileWidget challenge={challenge} onToken={setToken} onError={setError}/>:
+    <button onClick={()=>setLoad(true)}>Load Cloudflare check</button>}
+   {error&&<p role="alert">{error}</p>}
+  </>}
+  <button disabled={!!challenge.sitekey&&!token} onClick={()=>finish(token)}>Confirm decision with passkey</button>
+  <button onClick={()=>finish()}>Cancel</button>
+ </>;
+}
+
+export async function confirmDecision(area:DecisionArea,decision:Record<string,unknown>){
+ if(!protectedDecision(area,decision.action))return;
+ async function check(action:string,extra:object={}){
+  const response=await fetch("/api/demo/account-workshops",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action,area,workshopId:decision.workshopId,decision,...extra})});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||"Could not check this decision. Try again.");
+  return data;
+ }
+ const challenge=await check("checkpoint-decision-start");
+ if(challenge.fixture)return;
+ const label=area+" "+decision.action.replaceAll("-"," ")+(decision.action==="consent"?(decision.agree?" (agree)":" (decline)"):"");
+ const token=await new Promise<string|undefined>(resolve=>{
+  const dialog=document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby","confirm-title");
+  dialog.style.width="min(28rem, 96vw)";
+  document.body.append(dialog);
+  const root=createRoot(dialog);
+  function finish(value?:string){
+   dialog.close();
+   root.unmount();
+   dialog.remove();
+   resolve(value);
+  }
+  dialog.oncancel=e=>{e.preventDefault();finish()};
+  root.render(<Prompt challenge={challenge} label={label} finish={finish}/>);
+  dialog.showModal();
+ });
+ if(token===undefined)throw Error("Decision cancelled. Nothing was submitted.");
+ const assertion=await startAuthentication({optionsJSON:challenge.options});
+ await check("checkpoint-decision-verify",{nonce:challenge.nonce,assertion,token});
+}

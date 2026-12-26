@@ -1,3 +1,4 @@
+import {projectCredential,checkedProjectAction} from "./project-presence";
 import {loadInbox,inboxAction} from "../lib/inbox";
 import {PrismaClient} from "@prisma/client";
 import {afterAll,beforeAll,beforeEach,describe,expect,it} from "vitest";
@@ -43,7 +44,7 @@ beforeEach(async()=>{
   for(const {handle,secret} of fixture){
     const person=await db.member.create({data:{handle,displayName:handle}});
     const membership=await db.passkeyLabMembership.create({data:{member:{connect:{id:person.id}},
-      account:{create:{handle,credentialId:handle,publicKey:Buffer.from([1]),
+      account:{create:{handle,...projectCredential(secret),
         sessions:{create:{id:tokenHash(secret),expiresAt:new Date(Date.now()+300000)}}}}}});
     members.push({...membership,memberId:person.id});
   }
@@ -55,7 +56,7 @@ async function read(i:number,w=id){
   return (await projectWorkspace(db,fixture[i].secret,w))?.current?.introductions;
 }
 function act(i:number,action:string,extra:Record<string,unknown>={},w=id){
-  return projectAction(db,fixture[i].secret,{handle:fixture[i].handle,workshopId:w,
+  return checkedProjectAction(db,fixture[i].secret,{handle:fixture[i].handle,workshopId:w,
     action,baseVersion:1,sourceVersion:1,draftId:null,...extra});
 }
 async function enable(i:number,w=id){

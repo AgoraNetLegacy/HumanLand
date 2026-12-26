@@ -1,4 +1,5 @@
 "use client";
+import {confirmDecision} from "../components/confirm-decision";
 import {DraftDisclosure,WritingLabel,ResearchCheck,RevisionFields} from "@/app/components/assistance";
 import {MyHistory} from "./my-history";
 import {MeasurementPicker} from "./measurement";
@@ -45,6 +46,7 @@ export default function Panel({assurance,handle,workshops,current,template,invit
  const voteRetry=useRetryWindow(openPoll?handle+":"+openPoll.id:undefined);
  async function post(data:object,retry?:ReturnType<typeof useRetryWindow>){
   retry?.clear();
+  await confirmDecision("workshop",data as Record<string,unknown>);
   const r=await fetch("/api/demo/account-workshops",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
   if(retry?.wait(r))throw Error("The request limit was reached. See the retry time beside your submission.");
   const x=await r.json();
@@ -81,7 +83,7 @@ export default function Panel({assurance,handle,workshops,current,template,invit
      if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId)}
     }catch{requestId=crypto.randomUUID()}
    }
-   await post({...data,workshopId:current.id,requestId,...(vote?{expectedHandle:handle}:{})},vote?voteRetry:undefined);
+   await post({...data,workshopId:current.id,requestId,expectedHandle:handle},vote?voteRetry:undefined);
    if(key)try{sessionStorage.removeItem(key)}catch{}
    router.refresh();
   }finally{setBusy(false)}

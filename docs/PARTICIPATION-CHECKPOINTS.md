@@ -2,14 +2,14 @@
 
 26 December 2026 · Local demonstration with fictional accounts
 
-HumanLand asks for fresh evidence of account control during participation. The first stage covers **new contributions and votes in account-backed workshops**, including workshops created before the upgrade. Reading, the guided fictional demo, passing a turn, editing an earlier contribution, other community features and publication consent are outside this policy. No KYC or one-person-one-account requirement applies.
+HumanLand asks for fresh evidence of account control during participation. The policy covers contributions, votes and selected decisions in account-backed workshops and projects. Reading, the guided fictional demo, passing a turn, editing a contribution, reporting abuse, filing an appeal and withdrawing from collaboration remain outside this check. No KYC or one-person-one-account requirement applies.
 
 ## Try the default flow
 
 1. Run `npm ci` and `npm run demo` from the development checkout. Leave the existing `.data` in place. The migration starts each session without assurance and invalidates old unbound Turnstile challenges. It preserves contributions, votes and memberships.
 2. Create a fictional passkey, activate a demo membership and open **My workshops**. Start a private workshop, enter a draft and try submitting it before confirming. The server should keep the turn available and require a check.
 3. Choose **Start or renew check**, then **Confirm with passkey**. Use your registered authenticator. Confirming never submits text. Submit separately within the five-minute window.
-4. Create a poll, select an option and confirm a fresh passkey challenge. Cast the vote separately. No workshop setting exempts an ordinary poll.
+4. Confirm poll creation with your passkey, select an option and confirm a fresh passkey challenge. Cast the vote separately. No workshop setting exempts an ordinary poll.
 
 ## Server rules
 
@@ -26,7 +26,7 @@ These thresholds are provisional. An accepted passkey can be controlled by softw
 
 ## Accessibility and failure handling
 
-A cancelled or expired check leaves the action unspent. Retry before the deadline, choose **Use my passkey instead** to avoid Cloudflare, or use [Membership](http://localhost:3000/passkeys) for recovery. Participants can request time on new polls or extend a speaking round under the [access rules](PASSKEY-PRESENCE.md#extra-time-for-a-major-poll). A failure alone never changes voting weight or membership. An independent review process for verification disputes and an equivalent path for people unable to use a passkey remain prerequisites for public enrollment.
+A cancelled or expired check leaves the action unspent. Retry before the deadline, for scheduled follow-ups choose **Use my passkey instead** to avoid Cloudflare, or use [Membership](http://localhost:3000/passkeys) for recovery. Participants can request time on new polls or extend a speaking round under the [access rules](PASSKEY-PRESENCE.md#extra-time-for-a-major-poll). A failure alone never changes voting weight or membership. An independent review process for verification disputes and an equivalent path for people unable to use a passkey remain prerequisites for public enrollment.
 
 Challenge issuance and receipt persistence re-authenticate the active
 membership, workshop membership, round or poll deadline, the frozen electorate
@@ -38,21 +38,29 @@ Fixed-window checkpoint request budgets are distinct from discussion and review:
 120/min global, 12/min/account, 60/min/workshop plus shared ingress. These
 experimental limits are not protection against distributed attacks.
 
-## Optional Cloudflare Turnstile adapter
+## Decision confirmation
 
-Leave the provider unset for local passkey checks. To experiment with
-Turnstile, a developer must obtain a real site and secret key from Cloudflare,
-configured for the local test hostname, place them in a private local environment
-or untracked .env, and restart:
+The server requires a fresh passkey for each of these actions. When Turnstile is configured, it requires **both** checks. This differs from scheduled contribution follow-ups, where participants can choose a local passkey.
+
+- Open, extend or close a poll, approve a phase review or reopen a phase.
+- Give or decline publication consent, publish a finding, decide a moderation report or rule on an appeal.
+- Approve, decline, discard or publish project and institutional response drafts, reopen a phase from a response or dispute a forecast.
+
+The server binds the receipt to the session, membership, workshop, provider configuration, area and exact submitted JSON. Starting a new decision replaces that session’s previous prompt. Confirmation authorizes one matching write for at most five minutes. The write still checks permissions and consumes the receipt in its transaction. A scope mismatch, failed check or provider outage leaves the decision unchanged. Cancelling the prompt preserves form input. A successful confirmation submits the decision immediately.
+
+## Local Cloudflare Turnstile trial
+
+Create a dedicated Managed widget allowing only localhost. Keep production credentials separate. On a Mac, stop the demo, run `npm run turnstile:setup` in the checkout, enter the two keys privately and restart with `npm run demo`. Setup creates an owner-only, Git-ignored `.env.development.local` and refuses to overwrite existing files. If it already exists, edit it privately using the names below. Leave the provider unset for local passkeys alone.
 
     HUMANLAND_CHECKPOINT_PROVIDER=TURNSTILE
     HUMANLAND_TURNSTILE_SITE_KEY=<real site key>
     HUMANLAND_TURNSTILE_SECRET_KEY=<real secret key>
 
-Never commit secrets. Only scheduled follow-ups can use Turnstile. A real provider
-outage or missing keys fails closed; the user cannot bypass the check by switching
-to the local puzzle. The widget loads only after someone explicitly starts a
-Turnstile check. Server verification goes to the official Siteverify endpoint
+For a repeatable live check, use localhost:3000, sign in with a demo passkey and activate a fictional membership. Create an account workshop and open a demo poll. Cancel the first prompt and check that no poll exists. Retry, choose **Load Cloudflare check**, complete the widget, then **Confirm decision with passkey**. Verify that one poll appears and casting a vote still needs a separate passkey. If the Cloudflare button is absent, stop and check the provider settings. Do not count a passkey-only run as a live test.
+
+For independent review, have a second tester use their own demo account and device. Record only the browser, action and outcome. Try cancellation, expiry, provider unavailability and retry. Check that rejected attempts leave the record unchanged. Do not collect tokens, credentials, browser traces or personal data.
+
+Never commit secrets. Server verification goes to the official Siteverify endpoint
 with bounded token length, a 3.5-second network timeout and exact success,
 localhost hostname, action, challenge nonce (cdata) and timestamp validation.
 The provider receives a random scoped nonce rather than the account identifier,

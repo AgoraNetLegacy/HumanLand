@@ -53,7 +53,17 @@ try{
  await page.getByLabel("Poll question").fill("Which fictional option?");
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");
  assert.equal(await page.locator('[name="checkMode"]').count(),0);
+ // An authenticated caller bypassing the UI must still be stopped.
+ const direct=await page.request.post(origin+"/api/demo/account-workshops",{headers:{Origin:origin},
+  data:{workshopId:new URL(page.url()).searchParams.get("w"),expectedHandle:handle,action:"poll-create",
+   question:"Direct attempt",options:["Yes","No"],major:false,preferPasskey:true}});
+ assert.equal(direct.status(),428);
  await click("Open demo poll");
+ await page.getByRole("dialog").getByText("Cancel",{exact:true}).click();
+ await page.getByText(/Decision cancelled/).waitFor();
+ assert.equal(await page.getByLabel("Poll question").inputValue(),"Which fictional option?");
+ await click("Open demo poll");
+ await click("Confirm decision with passkey");
  await page.getByLabel("First option").check();
  await click("Cast demo vote");
  await page.getByText(/Complete the fresh participation check/).waitFor();

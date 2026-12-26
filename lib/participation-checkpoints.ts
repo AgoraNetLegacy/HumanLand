@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { WorkshopError } from "./workshop";
 
 export type CheckpointProvider = "PUZZLE" | "TURNSTILE" | "PASSKEY";
-export type CheckpointKind = "ROUND" | "POLL";
+export type CheckpointKind = "ROUND" | "POLL" | "DECISION";
 export type CheckpointScope = {workshopId:string;memberId:string;kind:CheckpointKind;scopeId:string};
 type Tx=Prisma.TransactionClient;
 const TTL=5*60*1000;
@@ -18,7 +18,7 @@ export function configuredCheckpointProvider():CheckpointProvider{
  if(mode==="TURNSTILE"){turnstileConfig();return mode}
  throw new WorkshopError("Invalid checkpoint provider configuration.",503);
 }
-function turnstileConfig(){
+export function turnstileConfig(){
  const sitekey=process.env.HUMANLAND_TURNSTILE_SITE_KEY;
  const secret=process.env.HUMANLAND_TURNSTILE_SECRET_KEY;
  // Real scope binding is required; Cloudflare's dummy response omits action/cdata.

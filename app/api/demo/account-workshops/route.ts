@@ -1,3 +1,4 @@
+import {assuranceEnabled} from "@/lib/participation-assurance";
 import {privateHistory} from "@/lib/private-history";
 import {sendWorkshopInvitation,respondToInvitation} from "@/lib/workshop-invitations";
 import { observeLab } from "@/lib/observe-lab";
@@ -22,6 +23,8 @@ export async function POST(request:Request){
   // Parse only the bounded request body before choosing independent review or
   // ordinary workshop budgets. Apply limits before workshop mutations.
   const body=await readJsonLimited(request);
+  // Legacy browser fixtures have no decision challenge to issue or charge.
+  if(body.action==="checkpoint-decision-start"&&!assuranceEnabled())return Response.json({fixture:true},{headers:{"Cache-Control":"no-store"}});
   await enforceLabBudgets(db,secret,workshopBudgetScope(body.action),body.workshopId);
   // A second tab can change the session cookie underneath an open editor.
   // Bind a turn or ballot to the account that opened it. The action still
@@ -46,7 +49,7 @@ export async function POST(request:Request){
   if(body.action==="submit" && ((body.sourceUrl!=null&&typeof body.sourceUrl!=="string")||(body.replyToId!=null&&typeof body.replyToId!=="string")))throw new WorkshopError("Invalid source or response reference.");
   if(typeof body.action==="string"&&body.action.startsWith("checkpoint-")){
    const check=()=>accountWorkshopCheckpointAction(db,secret,body.workshopId,body.action,body);
-   return Response.json({ok:true,...await (body.action==="checkpoint-verify"?observeLab(db,"checkpoint-verify",check):check())},{headers:{"Cache-Control":"no-store"}});
+   return Response.json({ok:true,...await ((body.action==="checkpoint-verify"||body.action==="checkpoint-decision-verify")?observeLab(db,"checkpoint-verify",check):check())},{headers:{"Cache-Control":"no-store"}});
   }
   if(body.action==="invite"||body.action==="withdraw-invite")await sendWorkshopInvitation(db,secret,body.workshopId,body);
   else if(body.action==="add")throw new WorkshopError("Reload and invite the participant so they can choose whether to join.",409);

@@ -82,7 +82,10 @@ it("requires a passkey after 15 minutes or elevated account pressure, independen
 it("requires every vote even with major=false or a legacy ordinary poll",async()=>{
  const w=await workshop();
  const act=(action:string,input:Record<string,unknown>)=>accountWorkshopPollAction(db,secret,w.id,action,input);
- const poll=await act("poll-create",{major:false,question:"Which option?",options:["First","Second"]}) as {id:string};
+ const decision={action:"poll-create",workshopId:w.id,expectedHandle:"assurancefixture",major:false,question:"Which option?",options:["First","Second"]};
+ const {nonce}=await w.check("checkpoint-decision-start",{area:"workshop",decision}) as {nonce:string};
+ await w.check("checkpoint-decision-verify",{area:"workshop",decision,nonce,assertion:sign(nonce)});
+ const poll=await act("poll-create",decision) as {id:string};
  expect((await db.labPoll.findUniqueOrThrow({where:{id:poll.id}})).checkpointProvider).toBe("PASSKEY");
  await db.labPoll.update({where:{id:poll.id},data:{checkpointProvider:"OFF"}});
  expect((await w.view()).polls[0].checkpoint?.provider).toBe("PASSKEY");
@@ -122,4 +125,31 @@ it("scopes Turnstile to one session and action and preserves the turn through an
 it("does not allow the workshop puzzle fixture on the regular demo database",()=>{
  vi.stubEnv("HUMANLAND_ASSURANCE_FIXTURE","1");vi.stubEnv("DATABASE_URL","postgresql://localhost/humanland");
  expect(()=>assuranceEnabled()).toThrow("isolated");
+});
+
+it("requires both checks for the exact poll, survives an outage and consumes once",async()=>{
+ const w=await workshop();
+ vi.stubEnv("HUMANLAND_CHECKPOINT_PROVIDER","TURNSTILE");
+ vi.stubEnv("HUMANLAND_TURNSTILE_SECRET_KEY","mock-secret");
+ vi.stubEnv("HUMANLAND_TURNSTILE_SITE_KEY","mock-public");
+ const decision={action:"poll-create",workshopId:w.id,expectedHandle:"assurancefixture",question:"Choose",options:["A","B"]};
+ const send=(s=secret,input=decision)=>accountWorkshopPollAction(db,s,w.id,decision.action,input);
+ const {nonce,sitekey}=await w.check("checkpoint-decision-start",{area:"workshop",decision,preferPasskey:true}) as {nonce:string;sitekey:string};
+ expect(sitekey).toBe("mock-public");
+ const verify=(s=secret,token="mock-token")=>w.check("checkpoint-decision-verify",{area:"workshop",decision,token,nonce,assertion:sign(nonce)},s);
+ const valid={success:true,hostname:"localhost",action:"humanland_checkpoint",cdata:nonce,challenge_ts:new Date().toISOString()};
+ const fetcher=vi.fn().mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce(Response.json({...valid,cdata:"wrong"})).mockResolvedValueOnce(Response.json(valid));
+ vi.stubGlobal("fetch",fetcher);
+ await expect(verify(other)).rejects.toMatchObject({status:403});
+ await expect(verify(secret,"")).rejects.toMatchObject({status:400});
+ await expect(verify()).rejects.toMatchObject({status:503});
+ await expect(verify()).rejects.toMatchObject({status:403});
+ await expect(send()).rejects.toMatchObject({status:428});
+ await verify();
+ expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({secret:"mock-secret",response:"mock-token"});
+ await expect(send(other)).rejects.toMatchObject({status:428});
+ await expect(send(secret,{...decision,question:"Changed"})).rejects.toMatchObject({status:428});
+ await send();
+ await expect(send()).rejects.toMatchObject({status:428});
+ expect(await db.labPoll.count({where:{workshopId:w.id}})).toBe(1);
 });

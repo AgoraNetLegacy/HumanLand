@@ -22,6 +22,7 @@
     "issues:preview": "node --experimental-strip-types scripts/preview-issues.mjs",
     "doctor": "node scripts/doctor.mjs",
     "demo": "node scripts/start-demo.mjs",
+    "turnstile:setup": "bash scripts/setup-turnstile.sh",
     "claims:offline": "node scripts/build-simulations.mjs --claims",
     "simulations:offline": "node scripts/build-simulations.mjs",
     "predev": "npm run db:generate",

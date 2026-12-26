@@ -1,4 +1,5 @@
 "use client";
+import {confirmDecision} from "../components/confirm-decision";
 import {useEffect,useRef,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import type {ProjectEditor} from "@/lib/institution-projects";
@@ -32,9 +33,11 @@ export default function Controls({state,handle}:{state:ProjectEditor;handle:stri
     setError("");setMessage("");
     start(async()=>{
       try{
+        const decision={...extra,action,handle,workshopId,baseVersion:last?.version??0,
+          draftId:draft?.id??null,sourceVersion:source.version};
+        await confirmDecision("project",decision);
         const response=await fetch("/api/demo/projects",{method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({...extra,action,handle,workshopId,baseVersion:last?.version??0,
-            draftId:draft?.id??null,sourceVersion:source.version})});
+          body:JSON.stringify(decision)});
         const data=await response.json();
         if(!response.ok||!data.ok){setError(data.error||"Could not save. Please try again.");return}
         const notices:Record<string,string>={

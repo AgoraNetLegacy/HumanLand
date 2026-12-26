@@ -1,3 +1,4 @@
+import {projectCredential,checkedProjectAction} from "./project-presence";
 import {privateHistory} from "../lib/private-history";
 import {randomBytes} from "node:crypto";
 import {PrismaClient} from "@prisma/client";
@@ -15,7 +16,7 @@ const plan={institution:"Library",authority:"Board",ruleChange:"Open earlier",ev
   experiment:"Monday trial",safeguards:"Keep weekends",target:"100",direction:"MIN",metric:"Visits",reviewOn:"2099-06-01"};
 const forecast={prediction:"120",confidence:70,rule:"AT_LEAST",rationale:"Private expectation of early arrivals"};
 const read=async()=>(await projectWorkspace(db,secret,workshopId))!.current!;
-const act=(action:string,extra:Record<string,unknown>={},asPeer=false)=>projectAction(db,asPeer?second:secret,
+const act=(action:string,extra:Record<string,unknown>={},asPeer=false)=>checkedProjectAction(db,asPeer?second:secret,
   {handle:asPeer?peer:handle,workshopId,sourceVersion:1,baseVersion:0,draftId:null,action,...extra});
 async function prepare(kind:string,baseVersion:number,fields:Record<string,unknown>={}){
   await act("prepare",{...plan,kind,baseVersion,...fields});
@@ -32,7 +33,7 @@ beforeAll(async()=>{
   safe=true;
   for(const [id,session] of [[handle,secret],[peer,second]]){
     await db.member.create({data:{id,handle:id,displayName:id}});
-    await db.passkeyLabAccount.create({data:{handle:id,credentialId:id,publicKey:new Uint8Array([1]),
+    await db.passkeyLabAccount.create({data:{handle:id,...projectCredential(session),
       sessions:{create:{id:tokenHash(session),expiresAt:new Date(Date.now()+3600000)}},
       membership:{create:{id,memberId:id}}}});
   }

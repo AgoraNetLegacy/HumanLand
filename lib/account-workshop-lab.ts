@@ -1,3 +1,4 @@
+import {decisionCheck,requireDecision} from "./decision-check";
 import {assuranceEnabled,recordTurn,turnProvider,voteProvider} from "./participation-assurance";
 import {ensureMember} from "./community-access";
 import { publicFinding } from "./public-finding";
@@ -180,6 +181,7 @@ export async function accountWorkshopPhaseAction(db:PrismaClient,secret:unknown,
   if(actualWorkshopId!==workshopId)throw new WorkshopError("Lab workshop not found.",404);
   await requireLabWorkshop(tx,actualWorkshopId);
   if(await actor(tx,secret)!==memberId)throw new WorkshopError("Lab session changed.",403);
+  await requireDecision(tx,secret,"workshop",workshopId,memberId,action,input);
  };
  const id=(key:string)=>{const value=input[key];if(typeof value!=="string" || !value)throw new WorkshopError(key+" is required.");return value};
  switch(action){
@@ -204,6 +206,7 @@ export async function accountWorkshopPollAction(db:PrismaClient,secret:unknown,w
   await lockWorkshop(tx,workshopId);const policy=await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
   const membership=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
   if(!membership)throw new WorkshopError("Join this workshop first.",403);
+  await requireDecision(tx,secret,"workshop",workshopId,memberId,action,input);
   if(action==="poll-create"){
    if(membership.role!=="facilitator")throw new WorkshopError("Only the facilitator can create a poll.",403);
    if(typeof input.question!=="string"||!input.question.trim()||input.question.length>400)throw new WorkshopError("Add a poll question of up to 400 characters.");
@@ -281,6 +284,7 @@ async function activeCheckpointScope(tx:Prisma.TransactionClient,secret:unknown,
 }
 export async function accountWorkshopCheckpointAction(db:PrismaClient,secret:unknown,workshopId:string,action:string,input:Record<string,unknown>){
  passkeyLabConfig();
+ if(action.startsWith("checkpoint-decision-"))return decisionCheck(db,secret,workshopId,{...input,action});
  if((input.kind!=="ROUND"&&input.kind!=="POLL")||typeof input.scopeId!=="string"||input.scopeId.length>128||!input.scopeId)throw new WorkshopError("Choose a valid participation check.");
  const kind=input.kind,scopeId=input.scopeId;
  const resolve=(tx:Prisma.TransactionClient)=>activeCheckpointScope(tx,secret,workshopId,kind,scopeId,action==="checkpoint-start"&&input.preferPasskey===true);
@@ -323,6 +327,7 @@ export async function accountWorkshopModerationAction(db:PrismaClient,secret:unk
  passkeyLabConfig();return db.$transaction(async tx=>{
   await lockWorkshop(tx,workshopId);await requireLabWorkshop(tx,workshopId);const memberId=await actor(tx,secret);
   if(!await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}}))throw new WorkshopError("Join this workshop first.",403);
+  await requireDecision(tx,secret,"workshop",workshopId,memberId,action,input);
   if(action==="moderation-report"){
    if(typeof input.contributionId!=="string")throw new WorkshopError("Contribution is required.");
    if(typeof input.rule!=="string"||!["HARASSMENT","THREAT","PRIVATE_INFO","SPAM"].includes(input.rule))throw new WorkshopError("Choose a published demo rule.");
