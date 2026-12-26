@@ -84,6 +84,12 @@ Open [World challenges](http://localhost:3000/challenges), choose **Download sna
 
 **Take the library offline.** Choose **Save offline reader (HTML)** to read evidence, objections and earlier editions without a connection. Developers can [rebuild the library from a surviving copy](docs/DEMO-GUIDE.md#recover-the-public-library-offline) with Node 24, a separately kept reference and no running app.
 
+## HumanLand Knowledge Corpus
+
+The [knowledge registry](docs/corpus/REGISTRY.md) explains 26 platform mechanisms, their boundaries and technical references. Use the [founder learning guide](docs/corpus/FOUNDER-GUIDE.md) or [machine-readable registry](docs/corpus/REGISTRY.json) for onboarding and knowledge retrieval. This is a documentation baseline, not a new security audit or production certification.
+
+The [current review checkpoint](docs/REVIEW-STATUS.md) records local fixes for all three V3/V4 audit findings. Guided fictional walkthroughs are appropriate; hosted testing and real enrollment remain on hold. Unique-human issuance research is paused. Midnight public testnet deployment and app integration remain unverified.
+
 ## Review and contribute
 
 [Check signed releases](docs/SIGNED-RELEASES.md) with a separately obtained public key. The local rehearsal detects rollback against a retained chain and applies signed holds during recovery.
