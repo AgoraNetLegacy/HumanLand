@@ -86,7 +86,7 @@ Open [World challenges](http://localhost:3000/challenges), choose **Download sna
 
 ## Future roadmap
 
-The [HumanLand Master Roadmap](docs/HumanLand-Master-Roadmap.md) consolidates 57 validation, development, research and deferred items across the original and V2–V4 plans. It preserves paused ideas without treating them as approved implementation or deployment commitments. See the [review checkpoint](docs/REVIEW-STATUS.md) for current readiness.
+The [HumanLand Master Roadmap](docs/HumanLand-Master-Roadmap.md) consolidates 64 validation, development, research and deferred items, including the proposed V5 Founding Contributors Program across the original and V2–V4 plans. It preserves paused ideas without treating them as approved implementation or deployment commitments. See the [review checkpoint](docs/REVIEW-STATUS.md) for current readiness.
 
 ## HumanLand Knowledge Corpus
 
