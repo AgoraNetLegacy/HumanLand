@@ -64,12 +64,18 @@ try{
  assert.equal(await page.getByLabel("Poll question").inputValue(),"Which fictional option?");
  await click("Open demo poll");
  await click("Confirm decision with passkey");
+ await page.getByLabel("First option").waitFor();
+ const optionCount=await page.locator('input[name="choice"]').count();
+ assert.equal(optionCount,2);
  await page.getByLabel("First option").check();
- await click("Cast demo vote");
- await page.getByText(/Complete the fresh participation check/).waitFor();
- await confirm();
- await page.getByLabel("First option").check();
- await click("Cast demo vote");
+ await click("Review vote");
+ const review=page.getByRole("dialog",{name:"Review your vote"});
+ await review.getByText("Your choice: First option",{exact:true}).waitFor();
+ await click("Change answer");
+ await page.getByLabel("Second option").check();
+ await click("Review vote");
+ await review.getByText("Your choice: Second option",{exact:true}).waitFor();
+ await click("Confirm and cast with passkey");
  await page.getByText(/Your demo vote was recorded/).waitFor();
  console.log("First turn and separate vote required fresh passkeys. Draft survived.");
 }finally{await browser.close()}

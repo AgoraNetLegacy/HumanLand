@@ -71,7 +71,7 @@ export default function PollPanel({current,disabled,act,retry}:Props){
   </details>}
   {current.polls.map(p=><article className="challenge" id={"poll-"+p.id} tabIndex={-1} key={p.id}>
    <h4>{p.question}</h4>
-   {current.assurance&&!p.closed?<p>Fresh passkey confirmation required for each vote.</p>:p.major&&<p>Major decision · fresh check required for each vote</p>}
+   {current.assurance&&!p.closed?<p>Choose an answer, then review it. Confirming with your passkey casts that vote immediately.</p>:p.major&&<p>Major decision · fresh check required for each vote</p>}
    <p>{p.closed?"Closed":"Open"} · scheduled to close <LocalTime iso={p.closesAt}/>{p.endedEarly?" · ended early for demo":""}</p>
    {p.extension&&<p className="notice" role="status">Voting was extended by 24 hours for everyone on <LocalTime iso={p.extension.at}/>. The original deadline was <LocalTime iso={p.extension.from}/>. Existing votes still count.</p>}
    {!p.closed&&p.eligible&&!p.voted&&p.checkpoint&&<div onClick={()=>{if(error?.field==="poll-vote")setError(null)}}>
@@ -81,12 +81,12 @@ export default function PollPanel({current,disabled,act,retry}:Props){
     e.preventDefault();
     void send({action:"poll-vote",pollId:p.id,choice:Number(new FormData(e.currentTarget).get("choice"))});
    }}>
-    <fieldset><legend>Choose one option</legend>
+    <fieldset disabled={disabled}><legend>Choose one option</legend>
      {p.options.map((option,index)=><label key={index}><input type="radio" name="choice" value={index} required/> {option}</label>)}
     </fieldset>
     <RetryNotice pause={retry} action="vote"/>
     {feedback("poll-vote")}
-    <button className="primary" disabled={disabled||!!retry&&!retry.ready}>Cast demo vote</button>
+    <button className="primary" disabled={disabled||!!retry&&!retry.ready}>{current.assurance?"Review vote":"Cast demo vote"}</button>
    </form>}
    {!p.closed&&p.voted&&<p role="status">Your demo vote was recorded. Results remain hidden until the poll closes.</p>}
    {!p.closed&&!p.eligible&&<p>This account was not included in the fixed electorate.</p>}

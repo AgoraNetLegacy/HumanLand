@@ -38,7 +38,7 @@ Our goal is to establish that humans are participating, not to establish their l
 **What exists today:**
 
 - Passkeys, bounded invitations and scoped participation limits.
-- [Human Participation Assurance V1](docs/PARTICIPATION-CHECKPOINTS.md) requires a verified passkey for the first account workshop contribution in a session, further checks across workshops and a separate passkey confirmation for every workshop vote.
+- [Human Participation Assurance V1](docs/PARTICIPATION-CHECKPOINTS.md) requires a verified passkey for the first account workshop contribution in a session, further checks across workshops and a fresh passkey confirmation for each workshop vote. Review the question and selected answer before approving. Approval casts that specific vote immediately.
 - Poll management, phase approvals, publication, moderation rulings and selected project decisions require fresh passkey confirmation. [Enable Turnstile locally](docs/PARTICIPATION-CHECKPOINTS.md#local-cloudflare-turnstile-trial) to require both checks for these decisions and offer Turnstile for scheduled follow-ups.
 - [Sentinel](docs/SENTINEL.md) aggregate traffic monitoring, deterministic controls and optional advisory AI.
 

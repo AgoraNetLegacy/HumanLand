@@ -1,4 +1,6 @@
 "use client";
+import {reviewVote} from "./review-vote";
+import {startAuthentication} from "@simplewebauthn/browser";
 import {confirmDecision} from "../components/confirm-decision";
 import {DraftDisclosure,WritingLabel,ResearchCheck,RevisionFields} from "@/app/components/assistance";
 import {MyHistory} from "./my-history";
@@ -83,7 +85,14 @@ export default function Panel({assurance,handle,workshops,current,template,invit
      if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId)}
     }catch{requestId=crypto.randomUUID()}
    }
-   await post({...data,workshopId:current.id,requestId,expectedHandle:handle},vote?voteRetry:undefined);
+   const ballot={...data,workshopId:current.id,requestId,expectedHandle:handle};
+   if(vote&&current.assurance){
+    const review=await post({...ballot,action:"checkpoint-vote-start"},voteRetry);
+    if(!review.options||!review.nonce)throw Error("Reload this workshop and review your vote again.");
+    if(!await reviewVote(review))return;
+    const assertion=await startAuthentication({optionsJSON:review.options});
+    await post({...ballot,nonce:review.nonce,assertion},voteRetry);
+   }else await post(ballot,vote?voteRetry:undefined);
    if(key)try{sessionStorage.removeItem(key)}catch{}
    router.refresh();
   }finally{setBusy(false)}

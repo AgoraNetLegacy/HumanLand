@@ -8,20 +8,22 @@ This is evidence from a credential. It cannot establish physical liveness, uniqu
 
 1. Run `npm run demo` from the updated development branch. It generates the client and applies the database migration to the local demo. Open [Passkey Lab](http://localhost:3000/passkeys), use a fictional account with a demo membership and open the account-backed workshops.
 2. Open a workshop. In **Create a demo poll**, enter a question and two options. All workshop votes now require a fresh check.
-3. As an eligible voter select **Start or renew check**, then **Confirm with passkey**. Approve the browser request using your registered passkey. Cancellation leaves the vote available. Refreshing resumes a pending check in the same session. A different session needs its own confirmation.
-4. Select an option and **Cast demo vote** separately before expiry. The check does not sign or submit the selected option. It authorizes one opportunity to vote in that poll. The operator can see individual votes in the existing demo database.
+3. Choose an answer, select **Review vote** and read the question and choice returned by the server. **Change answer** cancels without casting. A new review replaces the previous challenge.
+4. Select **Confirm and cast with passkey**. Approving the device prompt submits that choice immediately. Cancelling the device prompt leaves voting available. The operator can see individual votes in the demo database.
 
 ## What the implementation enforces
 
 | Stage | Server behavior |
 | --- | --- |
 | Start | Recheck session, account, membership, workshop, live poll or round, eligibility and unused action. Issue a random challenge for that scope and allow only the current account credential. |
-| Verify | Match the session, challenge and scope. Use SimpleWebAuthn to check the credential assertion, configured localhost origin, RP ID, challenge, signature, UP, UV and credential counter. Invalid assertions against a matching pending check consume that nonce. |
-| Approval | Save only the expiry alongside the challenge state. The five minutes start at issuance and end sooner if the session expires. Replaying an assertion cannot extend approval. The app does not retain the raw assertion. |
-| Submit | Recheck eligibility and consume approval in the vote or contribution transaction. A failed transaction rolls back consumption. An idempotent retry returns the existing action. |
+| Verify | Match the session, challenge and scope. Use SimpleWebAuthn to check the credential assertion, configured localhost origin, RP ID, challenge, signature, UP, UV and credential counter. A rejected assertion cannot record a vote. |
+| Approval | Contributions use a temporary approval. Ballots never receive a standalone approval. The five minutes start at issuance and end sooner if the session expires. Replaying an assertion cannot extend approval. The app does not retain the raw assertion. |
+| Submit | For votes, verify the assertion, consume the challenge and record the selected option in one transaction. For contributions, consume the separate approval in the write transaction. A failed transaction rolls back consumption. An idempotent retry returns the existing action. |
 | End | Successful use deletes the passkey checkpoint. Deleting a session on logout or recovery cascades to remaining linked checks. Expiry blocks use immediately. An unused expired row can remain until replacement or session cleanup. |
 
-Only one challenge or approval can be active for a member and action. Starting the same check from a second valid session replaces the first one, which may inconvenience users who switch devices. The server still trusts an active session after confirmation until the approval is spent or expires. Anyone controlling that session during that interval might use it. The authenticator does not display or sign a human-readable ballot. Ordinary sign-in, recovery, membership rules and budget enforcement remain separate.
+The server ties each ballot challenge to the session, workshop, member, poll, question, options, selected index and request ID. A different choice requires a new assertion. Opening another ballot review in this workshop replaces the member’s pending challenge, including in another tab. Retrying the same recorded request and answer acknowledges the original vote without adding another.
+
+The review screen is part of the web application. The authenticator signs a random challenge and does not display a trusted human-readable ballot. A compromised page could misrepresent what is under review. Participants should start their own review, read the choice and cancel unexpected authentication prompts. The service receives the selection during review, before a vote is recorded. This is a local trial with no ballot secrecy guarantee.
 
 ## What each party learns
 

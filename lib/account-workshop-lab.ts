@@ -6,7 +6,8 @@ import { hasProtectedTurns } from "./round-window";
 import { parsePollOptions } from "./poll-options";
 import { CheckpointFailure,CheckpointCooldown } from "./observe-lab";
 import { completePresence, checkpointState, configuredCheckpointProvider, grantCheckpoint, issueCheckpoint, newCheckpointSeed, pendingCheckpoint, providerOrNull, requireCheckpoint, verifyPuzzle, verifyTurnstile, type CheckpointKind, type CheckpointScope } from "./participation-checkpoints";
-import { randomUUID } from "node:crypto";
+import {presenceSession,verifyPresence} from "./passkey-presence";
+import { createHash,randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { lockLabSession,passkeyLabConfig } from "./passkey-lab";
 import { lockWorkshop } from "./locking";
@@ -250,14 +251,38 @@ export async function accountWorkshopPollAction(db:PrismaClient,secret:unknown,w
    if(poll.extensionRequested)throw new WorkshopError("A time request protects voting until the scheduled deadline.",409);
    return tx.labPoll.update({where:{id:poll.id},data:{closedAt:new Date()},select:{id:true}});
   }
-  if(action!=="poll-vote")throw new WorkshopError("Unknown poll action.");
+  const reviewing=action==="checkpoint-vote-start"&&assuranceEnabled();
+  if(!reviewing&&action!=="poll-vote")throw new WorkshopError("Unknown poll action.");
   if(!Number.isSafeInteger(input.choice)||!Array.isArray(poll.options)||Number(input.choice)<0||Number(input.choice)>=poll.options.length)throw new WorkshopError("Choose a poll option.");
   if(typeof input.requestId!=="string"||!/^[a-zA-Z0-9-]{8,100}$/.test(input.requestId))throw new WorkshopError("Invalid poll request.");
   const voter=await tx.labPollVoter.findUnique({where:{pollId_memberId:{pollId:poll.id,memberId}}});
   if(!voter)throw new WorkshopError("This account was not in the frozen poll electorate.",403);
-  if(voter.votedAt){if(voter.requestId===input.requestId&&voter.choice===input.choice)return {replayed:true};throw new WorkshopError("This membership already voted in the poll.",409)}
+  if(voter.votedAt){if(!reviewing&&voter.requestId===input.requestId&&voter.choice===input.choice)return {replayed:true};throw new WorkshopError("This membership already voted in the poll.",409)}
   if(poll.closedAt||poll.closesAt<=new Date())throw new WorkshopError("This poll is closed.",409);
-  await requireCheckpoint(tx,{workshopId,memberId,kind:"POLL",scopeId:poll.id},voteProvider(poll.checkpointProvider),secret);
+  if(assuranceEnabled()){
+   // One random challenge per review. Resolve the question and option from
+   // the locked poll, never from a client-supplied display label.
+   const choice=poll.options[Number(input.choice)];
+   if(typeof choice!=="string")throw new WorkshopError("Poll option unavailable.",409);
+   const scopeId=createHash("sha256").update(JSON.stringify([
+    poll.id,poll.question,poll.options,input.choice,input.requestId
+   ])).digest("hex");
+   const scope:CheckpointScope={workshopId,memberId,kind:"BALLOT",scopeId};
+   if(reviewing){
+    await tx.labParticipationCheckpoint.deleteMany({where:{workshopId,memberId,kind:"BALLOT"}});
+    const challenge=await issueCheckpoint(tx,scope,"PASSKEY",secret);
+    return {nonce:challenge.nonce,options:challenge.options,question:poll.question,choice};
+   }
+   if(!input.nonce||!input.assertion)throw new WorkshopError("Review your choice and confirm with your passkey.",428);
+   const pending=await pendingCheckpoint(tx,scope,"PASSKEY",input.nonce,secret);
+   await verifyPresence(tx,memberId,presenceSession(secret),pending.nonce,input.assertion);
+   const now=new Date();
+   if(pending.expiresAt<=now||poll.closesAt<=now)throw new WorkshopError("Vote confirmation or poll expired.",409);
+   // Never issue a separate, reusable verified receipt for a ballot.
+   await tx.labParticipationCheckpoint.delete({where:{nonce:pending.nonce}});
+  }else{
+   await requireCheckpoint(tx,{workshopId,memberId,kind:"POLL",scopeId:poll.id},voteProvider(poll.checkpointProvider),secret);
+  }
   await tx.labPollVoter.update({where:{pollId_memberId:{pollId:poll.id,memberId}},data:{choice:Number(input.choice),requestId:input.requestId,votedAt:new Date()}});
   return {replayed:false};
  });
@@ -284,6 +309,8 @@ async function activeCheckpointScope(tx:Prisma.TransactionClient,secret:unknown,
 }
 export async function accountWorkshopCheckpointAction(db:PrismaClient,secret:unknown,workshopId:string,action:string,input:Record<string,unknown>){
  passkeyLabConfig();
+ if(action==="checkpoint-vote-start")return accountWorkshopPollAction(db,secret,workshopId,action,input);
+ if(input.kind==="POLL"&&assuranceEnabled())throw new WorkshopError("Choose an answer and review your vote first.",428);
  if(action.startsWith("checkpoint-decision-"))return decisionCheck(db,secret,workshopId,{...input,action});
  if((input.kind!=="ROUND"&&input.kind!=="POLL")||typeof input.scopeId!=="string"||input.scopeId.length>128||!input.scopeId)throw new WorkshopError("Choose a valid participation check.");
  const kind=input.kind,scopeId=input.scopeId;
@@ -418,7 +445,7 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
   return {canInvite,roundCheck,assurance:assuranceEnabled(),canChoosePasskey:!assuranceEnabled()&&policy.checkpointProvider==="OFF"&&(!process.env.HUMANLAND_CHECKPOINT_PROVIDER||process.env.HUMANLAND_CHECKPOINT_PROVIDER==="PUZZLE"),randomChecks:assuranceEnabled()||policy.checkpointProvider!=="OFF",id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{accessWindow,waitingForTurns,id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey,closesAt:round.closesAt.toISOString(),expired:round.closesAt<=new Date(),extensions:round.extensions.map(e=>({id:e.id,reason:e.reason,previousClosesAt:e.previousClosesAt.toISOString(),closesAt:e.closesAt.toISOString(),by:w.members.find(m=>m.memberId===e.memberId)?.member.displayName||"Participant"}))}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||moderationPermissions(m,memberId).canDecideAppeal);return {id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,assistance:canView?c.assistance:"UNDECLARED",claimType:canView?c.claimType:"UNCLASSIFIED",sourceRole:canView?c.sourceRole:null,kind:c.kind,phase:c.round.phase,shared:c.kind==="RESPONSE"||c.round.state==="CLOSED",cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body,assistance:r.assistance})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,reviewerName:w.members.find(x=>x.memberId===m.reviewerId)?.member.displayName||null,appealStatus:m.appealStatus,appealReason:m.appealReason,appealReviewerName:w.members.find(x=>x.memberId===m.appealReviewerId)?.member.displayName||null,...moderationPermissions(m,memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,cycleKey:reviewCycles.get(r.roundId)||null,status:r.status,summary:r.summary,dissent:r.dissent,evidenceIds:r.evidenceIds,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent,evidenceIds:x.evidenceIds}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,baseVersion:w.publicationDrafts[0].baseVersion,changeKind:w.publicationDrafts[0].changeKind,changeNote:w.publicationDrafts[0].changeNote,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(publicFinding),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:await Promise.all(w.labPolls.map(async p=>{
    const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];
    const closed=!!p.closedAt||p.closesAt<=asOf,mine=p.voters[0],tally=tallies.get(p.id);
-   const checkpoint=!closed&&mine&&!mine.votedAt?await checkpointState(tx,{workshopId,memberId,kind:"POLL",scopeId:p.id},voteProvider(p.checkpointProvider),secret):null;
+   const checkpoint=!assuranceEnabled()&&!closed&&mine&&!mine.votedAt?await checkpointState(tx,{workshopId,memberId,kind:"POLL",scopeId:p.id},voteProvider(p.checkpointProvider),secret):null;
    return {
     checkpoint,major:p.checkpointProvider!=="OFF",id:p.id,question:p.question,options,
     closesAt:p.closesAt.toISOString(),closed,endedEarly:!!p.closedAt,eligible:!!mine,voted:!!mine?.votedAt,

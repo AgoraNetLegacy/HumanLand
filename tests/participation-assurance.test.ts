@@ -88,8 +88,26 @@ it("requires every vote even with major=false or a legacy ordinary poll",async()
  const poll=await act("poll-create",decision) as {id:string};
  expect((await db.labPoll.findUniqueOrThrow({where:{id:poll.id}})).checkpointProvider).toBe("PASSKEY");
  await db.labPoll.update({where:{id:poll.id},data:{checkpointProvider:"OFF"}});
- expect((await w.view()).polls[0].checkpoint?.provider).toBe("PASSKEY");
+ expect((await w.view()).polls[0].checkpoint).toBeNull();
  await expect(act("poll-vote",{pollId:poll.id,requestId:"first-vote",choice:0})).rejects.toMatchObject({status:428});
+ const ballot={pollId:poll.id,requestId:"first-vote",choice:0};
+ await expect(w.check("checkpoint-start",{kind:"POLL",scopeId:poll.id})).rejects.toMatchObject({status:428});
+ const review=()=>w.check("checkpoint-vote-start",ballot) as Promise<{nonce:string;choice:string;question:string}>;
+ const earlier=await review();
+ const current=await review();
+ expect(current).toMatchObject({choice:"First",question:"Which option?"});
+ const approved={...ballot,nonce:current.nonce,assertion:sign(current.nonce,{counter:2})};
+ const cast=(input:Record<string,unknown>,s=secret)=>accountWorkshopPollAction(db,s,w.id,"poll-vote",input);
+ await expect(cast({...approved,choice:1})).rejects.toMatchObject({status:403});
+ await expect(cast({...approved,requestId:"another-request"})).rejects.toMatchObject({status:403});
+ await expect(cast(approved,other)).rejects.toMatchObject({status:403});
+ await expect(cast({...approved,assertion:sign(earlier.nonce,{counter:2})})).rejects.toMatchObject({status:403});
+ expect(await db.labPollVoter.count({where:{pollId:poll.id,votedAt:{not:null}}})).toBe(0);
+ const results=await Promise.all([cast(approved),cast(approved)]);
+ expect(results).toEqual(expect.arrayContaining([{replayed:false},{replayed:true}]));
+ await expect(cast({...approved,choice:1})).rejects.toMatchObject({status:409});
+ expect(await db.labPollVoter.findFirst({where:{pollId:poll.id}})).toMatchObject({choice:0});
+ expect(await db.labParticipationCheckpoint.count({where:{nonce:current.nonce}})).toBe(0);
 });
 it("allows a passkey instead of Cloudflare without silently substituting arithmetic",async()=>{
  const w=await workshop();await setAllowance(0);

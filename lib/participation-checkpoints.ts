@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { WorkshopError } from "./workshop";
 
 export type CheckpointProvider = "PUZZLE" | "TURNSTILE" | "PASSKEY";
-export type CheckpointKind = "ROUND" | "POLL" | "DECISION";
+export type CheckpointKind = "ROUND" | "POLL" | "DECISION" | "BALLOT";
 export type CheckpointScope = {workshopId:string;memberId:string;kind:CheckpointKind;scopeId:string};
 type Tx=Prisma.TransactionClient;
 const TTL=5*60*1000;

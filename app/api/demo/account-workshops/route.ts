@@ -29,7 +29,7 @@ export async function POST(request:Request){
   // A second tab can change the session cookie underneath an open editor.
   // Bind a turn or ballot to the account that opened it. The action still
   // checks the session, membership and permissions inside its transaction.
-  if(["submit","pass","revise-contribution","poll-vote"].includes(body.action)){
+  if(["submit","pass","revise-contribution","checkpoint-vote-start","poll-vote"].includes(body.action)){
    const session=await getLabSession(db,secret);
    if(!session)throw new WorkshopError("Sign in again before continuing.",401);
    if(session.handle!==body.expectedHandle)throw new WorkshopError("Account changed. Return to the original account before continuing. Nothing was submitted.",409);

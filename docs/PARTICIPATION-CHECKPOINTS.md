@@ -9,7 +9,7 @@ HumanLand asks for fresh evidence of account control during participation. The p
 1. Run `npm ci` and `npm run demo` from the development checkout. Leave the existing `.data` in place. The migration starts each session without assurance and invalidates old unbound Turnstile challenges. It preserves contributions, votes and memberships.
 2. Create a fictional passkey, activate a demo membership and open **My workshops**. Start a private workshop, enter a draft and try submitting it before confirming. The server should keep the turn available and require a check.
 3. Choose **Start or renew check**, then **Confirm with passkey**. Use your registered authenticator. Confirming never submits text. Submit separately within the five-minute window.
-4. Confirm poll creation with your passkey, select an option and confirm a fresh passkey challenge. Cast the vote separately. No workshop setting exempts an ordinary poll.
+4. Confirm poll creation with your passkey, select an option and click **Review vote**. Read the choice before selecting **Confirm and cast with passkey**. Approving casts that exact vote immediately. No workshop setting exempts an ordinary poll.
 
 ## Server rules
 
@@ -18,7 +18,7 @@ HumanLand asks for fresh evidence of account control during participation. The p
 | First contribution in a session or 15 minutes since the last passkey-confirmed contribution | Confirm the registered passkey with user verification. |
 | Scheduled follow-up | Confirm a passkey or use Turnstile if configured. The initial check and votes always use a passkey. |
 | Account at 75% of its current workshop or checkpoint request budget | Require a passkey for the new turn while pressure persists. Sentinel and this rule use the same deterministic budget counters. No model or aggregate traffic spike can suspend a participant. |
-| Every workshop vote | A separate passkey approval bound to this session, member, workshop and poll. A vote cannot refresh the contribution schedule. |
+| Every workshop vote | A fresh passkey assertion bound to the session, member, workshop, poll, question, options, choice and request ID. A vote cannot refresh the contribution schedule. |
 
 After a checked contribution commits, the server draws a uniform allowance from zero to six further unchecked contributions. This averages one check per four turns before time and pressure rules. The allowance belongs to the membership across workshops. Refreshing, switching workshops, passing, failing, rolling back or retrying the same action cannot draw another allowance. A new login always needs a first check. The server locks the session, account and membership, then spends the receipt and updates the schedule in the contribution transaction. Only one pending challenge per member and action is retained. Logout or recovery invalidates linked approvals.
 
