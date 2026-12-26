@@ -1,4 +1,4 @@
-# ![HumanLand](docs/images/humanland-wordmark.svg)
+# ![HumanLand — Seed of Life](docs/images/humanland-wordmark.svg)
 
 **A community should be able to change its mind and show its work.**
 
