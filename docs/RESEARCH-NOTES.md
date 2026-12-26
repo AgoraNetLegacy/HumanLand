@@ -38,6 +38,26 @@ The default port is 8080. The adapter looks for a single loaded 35B Qwen model. 
 
 Open **Optional · Review local Qwen suggestions** and paste only the resulting JSON object. Load it to begin a fresh review. Decide whether to keep or reject each marked source and the proposed question. You can keep additional unmarked sources. At least one finding and a fresh human confirmation are required for download. If the model is missing, the results are invalid or the edition has changed, use manual review.
 
+## V4-08 · Compare sources and test an objection
+
+In Water edition 6, search for `S5`, choose **First route count**, then search for `weekday detours` and choose **Walking audit**. Compare the map with the measured walk. The audit changes 81 to 72, but a weekday walk cannot settle wheelchair access. Try the same search in edition 5. It cannot see the later audit.
+
+Search looks for all words across a source’s title, date, method, finding and limit in the displayed edition. Search text lives in the open tab and stays out of model requests, downloads and workshop links. The full decision list stays visible. Dismiss the comparison to select another pair without changing your review.
+
+For assisted review, append one optional task to the command above. For example, run
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:local -- HL-WATER-0001 6 compare
+```
+
+| Task | What to check |
+| --- | --- |
+| `compare` | Requests two different sources, ideally a claim and its correction. Requires at least two available sources. |
+| `challenge` | Requests sources whose limits could undermine the assumption. Check the suggested objection against the edition’s recorded dissent. |
+| `access`, `timing` or `evidence` | Searches the pinned edition by a fixed question about missing experiences, observation times or disconfirming evidence. Check relevance yourself. |
+
+Only the first two suggested sources open for comparison. Every suggested source still needs a decision. The model selects a predefined question. The browser pairs it with a possible objection written in advance. The objection is a hypothesis for review and stays out of the draft. Reject the question to dismiss it, or reset to remove all assistance. No task can read participant data, trigger Sentinel or make decisions.
+
 ## Who decides what?
 
 | Step | Responsibility |

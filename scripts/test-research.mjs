@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {catalogue} from "../lib/issues/catalogue.ts";
 import {preview} from "../lib/issues/edition.ts";
-import {brief,readSuggestions,researchLink,researchNote,appendResearch,researchReferences} from "../lib/issues/research.ts";
+import {brief,findSources,readSuggestions,researchLink,researchNote,appendResearch,researchReferences} from "../lib/issues/research.ts";
 import {suggest} from "./research-local.mjs";
 
 const water = catalogue[0];
@@ -133,4 +133,41 @@ test("manual draft append preserves existing text, fits exactly once and links o
   assert.ok(appendResearch(note.text,note).error);
   assert.deepEqual(researchReferences(next),["/challenges/HL-WATER-0001?edition=6#sources"]);
   assert.deepEqual(researchReferences("https://example.org/challenges/HL-WATER-0001?edition=6#sources"),[]);
+});
+
+test("comparison and challenge select only edition sources and share the review format",async()=>{
+  for (const task of ["compare","challenge"]) {
+    const packet=await suggest(water.id,"6",mock(selection,body=>{
+      assert.match(body.messages[0].content,task==="compare"?/exactly two/:/strongest reason/);
+      assert.deepEqual(JSON.parse(body.messages[1].content).sources,
+        m.sources.map((source,i)=>({...source,number:i+1})));
+    }),task);
+    assert.deepEqual(readSuggestions(JSON.stringify(packet),m),selection);
+  }
+  for(const sources of [[1],[1,2,3],[2,2]])
+    await assert.rejects(suggest(water.id,"6",mock({...selection,sources}),"compare"));
+  let calls=0;
+  for(const [edition,task] of [["1","compare"],["6","private draft"],["6","constructor"],["6","__proto__"]])
+    await assert.rejects(suggest(water.id,edition,()=>{calls++},task));
+  assert.equal(calls,0);
+});
+
+test("topic searches constrain the focus and exclude future corrections",async()=>{
+  for(const focus of ["access","timing","evidence"]){
+    const answer={sources:[5],focus};
+    const packet=await suggest(water.id,"5",mock(answer,body=>{
+      assert.doesNotMatch(JSON.stringify(body.messages),/Walking audit/);
+      assert.match(body.messages[0].content,new RegExp("Use focus "+focus));
+    }),focus);
+    assert.deepEqual(packet.selection,answer);
+  }
+  await assert.rejects(suggest(water.id,"6",mock(selection),"timing"));
+});
+
+test("local search uses the displayed edition including methods, limits and dates",()=>{
+  assert.deepEqual(findSources(m,"  WEEKDAY  detours "),[6]);
+  assert.deepEqual(findSources(m,"S5 2026-06-01"),[5]);
+  assert.deepEqual(findSources({...m,...water.editions[4]},"Walking audit"),[]);
+  assert.deepEqual(findSources(m,"   "),[]);
+  assert.deepEqual(findSources(m,".*"),[]);
 });

@@ -35,7 +35,7 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Who wrote this?** [Follow writing disclosures through revisions](docs/WRITING-ASSISTANCE.md), inspect retained AI suggestions and decide what belongs in the public finding. All authorship labels are self-reported.
 
-**Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Choose findings, check their limits and download a draft that retains the correction and disagreement. [Optional Qwen suggestions](docs/RESEARCH-NOTES.md) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
+**Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Search the edition, compare two methods and download a draft that retains the correction and disagreement. [Optional Qwen comparisons and objections](docs/RESEARCH-NOTES.md#v4-08--compare-sources-and-test-an-objection) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
 
 **What happens after a missed target?** [Review an institutional response](docs/INSTITUTIONAL-RESPONSES.md). Decide whether to retain, revise, repeat or stop, record who follows up and when, then choose whether to reopen discussion.
 

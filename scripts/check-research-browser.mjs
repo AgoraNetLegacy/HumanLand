@@ -12,6 +12,18 @@ export async function checkResearch(page,waterURL) {
   await choose("Source 5","Keep");
   await confirm.press("Space");
   assert.ok(await download.isEnabled());
+  const search=panel.getByRole("searchbox");
+  const comparison=panel.getByRole("region",{name:"Evidence comparison"});
+  await search.fill("weekday detours");
+  assert.equal(await button("S5 · First route count").count(),0);
+  await button("S6 · Walking audit").press("Enter");
+  await search.fill("S5");
+  await button("S5 · First route count").press("Enter");
+  assert.match(await comparison.innerText(),/81 homes/);
+  assert.match(await comparison.innerText(),/leaves 72/);
+  await button("Dismiss comparison").press("Enter");
+  assert.equal(await comparison.count(),0);
+  assert.ok(await download.isEnabled());
   const payload=await (await page.request.get(waterURL+"/download?edition=6")).json();
   const packet={format:"humanland-research-v1",issue:"HL-WATER-0001",edition:6,
     digest:payload.manifest.digest,selection:{sources:[5,6],focus:"access"}};
@@ -25,6 +37,11 @@ export async function checkResearch(page,waterURL) {
   await button("Load suggestions").press("Enter");
   await panel.getByText(/AI-assisted review/).waitFor();
   assert.ok(await download.isDisabled());
+  assert.equal(await search.inputValue(),"");
+  assert.match(await comparison.innerText(),/HL-WATER-0001 · Edition 6/);
+  await panel.getByText(/People left out/).waitFor();
+  await search.fill("private-search-marker");
+  await panel.getByText("0 matching sources").waitFor();
   await choose("Source 6","Keep");
   await choose("Source 5","Reject");
   await confirm.press("Space");
@@ -41,7 +58,7 @@ export async function checkResearch(page,waterURL) {
   assert.match(text,/AI suggestion retained by reviewer/);
   assert.match(text,/AI-selected review question/);
   assert.match(text,/Unresolved disagreement/);
-  assert.doesNotMatch(text,/First route count/);
+  assert.doesNotMatch(text,/First route count|private-search-marker|People left out/);
   await file.delete();
   await button("Reset to manual review").press("Enter");
   assert.ok(await download.isDisabled());

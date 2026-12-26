@@ -18,3 +18,7 @@
 .confirm input {flex:none;accent-color:#215d4b;width:18px;height:18px}
 .preview p {white-space:pre-wrap;font-size:14px}
 .discuss {display:inline-block;color:#174f40;font-weight:700;text-underline-offset:4px;padding:10px 0}
+.card input[type=search] {display:block;width:100%;min-width:0;box-sizing:border-box;padding:10px;margin-top:6px;border:1px solid #618374;border-radius:6px;font-size:16px}
+.comparison {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0}
+.comparison .card {background:white;align-content:start}
+.card,.card label,.choices button {min-width:0;overflow-wrap:anywhere}

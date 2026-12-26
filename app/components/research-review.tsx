@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {brief, researchLink, prompts, readSuggestions, type Decision, type Material, type Review, type Suggestions} from "@/lib/issues/research";
+import {brief, findSources, objections, researchLink, prompts, readSuggestions, type Decision, type Material, type Review, type Suggestions} from "@/lib/issues/research";
 import s from "./research-review.module.css";
 
 function Choices({label,value,choose}:{label:string;value?:Decision;choose:(d:Decision)=>void}) {
@@ -9,6 +9,16 @@ function Choices({label,value,choose}:{label:string;value?:Decision;choose:(d:De
     <button type="button" aria-pressed={value==="keep"} onClick={()=>choose("keep")}>Keep</button>
     <button type="button" aria-pressed={value==="reject"} onClick={()=>choose("reject")}>Reject</button>
   </div>;
+}
+
+function Evidence({material:m,n}:{material:Material;n:number}) {
+  const source=m.sources[n-1];
+  return <>
+    <h4>{source.title}</h4>
+    <p>{source.finding}</p>
+    <p><strong>Method</strong> · {source.method}</p>
+    <p><strong>Limit</strong> · {source.limit}</p>
+  </>;
 }
 
 const empty:Review = {decisions:{},checked:false};
@@ -19,16 +29,20 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
   const [error,setError] = useState(false);
   const [suggestion,setSuggestion] = useState<Suggestions|null>(null);
   const [review,setReview] = useState<Review>(empty);
+  const [query,setQuery] = useState("");
+  const [pair,setPair] = useState<number[]>([]);
+  const hits=findSources(m,query);
   const draft = brief(m,suggestion,review);
   const workshop = draft ? researchLink(m,suggestion,review) : "";
   function reset() {
-    setInput(""); setError(false); setSuggestion(null); setReview(empty);
+    setQuery(""); setPair([]); setInput(""); setError(false); setSuggestion(null); setReview(empty);
   }
   function load() {
     try {
       const next = readSuggestions(input,m);
       reset();
       setSuggestion(next);
+      setPair(next.sources.slice(0,2));
     } catch {
       setError(true);
     }
@@ -53,6 +67,7 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
         <summary>Optional · Review local Qwen suggestions</summary>
         <p>Run this command from the project folder with a local Qwen server. Only the bundled fictional evidence goes to the model. Paste the JSON result below.</p>
         <code>npm --silent run research:local -- {m.id} {m.version}</code>
+        <p>For a closer look, add <code>compare</code> (two sources required) or <code>challenge</code> to the command. To search by question, add <code>access</code>, <code>timing</code> or <code>evidence</code>. Leave out any personal text.</p>
         <label>Suggestion JSON<textarea autoComplete="off" spellCheck={false} value={input} rows={3}
           onChange={e=>{setInput(e.target.value);setError(false);}}/></label>
         <p>Loading valid suggestions starts a fresh review. The file format cannot authenticate who made them.</p>
@@ -64,17 +79,46 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
       <p><strong>Assumption to test</strong> · {m.assumption}</p>
       {suggestion && <div className={s.card}>
         <strong>AI-selected review question</strong>
+        <small>{m.id} · Edition {m.version} · {suggestion.sources.map(n=>"S"+n).join(", ")}</small>
+        <p>Relevance is uncertain. Check each method and limit before deciding.</p>
+        {review.focus!=="reject" && <>
+          <p><strong>Possible objection</strong> · {objections[suggestion.focus]}</p>
+          <p><strong>Edition dissent</strong> · {m.dissent}</p>
+        </>}
         <p>{prompts[suggestion.focus]}</p>
         <Choices label="Review question" value={review.focus} choose={focus=>setReview({...review,focus,checked:false})}/>
       </div>}
+      <div className={s.card}>
+        <label>Search evidence through edition {m.version}
+          <input type="search" maxLength={120} autoComplete="off" spellCheck={false}
+            placeholder="Try a title, method or limit" value={query} onChange={e=>setQuery(e.target.value)}/>
+        </label>
+        <p>Search stays in this tab. Select up to two sources to inspect. This leaves your Keep and Reject decisions unchanged.</p>
+        {query.trim() && <p aria-live="polite">{hits.length} matching sources</p>}
+        <div className={s.choices}>
+          {(query.trim()?hits:m.sources.map((_,i)=>i+1)).map(n=>
+            <button key={n} type="button" aria-pressed={pair.includes(n)}
+              disabled={pair.length===2 && !pair.includes(n)}
+              onClick={()=>setPair(pair.includes(n)?pair.filter(id=>id!==n):[...pair,n])}>
+              S{n} · {m.sources[n-1].title}
+            </button>)}
+        </div>
+        {!!pair.length && <section aria-label="Evidence comparison">
+          <h4>{m.id} · Edition {m.version} · {pair.length===2?"Compare methods and limits":"Inspect evidence"}</h4>
+          <div className={s.comparison}>
+            {pair.map(n=><div className={s.card} key={n}>
+              <small>S{n} · {m.sources[n-1].date}</small>
+              <Evidence material={m} n={n}/>
+            </div>)}
+          </div>
+          <button type="button" onClick={()=>setPair([])}>Dismiss comparison</button>
+        </section>}
+      </div>
       {m.sources.map((source,i)=>{
         const n=i+1;
         return <div key={n} className={s.card}>
           <small>S{n} · {source.date}{suggestion?.sources.includes(n) && " · AI suggestion"}</small>
-          <h4>{source.title}</h4>
-          <p>{source.finding}</p>
-          <p><strong>Method</strong> · {source.method}</p>
-          <p><strong>Limit</strong> · {source.limit}</p>
+          <Evidence material={m} n={n}/>
           <Choices label={"Source "+n} value={review.decisions[n]} choose={d=>
             setReview({ ...review,checked:false,decisions:{...review.decisions,[n]:d} })}/>
         </div>;

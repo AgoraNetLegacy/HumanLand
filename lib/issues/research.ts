@@ -9,6 +9,22 @@ export const prompts = {
   timing: "Would the same finding hold at a different time?",
 };
 export type Focus = keyof typeof prompts;
+// Fixed prompts for reasoning, never attributed to a source or copied into the draft.
+export const objections:Record<Focus,string> = {
+  access:"People left out of the observations might experience a different outcome. Who is missing from the method?",
+  timing:"Conditions outside the observation period might reverse the result. Which times went unchecked?",
+  evidence:"A different explanation might fit these observations. What measurement would distinguish the two explanations?",
+};
+
+export function findSources(m:Material, query:string) {
+  const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  return m.sources.flatMap(({title,date,finding,method,limit},i)=>{
+    const fields=[title,date,finding,method,limit].join(" ").toLowerCase();
+    return terms.every(term=>term==="s"+(i+1) || fields.includes(term)) ? [i+1] : [];
+  });
+}
+
 export type Suggestions = {sources:number[]; focus:Focus};
 export type Decision = "keep"|"reject";
 export type Review = {decisions: Record<number,Decision>; focus?: Decision; checked:boolean};
