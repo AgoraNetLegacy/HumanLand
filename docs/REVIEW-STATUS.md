@@ -2,7 +2,7 @@
 
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
 
-**Current implementation audit.** The [V3/V4 audit](V3-V4-AUDIT.md) maps all 18 milestones to code, tests and outstanding evidence. The [read-only intent and revision check](INTENT.md) is ready for reader review. A separate Water rehearsal explores support and withdrawal. Unique-human research is paused. A membership count is not a count of distinct people.
+**Current readiness audit.** The [V3/V4 readiness review](V3-V4-READINESS.md) covers all 18 milestones. Proceed with guided fictional walkthroughs. Keep hosted testing on hold. Next, carry a new published edition through workshop citation checks, correction review and draft size checks. The [earlier implementation audit](V3-V4-AUDIT.md) records the starting point. Unique-human research remains paused.
 
 **Parallel checks.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 

@@ -4,7 +4,7 @@
 
 HumanLand is an open-source workshop for communities investigating public problems. Start with a claim, trace its causes, design a test and keep a record of what changed. Someone who disagrees should be able to find their objection in the final account.
 
-[Run locally](#quick-start) · [Contribute](CONTRIBUTING.md) · [V3/V4 audit](docs/V3-V4-AUDIT.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
+[Run locally](#quick-start) · [Contribute](CONTRIBUTING.md) · [V3/V4 readiness audit](docs/V3-V4-READINESS.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
 
 **Local prototype · Fictional data only · [AGPL-3.0-only](LICENSE)**
 
