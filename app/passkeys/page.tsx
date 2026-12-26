@@ -11,7 +11,7 @@ import { WorkshopError } from "@/lib/workshop";
 import PasskeyLab from "./panel";
 import { WorkspaceFrame } from "../components/navigation";
 export const dynamic="force-dynamic";
-export default async function Page({searchParams}:{searchParams:Promise<{start?:string;circle?:string}>}){
+export default async function Page({searchParams}:{searchParams:Promise<{start?:string;mode?:string;circle?:string}>}){
  if(!demoEnabled())return <main className="disabled"><h1>Passkey Lab</h1><p>Available only in local development.</p></main>;
  const {origin}=passkeyLabConfig();
  const host=(await headers()).get("host");
@@ -33,5 +33,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{start?:
  if(guided && session?.labMembership==="ACTIVE")redirect(circle?"/circles?c="+circle.id:"/");
  let reconciliation=null,turn=null;
  if(session){try {[reconciliation,turn]=await Promise.all([reconcileLabInvitations(db,secret),getLabTurn(db,secret)])} catch(e){if(!(e instanceof WorkshopError) || e.status!==401) throw e}}
- return <WorkspaceFrame active="membership" title="MEMBERSHIP" account={reconciliation?session?.handle:null}><PasskeyLab guided={guided} circleId={circle?.id} session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort}/></WorkspaceFrame>;
+ return <WorkspaceFrame active="membership" title="MEMBERSHIP" account={reconciliation?session?.handle:null}><PasskeyLab signInOnly={query.mode==="signin"} guided={guided} circleId={circle?.id} session={reconciliation?session:null} reconciliation={reconciliation} turn={turn} cohort={cohort}/></WorkspaceFrame>;
 }

@@ -6,8 +6,9 @@ import { clearAccountDrafts } from "@/lib/workshop-drafts";
 import { useRouter } from "next/navigation";
 import { startRegistration,startAuthentication } from "@simplewebauthn/browser";
 type Reconciliation={witness:{observed:number|null}|null;held:boolean;issued:number;redeemed:number;revoked:number;expired:number;available:number;closed:number;cohort:{capacity:number|null;closed:boolean}|null;memberships:number;revokedMemberships:number;discrepancies:number};
-export default function PasskeyLab({session,reconciliation,turn,cohort,guided,circleId}:{guided:boolean;circleId?:string;cohort:{capacity:number|null;closed:boolean}|null;session:{handle:string;labMembership:"ACTIVE"|"REVOKED"|null}|null;reconciliation:Reconciliation|null;turn:{body:string}|null}){
+export default function PasskeyLab({signInOnly,session,reconciliation,turn,cohort,guided,circleId}:{signInOnly:boolean;guided:boolean;circleId?:string;cohort:{capacity:number|null;closed:boolean}|null;session:{handle:string;labMembership:"ACTIVE"|"REVOKED"|null}|null;reconciliation:Reconciliation|null;turn:{body:string}|null}){
  const circle=returnCircle(circleId);
+ const returning=signInOnly&&!session;
  const [registered,setRegistered]=useState(false);
  const router=useRouter();const [ready,setReady]=useState(false);const [handle,setHandle]=useState("");const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);const [code,setCode]=useState("");const [issued,setIssued]=useState("");const [recovery,setRecovery]=useState("");const [recoveryInput,setRecoveryInput]=useState("");const [turnBody,setTurnBody]=useState("");const [turnRequestId,setTurnRequestId]=useState("");
  useEffect(()=>{setReady(true)},[]);
@@ -48,9 +49,9 @@ export default function PasskeyLab({session,reconciliation,turn,cohort,guided,ci
  if(guided&&!cohort&&session?.labMembership!=="REVOKED")return <main className={"content product-content "+styles.welcome}>
   <div className={styles.intro}>
     <img alt="" src="/flower-of-life.svg" width="70" height="70"/>
-    <p className={styles.kicker}>Local demo · {session?"Step 2 of 3":"Step 1 of 3"}</p>
-    <h1>{circle?"Explore "+circle.name:"Join HumanLand"}</h1>
-    <p>{circle?circle.starter:"Choose a question, investigate the evidence and help design a better institution."}</p>
+    <p className={styles.kicker}>Local demo · {returning?"Account access":session?"Step 2 of 3":"Step 1 of 3"}</p>
+    <h1>{returning?"Sign in to HumanLand":circle?"Explore "+circle.name:"Join HumanLand"}</h1>
+    <p>{returning?"Enter the handle you registered, then approve the passkey prompt on your device.":circle?circle.starter:"Choose a question, investigate the evidence and help design a better institution."}</p>
   </div>
   <section className={styles.card}>
    {session?<><h2>Activate your demo membership</h2>
@@ -58,12 +59,13 @@ export default function PasskeyLab({session,reconciliation,turn,cohort,guided,ci
     <button className={styles.primary} disabled={!ready||busy} onClick={activate}>Activate demo membership →</button>
     <button className={styles.quiet} disabled={busy} onClick={logout}>Sign out</button>
    </>:<>
-    <h2>{registered?"Confirm your new passkey":"Choose a fictional handle"}</h2>
-    <label className={styles.field}>Fictional handle<input value={handle} autoComplete="username webauthn" placeholder="cedar_demo" maxLength={24} disabled={busy} onChange={e=>{setHandle(e.target.value);setRegistered(false);setNotice("")}}/></label>
-    <p>Use 3–24 lowercase letters, numbers, underscores or hyphens. This handle will appear beside your questions.</p>
-    {!registered&&<button className={styles.primary} disabled={!ready||busy||!handle.trim()} onClick={register}>Create account with a passkey</button>}
-    <button className={registered?styles.primary:styles.quiet} disabled={!ready||busy||!handle.trim()} onClick={login}>{registered?"Confirm and sign in →":"Sign in with existing passkey"}</button>
+    <h2>{returning?"Use your existing passkey":registered?"Confirm your new passkey":"Choose a fictional handle"}</h2>
+    <label className={styles.field}>Fictional handle<input value={handle} autoComplete="username webauthn" placeholder="cedar_demo" maxLength={24} disabled={!ready||busy} onChange={e=>{setHandle(e.target.value);setRegistered(false);setNotice("")}}/></label>
+    {!returning&&<p>Use 3–24 lowercase letters, numbers, underscores or hyphens. Remember this handle for sign-in. Your device will ask you to save a passkey and then confirm it.</p>}
+    {!returning&&!registered&&<button className={styles.primary} disabled={!ready||busy||!handle.trim()} onClick={register}>Create account with a passkey</button>}
+    <button className={registered||returning?styles.primary:styles.quiet} disabled={!ready||busy||!handle.trim()} onClick={login}>{registered?"Confirm and sign in →":"Sign in with existing passkey"}</button>
    </>}
+   {returning&&<p>New here? <a href="/passkeys?start=1">Create account →</a></p>}
    <p role="status">{busy?"Working…":notice}</p>
    <p className={styles.help}>Use fictional details only. Passkeys confirm account control. They cannot establish a unique person.</p>
    <a href="/passkeys">Membership settings and recovery</a>

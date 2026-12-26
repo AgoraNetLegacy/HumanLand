@@ -1,3 +1,5 @@
+import {observeLab} from "../lib/observe-lab";
+import {flushOutcomes,readAssuranceWindows} from "../lib/sentinel-outcomes.mjs";
 import {afterAll,afterEach,beforeEach,expect,it,vi} from "vitest";
 import {PrismaClient} from "@prisma/client";
 import {presenceFixture} from "./presence-fixture";
@@ -154,7 +156,8 @@ it("requires both checks for the exact poll, survives an outage and consumes onc
  const send=(s=secret,input=decision)=>accountWorkshopPollAction(db,s,w.id,decision.action,input);
  const {nonce,sitekey}=await w.check("checkpoint-decision-start",{area:"workshop",decision,preferPasskey:true}) as {nonce:string;sitekey:string};
  expect(sitekey).toBe("mock-public");
- const verify=(s=secret,token="mock-token")=>w.check("checkpoint-decision-verify",{area:"workshop",decision,token,nonce,assertion:sign(nonce)},s);
+ const verify=(s=secret,token="mock-token")=>observeLab(db,"checkpoint-verify",()=>w.check("checkpoint-decision-verify",{area:"workshop",decision,token,nonce,assertion:sign(nonce)},s));
+ await db.labRequestBudget.deleteMany({where:{id:{startsWith:"signal:v2:"}}});
  const valid={success:true,hostname:"localhost",action:"humanland_checkpoint",cdata:nonce,challenge_ts:new Date().toISOString()};
  const fetcher=vi.fn().mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce(Response.json({...valid,cdata:"wrong"})).mockResolvedValueOnce(Response.json(valid));
  vi.stubGlobal("fetch",fetcher);
@@ -164,6 +167,11 @@ it("requires both checks for the exact poll, survives an outage and consumes onc
  await expect(verify()).rejects.toMatchObject({status:403});
  await expect(send()).rejects.toMatchObject({status:428});
  await verify();
+ await flushOutcomes(db);
+ const windows=await readAssuranceWindows(db);
+ for(const key of ["wrongScope","providerUnavailable","proofRejected","proofAccepted","combinedAccepted"]){
+  expect(windows.reduce((total:number,row:Record<string,number>)=>total+row[key],0)).toBe(1);
+ }
  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({secret:"mock-secret",response:"mock-token"});
  await expect(send(other)).rejects.toMatchObject({status:428});
  await expect(send(secret,{...decision,question:"Changed"})).rejects.toMatchObject({status:428});
@@ -171,3 +179,46 @@ it("requires both checks for the exact poll, survives an outage and consumes onc
  await expect(send()).rejects.toMatchObject({status:428});
  expect(await db.labPoll.count({where:{workshopId:w.id}})).toBe(1);
 });
+
+it("exercises the real random schedule across 16 ordinary contributions and observes follow-ups",async()=>{
+ vi.stubEnv("HUMANLAND_CHECKPOINT_PROVIDER","TURNSTILE");
+ vi.stubEnv("HUMANLAND_TURNSTILE_SECRET_KEY","mock-secret");
+ vi.stubEnv("HUMANLAND_TURNSTILE_SITE_KEY","mock-public");
+ await db.labRequestBudget.deleteMany({where:{id:{startsWith:"signal:v2:"}}});
+ let remaining=0,followups=0;
+ for(let i=0;i<16;i++){
+  const w=await workshop();
+  const expected=i===0?"PASSKEY":remaining===0?"TURNSTILE":null;
+  expect((await w.view()).roundCheck?.provider??null).toBe(expected);
+  if(expected){
+   await expect(observeLab(db,"submit",()=>w.send())).rejects.toMatchObject({status:428});
+   const {provider,nonce}=await w.start();
+   expect(provider).toBe(expected);
+   expect((await w.start()).nonce).toBe(nonce);
+   if(provider==="TURNSTILE"){
+    followups++;
+    vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({
+     success:true,hostname:"localhost",action:"humanland_checkpoint",cdata:nonce,challenge_ts:new Date().toISOString()
+    })));
+   }
+   await observeLab(db,"checkpoint-verify",()=>w.check("checkpoint-verify",{
+    nonce,response:provider==="PASSKEY"?sign(nonce):"mock-token"
+   }));
+  }
+  await observeLab(db,"submit",()=>w.send());
+  const member=await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId}});
+  if(!expected)expect(member.uncheckedTurns).toBe(remaining-1);
+  remaining=member.uncheckedTurns;
+  expect(remaining).toBeGreaterThanOrEqual(0);
+  expect(remaining).toBeLessThanOrEqual(6);
+ }
+ expect(followups).toBeGreaterThanOrEqual(2);
+ await flushOutcomes(db);
+ const windows=await readAssuranceWindows(db);
+ const sum=(key:string)=>windows.reduce((n:number,row:Record<string,number>)=>n+row[key],0);
+ expect(sum("turnstileAccepted")).toBe(followups);
+ expect(sum("proofAccepted")).toBe(1+followups);
+ expect(sum("freshnessRequired")).toBe(1+followups);
+ expect(sum("actionAccepted")).toBe(16);
+ console.log("Random schedule trial: 16 contributions, one initial passkey,",followups,"simulated Turnstile follow-ups");
+},30000);

@@ -42,6 +42,8 @@ Our goal is to establish that humans are participating, not to establish their l
 - Poll management, phase approvals, publication, moderation rulings and selected project decisions require fresh passkey confirmation. [Enable Turnstile locally](docs/PARTICIPATION-CHECKPOINTS.md#local-cloudflare-turnstile-trial) to require both checks for these decisions and offer Turnstile for scheduled follow-ups.
 - [Sentinel](docs/SENTINEL.md) aggregate traffic monitoring, deterministic controls and optional advisory AI.
 
+[December participation trial](docs/ASSURANCE-TRIAL-2026-12-26.md) · [Independent review brief](docs/INDEPENDENT-ASSURANCE-REVIEW.md)
+
 **What remains open.** Validate the live widget, review remaining actions, rehearse recovery and accessible alternatives with consenting testers, and independently evaluate automated participation and mistaken exclusions. The guided fictional workshop remains separate.
 
 **What we do not claim:** Passkeys establish credential control, simple arithmetic puzzles are readily automated, and Turnstile is a bot-resistance mechanism rather than proof of physical humanity. Neither the current controls nor the proposed architecture establish a guarantee of zero bots. Unique-human issuance research remains paused.

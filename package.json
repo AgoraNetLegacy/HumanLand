@@ -43,6 +43,7 @@
     "admission:trial": "node scripts/admission-trial.mjs",
     "test:reads": "node scripts/test-reads.mjs",
     "test:isolated": "node scripts/test-isolated.mjs",
+    "test:assurance": "node scripts/test-assurance.mjs",
     "test:cohort-browser": "node scripts/test-cohort-browser.mjs",
     "facilitator:lab": "node --experimental-strip-types scripts/facilitator-lab.mjs",
     "sentinel:lab": "node --env-file-if-exists=.env scripts/sentinel-lab.mjs",

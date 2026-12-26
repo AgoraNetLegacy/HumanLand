@@ -11,7 +11,7 @@ const cwd=fileURLToPath(new URL("../",import.meta.url));
 // Fixed entry points only. Neither the database name nor the test command
 // comes from the caller's environment, a connection string or a CLI flag.
 export async function runIsolatedSuite(suite){
- if(process.argv.length!==2||!["sentinel","platform","admission","reads","upgrade"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
+ if(process.argv.length!==2||!["sentinel","assurance","platform","admission","reads","upgrade"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
  const sentinel=suite==="sentinel",admission=suite==="admission";
  const database=suite==="reads"?"humanland_read_test":admission?"humanland_admission_test":sentinel?"humanland_sentinel_test":"humanland_test";
  const dir=await mkdtemp(join(tmpdir(),"humanland-trial-"));
@@ -52,7 +52,7 @@ export async function runIsolatedSuite(suite){
    try{await checkWorkshopReads(client)}finally{await client.end()}
    return;
   }
-  await run(["node_modules/vitest/vitest.mjs","run",...(admission||sentinel?["--config",suite+"-trial.config.mjs"]:[]),"--maxWorkers=1"]);
+  await run(["node_modules/vitest/vitest.mjs","run",...(suite==="assurance"?["tests/participation-assurance.test.ts","--reporter=verbose","--silent=false"]:[]),...(admission||sentinel?["--config",suite+"-trial.config.mjs"]:[]),"--maxWorkers=1"]);
   if(sentinel||admission)console.log(await readFile(report,"utf8"));
  }finally{
   try{if(started)await pg.stop()}finally{await rm(dir,{recursive:true,force:true})}

@@ -11,7 +11,7 @@ export default function PersonalHome({me,children}:{me:MemberHome;children:React
     <div className={s.banner}>
       <div className={s.greeting}>
         <Avatar name={profile.avatar} handle={handle} size={77}/>
-        <div><span className={s.kicker}>Your private home</span><h1>Welcome back, {handle}</h1>
+        <div><span className={s.kicker}>Your private home</span><h1>Welcome, {handle}</h1>
           <a href="/profile">Edit my profile →</a></div>
       </div>
       <div className={s.turn}>
@@ -19,7 +19,7 @@ export default function PersonalHome({me,children}:{me:MemberHome;children:React
         {turn?<><h2>{turn.title}</h2>
           <p>{turn.phase} · {turn.kind==="RESPONSE"?"Response":"Initial contribution"} · Due <LocalTime iso={turn.due}/></p>
           <a href={"/account-workshops?w="+encodeURIComponent(turn.id)}>Continue workshop →</a></>:
-          <><h2>No open turns right now</h2><p>Check for reviews, polls and other reminders in your workshops.</p>
+          <><h2>Open a workshop</h2><p>Choose My workshops, then Create a fictional workshop. You can also check existing polls and reviews.</p>
           <a href="/account-workshops">My workshops →</a></>}
       </div>
     </div>

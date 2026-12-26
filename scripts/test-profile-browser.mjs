@@ -21,16 +21,17 @@ try {
   const go=path=>page.goto(origin+path,{waitUntil:"networkidle"});
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Narrow screen should fit");
   await page.setViewportSize({width:1280,height:900});
-  for(const link of [
-    page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}),
-    page.locator(".product-topbar").getByRole("link",{name:/Membership/})
-  ]) {
-    await go("/");
-    await link.click();
-    await page.waitForURL(origin+"/passkeys");
-    await page.locator('[data-membership="ready"]').waitFor();
-    await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
-  }
+  await go("/");
+  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}).click();
+  await page.waitForURL(origin+"/passkeys");
+  await page.locator('[data-membership="ready"]').waitFor();
+  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
+  await go("/");
+  await page.locator(".product-topbar").getByRole("link",{name:/Sign in/}).click();
+  await page.getByRole("heading",{name:"Sign in to HumanLand"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Create account with a passkey"}).count(),0);
+  await page.getByRole("link",{name:/Create account/}).click();
+  await page.getByRole("button",{name:"Create account with a passkey"}).waitFor();
   await page.setViewportSize({width:390,height:844});
   await go("/circles?c=water");
   await page.getByRole("link",{name:/Create account or sign in/}).click();
@@ -122,7 +123,7 @@ try {
   await page.getByRole("heading",{name:title,exact:true}).waitFor();
   assert.equal(await page.getByRole("link",{name:/Continue workshop/}).getAttribute("href"),"/account-workshops?w="+workshop);
   assert.ok(!(await page.content()).includes("A fictional water supply gap"));
-  await page.getByRole("heading",{name:"Welcome back, "+handle}).waitFor();
+  await page.getByRole("heading",{name:"Welcome, "+handle}).waitFor();
   await fits();
   await page.getByRole("link",{name:/Private saves/}).click();
   await page.getByRole("button",{name:"Saved",pressed:true}).waitFor();
@@ -137,6 +138,15 @@ try {
   await page.getByLabel("Demo recovery code").fill(code);
   await click("Replace demo passkey");
   await page.getByText("Demo passkey replaced.",{exact:false}).waitFor();
+  await go("/");
+  await page.getByRole("link",{name:"Sign in with a passkey",exact:true}).click();
+  await page.getByLabel("Fictional handle").fill(handle);
+  await click("Sign in with existing passkey");
+  await page.waitForURL(origin+"/");
+  await page.getByRole("heading",{name:"Welcome, "+handle}).waitFor();
+  await go("/passkeys");
+  await click("Sign out");
+  await page.getByRole("button",{name:"Create demo passkey"}).waitFor();
   await go("/passkeys?start=1&circle=water");
   await page.getByLabel("Fictional handle").fill(handle);
   await click("Sign in with existing passkey");

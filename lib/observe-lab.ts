@@ -21,6 +21,11 @@ export async function observeLab<T>(db:PrismaClient,op:Operation,run:()=>Promise
   const replay=result&&typeof result==="object"&&"replayed" in result&&result.replayed===true;
   countOutcome(db,replay?"retry":op==="register-start"?"registrationStarted":
    op==="register-finish"?"registered":op==="checkpoint-verify"?"proofAccepted":"actionAccepted");
+  // Subsets of proofAccepted, based only on the completed server verifier.
+  if(!replay&&op==="checkpoint-verify"&&result&&typeof result==="object"&&"verifiedBy" in result){
+   if(result.verifiedBy==="combined")countOutcome(db,"combinedAccepted");
+   if(result.verifiedBy==="turnstile")countOutcome(db,"turnstileAccepted");
+  }
   return result;
  }catch(error){
   if(error instanceof CheckpointFailure)countOutcome(db,error.signal);

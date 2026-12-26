@@ -68,5 +68,5 @@ export async function decisionCheck(db:PrismaClient,secret:unknown,workshopId:st
   return completePresence(tx,scope,secret,nonce,body.assertion);
  });
  if(result.failure)throw result.failure;
- return result.result;
+ return {...result.result,verifiedBy:pending.sitekey?"combined":"passkey"};
 }

@@ -345,7 +345,7 @@ export async function accountWorkshopCheckpointAction(db:PrismaClient,secret:unk
  return db.$transaction(async tx=>{
   const {scope,provider}=await resolve(tx);
   if(scope.memberId!==initial.scope.memberId||provider!=="TURNSTILE"||provider!==initial.provider)throw new WorkshopError("The participation check changed.",409);
-  return grantCheckpoint(tx,scope,provider,initial.row.nonce,secret);
+  return {...await grantCheckpoint(tx,scope,provider,initial.row.nonce,secret),verifiedBy:"turnstile"};
  });
 }
 

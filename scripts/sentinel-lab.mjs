@@ -1,3 +1,4 @@
+import { readAssuranceWindows,assessOutcomes } from "../lib/sentinel-outcomes.mjs";
 import { pressureWatch } from "../lib/sentinel-pressure.mjs";
 import { operatorGuide } from "../lib/sentinel-guide.mjs";
 import { discoverQwen,chooseQwen,qwenObservation } from "../lib/sentinel-patterns.mjs";
@@ -9,7 +10,7 @@ const [mode="scan",flag,...extra]=process.argv.slice(2);
 const qwen=flag==="--qwen",ai=qwen||flag==="--ai";
 let db;
 try{
- if(extra.length||flag&&!ai||!["scan","watch","simulate"].includes(mode)||ai&&mode!=="scan")throw Error("Usage: npm run sentinel:lab -- scan [--ai | --qwen] | watch | simulate");
+ if(extra.length||flag&&!ai||!["scan","watch","simulate","assurance"].includes(mode)||ai&&mode!=="scan")throw Error("Usage: npm run sentinel:lab -- scan [--ai | --qwen] | assurance | watch | simulate");
  if(mode==="simulate"){console.log(JSON.stringify({synthetic:true,scenarios:simulateSentinel()},null,2))}
  else{
   // An explicit sentinel:lab invocation defaults to the same local database as npm run demo.
@@ -22,6 +23,21 @@ try{
   const observe=pressureWatch();
   let stopping=false;process.on("SIGINT",()=>{stopping=true});process.on("SIGTERM",()=>{stopping=true});
   do{
+   if(mode==="assurance"){
+    const windows=await readAssuranceWindows(db);
+    const triage=assessOutcomes(windows);
+    const total=key=>windows.reduce((sum,row)=>sum+row[key],0);
+    console.log(JSON.stringify({
+     window:"Current UTC minute and previous four minutes, all local demo accounts",
+     combinedChecks:total("combinedAccepted"),
+     scheduledTurnstileChecks:total("turnstileAccepted"),
+     rejectedProofs:total("proofRejected"),providerUnavailable:total("providerUnavailable"),
+     incomplete:triage.flags.includes("INCOMPLETE"),
+     assessment:triage.assessment,
+     limits:"Best-effort aggregate checks. Counts do not identify people, confirm a write or measure bot detection."
+    },null,2));
+    break;
+   }
    const report=await collectSentinelReport(db);
    const pressure=observe(report);
    const guide=operatorGuide(report,pressure);

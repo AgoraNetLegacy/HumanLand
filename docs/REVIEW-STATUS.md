@@ -1,5 +1,7 @@
 # HumanLand — review checkpoint
 
+[26 December participation trial](ASSURANCE-TRIAL-2026-12-26.md) · [Independent review scope](INDEPENDENT-ASSURANCE-REVIEW.md)
+
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
 
 **Current readiness audit.** The [V3/V4 readiness review](V3-V4-READINESS.md) covers all 18 milestones. Proceed with guided fictional walkthroughs. Keep hosted testing on hold. The [workshop note check](WRITING-ASSISTANCE.md#newly-published-editions) now covers locally published editions. The [measurement preview](CORRECTION-IMPACT.md#after-a-new-library-correction) follows direct corrections in the loaded public history. The [workshop space check](RESEARCH-NOTES.md#workshop-space) measures the note before offering a link and checks the combined draft again at append. All three audit findings have local fixes. Pilot reviews remain open. The [earlier implementation audit](V3-V4-AUDIT.md) records the starting point. Unique-human research remains paused.

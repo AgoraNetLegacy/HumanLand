@@ -37,7 +37,7 @@ export function WorkspaceFrame({ active, title, account, children }: { active:De
         <div className="breadcrumb">{title}</div>
         <div className="topright">
           <span className="demo-badge"><i/>Local preview</span>
-          {account ? <a className="account-chip" href="/profile" title="My profile"><span className="avatar">{account[0].toUpperCase()}</span><span>{account}</span></a> : <a className="text-button" href="/passkeys">Membership →</a>}
+          {account ? <a className="account-chip" href="/profile" title="My profile"><span className="avatar">{account[0].toUpperCase()}</span><span>{account}</span></a> : <a className="text-button" href="/passkeys?start=1&mode=signin">Sign in →</a>}
         </div>
       </header>
       {children}

@@ -39,9 +39,10 @@ export default function Welcome({signedIn}:{signedIn:boolean}){
       <h1>What could we <em>solve together?</em></h1>
       <p>Pick a problem. Trace its causes, challenge the evidence and help design a better institution.</p>
       <div className="hero-actions">
-        <a className="primary" href="#challenges">Explore world challenges <span aria-hidden="true">↓</span></a>
+        <a className="primary" href="/passkeys?start=1">{signedIn?"Continue account setup":"Create account"} →</a>
+        {!signedIn&&<a className="hero-secondary" href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>}
+        <a className="hero-secondary" href="#challenges">Explore world challenges <span aria-hidden="true">↓</span></a>
         <a className="hero-secondary" href="/workshop">Try the guided workshop</a>
-        <a className="hero-secondary" href="/passkeys?start=1">{signedIn?"Continue account setup":"Create account or sign in"} →</a>
       </div>
     </div>
     <RiverTown/>
