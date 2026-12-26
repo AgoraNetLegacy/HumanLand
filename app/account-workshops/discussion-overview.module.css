@@ -1,0 +1,11 @@
+.overview { margin: 16px 0 4px; color: #244b3d; font-size: 14px; overflow-wrap: anywhere; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,122px),1fr)); gap: 8px; margin-top: 9px; }
+.overview .grid button { position: relative; overflow: hidden; text-align: left; margin: 0; background: #f4faf6; border: 1px solid #caddd2; border-radius: 10px; padding: 10px 12px 14px; font: inherit; font-weight: 600; font-size: 13px; line-height: 1.35; color: #275643; }
+.grid b { display: block; font: bold 24px Georgia,serif; margin-bottom: 4px; }
+.grid span { position: absolute; left: 0; bottom: 0; height: 4px; background: #398569; }
+.overview .grid button:disabled { opacity: 1; background: #fafbf9; color: #586a61; cursor: default; }
+.overview .grid button:enabled:hover,.overview .grid button[aria-expanded=true] { border-color: #22614c; background: #def1e5; }
+.detail { padding: 12px 14px; margin-top: 8px; background: #f6f9f5; border-radius: 10px; }
+.detail p { font-size: 13px; margin: 6px 0; }
+.detail ul { margin: 0; padding-left: 18px; }
+.detail a { display: inline-block; padding: 7px 0; text-decoration: underline; }

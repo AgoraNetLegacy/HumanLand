@@ -1,3 +1,4 @@
+import { discussionOverview } from "../lib/discussion-overview";
 import { describe, expect, it } from "vitest";
 import { groupIdeas, ideaThreads, reviewSignals, type IdeaInput } from "../lib/idea-map";
 
@@ -53,5 +54,37 @@ describe("private workshop idea map",()=>{
     const result=reviewSignals(items,["a","c","d","e"]);
     expect(result.repeatedSource).toBe(true);
     expect(result.unlinkedChallenges).toEqual([]);
+  });
+});
+
+describe("discussion overview",()=>{
+  const read=(items:IdeaInput[])=>discussionOverview(items,"Trace causes","cycle-a");
+  it("excludes private, restricted, unavailable and out-of-round turns from every count",()=>{
+    const hidden=[{shared:false},{restricted:true},{canView:false},{phase:"Evaluate"},{cycleKey:"old"}]
+      .map((flags,i)=>make(String(i),{...flags,...objection,kind:"RESPONSE",replyToId:"root"}));
+    expect(read(hidden).total).toBe(0);
+    const root=make("root");
+    expect(read([...hidden,root])).toEqual({total:1,lanes:{
+      unanswered:[root],sources:[],challenges:[],assumptions:[root]
+    }});
+  });
+  it("counts repeated ideas once and links to the relevant original for each category",()=>{
+    const cited=make("b",{sourceUrl:source,sourceRole:"CONTEXT"});
+    const disputed=make("c",objection);
+    const reply=make("d",{kind:"RESPONSE",replyToId:"b",claimType:"QUESTION",body:"How was this measured?"});
+    const result=read([make("a"),cited,disputed,reply]);
+    expect(result.total).toBe(2);
+    expect(result.lanes.unanswered).toEqual([]);
+    expect(result.lanes.sources).toEqual([cited]);
+    expect(result.lanes.challenges).toEqual([disputed]);
+    expect(result.lanes.assumptions).toHaveLength(1);
+  });
+  it("keeps corrected claims separate and treats only primary ideas as awaiting replies",()=>{
+    const corrected=make("b",{revisions:[{kind:"CORRECTION",body:"2 mPa"}]});
+    const orphan=make("c",{kind:"RESPONSE",replyToId:"hidden",claimType:"COUNTERARGUMENT"});
+    const original=make("a");
+    const {lanes}=read([original,corrected,orphan]);
+    expect(lanes.unanswered).toEqual([original,corrected]);
+    expect(lanes.challenges).toEqual([orphan]);
   });
 });

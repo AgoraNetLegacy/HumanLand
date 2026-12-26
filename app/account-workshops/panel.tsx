@@ -26,6 +26,7 @@ import PollPanel from "./poll-panel";
 import ModerationPanel from "./moderation-panel";
 import { useWorkshopDraft } from "../components/workshop-draft";
 import { IdeaDiscussion } from "../components/idea-discussion";
+import { DiscussionOverview } from "./discussion-overview";
 import { PhasePath } from "../components/phase-path";
 import { LocalTime } from "../components/local-time";
 import { DraftCoach } from "../components/discussion-coach";
@@ -211,6 +212,7 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
   </More>
   {!focused&&<p>Reports and appeals here are a fictional human-review experiment. They do not provide an emergency response or real-world moderation.</p>}<h3 id="ideas" tabIndex={-1}>Ideas and responses</h3>
   <p><a href="/contribute">Find a useful contribution →</a></p>
+  {focused&&current.round&&<DiscussionOverview key={current.round.id} phase={current.round.phase} cycleKey={current.round.cycleKey} items={current.contributions}/>}
   {current.contributions.length?<IdeaDiscussion question={current.question} key={current.id} items={current.contributions} renderOriginal={c=><article className="challenge" id={"contribution-"+c.id} key={c.id}><strong>{c.author} · {c.kind.toLowerCase()}</strong><p style={{whiteSpace:"pre-line"}}>{c.body}</p>
   {c.canView&&<WritingLabel value={c.assistance} body={c.body}/>}
   {c.canView&&!c.restricted&&researchReferences(c.body).map(path=><p key={path}><a href={path} target="_blank" rel="noreferrer">Check cited edition →</a></p>)}

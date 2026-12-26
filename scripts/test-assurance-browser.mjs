@@ -74,12 +74,22 @@ try{
  // Exercise real draws through the UI. Each single-member workshop gives
  // one initial turn and one response. Never read or set the stored allowance.
  const firstWorkshop=page.url();
+ const overview=page.getByRole("region",{name:"This round at a glance"});
+ assert.equal(await overview.count(),0,"Private turns stay out of the overview");
 
  for(let turn=1;turn<=7;turn++){
   if(turn%2){
    await page.getByRole("region",{name:"Next step"}).getByRole("button",{name:"Open responses"}).click();
    assert.ok(await page.getByLabel("Respond to").inputValue(),"The sole eligible idea should be selected");
   }else await createWorkshop(1+turn/2);
+  if(turn===1){
+   const unanswered=overview.getByRole("button",{name:"1 No replies"});
+   await unanswered.click();
+   await overview.getByRole("link",{name:text}).click();
+   await page.locator("article:target").filter({hasText:text}).waitFor();
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   await unanswered.click();
+  }
   const body="Fictional follow-up contribution "+turn+" for this discussion.";
   await draft.fill(body);
   await submit();
