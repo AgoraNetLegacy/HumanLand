@@ -28,13 +28,16 @@ try{
  await page.getByLabel("Demo invitation").fill(await page.locator("code").innerText());
  await click("Redeem demo invitation");
  await page.getByText("Demo membership active",{exact:true}).waitFor();
- await page.goto(origin+"/account-workshops",{waitUntil:"networkidle"});
- await page.getByText("Create a fictional workshop",{exact:true}).click();
- assert.equal(await page.locator('[name="participationChecks"]').count(),0);
- for(const name of ["title","question","solving","needToKnow","success"])
-  await page.locator('textarea[name="'+name+'"]').fill("Fictional "+name+" for testing");
- await click("Create lab workshop");
- await page.waitForURL(/\?w=/);
+ async function createWorkshop(number){
+  await page.goto(origin+"/account-workshops",{waitUntil:"networkidle"});
+  await page.getByText("Create a fictional workshop",{exact:true}).click();
+  assert.equal(await page.locator('[name="participationChecks"]').count(),0);
+  for(const name of ["title","question","solving","needToKnow","success"])
+   await page.locator('textarea[name="'+name+'"]').fill("Fictional "+name+" for testing "+number);
+  await click("Create lab workshop");
+  await page.waitForURL(/\?w=/);
+ }
+ await createWorkshop(1);
  const draft=page.getByLabel("Fictional contribution");
  const confirm=async()=>{
   await click("Start or renew check");
@@ -49,6 +52,44 @@ try{
  await click("Submit demo contribution");
  await page.getByText("Fictional contribution recorded.").waitFor();
  await page.getByText("Your turn is used",{exact:false}).waitFor();
+ // Exercise real draws through the UI. Each single-member workshop gives
+ // one initial turn and one response. Never read or set the stored allowance.
+ const firstWorkshop=page.url();
+ const check=page.getByRole("region",{name:"Participation check"});
+ for(let turn=1;turn<=7;turn++){
+  if(turn%2){
+   await click("Open responses");
+   await page.getByLabel("Respond to").selectOption({index:1});
+  }else await createWorkshop(1+turn/2);
+  const body="Fictional follow-up contribution "+turn+" for this discussion.";
+  await draft.fill(body);
+  const due=await check.isVisible();
+  await click("Submit demo contribution");
+  if(due){
+   await page.getByText(/Complete the fresh participation check/).waitFor();
+   assert.equal(await draft.inputValue(),body);
+   await page.reload({waitUntil:"networkidle"});
+   await check.waitFor();
+   assert.equal(await draft.inputValue(),body);
+   if(turn%2)await page.getByLabel("Respond to").selectOption({index:1});
+   if(await check.getByText(/Optional Cloudflare challenge/).isVisible()){
+    await click("Start or renew check");
+    await click("Verify check");
+    await page.getByText(/Check accepted until/).waitFor();
+   }else await confirm();
+   await click("Submit demo contribution");
+  }
+  await page.getByText("Fictional contribution recorded.").waitFor();
+  const here=new URL(page.url());
+  await page.locator("li").filter({has:page.locator('a[href="'+here.pathname+here.search+'"]')})
+   .filter({hasText:"Your turn is used"}).waitFor();
+  if(due){
+   console.log("Scheduled check on subsequent turn",turn,"survived refresh and preserved draft.");
+   break;
+  }
+  assert.ok(turn<7,"Expected a scheduled check by the seventh subsequent turn");
+ }
+ await page.goto(firstWorkshop,{waitUntil:"networkidle"});
  await page.getByText("Create a demo poll",{exact:true}).click();
  await page.getByLabel("Poll question").fill("Which fictional option?");
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");

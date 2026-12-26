@@ -16,13 +16,42 @@ One participant used a Mac, a localhost demo account, a passkey and a browser as
 
 The new flow verifies the challenge against the selected answer and records the ballot in one transaction. The review text is shown by the application. The device prompt cannot independently confirm that the page displayed the correct choice. A participant could still approve an unintended prompt. This was a cooperative walkthrough, with no estimate of detection rates or legitimate-user exclusions.
 
+## Test 6 · Local operator observation
+
+The operator reported using a localhost Turnstile widget and a passkey to open a fictional poll. The two supplied Sentinel readouts showed the following aggregate counts.
+
+| Signal | Before | After |
+| --- | ---: | ---: |
+| Combined successful verifications | 0 | 1 |
+| Scheduled Turnstile follow-ups | 0 | 0 |
+| Rejected proofs | 0 | 0 |
+| Provider unavailable | 0 | 0 |
+| Incomplete flag | false | false |
+| Traffic assessment | INSUFFICIENT | INSUFFICIENT |
+
+The change is consistent with one successful combined verification. The readout cannot attribute it to an individual or prove that a write committed. There was no independent provider log review. The result says nothing about the rate at which Turnstile detects automation. Poll creation does not exercise the random contribution schedule.
+
+## Test 7 · Ordinary discussion follow-ups
+
+**Automated browser result.** Two isolated runs used the normal random schedule and a virtual passkey, one with the default passkey follow-up and one with a simulated Turnstile widget and simulated Siteverify. In both runs the first follow-up happened on the seventh subsequent contribution, the eighth turn overall. Each run used four workshops. The server rejected the unchecked attempt, the draft and prompt survived reload, and the verified submission succeeded. The simulated provider run also created a poll. Sentinel counted one scheduled Turnstile check and one combined verification. Neither run estimates a distribution or measures live provider effectiveness.
+
+**Live operator result pending.** Use the procedure below with a fictional single-member workshop. The membership allowance carries across workshops. A poll, draft edit, page refresh or passed turn does not use it.
+
+1. Start a fresh signed-in session with Turnstile configured. Take a Sentinel baseline. Submit a fictional initial contribution after the first passkey check. Start the 15-minute observation period when the submission succeeds.
+2. Select **Open responses**, select the initial contribution under **Respond to** and enter a fictional reply. If no check appears, submit normally. For another pair of turns, create another fictional workshop using the same account and session. Stop at the first scheduled Cloudflare check. At most four workshops are needed, including the first, if there are no intervening time or pressure checks.
+3. On the due turn try **Submit demo contribution** once before verifying. Expect rejection with the draft intact. On a private test device with tab storage enabled, reload and verify the check and draft remain. Do not reload a memory-only draft.
+4. Choose **Start or renew check**, complete the widget, click **Verify check**, then submit separately. Compare the immediate Sentinel readout with baseline. Record the subsequent turn number, rejection, draft retention, accepted contribution and counter change. Exclude names and text.
+5. If an inactivity or request-pressure passkey check intervenes, record that separately and restart the count from the next passkey-confirmed contribution. If no follow-up appears by the seventh subsequent turn under normal conditions, stop and investigate.
+
+One run confirms the observed sequence only. The [browser regression](../scripts/test-assurance-browser.mjs) uses a virtual authenticator in an isolated database. Its default CI run tests the passkey path without a live provider.
+
 ## Reproducible application checks
 
 Run `npm ci`, `npm run db:generate`, `npm run test:isolated` and `npm run sentinel:trial` on the development checkout. The isolated suites use disposable databases and synthetic accounts. They do not need live credentials.
 
 - [Participation tests](../tests/participation-assurance.test.ts) exercise changed choices, wrong sessions, duplicate submissions, time and account pressure, and the normal contribution write path. A 16-turn trial creates separate fictional workshops for the same membership, allowing one primary contribution in each. It uses the actual random allowance of zero through six unchecked contributions. It checks the persisted allowance, challenges when due, rejects premature submissions, repeats the challenge request and compares Sentinel totals with completed actions. The first check uses a software passkey. Follow-ups use simulated Siteverify responses. The trial calls application functions directly, so it does not measure HTTP rate limiting or a natural discussion’s timing.
 - The combined decision case checks wrong sessions, missing tokens, an outage, mismatched provider data, successful verification and single consumption. The [Sentinel trial](SENTINEL-TESTING.md) separately covers 12 fictional scenarios, including a simulated provider outage, a legitimate surge and request pressure. The traffic trial uses legacy fixtures. It does not contact Cloudflare.
-- A software authenticator can complete WebAuthn in automated tests. The local browser observations and simulated provider tests cannot establish that every successful assertion came from a person. No live Sentinel readings accompanied the original Mac screenshots.
+- A software authenticator can complete WebAuthn in automated tests. The local browser observations and simulated provider tests cannot establish that every successful assertion came from a person. The Test 6 readings were supplied separately from the original voting screenshots.
 
 ### Recorded local runs
 
