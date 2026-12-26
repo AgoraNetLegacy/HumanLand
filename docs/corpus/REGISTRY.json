@@ -1,0 +1,214 @@
+{
+  "version": "1.0",
+  "reviewDate": "2026-12-25",
+  "entries": [
+    {
+      "id": "HLC-01",
+      "title": "Mission",
+      "source": "README.md",
+      "mechanism": "Investigate claims, causes and tests; preserve dissent and corrections.",
+      "limit": "Not a truth oracle.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-02",
+      "title": "Architecture",
+      "source": "docs/DEMO-GUIDE.md",
+      "mechanism": "Next.js 15, React 19, TypeScript, Prisma/PostgreSQL; server authorization, separate labs and read-only Sentinel.",
+      "limit": "Local prototype.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-03",
+      "title": "Discovery and circles",
+      "source": "docs/REVIEW-STATUS.md",
+      "mechanism": "Guests browse fictional editions and download questions; members save filters, bookmarks and circle preferences separately.",
+      "limit": "No automatic posting or geographic inference.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-04",
+      "title": "Passkeys and recovery",
+      "source": "docs/PASSKEY-PRESENCE.md",
+      "mechanism": "WebAuthn authenticates account control; fresh checks require presence and verification flags; recovery preserves membership.",
+      "limit": "Not unique humanity or physical liveness.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-05",
+      "title": "Bounded admission",
+      "source": "docs/ADMISSION-TRIAL.md",
+      "mechanism": "Sealed single-use slots consumed atomically; optional witnesses report counts before release.",
+      "limit": "One person can consume multiple slots.",
+      "status": "local experiment"
+    },
+    {
+      "id": "HLC-06",
+      "title": "Ceremonies and appeals",
+      "source": "docs/CEREMONY-TRIAL.md",
+      "mechanism": "Signed attendance, expiring credentials, objections and appeals in fictional trial.",
+      "limit": "No live issuer; undelivered objection can permit duplicate.",
+      "status": "local experiment"
+    },
+    {
+      "id": "HLC-07",
+      "title": "Participation checks",
+      "source": "docs/PASSKEY-PRESENCE.md",
+      "mechanism": "Stable selection for around quarter of enabled member-rounds; major polls require scoped fresh receipt consumed with action; extension paths.",
+      "limit": "Software credentials can pass; no personhood guarantee.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-08",
+      "title": "Workshop lifecycle",
+      "source": "docs/DEMO-GUIDE.md",
+      "mechanism": "Invite members before initial turns; private initial submissions reveal before responses; seven phases, objections, reviews, reopening and exact publication consent.",
+      "limit": "Account roles do not prove independent judgment.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-09",
+      "title": "Claim grouping",
+      "source": "docs/IDEAS-AND-INFLUENCE.md",
+      "mechanism": "Group exact words and type within matching phase, cycle, turn and reply target; preserve originals, source roles and revisions.",
+      "limit": "Repetition is not independent evidence.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-10",
+      "title": "Intent and polls",
+      "source": "docs/INTENT.md",
+      "mechanism": "Separate author intent from citation role; frozen electorate and hidden interim totals express preferences.",
+      "limit": "Polls do not approve findings; operator can see ballots.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-11",
+      "title": "Evidence library",
+      "source": "docs/REVIEW-STATUS.md",
+      "mechanism": "Stable issue IDs and dated editions; correction preview, distinct reviewer and publisher; fresh approval on revision and holds preserved.",
+      "limit": "Fictional roles may be one tester.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-12",
+      "title": "Source tracing",
+      "source": "docs/WORKSHOP-ORIGINS.md",
+      "mechanism": "Compare repeated URLs, source roles and possible common origins; retain disagreements.",
+      "limit": "URL repetition cannot establish independence.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-13",
+      "title": "Correction impact",
+      "source": "docs/CORRECTION-IMPACT.md",
+      "mechanism": "Follow declared measurement dependencies to permitted successor editions; distinguish target from observed count.",
+      "limit": "Background citation is not dependency; no automatic conclusion rewrite.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-14",
+      "title": "Research and writing",
+      "source": "docs/RESEARCH-NOTES.md",
+      "mechanism": "Manual selection and optional local Qwen suggestions from bundled editions; explicit review and append to private draft; check size and preserve dissent.",
+      "limit": "AI off by default; live quality unmeasured; authorship self-reported.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-15",
+      "title": "Simulations",
+      "source": "docs/SIMULATIONS.md",
+      "mechanism": "Last Bus and Seven Days compare assumptions; exact result appended through ordinary turn; visible unchanged blocks rerunnable.",
+      "limit": "Fictional models not predictions.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-16",
+      "title": "Projects and forecasts",
+      "source": "docs/PROJECT-FORECASTS.md",
+      "mechanism": "Lock private forecast before first plan publication; compare observed result with prediction and target separately.",
+      "limit": "No real institutional authority.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-17",
+      "title": "Institutional responses",
+      "source": "docs/INSTITUTIONAL-RESPONSES.md",
+      "mechanism": "Review response, choose retain/revise/repeat/stop, assign follow-up and optionally reopen.",
+      "limit": "No automatic publication.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-18",
+      "title": "Private history",
+      "source": "docs/PRIVATE-HISTORY.md",
+      "mechanism": "Revisit shared turns, corrections and forecast outcome; close clears view not stored records.",
+      "limit": "Operator access remains.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-19",
+      "title": "Sentinel",
+      "source": "docs/SENTINEL.md",
+      "mechanism": "Deterministic budgets enforce independently; read-only aggregate scanner; optional loopback model prioritizes existing findings; invalid output retains baseline.",
+      "limit": "No autonomous sanctions, identity classification or live DDoS defense.",
+      "status": "local experiment"
+    },
+    {
+      "id": "HLC-20",
+      "title": "Signed archives",
+      "source": "docs/SIGNED-RELEASES.md",
+      "mechanism": "Ordered signed manifests bind prior digest and issue heads; compare independently retained checkpoints.",
+      "limit": "Integrity not truth; independent key custody open.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-21",
+      "title": "Offline recovery",
+      "source": "docs/OFFLINE-RESTORE.md",
+      "mechanism": "Mirror audit and standalone reader reconstruct permitted issue history from surviving copies and separate references; apply signed holds.",
+      "limit": "Independent operator drill pending; project/finding snapshots excluded.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-22",
+      "title": "Midnight",
+      "source": "docs/MIDNIGHT-ARCHIVE.md",
+      "mechanism": "Separate devnet trials for scoped one-use credentials and publisher-authorized sequence/digest checkpoints.",
+      "limit": "Public testnet and app integration unverified.",
+      "status": "local experiment"
+    },
+    {
+      "id": "HLC-23",
+      "title": "Post-quantum",
+      "source": "docs/POST-QUANTUM.md",
+      "mechanism": "Isolated ML-KEM, ML-DSA, SLH-DSA, hybrid TLS and AES-GCM tests; plan migration.",
+      "limit": "Running app not certified quantum-resistant.",
+      "status": "local experiment"
+    },
+    {
+      "id": "HLC-24",
+      "title": "Governance and privacy",
+      "source": "docs/DEMO-GUIDE.md",
+      "mechanism": "Separate report and appeal roles; exact publication consent and revocation; minimize data.",
+      "limit": "No real safety service or anonymity guarantee.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-25",
+      "title": "Data and operations",
+      "source": "prisma/schema.prisma",
+      "mechanism": "Workshop, Round, TurnUse, ContributionRevision, Finding and PublicationConsent; Lab models for accounts, budgets, polls, circles, projects and editions.",
+      "limit": "Not field-level audit; preserve local .data.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-26",
+      "title": "Validation and decisions",
+      "source": "docs/REVIEW-STATUS.md",
+      "mechanism": "All 18 V3/V4 milestones reviewed; three audit findings locally fixed; unique-human research paused; guided fictional review only.",
+      "limit": "Independent pilot, hosted testing and real enrollment remain on hold.",
+      "status": "documented local scope"
+    }
+  ]
+}
