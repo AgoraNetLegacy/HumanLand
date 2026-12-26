@@ -1,25 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none" role="img" aria-label="HumanLand flower of life">
-  <!-- Original geometric mark: nineteen equal interlocking circles and an enclosing circle. -->
-  <g stroke="#4d896c" stroke-width="1.55" stroke-linecap="round">
-    <circle cx="14.800" cy="36.000" r="10.6"/>
-    <circle cx="20.100" cy="45.180" r="10.6"/>
-    <circle cx="25.400" cy="54.360" r="10.6"/>
-    <circle cx="20.100" cy="26.820" r="10.6"/>
-    <circle cx="25.400" cy="36.000" r="10.6"/>
-    <circle cx="30.700" cy="45.180" r="10.6"/>
-    <circle cx="36.000" cy="54.360" r="10.6"/>
-    <circle cx="25.400" cy="17.640" r="10.6"/>
-    <circle cx="30.700" cy="26.820" r="10.6"/>
-    <circle cx="36.000" cy="36.000" r="10.6"/>
-    <circle cx="41.300" cy="45.180" r="10.6"/>
-    <circle cx="46.600" cy="54.360" r="10.6"/>
-    <circle cx="36.000" cy="17.640" r="10.6"/>
-    <circle cx="41.300" cy="26.820" r="10.6"/>
-    <circle cx="46.600" cy="36.000" r="10.6"/>
-    <circle cx="51.900" cy="45.180" r="10.6"/>
-    <circle cx="46.600" cy="17.640" r="10.6"/>
-    <circle cx="51.900" cy="26.820" r="10.6"/>
-    <circle cx="57.200" cy="36.000" r="10.6"/>
-    <circle cx="36" cy="36" r="35" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none" role="img" aria-label="HumanLand Seed of Life">
+  <!-- Seven equal circles: six centers spaced 60 degrees apart, one radius from the center. -->
+  <g stroke="#4d896c" stroke-width="2" stroke-linecap="round">
+    <circle cx="36.000000" cy="36.000000" r="16.5"/>
+    <circle cx="52.500000" cy="36.000000" r="16.5"/>
+    <circle cx="44.250000" cy="50.289419" r="16.5"/>
+    <circle cx="27.750000" cy="50.289419" r="16.5"/>
+    <circle cx="19.500000" cy="36.000000" r="16.5"/>
+    <circle cx="27.750000" cy="21.710581" r="16.5"/>
+    <circle cx="44.250000" cy="21.710581" r="16.5"/>
   </g>
 </svg>
