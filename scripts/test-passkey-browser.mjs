@@ -206,11 +206,21 @@ try {
   await memory.check();
   await editor.fill("Ephemeral fictional text");
   assert.ok(await guidePage.evaluate(()=>![JSON.stringify(localStorage),JSON.stringify(sessionStorage)].join("").includes("Ephemeral fictional text")));
-  await guidePage.reload({waitUntil:"networkidle"});
+  // The server-rendered editor must stay locked until tab storage is read.
+  const initial = await guidePage.reload({waitUntil:"networkidle"});
+  const markup = await initial.text();
+  for (const id of ["thought", "source"]) {
+    const tag = markup.match(new RegExp('<(?:textarea|input)[^>]*id="' + id + '"[^>]*>'))?.[0];
+    assert.ok(tag && /\sdisabled(?:=|\s|>)/.test(tag), id+" must start disabled");
+  }
+  await guidePage.waitForFunction(()=>document.querySelector("#thought:enabled"));
   assert.equal(await editor.inputValue(),"");
   await editor.fill("Discarded fictional text");
   const savedDraft=()=>guidePage.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("humanland:draft:v2:guided:")));
   assert.equal((await savedDraft()).length,1);
+  await guidePage.reload({waitUntil:"networkidle"});
+  await guidePage.getByText(/Draft saved in this tab/).waitFor();
+  assert.equal(await editor.inputValue(),"Discarded fictional text");
   guidePage.once("dialog",dialog=>dialog.accept());
   await guidePage.getByRole("button",{name:"Discard draft"}).click();
   assert.equal(await editor.inputValue(),"");

@@ -170,7 +170,11 @@ After `npm ci`, stop the demo and run these from the repository root. The isolat
 npm run db:generate
 npm run typecheck
 npm run test:isolated
+node scripts/test-upgrade.mjs
 npm run build
+node scripts/test-production-guard.mjs
 ```
+
+The upgrade test uses a separate temporary database to check that legacy workshop data survives migration and re-seeding. The production test starts the built app on loopback and checks that fictional identities and workshops stay disabled. Hosted enrollment remains on hold under the [pilot criteria](docs/PILOT.md).
 
 [Demo and technical reference](docs/DEMO-GUIDE.md) · [Architecture](docs/DEMO-GUIDE.md#architecture) · [Research commands](docs/DEMO-GUIDE.md#quick-start) · [Known limits](docs/DEMO-GUIDE.md#current-boundaries)

@@ -128,7 +128,9 @@ jobs:
       - run: npm test
       - run: npm run test:water-note
       - run: npm run test:research
+      - run: node scripts/test-upgrade.mjs
       - run: npm run build
+      - run: node scripts/test-production-guard.mjs
       - name: Test the local passkey workshop in Chrome
         env:
           HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3001

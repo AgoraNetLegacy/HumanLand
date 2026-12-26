@@ -11,7 +11,7 @@ const cwd=fileURLToPath(new URL("../",import.meta.url));
 // Fixed entry points only. Neither the database name nor the test command
 // comes from the caller's environment, a connection string or a CLI flag.
 export async function runIsolatedSuite(suite){
- if(process.argv.length!==2||!["sentinel","platform","admission","reads"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
+ if(process.argv.length!==2||!["sentinel","platform","admission","reads","upgrade"].includes(suite))throw Error("Isolated tests accept no arguments or target database.");
  const sentinel=suite==="sentinel",admission=suite==="admission";
  const database=suite==="reads"?"humanland_read_test":admission?"humanland_admission_test":sentinel?"humanland_sentinel_test":"humanland_test";
  const dir=await mkdtemp(join(tmpdir(),"humanland-trial-"));
@@ -36,8 +36,14 @@ export async function runIsolatedSuite(suite){
  try{
   pg=new EmbeddedPostgres({databaseDir:join(dir,"postgres"),user:"humanland",password,port,persistent:true,postgresFlags:["-h","127.0.0.1","-c","unix_socket_directories="],onLog:()=>{},onError:()=>{}});
   await pg.initialise();await pg.start();started=true;await pg.createDatabase(database);
+  const deploy=[join(cwd,"node_modules/prisma/build/index.js"),"migrate","deploy","--schema","prisma/schema.prisma"];
+  if(suite==="upgrade"){
+   const {checkUpgrade}=await import("./check-upgrade.mjs");
+   await checkUpgrade({dir,run,pg,database,deploy});
+   return;
+  }
   await cp(join(cwd,"prisma"),join(dir,"prisma"),{recursive:true});
-  await run([join(cwd,"node_modules/prisma/build/index.js"),"migrate","deploy","--schema","prisma/schema.prisma"],dir);
+  await run(deploy,dir);
   if(suite==="reads"){
    await run([join(cwd,"node_modules/prisma/build/index.js"),"migrate","diff","--from-schema-datasource","prisma/schema.prisma","--to-schema-datamodel","prisma/schema.prisma","--exit-code"],dir);
    const {checkWorkshopReads}=await import("./check-workshop-reads.mjs");
