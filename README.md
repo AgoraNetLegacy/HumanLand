@@ -1,26 +1,55 @@
 # ![HumanLand — Seed of Life](docs/images/humanland-wordmark.svg)
 
-**A community should be able to change its mind and show its work.**
+**Think from first principles. Investigate together. Show what changed.**
 
-HumanLand is a free, open-source platform for communities to build better institutions. People work from first principles to define a public problem, trace its causes and test a change together. The record keeps the evidence, the objections and the reasons for revising a decision.
+HumanLand is a free, open-source, human-led platform for investigating shared problems, developing testable solutions and holding decisions accountable to evidence. Our aim is to help communities address root causes rather than repeatedly treating symptoms.
 
-[Run the demo](#quick-start) · [Find a first contribution](#get-involved) · [Browse the code](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) · [Pilot plan](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PILOT.md) · [AGPL-3.0-only](LICENSE)
+[Try the demo](#quick-start) · [Explore capabilities](#what-humanland-can-do) · [Contribute](#build-with-us) · [Master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md) · [Knowledge Corpus](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/corpus/REGISTRY.md)
 
-**Contributors welcome.** The working prototype lives on [`work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab). The default branch, `main`, has older application code. The current demo runs on localhost with fictional data. Public enrollment is closed.
+**Development prototype · Fictional data only · Public code review welcome · [AGPL-3.0-only](LICENSE)**
 
-![HumanLand Explore showing a one-minute water access case with three ways to question a claim and compare the evidence](docs/images/explore.webp)
+The active application is on [`work/passkey-lab`](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab). The default branch contains older application code. Use the development branch to run the current demo. Hosted testing and real enrollment remain on hold.
 
-## What would you check before building another tap?
+## Why HumanLand?
 
-In fictional Alder Bay, the water board wants 90 of 100 homes within a ten-minute walk of free water. Its map says 81 qualify. Walking the routes reveals a locked park gate. Nine detours take too long.
+Conventional discussion platforms reward attention, repetition and popularity. HumanLand explores a different approach: give participants structured opportunities to reason, examine sources, challenge assumptions and preserve disagreement. A popular claim is not necessarily true, and a corrected claim should not disappear from history.
 
-**The target is still 90. The count falls to 72. The shortfall doubles.** The water board operates the taps, but the parks department controls the gate. What should they test together? Would the answer change for someone using a wheelchair?
+- **First principles:** Define the problem, identify assumptions and investigate causes before selecting interventions.
+- **Human agency:** People retain responsibility for contributions, decisions, publication and appeals. AI assists but does not vote or autonomously sanction participants.
+- **Accountability:** Record evidence, objections, decisions, forecasts, observed outcomes and subsequent corrections.
+- **Open verification:** Make the rules and technical mechanisms inspectable. Open source reduces reliance on operator assurances but does not eliminate trust or security risks.
+- **Privacy and fair participation:** Avoid mandatory government ID and wallets; constrain participation without claiming every account represents a unique person.
 
-You can [read all six editions here on GitHub](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/issues/catalogue.ts). One weekday of observation leaves plenty to challenge.
+## What HumanLand can do
+
+The following capabilities are documented in the active local prototype. They are not claims of production readiness.
+
+| Capability | Explore the implementation |
+| --- | --- |
+| Structured deliberation | Seven-phase workshops, scoped turns, grouped claims, evidence, dissent and explicit publication consent. [Deliberation](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/IDEAS-AND-INFLUENCE.md) |
+| Community discovery | Explore, World challenges, Circles, chronological following, private bookmarks and Inbox. [Demo guide](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md) |
+| Living evidence library | Fictional Water, Housing and Governance histories, earlier editions, corrections and offline readers. [Verification walkthrough](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#check-a-saved-issue-edition-locally) |
+| Evidence and accountability | Examine claims, investigate shared source origins, preview direct correction dependencies and review affected projects. [Source origins](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/WORKSHOP-ORIGINS.md) · [Correction reviews](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/CORRECTION-REVIEWS.md) |
+| Institutional responses | Record whether to retain, revise, repeat or stop an intervention, who follows up and when. [Institutional responses](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/INSTITUTIONAL-RESPONSES.md) |
+| Forecasts and private history | Compare private forecasts with observed outcomes and revisit personal contributions without a global reputation score. [Forecasts](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROJECT-FORECASTS.md) · [Private history](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PRIVATE-HISTORY.md) |
+| Interactive simulations | Compare fictional transit and repair-reporting plans, inspect assumptions and bring replayable comparisons into workshops. [Simulations](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SIMULATIONS.md) |
+| Research assistance | Edition-aware source selection, objections, downloadable notes and optional local Qwen assistance with human confirmation. [Research notes](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/RESEARCH-NOTES.md) |
+| Authorship transparency | Revision-level writing disclosures and retained AI suggestions; labels are self-reported, not verified AI detection. [Writing assistance](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/WRITING-ASSISTANCE.md) |
+| Resilient records | Signed release rehearsals, rollback detection, mirror maintenance and offline restoration of permitted fictional editions. [Signed releases](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SIGNED-RELEASES.md) · [Recovery reader](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/OFFLINE-RESTORE.md) |
+
+## Experience first-principles reasoning
+
+In fictional Alder Bay, the water board wants 90 of 100 homes within a ten-minute walk of free water. Its map says 81 qualify. A walking audit discovers a locked park gate and nine long detours. The corrected count is 72; the target remains 90.
+
+**Before building another tap, what would you investigate?**
+
+The demo lets you compare editions, inspect shared sources, challenge the audit's limitations, draft a question and follow the correction into a workshop or institutional response. The audit covered one weekday and did not test wheelchair access. Opening the gate alone does not meet the target.
+
+Try [The Last Bus](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#the-last-bus) and [Seven Days](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SIMULATIONS.md) to explore competing interventions under explicit fictional assumptions. These are teaching models, not real-world predictions.
 
 ## Quick start
 
-Use Git, Node.js 24 and npm as a regular user. The demo bundles PostgreSQL on supported platforms. You can explore without an account, API keys, a wallet or an AI model.
+Install Git, Node.js 24 and npm. The local demo includes PostgreSQL on supported platforms. No separate database, wallet, AI model, service keys or account is required for guest exploration.
 
 ```sh
 git clone --branch work/passkey-lab https://github.com/AgoraNetLegacy/HumanLand.git
@@ -29,56 +58,76 @@ npm ci
 npm run demo
 ```
 
-[Already cloned the default branch?](docs/CONTRIBUTING.md#already-cloned-main) You can try the demo in a separate folder and leave your current work intact.
+Wait for **HumanLand is ready**, then open [localhost:3000](http://localhost:3000/). Choose the Water case, compare editions 5 and 6, or open the [guided workshop](http://localhost:3000/workshop). Use fictional data and keep the demo on localhost.
 
-Wait for **HumanLand is ready**, then open [Explore](http://localhost:3000/) signed out. Open **Can 81 homes really reach a tap?** and choose **Walk the routes**. Compare editions 5 and 6, find the audit's limits, then [try a guided workshop](http://localhost:3000/workshop) with fictional participants.
+For an existing development checkout, save unsent drafts, stop the demo and use `git pull --ff-only && npm ci && npm run demo`. Preserve `.data`. For startup problems run `npm run doctor` with the demo stopped. See [setup and Docker help](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#start-the-local-demonstration).
 
-Stop with Ctrl+C. Keep `.data` intact. If startup fails, run `npm run doctor` with the demo stopped or see [setup and Docker instructions](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#start-the-local-demonstration).
+## Security, participation and privacy
 
-## What you can build together
+| Area | Demonstrated locally | Important limits |
+| --- | --- | --- |
+| [No-KYC participation](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-PRESENCE.md) | Passkeys, bounded invitations, turn limits and fresh checks for major polls | Account control is not unique humanity. Multiple memberships may belong to one person. Unique-human issuance research is paused. |
+| [Credential trial](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/CEREMONY-TRIAL.md) | Fictional signed attendance, expiring credentials, appeals and receipt checks | No live issuer; duplicate resistance is incomplete. |
+| [Sentinel](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) | Aggregate traffic signals, deterministic controls and optional local model trials | Cannot establish identity or autonomously ban people; live effectiveness and capacity need validation. |
+| [Midnight](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/README.md) | Isolated local devnet experiments for scoped credential reuse and [archive checkpoints](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/MIDNIGHT-ARCHIVE.md) | Public testnet deployment and app integration remain unverified. Signed offline archives remain primary. |
+| [Post-quantum research](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/POST-QUANTUM.md) | Isolated ML-KEM-768, ML-DSA-65, SLH-DSA, hybrid TLS and AES-256-GCM experiments | Not a claim of production quantum resistance or storage protection. |
 
-| In the demo | Try this |
+The repository's default branch requires pull requests and has CodeQL scanning configured. These controls complement application security research; they do not certify the platform as secure.
+
+## Build with us
+
+HumanLand welcomes developers, security researchers, designers, accessibility reviewers and people interested in better public reasoning.
+
+- **Developers:** Reproduce the demo, inspect the architecture and propose focused fixes or failing tests.
+- **Researchers:** Challenge the evidence model, credential assumptions, privacy boundaries and recovery mechanisms.
+- **Designers and community reviewers:** Try the fictional cases on a phone or keyboard and report where explanations fail.
+- **Potential pilot hosts:** Review the proposed safeguards, independent recovery requirements and approval gates.
+
+Start with the [contributor guide](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/CONTRIBUTING.md), [open issues](https://github.com/AgoraNetLegacy/HumanLand/issues) or [development review](https://github.com/AgoraNetLegacy/HumanLand/pull/1). Target application patches at `work/passkey-lab`. Do not post private information, credentials or sensitive vulnerability details in public issues.
+
+### Proposed Founding Contributors Program
+
+The V5 roadmap proposes recognition for meaningful early contributions, scoped bounties and research into non-transferable recognition credentials and Midnight-backed contribution proofs. These are proposals, not an active rewards program, token offering, promise of payment or source of voting power. See the [master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md).
+
+## Documentation and architecture
+
+| Resource | Purpose |
 | --- | --- |
-| [World challenges](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#v3--world-challenges) | Explore Water, Housing and Governance. Compare sources and editions, then start a workshop from the version you read. |
-| [Circles and Inbox](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v2.md#v2-04--following-and-inbox) | Join a topic group, raise a question, follow a finding and see when it changes. |
-| [Seven-phase workshops](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/discussion-steps.ts) | Define the problem, establish evidence, trace causes, challenge assumptions, propose changes, evaluate them and revisit the finding. |
-| [Reasoning map](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REASONING-MAP.md) | Trace supporting and opposing arguments. Ten accounts repeating a report still give you one source. |
-| [Institution projects](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#humanland-v2--institution-projects) | Turn a finding into a proposed rule change. Name who can act, set a target and review date, and record a missed target or correction. |
+| [Knowledge Corpus](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/corpus/REGISTRY.md) | Registry of 26 mechanisms, technical references and boundaries |
+| [Founder learning guide](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/corpus/FOUNDER-GUIDE.md) | Understand and explain the platform |
+| [Machine-readable corpus](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/corpus/REGISTRY.json) | Structured knowledge retrieval |
+| [Master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md) | 64 development, validation, research and deferred items |
+| [Technical demo guide](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md) | Architecture, setup and research commands |
+| [Readiness audit](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/V3-V4-READINESS.md) | V3/V4 review and limitations |
+| [Current review status](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md) | Evidence, local fixes and outstanding validation |
+| [Pilot plan](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PILOT.md) | Proposed pilot and approval gates |
 
-**How we want participation to work.** Give each member time to think before seeing other answers. Keep disagreements visible. Let people withhold consent from a publication preview. Give a well-supported objection a fair hearing even when it attracts very little attention. Polls measure preferences. Evidence can change the conclusion.
+Built with Next.js, React, TypeScript, Prisma, PostgreSQL, Vitest and Playwright. See the [architecture overview](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#architecture) and [package scripts](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/package.json).
 
-## Get involved
+## Testing and readiness
 
-The next engineering challenge is **independent verification**. If the original host disappears, can a second community recover the approved history and tell whether a correction went missing?
+In the development checkout, after installing dependencies and stopping the demo:
 
-| Your interests | A useful first contribution |
-| --- | --- |
-| TypeScript and data integrity | Follow the [edition checker](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/scripts/preview-issues.mjs). Sketch a [test](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/issue-library.test.ts) where a saved directory is missing one approved edition. |
-| Accessibility and design | Try the Water case by keyboard or on a phone. Tell us where it becomes difficult to distinguish the target, the observation and the correction. |
-| Community organizing and research | Identify a missing perspective in one case. Propose an observation that would help distinguish two explanations. |
-| Privacy and abuse prevention | Review the [participation rules](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/IDEAS-AND-INFLUENCE.md). How could several accounts amplify one idea, and what protection would preserve legitimate dissent? |
+```sh
+npm run db:generate
+npm run typecheck
+npm run test:isolated
+npm run build
+```
 
-[Read the contributor guide](docs/CONTRIBUTING.md) · [Open an issue](https://github.com/AgoraNetLegacy/HumanLand/issues/new) · [Review the draft pull request](https://github.com/AgoraNetLegacy/HumanLand/pull/1)
+The isolated suite creates a temporary PostgreSQL database. See [development CI](https://github.com/AgoraNetLegacy/HumanLand/actions/workflows/ci.yml?query=branch%3Awork%2Fpasskey-lab).
 
-Small fixes and clear reproductions are welcome. Target **`work/passkey-lab`** for patches. Keep personal information, private content, credentials and sensitive security findings out of public issues.
+The current review register records local fixes for all three V3/V4 audit findings. Guided fictional walkthroughs are appropriate. Independent recovery, live local model evaluation, real-device accessibility, privacy and operational readiness still require validation. No hosted public service or real enrollment is authorized by this README.
 
-## Under the hood
+## Where we are going
 
-[Next.js and React](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/app/page.tsx) · [TypeScript](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/phases.ts) · [Prisma and PostgreSQL](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/prisma/schema.prisma) · [Vitest and Playwright](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/package.json) · [Architecture diagram](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md#architecture)
+1. Validate the existing platform independently and improve usability, recovery and security.
+2. Deepen evidence tracing, deliberation, simulations and institutional accountability.
+3. Develop resilient infrastructure, evaluate privacy-preserving technologies and refine contributor onboarding.
+4. Consider a bounded pilot only after the documented gates and explicit approvals are satisfied.
 
-Our goal is a human-led space where participants can inspect the rules without submitting government ID. We limit turns per membership and group repeated claims. One person can still control several accounts. Here’s what you can verify today.
+The [master roadmap](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Master-Roadmap.md) preserves proposed, paused and deferred work without presenting it as completed functionality.
 
-| Area | What works and where the evidence ends |
-| --- | --- |
-| [Participation without KYC](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-PRESENCE.md) | Passkeys confirm account control. Invitations, turn limits and fresh checks for major polls constrain participation. **Unique humanity remains unproven.** |
-| [Sentinel](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) | Aggregate service signals and synthetic trials help investigate traffic pressure. Optional local AI analysis is advisory. It cannot ban users or establish identity. |
-| [Midnight](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/README.md) | A separate local devnet experiment checks repeat use of a credential within one scope. Public testnet deployment and integration with the app remain unverified. |
-| [Post-quantum lab](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/POST-QUANTUM.md) | Isolated tests cover ML-KEM-768, ML-DSA-65, SLH-DSA, hybrid TLS and AES-256-GCM. Production transport, passkeys and storage need separate review. |
+## License
 
-## Where we're going
-
-1. **Now** · [Verify corrections and improve usability](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v3.md). Test offline comparisons and make changes understandable with a keyboard and on small screens.
-2. **Before a pilot** · [Rehearse recovery and review safeguards](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PILOT.md). Have an independent host restore the approved archive. Test privacy, accessible appeals and what happens during an outage.
-3. **Proposed next experiment** · [Trace a correction to the decisions it affects](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v4.md#a-first-experiment). In Alder Bay, revisit the plan that relied on 81 homes while retaining the original target of 90.
-
-[Implementation status](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md) · [Technical reference and research commands](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DEMO-GUIDE.md) · [Development branch checks](https://github.com/AgoraNetLegacy/HumanLand/actions/workflows/ci.yml?query=branch%3Awork%2Fpasskey-lab)
+[GNU Affero General Public License v3.0 only](LICENSE). HumanLand is open source so its mechanisms can be inspected, challenged and improved.
