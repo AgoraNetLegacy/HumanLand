@@ -33,3 +33,15 @@ export function checkRelease(issues:readonly Issue[],pins:Record<string,string[]
       throw Error("Issue preview differs from the local release for "+issue.id);
   }
 }
+
+// Called after archive restoration has checked each publication. The bundled
+// prefix already ships with the client. Send only public note fields beyond it.
+export function noteEditions(issue:Issue, bundled:readonly string[]){
+  let previous=bundled.at(-1)!;
+  return issue.editions.slice(bundled.length).map(e=>{
+    const {record,manifest}=snapshot(issue.id,issue.topic,e,previous);
+    previous=manifest.digest;
+    const {id,version,question,reason,dissent,assumption,sources}=record;
+    return {id,version,question,reason,dissent,assumption,sources,digest:manifest.digest};
+  });
+}

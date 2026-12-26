@@ -1,30 +1,35 @@
 import {catalogue} from "./catalogue.ts";
 import pins from "./releases.json" with {type:"json"};
-import {prompts,researchNote} from "./research.ts";
+import {prompts,researchNote,type Material} from "./research.ts";
 import {traceSourceGraph,type SourceNode,type SourceLink} from "./source-provenance.ts";
 import type {IdeaInput} from "../idea-map";
 
-// A pasted note is editable. Match the entire generated block, including the
-// context, dissent, method and edition pin. Never treat its author as verified.
-function matchNote(block:string) {
+// Only the server's public snapshot may extend the pinned catalogue.
+// Never resolve a citation from a digest or source supplied by the writer.
+function resolveNote(block:string,extra:readonly Material[]){
   const header=/^Research note · (HL-[A-Z]+-[0-9]{4}) · Edition ([1-9][0-9]{0,5})\n/.exec(block);
   if(!header)return;
-  const issue=catalogue.find(i=>i.id===header[1]);
-  const edition=issue?.editions[Number(header[2])-1];
-  if(!issue||!edition)return;
-  const digest=(pins as Record<string,string[]>)[issue.id]?.[edition.version-1];
-  if(!digest)return;
+  const id=header[1],version=Number(header[2]);
+  const issue=catalogue.find(i=>i.id===id);
+  const bundled=issue?.editions[version-1];
+  if(bundled)return {id,...bundled,digest:(pins as Record<string,string[]>)[id][version-1]};
+  return extra.find(e=>e.id===id&&e.version===version);
+}
+
+function matchNote(block:string,edition:Material|undefined) {
+  if(!edition)return;
+  const {id,digest}=edition;
   const ai=block.includes("\n\nLocal Qwen suggestions imported ·");
   const kept=Array.from(block.matchAll(/^\[S([1-9][0-9]*)\] .+ · (Reviewer selection|AI suggestion retained by reviewer)$/gm),
     row=>({number:Number(row[1]),flag:row[2]==="Reviewer selection"?"m":"a"}));
   const focus=Object.entries(prompts).find(([,q])=>block.includes("\n\nAI-selected review question · "+q+"\n"))?.[0]??"none";
   const code=["v1",digest,ai?"ai":"manual",kept.map(k=>k.flag+k.number).join(","),focus].join(".");
-  const note=researchNote({...edition,id:issue.id,digest},code);
+  const note=researchNote(edition,code);
   if(!note||note.text!==block)return;
-  return {issue:issue.id,version:edition.version,records:kept.map(k=>{
+  return {issue:id,version:edition.version,records:kept.map(k=>{
     const s=edition.sources[k.number-1];
     // An inherited source keeps its original issue and position across editions.
-    return {id:issue.id+"/S"+k.number,title:s.title,date:s.date,finding:s.finding,method:s.method,limit:s.limit};
+    return {id:id+"/S"+k.number,title:s.title,date:s.date,finding:s.finding,method:s.method,limit:s.limit};
   })};
 }
 
@@ -36,7 +41,7 @@ type Publication={
 
 // The caller filters authorization, phase and cycle BEFORE this projection.
 // Only source descriptors and counts leave here, never a contribution or member ID.
-export function visibleCitations(round:readonly IdeaInput[],subjects:ReadonlySet<string>){
+export function visibleCitations(round:readonly IdeaInput[],subjects:ReadonlySet<string>,extra:readonly Material[]=[]){
   const refs=new Map<string,Publication>();
   function add(c:IdeaInput,key:string,title:string,record?:RecordRef){
     const row=refs.get(key)??{id:"p"+refs.size,title,record,uses:0,selected:0,supports:0,challenges:0,context:0};
@@ -54,10 +59,11 @@ export function visibleCitations(round:readonly IdeaInput[],subjects:ReadonlySet
     const text=c.body.replace(/\r\n/g,"\n");
     const seen=new Set<string>();
     for(const match of text.matchAll(/^Research note · [^\n]+\n[\s\S]*?^Edition SHA-256 · [0-9a-f]{64}$/gm)){
-      const note=matchNote(match[0]);
+      const edition=resolveNote(match[0],extra);
+      const note=matchNote(match[0],edition);
       if(!note){
-        const key="unmatched:"+c.id;
-        if(!seen.has(key))add(c,key,"Unmatched research note");
+        const key=(edition?"unmatched:":"unavailable:")+c.id;
+        if(!seen.has(key))add(c,key,edition?"Unmatched research note":"Research edition unavailable");
         seen.add(key);
         continue;
       }
@@ -93,7 +99,7 @@ export function traceWorkshop(refs:Citations,reading:Reading){
       to=ref.record.id;
       titles.set(to,ref.record.title+" · "+ref.record.date);
       nodes.set(to,{id:to,kind:"dataset"});
-      reason="Selected excerpt matches the bundled edition.";
+      reason="Selected excerpt matches the cited edition.";
     }else if(choice?.reason.trim() && choice.reason.length<=240 && choice.target!==ref.id){
       if(choice.target==="original"){
         to="observation:"+ref.id;
@@ -127,19 +133,18 @@ export function traceWorkshop(refs:Citations,reading:Reading){
 
 // Review only complete, delimited blocks. A repair is offered only if adding
 // the missing dissent alone restores an exact match to a pinned edition.
-export function inspectResearch(body:string){
+export function inspectResearch(body:string,extra:readonly Material[]=[]){
   const text=body.replace(/\r\n/g,"\n");
   const blocks=Array.from(text.matchAll(/^Research note · [^\n]+\n[\s\S]*?^Edition SHA-256 · [0-9a-f]{64}$/gm));
   return blocks.map(match=>{
     const block=match[0],start=match.index!;
-    const parsed=matchNote(block);
+    const edition=resolveNote(block,extra);
+    const parsed=matchNote(block,edition);
     const header=block.split("\n",1)[0];
-    const found=/^Research note · (HL-[A-Z]+-[0-9]{4}) · Edition ([1-9][0-9]{0,5})$/.exec(header);
-    const edition=found&&catalogue.find(i=>i.id===found[1])?.editions[Number(found[2])-1];
     const restored=edition&&!parsed&&!block.includes("\nUnresolved disagreement · ")
       ?block.replace("\n\n/challenges/",()=>"\n\nUnresolved disagreement · "+edition.dissent+"\n\n/challenges/"):"";
-    const repair=restored&&matchNote(restored)?restored:null;
-    return {header,start,end:start+block.length,repair,matched:!!parsed,
+    const repair=restored&&matchNote(restored,edition)?restored:null;
+    return {header,start,end:start+block.length,repair,unavailable:!edition,matched:!!parsed,
       retained:parsed?Array.from(block.matchAll(/^\[(S\d+)\] .+ · AI suggestion retained by reviewer$/gm),m=>m[1]):[],
       question:!!parsed&&block.includes("\nAI-selected review question · "),
       imported:!!parsed&&block.includes("\nLocal Qwen suggestions imported · ")};

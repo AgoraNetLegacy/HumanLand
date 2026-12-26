@@ -65,18 +65,22 @@ export async function checkResearch(page,waterURL) {
   await button("Close research notes").press("Enter");
 }
 
-export async function checkWorkshopResearch(page,origin,title){
-  await page.goto(origin+"/challenges/HL-WATER-0001?edition=6",{waitUntil:"networkidle"});
+export async function checkWorkshopResearch(page,origin,title,publishedTitle){
+  const issue=publishedTitle?"HL-GOVERNANCE-0001":"HL-WATER-0001";
+  const edition=publishedTitle?4:6;
+  const source=publishedTitle?4:5;
+  await page.goto(origin+"/challenges/"+issue+"?edition="+edition,{waitUntil:"networkidle"});
   const review=page.locator("[data-research]");
   await review.getByRole("button",{name:"Build a research note"}).press("Enter");
-  await review.getByRole("group",{name:"Source 5",exact:true}).getByRole("button",{name:"Keep"}).press("Enter");
+  if(publishedTitle)assert.equal(await review.getByText(/Optional · Review local Qwen/).count(),0);
+  await review.getByRole("group",{name:"Source "+source,exact:true}).getByRole("button",{name:"Keep"}).press("Enter");
   const link=review.getByRole("link",{name:"Discuss this note →"});
   assert.equal(await link.count(),0);
   await review.getByRole("checkbox").check();
   await link.press("Enter");
   const preview=page.getByRole("region",{name:"Research note preview"});
   await preview.getByRole("link",{name:title+" →",exact:true}).press("Enter");
-  await page.waitForURL(/\?w=.*&research=HL-WATER-0001\.6#research=/,{waitUntil:"networkidle"});
+  await page.waitForURL(url=>url.searchParams.get("research")===issue+"."+edition && url.hash.startsWith("#research="),{waitUntil:"networkidle"});
   const editor=page.getByRole("textbox",{name:"Fictional contribution",exact:true});
   const memory=page.getByRole("checkbox",{name:"Keep this draft in memory only"});
   const append=preview.getByRole("button",{name:"Append research to draft"});
@@ -88,14 +92,21 @@ export async function checkWorkshopResearch(page,origin,title){
   page.on("request",capture);
   try{
     await memory.check();
-    const reasoning="What if we checked this route on Sunday?";
+    const reasoning=publishedTitle?"Did we check each register date?":"What if we checked this route on Sunday?";
     await editor.fill(reasoning);
     await preview.getByRole("checkbox").press("Space");
     await append.press("Enter");
     await preview.getByText(/already in your draft/).waitFor();
     const body=await editor.inputValue();
-    assert.ok(body.startsWith(reasoning+"\n\nResearch note · HL-WATER-0001 · Edition 6"));
-    for(const phrase of ["First route count","Walking audit","Unresolved disagreement","Edition SHA-256"])
+    assert.ok(body.startsWith(reasoning+"\n\nResearch note · "+issue+" · Edition "+edition));
+    await page.getByText(/Matches the cited edition/).waitFor();
+    if(publishedTitle){
+      assert.ok(body.includes(publishedTitle));
+      await editor.fill(body.replace("Edition 4","Edition 5"));
+      await page.getByText(/Research edition unavailable/).waitFor();
+      await editor.fill(body);
+    }
+    for(const phrase of [...(publishedTitle?[publishedTitle]:["First route count","Walking audit"]),"Unresolved disagreement","Edition SHA-256"])
       assert.ok(body.includes(phrase),phrase);
     assert.ok(!page.url().includes("Sunday"));
     assert.ok(await page.evaluate(()=>!JSON.stringify([localStorage,sessionStorage]).includes("Sunday?")));
@@ -104,7 +115,7 @@ export async function checkWorkshopResearch(page,origin,title){
     await editor.fill(missing);
     await page.getByRole("button",{name:"Restore original disagreement",exact:true}).click();
     assert.equal(await editor.inputValue(),body);
-    await editor.fill(body.replace("[S5]","[S99]"));
+    await editor.fill(body.replace("[S"+source+"]","[S99]"));
     await page.getByText(/Unmatched research note/).waitFor();
     page.once("dialog",dialog=>dialog.accept());
     await page.getByRole("button",{name:"Remove unmatched note",exact:true}).click();

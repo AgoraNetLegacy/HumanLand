@@ -1,5 +1,6 @@
 import {disclosure} from "./assistance";
 import {correctionImpact} from "./issues/correction-impact";
+import type {Material} from "./issues/research";
 import {visibleCitations} from "./issues/workshop-origins";
 import {available,groupIdeas,type IdeaInput} from "./idea-map";
 import {CLAIM_TYPES,SOURCE_ROLES,isClaimType,isSourceRole,intentText} from "./claim-types";
@@ -35,7 +36,7 @@ export function roleText(role:Original["role"]){
   return role?SOURCE_ROLES[role]:"Relationship unspecified";
 }
 
-export function examineClaim(items:readonly Entry[],id:string,lab=false){
+export function examineClaim(items:readonly Entry[],id:string,lab=false,editions:readonly Material[]=[]){
   const selected=items.find(c=>c.id===id&&available(c));
   if(!selected)return;
   const round=items.filter(c=>available(c)&&c.phase===selected.phase&&c.cycleKey===selected.cycleKey);
@@ -64,7 +65,7 @@ export function examineClaim(items:readonly Entry[],id:string,lab=false){
     .map((c,i)=>({...describe(c,i,lab),counter:c.claimType==="COUNTERARGUMENT"})):[];
   const parent=selected.kind==="RESPONSE"?round.find(c=>c.id===selected.replyToId&&c.kind==="PRIMARY"):undefined;
   return {
-    phase:selected.phase,impact:correctionImpact(round,subjects),originals,sources,replies,citations:visibleCitations(round,subjects),
+    phase:selected.phase,impact:correctionImpact(round,subjects),originals,sources,replies,citations:visibleCitations(round,subjects,editions),
     selectedIndex:group.originals.indexOf(selected),
     response:selected.kind==="RESPONSE",
     parent:parent?describe(parent,0,lab):null,

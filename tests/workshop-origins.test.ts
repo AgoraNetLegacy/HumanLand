@@ -1,3 +1,6 @@
+import {correction} from "../lib/issues/public-edition";
+import {noteEditions} from "../lib/issues/edition";
+import {inspectResearch} from "../lib/issues/workshop-origins";
 import {describe,it,expect} from "vitest";
 import {examineClaim} from "../lib/claim-examination";
 import {traceWorkshop,type Reading} from "../lib/issues/workshop-origins";
@@ -80,5 +83,36 @@ describe("visible workshop origins",()=>{
     expect(result.origins).toEqual(["HL-WATER-0001/S6"]);
     expect(result.unresolved).toEqual(["p0"]);
     expect(result.links.find(l=>l.from==="p0")?.reason).toBe("Scope differs");
+  });
+});
+
+describe("Published corrections in workshop notes",()=>{
+  const issue=catalogue[0];
+  const next=correction(issue.editions[5],{
+    title:"Route review",reason:"Weekend check",impact:"One fewer route.",observed:"71",
+    experiment:"Walk again.",next:"Which routes changed?",sourceTitle:"Weekend walk",
+    sourceDate:"2026-10-10",method:"Walk the detour.",finding:"71 homes qualify.",limit:"One Sunday."
+  },"2026-11-11");
+  const extra=noteEditions({...issue,editions:[...issue.editions,next]},pins[issue.id as keyof typeof pins]);
+  const edition=extra[0];
+  const body=researchNote(edition,"v1."+edition.digest+".manual.m5,m7.none")!.text;
+  it("checks the same exact text in the editor and the visible claim",()=>{
+    expect(extra).toHaveLength(1);
+    expect(inspectResearch(body,extra)[0]).toMatchObject({matched:true,unavailable:false});
+    const view=examineClaim([entry("a",{sourceUrl:null,body})],"a",true,extra)!;
+    expect(view.citations.map(c=>c.record?.title)).toEqual(["First route count","Weekend walk"]);
+    const omitted=body.replace("Unresolved disagreement · "+next.dissent+"\n\n","");
+    expect(inspectResearch(omitted,extra)[0].repair).toBe(body);
+    expect(inspectResearch(note(6,"m5"),extra)[0].matched).toBe(true);
+  });
+  it("distinguishes unavailable material from altered citations without trusting pasted data",()=>{
+    expect(inspectResearch(body)[0]).toMatchObject({unavailable:true,matched:false,repair:null});
+    const refs=examineClaim([entry("a",{sourceUrl:null,body})],"a",true)!.citations;
+    expect(refs[0].title).toBe("Research edition unavailable");
+    expect(refs[0].record).toBeUndefined();
+    for(const bad of [body.replace("71 homes","72 homes"),body.replace("[S7]","[S8]"),
+      body.replace(edition.digest,"0".repeat(64))]){
+      expect(inspectResearch(bad,extra)[0]).toMatchObject({matched:false,unavailable:false,repair:null});
+    }
   });
 });

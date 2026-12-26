@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
 import { compareText, branches, createReader } from "@/lib/reasoning";
+import {useNoteLibrary} from "./note-library";
 import {examineClaim} from "@/lib/claim-examination";
 import {ExaminationDialog} from "./claim-examination";
 import styles from "./reasoning-map.module.css";
@@ -133,7 +134,8 @@ function Reader({entries,lab,nodes,initialMode,question}:{nodes:Node[];initialMo
   const inspect:Examine=(id,target)=>{opener.current=target;setExamining(id)};
   // Store just the selection. Recompute against the current visible round so
   // a removed or restricted original cannot linger in an open dialog.
-  const claim=examining?examineClaim(entries,examining,lab):undefined;
+  const editions=useNoteLibrary();
+  const claim=examining?examineClaim(entries,examining,lab,editions):undefined;
   useEffect(()=>{if(examining&&!claim)setExamining(undefined)},[examining,claim]);
   function close(){
     const target=opener.current;

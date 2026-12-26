@@ -4,7 +4,8 @@ import {CommunityUpdateRequired} from "../community-db";
 import {canonicalJson} from "../public-record-schema.mjs";
 import {WorkshopError} from "../workshop-error";
 import {library} from "./library";
-import {preview,snapshot} from "./edition";
+import pins from "./releases.json";
+import {noteEditions,preview,snapshot} from "./edition";
 import {correction,rebuildCorrection} from "./public-edition";
 import type {Edition,Issue} from "./catalogue";
 
@@ -59,4 +60,14 @@ export async function publishedLibrary(tx:Tx,id?:string){
 export function issueUnavailable(error:unknown):undefined{
   if(error instanceof WorkshopError&&error.status===503)return undefined;
   throw error;
+}
+
+// No participant text, query fragments or proposed editions enter this lookup.
+// One unavailable public history must not disable unrelated workshop turns.
+export async function workshopNotes(tx:Tx){
+  const groups=await Promise.all(library.map(async ({id})=>{
+    const issues=await publishedLibrary(tx,id).catch(issueUnavailable);
+    return issues?.flatMap(issue=>noteEditions(issue,(pins as Record<string,string[]>)[id]))??[];
+  }));
+  return groups.flat();
 }

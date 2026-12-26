@@ -414,8 +414,10 @@ try {
  await page.getByLabel(/I checked the evidence/).check();
  await page.getByRole("button",{name:"Approve evidence"}).click();
  await page.getByRole("heading",{name:"Evidence approved"}).waitFor();
+ // Approval alone must not make the pending source available to note verification.
  // An invitation gives no access until the intended recipient accepts.
  await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ assert.ok(!(await page.content()).includes(sourceTitle),"Pending edition leaked to workshop");
  for(const handle of [ben,casey]){
   await page.getByLabel("Fictional participant handle").fill(handle);
   await page.getByRole("button",{name:"Send invitation"}).click();
@@ -453,6 +455,7 @@ try {
  }
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText(new RegExp(`Participants:.*${casey}`)).waitFor();
+ await checkWorkshopResearch(page,origin,workshopTitle,sourceTitle);
  await bringTrial(page,origin,workshopTitle);
  await page.getByRole("button",{name:"Review my Seven Days comparison"}).waitFor();
  assert.equal(await page.getByLabel("Fictional contribution").inputValue(),"");

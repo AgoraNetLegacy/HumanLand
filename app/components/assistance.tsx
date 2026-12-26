@@ -1,5 +1,6 @@
 "use client";
 
+import {useNoteLibrary} from "./note-library";
 import {useId,useState} from "react";
 import {assistanceLabels,disclosure,isAssistance,type Assistance} from "@/lib/assistance";
 import {inspectResearch} from "@/lib/issues/workshop-origins";
@@ -16,8 +17,9 @@ export function DraftDisclosure({value,change,disabled}:{value:Assistance;change
 }
 
 export function ResearchCheck({body,update}:{body:string;update?:(next:string)=>void}){
+  const editions=useNoteLibrary();
   if(!body.includes("Research note · "))return null;
-  const notes=inspectResearch(body);
+  const notes=inspectResearch(body,editions);
   const text=body.replace(/\r\n/g,"\n");
   return <>
     {notes.length!==(text.match(/^Research note · /gm)??[]).length&&<p>Incomplete research note. Check the original edition.</p>}
@@ -27,7 +29,8 @@ export function ResearchCheck({body,update}:{body:string;update?:(next:string)=>
         <strong>{n.header}</strong>
         {n.matched?<p>{n.imported?"Note reports imported AI suggestions":"Note reports manual review"}
           {n.retained.length>0&&" · Retained suggestions "+n.retained.join(", ")}
-          {n.question&&" · Retained AI question"} · Matches the bundled edition. Origin unverified.</p>:<>
+          {n.question&&" · Retained AI question"} · Matches the cited edition. Origin unverified.</p>:n.unavailable?
+          <p role="status">Research edition unavailable. Check the published library before relying on this note. No comparison was possible.</p>:<>
           <p role="status">{n.repair?"The original disagreement is missing.":"Unmatched research note. Check for changed or invented citations."}</p>
           {update&&n.repair&&<button type="button" disabled={replace(n.repair).length>4000}
             onClick={()=>update(replace(n.repair!))}>Restore original disagreement</button>}

@@ -1,7 +1,8 @@
 // Read-only diagnostic. Run from the repository root with Node 24.
 // No database, server, model, participant input or network access.
 import {catalogue} from "../lib/issues/catalogue.ts";
-import {preview} from "../lib/issues/edition.ts";
+import pins from "../lib/issues/releases.json" with {type:"json"};
+import {noteEditions,preview} from "../lib/issues/edition.ts";
 import {correction} from "../lib/issues/public-edition.ts";
 import {researchLink,researchNote,appendResearch} from "../lib/issues/research.ts";
 import {inspectResearch} from "../lib/issues/workshop-origins.ts";
@@ -16,7 +17,7 @@ function inspect(issue,edition,numbers) {
   if (!note) throw Error("Failed to rebuild "+issue.id+" edition "+edition.version);
   const result=appendResearch("",note);
   return {length:note.text.length, fits:!!result.next,
-    matched:inspectResearch(note.text)[0]?.matched===true};
+    matched:inspectResearch(note.text,noteEditions(issue,pins[issue.id]))[0]?.matched===true};
 }
 
 const totals={sets:0,matched:0,fitEmptyDraft:0,longest:0};

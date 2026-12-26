@@ -36,3 +36,13 @@ The facilitator can expand **Disclose assistance on this public finding** to add
 The normal preview and consent process applies. Publication and export use the same approved conclusion. No private assistance metadata is copied automatically. The facilitator should check any pasted free text for names or other private information. Replacing a preview resets prior approvals.
 
 [Disclosure tests](../tests/assistance.test.ts) · [Revision tests](../tests/workshop.test.ts) · [Research browser exercise](../scripts/check-research-browser.mjs) · [Passkey browser exercise](../scripts/test-passkey-browser.mjs)
+
+## Newly published editions
+
+On opening a workshop, the server also supplies public note fields for local corrections that passed the same archive reconstruction checks as the issue page. Each issue is checked separately. Pending proposals stay out of the snapshot. The editor and claim reader compare the complete block against its exact edition in the browser. Neither typing nor pasting sends the note for lookup.
+
+- **Matches the cited edition** means the text can be reconstructed. Authorship, truth and independent sourcing remain separate questions.
+- **Research edition unavailable** means this view has no reference for the requested edition. Preserve your draft before reopening the workshop after publication. A view already open may still have an earlier snapshot.
+- **Unmatched research note** means a reference was available but the block differed. Restoring dissent is offered only when that one change produces a complete match.
+
+The standalone reader has only bundled references. Local publication does not extend Qwen inputs or trigger correction notifications. Run `node scripts/audit-edition-handoff.mjs` to check the in-memory Water example. The Chrome test also checks a Governance correction before and after publication.
