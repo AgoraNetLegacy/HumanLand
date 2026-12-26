@@ -699,6 +699,12 @@ try {
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByRole("button",{name:"Approve and continue"}).click();
  await page.locator(".product-phase-path li[aria-current=step]").getByText("Establish evidence",{exact:true}).waitFor();
+ const phaseSummary=page.getByRole("region",{name:"Workshop findings"});
+ await phaseSummary.getByText("Approved findings · 1",{exact:true}).waitFor();
+ await phaseSummary.getByText("Disagreement · 0 open · 1 preserved").waitFor();
+ await phaseSummary.getByText("Explore findings by phase").click();
+ await phaseSummary.getByRole("link",{name:"View review and references"}).click();
+ await page.locator("article:target").filter({hasText:"A fictional finding."}).waitFor();
  page.once("dialog",dialog=>dialog.accept());
  await page.getByRole("button",{name:"Pass this round"}).click();
  await page.getByText("Your demo turn was passed.").waitFor();

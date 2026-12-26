@@ -153,4 +153,22 @@ try{
  await click("Confirm and cast with passkey");
  await page.getByText(/Your demo vote was recorded/).waitFor();
  console.log("First turn and separate vote required fresh passkeys. Draft survived.");
+ const findings=page.getByRole("region",{name:"Workshop findings"});
+ assert.equal(await findings.count(),0);
+ await page.getByLabel("Proposed finding").fill("Residents have limited access to the evening bus.");
+ await page.getByLabel("Disagreement or uncertainty").fill("Weekend coverage is unknown.");
+ await click("Propose finding for review");
+ await findings.getByText("Approved findings · 0").waitFor();
+ await findings.getByText(/Identify supporting evidence/).first().waitFor();
+ await findings.getByRole("link",{name:"Awaiting review"}).click();
+ await page.getByLabel("Raise an objection").fill("Check the new timetable.");
+ await click("Record objection");
+ await findings.getByText("Disagreement · 1 open · 0 preserved").waitFor();
+ await page.getByLabel("Response or reason to preserve").fill("The new schedule is still pending.");
+ await click("Preserve and address");
+ await findings.getByText("Disagreement · 0 open · 1 preserved").waitFor();
+ await findings.getByText("Explore findings by phase").click();
+ await findings.getByText(/Response recorded · The new schedule/).waitFor();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ console.log("Pending findings, evidence gaps and preserved objections verified at phone width.");
 }finally{await browser.close()}
