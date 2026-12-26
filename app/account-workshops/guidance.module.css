@@ -16,3 +16,11 @@
 .feedback{background:#fff7e8;border-color:#e9c487;color:#643e0e;scroll-margin:25vh}
 .success{background:#e2f3eb;border-color:#c5ddcf;color:#204a3a}
 .target{scroll-margin-top:100px}
+.progress{margin:20px 0;color:#255340}
+.progress div{display:flex;gap:5px;margin:9px 0}
+.progress span{flex:1;height:6px;background:#dce8e2;border-radius:5px}
+.progress span[data-state=done]{background:#225844}
+.progress span[data-state=current]{background:#56a782}
+.progress p,.invite p{margin:6px 0!important;font-size:14px;line-height:1.5}
+.invite{border-left:3px solid #ba8a47;background:#fff9ee;padding:14px 17px;margin:16px 0;border-radius:0 10px 10px 0}
+.invite summary{cursor:pointer;font-weight:bold;color:#205640;padding:8px 0}

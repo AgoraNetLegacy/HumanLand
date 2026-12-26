@@ -20,7 +20,7 @@ export default function PersonalHome({me,children}:{me:MemberHome;children:React
           <p>{turn.phase} · {turn.kind==="RESPONSE"?"Response":"Initial contribution"} · Due <LocalTime iso={turn.due}/></p>
           <a href={"/account-workshops?w="+encodeURIComponent(turn.id)}>Continue workshop →</a></>:
           me.invitationCount?<><h2>Workshop invitations</h2><p>See who invited you and decide whether to join.</p>
-          <a href="/account-workshops#invitations">View invitations →</a></>:
+          <a href="/account-workshops#invitations">Review invitations →</a></>:
           <><h2>Open a workshop</h2><p>Start a discussion or check your polls and reviews.</p>
           <a href="/account-workshops">My workshops →</a></>}
       </div>

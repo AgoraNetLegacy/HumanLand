@@ -18,6 +18,8 @@ try{
  await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{protocol:"ctap2",transport:"internal",hasResidentKey:true,hasUserVerification:true,isUserVerified:true}});
  const click=name=>page.getByRole("button",{name,exact:true}).click();
  const handle="assure"+randomBytes(5).toString("hex");
+ await page.goto(origin+"/account-workshops",{waitUntil:"networkidle"});
+ assert.equal(await page.getByRole("link",{name:/Sign in with your passkey/}).getAttribute("href"),"/passkeys?start=1&mode=signin");
  await page.goto(origin+"/passkeys",{waitUntil:"networkidle"});
  await page.getByLabel("Fictional handle").fill(handle);
  await click("Create demo passkey");
@@ -38,6 +40,12 @@ try{
   await page.waitForURL(/\?w=/);
  }
  await createWorkshop(1);
+ await page.getByText("Step 1 of 7 · Define the problem",{exact:true}).waitFor();
+ await page.getByText("Invite people before anyone submits",{exact:true}).waitFor();
+ const invitations=page.locator("summary").filter({hasText:"Invite a participant"});
+ await invitations.click();
+ await page.getByLabel("Fictional participant handle").waitFor();
+ await invitations.click();
  const draft=page.getByLabel("Fictional contribution");
  const check=page.getByRole("dialog",{name:"Confirm your contribution"});
  const recorded=page.getByText("Fictional contribution recorded.",{exact:true});
@@ -104,6 +112,8 @@ try{
   assert.ok(turn<7,"Expected a scheduled check by the seventh subsequent turn");
  }
  await page.goto(firstWorkshop,{waitUntil:"networkidle"});
+ await page.getByRole("link",{name:/Try the guided workshop/}).waitFor();
+ assert.equal(await invitations.count(),0);
  await page.getByText("Create a demo poll",{exact:true}).click();
  await page.getByLabel("Poll question").fill("Which fictional option?");
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");

@@ -321,7 +321,10 @@ try {
  await page.getByText("Demo membership active",{exact:true}).waitFor();
  await page.goto(origin+"/challenges/HL-WATER-0001",{waitUntil:"networkidle"});
  await page.getByRole("link",{name:/Prepare a workshop/}).click();
- await page.getByText("No lab workshops yet.",{exact:true}).waitFor();
+ // Test the empty workshop list and the actual handoff, independent of helper copy.
+ await page.waitForURL(/\/account-workshops\?issue=/);
+ await page.locator('textarea[name="question"]').waitFor();
+ assert.equal(await page.locator('main a[href^="/account-workshops?w="]').count(),0);
  assert.match(await page.locator('textarea[name="question"]').inputValue(),/^Where could we relocate/);
  assert.equal(await page.locator('textarea[name="solving"]').inputValue(),"");
  await page.goto(origin+"/circles",{waitUntil:"networkidle"});

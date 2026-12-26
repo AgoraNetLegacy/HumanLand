@@ -18,7 +18,22 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
  const {origin}=passkeyLabConfig(),host=(await headers()).get("host");
  if(host!==new URL(origin).host)return <main className="disabled"><h1>Account workshop</h1><p>Open this experiment at <a href={origin+"/account-workshops"}>{origin}/account-workshops</a>.</p></main>;
  const secret=(await cookies()).get("humanland-passkey-lab-session")?.value,session=await getLabSession(db,secret);
- if(!session || session.labMembership!=="ACTIVE")return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session?.handle}><main className="content product-content"><div className="page-intro"><h1>My workshops</h1><p>Sign in with a passkey and activate a fictional membership before creating or joining a private workshop.</p><p>If you brought a research note or simulation, open Membership in a separate tab, then reload this page to keep your selection.</p><a className="primary button-link" href="/passkeys">Continue to membership →</a><p><a href="/workshop">Try the guided workshop instead</a></p></div></main></WorkspaceFrame>;
+ if(!session || session.labMembership!=="ACTIVE"){
+  const keepSelection=Object.keys(await searchParams).length>0;
+  const tab=keepSelection?{target:"_blank",rel:"noopener noreferrer"}:{};
+  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session?.handle}>
+   <main className="content product-content"><div className="page-intro">
+    <h1>My workshops</h1>
+    <p>Private workshops require a passkey and active demo membership.</p>
+    {keepSelection&&<p>Account setup opens in a new tab. After signing in, return here and reload to continue with your selection.</p>}
+    {!session?<div className="hero-actions">
+     <a {...tab} className="primary" href="/passkeys?start=1&mode=signin">Sign in with your passkey →</a>
+     <a {...tab} href="/passkeys?start=1">Create a demo account</a>
+    </div>:<a {...tab} className="primary button-link" href="/passkeys?start=1">Continue to membership →</a>}
+    <p>Practicing on your own? <a href="/workshop">Try the guided workshop instead</a> to play every role with fictional participants.</p>
+   </div></main>
+  </WorkspaceFrame>;
+ }
  try {
   const expiry=await db.passkeyLabSession.findUnique({where:{id:tokenHash(secret!)},select:{expiresAt:true}});
   const list=await listAccountWorkshops(db,secret),query=await searchParams;

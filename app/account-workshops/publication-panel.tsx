@@ -16,7 +16,7 @@ export function PublicationPanel({current,disabled,canPrepare,act}:Props){
  const version=latest?.version??null;
  const expectedDraftId=draft?.id??null;
  return <>
-  {canPrepare&&<form method="post" className="review-box" key={JSON.stringify([current.id,version,expectedDraftId])}
+  {canPrepare&&<form id="prepare-preview" tabIndex={-1} method="post" className="review-box" key={JSON.stringify([current.id,version,expectedDraftId])}
    onSubmit={e=>act(e,"prepare",{baseVersion:version,expectedDraftId})}>
    <h3>{latest?"Update the public finding":"Prepare a public preview"}</h3>
    <p>The title, question and text below will become public after everyone consents and the facilitator publishes. Leave out names, votes and private discussion.</p>
@@ -43,7 +43,7 @@ export function PublicationPanel({current,disabled,canPrepare,act}:Props){
    <label>Next step<textarea name="nextStep" required maxLength={4000} defaultValue={source?.nextStep??""}/></label>
    <button disabled={disabled}>Prepare public preview</button>
   </form>}
-  {draft&&<section className="review-box">
+  {draft&&<section id="consent" tabIndex={-1} className="review-box">
    <h3>Publication consent</h3>
    <p><strong>{current.title}</strong> — {current.question}</p>
    {draft.changeKind&&<>
@@ -69,7 +69,7 @@ export function PublicationPanel({current,disabled,canPrepare,act}:Props){
   </section>}
   {latest&&<>
    <p><a href={"/api/finding?workshopId="+encodeURIComponent(current.id)}>Download public record</a> · <a href={"/public-record/"+encodeURIComponent(current.id)}>View published record</a> · <a href="/verify">Verify a record</a></p>
-   <p><a href={"/projects?w="+encodeURIComponent(current.id)}>Open institution project →</a></p>
+   <p id="project-options" tabIndex={-1}><a href={"/projects?w="+encodeURIComponent(current.id)}>Open institution project →</a></p>
    <FindingHistory findings={findings} privateView/>
   </>}
  </>;

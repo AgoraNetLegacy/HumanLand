@@ -3,24 +3,27 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {startAuthentication} from "@simplewebauthn/browser";
 import type {Workshop} from "./panel";
 import {TurnstileWidget,type Challenge} from "./checkpoint-panel";
+import {PHASES,PHASE_OBJECTIVES} from "../../lib/discussion-steps";
+import type {workshopStep} from "./next-step";
 import s from "./guidance.module.css";
 
-export function NextStep({workshop:w,singleTarget,openResponses,disabled}:{workshop:Workshop;singleTarget:boolean;openResponses?:()=>void;disabled:boolean}){
- const r=w.round, response=r?.kind==="RESPONSE", facilitator=w.role==="facilitator";
- const poll=w.polls.some(p=>!p.closed&&p.eligible&&!p.voted);
- const step=r&&!w.used&&!r.expired
-  ? [response?"Respond to an idea":"Share your idea",response?(singleTarget?"Your reply will go under the one available idea.":"Choose a contribution and write a reply."):"Write one contribution for this round. Your idea stays private until responses open.","Write now","write"]
-  : openResponses
-  ? ["Open the response round","Opening responses reveals the initial ideas to participants.","Open responses","round-controls"]
-  : poll?["Review an open poll","Read the options before confirming your vote.","View poll","polls"]
-  : w.reviews.some(review=>review.status==="PENDING")||w.publication||facilitator&&response
-  ? ["Review the discussion","Check the summary and any open questions before moving on.","View review","review"]
-  : ["Catch up on the discussion",r?.expired?"This round has ended.":w.used?"You’ve used this turn. You can still read the discussion.":"Check for updates from your workshop.","Read ideas","ideas"];
- return <section className={s.next} aria-label="Next step">
-  <div><small>YOUR NEXT STEP</small><h3>{step[0]}</h3><p>{step[1]}</p></div>
-  {openResponses?<button type="button" className="primary" onClick={openResponses} disabled={disabled}>Open responses</button>:
-  <a href={"#"+step[3]} onClick={()=>document.getElementById(step[3])?.focus()}>{step[2]} ↓</a>}
- </section>;
+export function NextStep({workshop:w,step,advance,disabled}:{workshop:Workshop;step:ReturnType<typeof workshopStep>;advance:()=>void;disabled:boolean}){
+ const {title,body,label,target}=step;
+ const phase=w.round?.phase??w.reviews.find(r=>r.status==="PENDING")?.phase;
+ const index=PHASES.findIndex(p=>p===phase);
+ return <>
+  {index>=0&&<div className={s.progress}>
+   <strong>Step {index+1} of {PHASES.length} · {phase}</strong>
+   <div aria-hidden="true">{PHASES.map((p,i)=><span key={p} data-state={i===index?"current":w.reviews.some(r=>r.phase===p&&r.status==="APPROVED")?"done":"next"}/>)}</div>
+   <p>{PHASE_OBJECTIVES[PHASES[index]]}</p>
+  </div>}
+  <section className={s.next} aria-label="Next step">
+   <div><small>YOUR NEXT STEP</small><h3>{title}</h3><p>{body}</p></div>
+   {target==="advance"?<button type="button" className="primary" onClick={advance} disabled={disabled}>{label}</button>:
+    target==="/workshop"?<a href={target}>{label} →</a>:
+    <a href={"#"+target} onClick={()=>document.getElementById(target)?.focus()}>{label} ↓</a>}
+  </section>
+ </>;
 }
 
 export function More({collapse,title,children}:{collapse:boolean;title:string;children:ReactNode}){
