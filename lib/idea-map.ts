@@ -2,9 +2,9 @@
 // Never read drafts, poll results, identities, or unpublished editing history here.
 export type IdeaInput = {
   id:string; phase:string; cycleKey:string; kind:string; replyToId:string|null;
-  body:string; claimType:string; sourceUrl:string|null; sourceRole:string|null;
+  assistance?:string; body:string; claimType:string; sourceUrl:string|null; sourceRole:string|null;
   shared:boolean; restricted?:boolean; canView?:boolean;
-  revisions:readonly {kind:string;body?:string}[];
+  revisions:readonly {kind:string;body?:string;assistance?:string}[];
 };
 
 export type Idea<T extends IdeaInput> = {

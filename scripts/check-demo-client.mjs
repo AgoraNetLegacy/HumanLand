@@ -8,6 +8,7 @@ const missing=[];
 if(!hasExploreModel(db))missing.push("Explore preferences");
 if(!hasIssueModels(db))missing.push("Issue corrections");
 if(!hasProjectModels(db))missing.push("Institution projects and introductions");
+if(!db.contribution?.fields?.assistance||!db.contributionRevision?.fields?.assistance)missing.push("Assistance disclosures");
 if(!hasContributionModels(db))missing.push("Contribution discovery");
 if(!db.labInstitutionResponse?.findUnique||!db.labResponseConsent?.updateMany)missing.push("Institutional responses");
 if(!db.labProjectForecast?.findFirst)missing.push("Project forecasts");

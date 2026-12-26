@@ -1,3 +1,4 @@
+import {disclosure} from "./assistance";
 import {correctionImpact} from "./issues/correction-impact";
 import {visibleCitations} from "./issues/workshop-origins";
 import {available,groupIdeas,type IdeaInput} from "./idea-map";
@@ -17,10 +18,10 @@ function describe(c:Entry,index:number,lab:boolean){
     const edit=r.kind==="EDIT";
     return [{label:edit?"Earlier wording":"Author correction",
       version:edit?"Wording "+(++previous):"Correction "+(++corrections),
-      text:r.body||"Wording unavailable"}];
+      disclosure:disclosure(r.assistance),text:r.body||"Wording unavailable"}];
   });
   return {
-    intent:intentText(c.claimType),turn:c.kind==="RESPONSE"?"Response":"Initial turn",
+    disclosure:disclosure(c.assistance),intent:intentText(c.claimType),turn:c.kind==="RESPONSE"?"Response":"Initial turn",
     wording:edits+1,corrections,history,
     name:lab&&c.alias?c.alias:"Original "+(index+1),
     text:c.body,

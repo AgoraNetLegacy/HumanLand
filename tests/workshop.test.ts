@@ -205,3 +205,26 @@ describe("a real PostgreSQL workshop",()=>{
  });
 
 });
+
+it("binds retries, edits and corrections to the author's disclosure for each version",async()=>{
+  const input={workshopId:workshop,roundId:round,memberId:ben,body:"Initial",assistance:"AI_EDIT",requestId:"disclosure-1111"};
+  await expect(submitContribution(db,{...input,assistance:"VERIFIED"})).rejects.toThrow("disclosure");
+  const post=await submitContribution(db,input);
+  const patch={workshopId:workshop,memberId:ben,contributionId:post.contribution.id,body:input.body};
+  await expect(reviseContribution(db,{...patch,assistance:"UNKNOWN"})).rejects.toThrow("disclosure");
+  expect((await reviseContribution(db,{...patch,assistance:"AI_BOTH"})).kind).toBe("EDIT");
+  expect((await submitContribution(db,input)).replayed).toBe(true);
+  await expect(submitContribution(db,{...input,assistance:"OWN"})).rejects.toThrow("already used");
+  await reviseContribution(db,{...patch,body:"New wording"});
+  await advanceRound(db,workshop,alice,round);
+  await reviseContribution(db,{...patch,body:"Additional detail",assistance:"OWN"});
+  await reviseContribution(db,{...patch,body:"Another detail"});
+  const row=await db.contribution.findUniqueOrThrow({where:{id:patch.contributionId},include:{revisions:true}});
+  expect(row.assistance).toBe("AI_BOTH");
+  expect(row.revisions).toEqual(expect.arrayContaining([
+    expect.objectContaining({kind:"EDIT",assistance:"AI_EDIT"}),
+    expect.objectContaining({kind:"EDIT",assistance:"AI_BOTH"}),
+    expect.objectContaining({kind:"CORRECTION",body:"Additional detail",assistance:"OWN"}),
+    expect.objectContaining({kind:"CORRECTION",body:"Another detail",assistance:"UNDECLARED"})
+  ]));
+});

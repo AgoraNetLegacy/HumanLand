@@ -1,3 +1,4 @@
+import {PublicDisclosure} from "../components/assistance";
 import type { Workshop } from "./panel";
 import { changeLabel, FindingHistory } from "../components/finding-history";
 
@@ -37,6 +38,7 @@ export function PublicationPanel({current,disabled,canPrepare,act}:Props){
     <p id="change-guidance">Describe what happened, what remains uncertain or what was wrong in the earlier version.</p>
    </>}
    <label>Public conclusion<textarea name="summary" required maxLength={4000} defaultValue={source?.summary??""}/></label>
+   <PublicDisclosure/>
    <label>Disagreement and uncertainty<textarea name="dissent" required maxLength={4000} defaultValue={source?.dissent??""}/></label>
    <label>Next step<textarea name="nextStep" required maxLength={4000} defaultValue={source?.nextStep??""}/></label>
    <button disabled={disabled}>Prepare public preview</button>

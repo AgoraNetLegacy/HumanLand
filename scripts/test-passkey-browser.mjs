@@ -475,6 +475,7 @@ try {
  assert.equal(await stale.getByLabel("Fictional contribution").inputValue(),staleText);
  await stale.close();
  await page.getByLabel("Fictional contribution").fill("A private fictional workshop contribution.");
+ await page.getByLabel("Writing assistance (optional)",{exact:true}).selectOption("AI_EDIT");
  await page.getByLabel("Contribution type").selectOption("EVIDENCE");
  await page.getByText("Add a source, describe a firsthand observation, or explain the evidence gap.",{exact:true}).waitFor();
  await page.getByLabel("Source URL (optional)").fill("https://example.org/evidence");
@@ -493,6 +494,7 @@ try {
  assert.equal(await page.getByLabel("Source URL (optional)").inputValue(),"https://example.org/evidence","The local draft should survive a reload");
  assert.equal(await page.getByLabel("Contribution type").inputValue(),"EVIDENCE");
  assert.equal(await page.getByLabel("How the source relates").inputValue(),"SUPPORTS");
+ assert.equal(await page.getByLabel("Writing assistance (optional)",{exact:true}).inputValue(),"AI_EDIT");
  await page.getByText("Cite a measurement",{exact:true}).press("Enter");
  await page.getByLabel("Measurement to cite").selectOption({label:"HL-WATER-0001 · Edition 5 · Observed 81 homes within ten minutes"});
  await page.getByLabel("How you use this measurement").selectOption("Depends on");
@@ -507,6 +509,7 @@ try {
  await page.getByText("Fictional contribution recorded.").waitFor();
  assert.equal((await accountDraftKeys()).length,0);
  await page.getByText("Edit before reveal").click();
+ await page.getByLabel("Assistance for revised wording").selectOption("AI_BOTH");
  await page.getByLabel("Revised contribution").fill(busBody.replace("A private fictional workshop contribution.","A revised private workshop contribution."));
  await page.getByRole("button",{name:"Save revision"}).click();
  await page.locator("article > p").filter({hasText:"A revised private workshop contribution."}).waitFor();
@@ -531,6 +534,8 @@ try {
  const reading=await openExamination(page,privateMap.getByRole("button",{name:"Examine this claim"}));
  await reading.getByText("Initial turn · Wording 2 · 0 corrections",{exact:true}).first().waitFor();
  await reading.getByText("Presenting evidence",{exact:true}).first().waitFor();
+ await reading.getByText("Author reports · AI helped with ideas and wording",{exact:true}).first().waitFor();
+ await reading.getByText("Author reports · AI helped with wording",{exact:true}).first().waitFor();
  await reading.getByText("Earlier wording",{exact:true}).first().waitFor();
  await reading.getByText("https://example.org/evidence",{exact:true}).first().waitFor();
  assert.ok(!(await reading.innerText()).includes(ben));
@@ -627,8 +632,9 @@ try {
  await signOut();await signIn(ben);await page.goto(workshopUrl,{waitUntil:"networkidle"});
  await page.getByText("Add a correction").click();
  await page.getByLabel("Correction",{exact:true}).fill("A fictional correction.");
+ await page.getByLabel("Assistance for this correction").selectOption("OWN");
  await page.getByRole("button",{name:"Add correction"}).click();
- await page.locator("article > p").filter({hasText:"A fictional correction."}).waitFor();
+ await page.locator("article > p").filter({hasText:"A fictional correction."}).getByText("Author reports · Written without AI assistance",{exact:true}).waitFor();
  await page.getByLabel("Raise an objection").fill("A fictional objection.");
  await page.getByRole("button",{name:"Record objection"}).click();
  await page.getByText("A fictional objection.",{exact:true}).waitFor();
@@ -839,6 +845,7 @@ try {
   for(const privateValue of [alice,ben,casey,"A revised private workshop contribution.","A fictional problem","What is known"])assert.ok(!text.includes(privateValue),"Public reader leaked private material");
   const record=await publicPage.evaluate(async path=>{const r=await fetch(path);if(!r.ok)throw Error("No public record");return r.json()},"/api/finding?workshopId="+encodeURIComponent(id));
   assert.equal(verifyPublicRecord(record).digest,record.manifest.digest);
+  assert.ok(!JSON.stringify(record).includes("Author reports"));
   assert.equal(record.record.findings[0].summary,"Consented public fictional conclusion.");
   assert.deepEqual(Object.keys(record.record).sort(),["findings","question","title"]);
   assert.equal(record.format,"humanland-public-record-v3");
@@ -851,17 +858,22 @@ try {
   },"/api/finding?workshopId="+encodeURIComponent(id));
 
   // A new preview must never replace the anonymous snapshot, even after partial consent.
-  const note="Corrected the trial month.",replacement="The fictional trial starts in June.";
+  const note="Corrected the trial month.",conclusion="The fictional trial starts in June.";
+  const publicLabel="Workshop disclosure · AI assistance was used to prepare this finding.";
+  const replacement=conclusion+"\n\n"+publicLabel;
   assert.equal(await page.getByLabel("Public conclusion").inputValue(),original.summary);
   await page.getByLabel("Update type").selectOption("CORRECTION");
   await page.getByLabel("Public change note").fill(note);
-  await page.getByLabel("Public conclusion").fill(replacement);
+  await page.getByLabel("Public conclusion").fill(conclusion);
+  await page.getByText("Disclose assistance on this public finding",{exact:true}).click();
+  await page.getByRole("button",{name:"Add AI disclosure to conclusion"}).click();
+  assert.equal(await page.getByLabel("Public conclusion").inputValue(),replacement);
   await page.getByRole("button",{name:"Prepare public preview"}).click();
   await page.getByRole("heading",{name:"Publication consent"}).waitFor();
   await consent(alice);
   assert.ok(await page.getByRole("button",{name:"Publish approved finding"}).isDisabled());
   await publicPage.reload({waitUntil:"networkidle"});
-  for(const privateValue of [note,replacement])assert.ok(!(await publicPage.content()).includes(privateValue));
+  for(const privateValue of [note,conclusion,publicLabel])assert.ok(!(await publicPage.content()).includes(privateValue));
   assert.deepEqual(await readExport(),record);
   for(const reviewer of [ben,casey]){
    await signOut();await signIn(reviewer);await page.goto(workshopUrl,{waitUntil:"networkidle"});
@@ -880,7 +892,7 @@ try {
   await reader.getByRole("link",{name:"Correction reviews",exact:true}).click();
   await reader.getByRole("link",{name:"Review finding 1 against correction 2"}).click();
   const reviewCard=reader.getByRole("region",{name:"Private correction review"});
-  await reviewCard.getByText(replacement,{exact:true}).waitFor();
+  await reviewCard.locator("p").filter({hasText:publicLabel}).waitFor();
   await reviewCard.getByRole("combobox",{name:"Your decision",exact:true}).selectOption("STANDS");
   const saveAssessment=reviewCard.getByRole("button",{name:"Save private assessment"});
   assert.ok(await saveAssessment.isDisabled());

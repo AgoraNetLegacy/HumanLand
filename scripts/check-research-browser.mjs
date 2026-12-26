@@ -82,6 +82,16 @@ export async function checkWorkshopResearch(page,origin,title){
       assert.ok(body.includes(phrase),phrase);
     assert.ok(!page.url().includes("Sunday"));
     assert.ok(await page.evaluate(()=>!JSON.stringify([localStorage,sessionStorage]).includes("Sunday?")));
+    const missing=body.replace(/^Unresolved disagreement · .+\n\n/m,"");
+    assert.notEqual(missing,body);
+    await editor.fill(missing);
+    await page.getByRole("button",{name:"Restore original disagreement",exact:true}).click();
+    assert.equal(await editor.inputValue(),body);
+    await editor.fill(body.replace("[S5]","[S99]"));
+    await page.getByText(/Unmatched research note/).waitFor();
+    page.once("dialog",dialog=>dialog.accept());
+    await page.getByRole("button",{name:"Remove unmatched note",exact:true}).click();
+    assert.equal((await editor.inputValue()).trim(),reasoning);
     await editor.fill("");
     await memory.uncheck();
     assert.deepEqual(writes,[]);

@@ -99,6 +99,7 @@ model TurnUse {
   @@unique([memberId, requestId])
 }
 model Contribution {
+  assistance String @default("UNDECLARED")
   acknowledgements LabAcknowledgement[]
   id          String @id @default(cuid())
   workshopId  String
@@ -123,6 +124,7 @@ model Contribution {
   @@index([workshopId, createdAt])
 }
 model ContributionRevision {
+  assistance String @default("UNDECLARED")
   id             String @id @default(cuid())
   contributionId String
   body           String

@@ -124,3 +124,24 @@ export function traceWorkshop(refs:Citations,reading:Reading){
   });
   return {...result,links,titles,shared};
 }
+
+// Review only complete, delimited blocks. A repair is offered only if adding
+// the missing dissent alone restores an exact match to a pinned edition.
+export function inspectResearch(body:string){
+  const text=body.replace(/\r\n/g,"\n");
+  const blocks=Array.from(text.matchAll(/^Research note · [^\n]+\n[\s\S]*?^Edition SHA-256 · [0-9a-f]{64}$/gm));
+  return blocks.map(match=>{
+    const block=match[0],start=match.index!;
+    const parsed=matchNote(block);
+    const header=block.split("\n",1)[0];
+    const found=/^Research note · (HL-[A-Z]+-[0-9]{4}) · Edition ([1-9][0-9]{0,5})$/.exec(header);
+    const edition=found&&catalogue.find(i=>i.id===found[1])?.editions[Number(found[2])-1];
+    const restored=edition&&!parsed&&!block.includes("\nUnresolved disagreement · ")
+      ?block.replace("\n\n/challenges/",()=>"\n\nUnresolved disagreement · "+edition.dissent+"\n\n/challenges/"):"";
+    const repair=restored&&matchNote(restored)?restored:null;
+    return {header,start,end:start+block.length,repair,matched:!!parsed,
+      retained:parsed?Array.from(block.matchAll(/^\[(S\d+)\] .+ · AI suggestion retained by reviewer$/gm),m=>m[1]):[],
+      question:!!parsed&&block.includes("\nAI-selected review question · "),
+      imported:!!parsed&&block.includes("\nLocal Qwen suggestions imported · ")};
+  });
+}

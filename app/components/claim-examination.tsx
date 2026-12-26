@@ -14,9 +14,10 @@ function Wording({entry}:{entry:Original}){
       <small>{entry.turn} · Wording {entry.wording} · {entry.corrections===1?"1 correction":entry.corrections+" corrections"}</small>
       {entry.source&&<small>Citation role · {roleText(entry.role)}</small>}
     </div>
+    <small>{entry.disclosure}</small>
     <p className={s.words}>{entry.text}</p>
     {entry.history.map((change,i)=><div key={i} className={s.history}>
-      <strong>{change.label}</strong> · {change.version}<p className={s.words}>{change.text}</p>
+      <strong>{change.label}</strong> · {change.version}<small>{change.disclosure}</small><p className={s.words}>{change.text}</p>
     </div>)}
   </>;
 }

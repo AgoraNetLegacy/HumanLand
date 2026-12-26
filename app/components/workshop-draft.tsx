@@ -45,7 +45,7 @@ export function useWorkshopDraft(mode:Mode,owner?:string,workshop?:string,round?
   const value={...current.value,...patch};
   const next={...current,value,memory,warning:"",savedUntil:0};
   try{
-   if(memory||!(value.body||value.sourceUrl||value.reply||value.claimType!=="UNCLASSIFIED"||value.sourceRole)){
+   if(memory||!(value.body||value.sourceUrl||value.reply||value.assistance!=="UNDECLARED"||value.claimType!=="UNCLASSIFIED"||value.sourceRole)){
     sessionStorage.removeItem(key);
    }else{
     const savedAt=Date.now();

@@ -1,3 +1,4 @@
+import {isAssistance} from "./assistance";
 import { requireWindowComplete } from "./round-window";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
@@ -33,12 +34,14 @@ export async function createWorkshop(db: PrismaClient, memberId: string, input: 
     rounds: { create: { phase: "Define the problem", cycleKey: randomUUID(), kind: "PRIMARY", closesAt: new Date(Date.now() + 7 * 86400000) } },
   }});
 }
-type Input = { workshopId: string; roundId: string; memberId: string; body: string; sourceUrl?: string | null; claimType?:unknown; sourceRole?:unknown; replyToId?: string | null; requestId: string };
+type Input = { workshopId: string; roundId: string; memberId: string; body: string; sourceUrl?: string | null; assistance?:unknown; claimType?:unknown; sourceRole?:unknown; replyToId?: string | null; requestId: string };
 type WorkshopGuard = (tx:Prisma.TransactionClient)=>Promise<void>;
 export async function submitContribution(db: PrismaClient, input: Input, guard?:WorkshopGuard) {
   const body = typeof input.body==="string"?input.body.trim():"";
   if (!body || body.length > 4000) throw new WorkshopError("Write a contribution of up to 4,000 characters.");
   if (!/^[a-zA-Z0-9-]{8,100}$/.test(input.requestId || "")) throw new WorkshopError("Invalid submission request.");
+  const assistance=input.assistance===undefined?"UNDECLARED":input.assistance;
+  if(!isAssistance(assistance))throw new WorkshopError("Choose a recognized assistance disclosure.");
   const sourceUrl = safeSourceUrl(input.sourceUrl);
   const claimType=input.claimType===undefined?"UNCLASSIFIED":input.claimType;
   if(!isClaimType(claimType))throw new WorkshopError("Choose a recognized contribution type.");
@@ -57,7 +60,7 @@ export async function submitContribution(db: PrismaClient, input: Input, guard?:
       if (!round || round.workshopId !== input.workshopId) throw new WorkshopError("Round not found.",404);
       const prior = await tx.turnUse.findUnique({where:{memberId_requestId:{memberId:input.memberId,requestId:input.requestId}},include:{contribution:{include:{revisions:{where:{kind:"EDIT"},orderBy:{createdAt:"asc"},take:1}}}}});
       if (prior) {
-        if (prior.roundId !== round.id || (prior.contribution?.revisions[0]?.body ?? prior.contribution?.body) !== body || prior.contribution?.sourceUrl !== sourceUrl || prior.contribution?.claimType!==claimType || prior.contribution?.sourceRole!==sourceRole || (prior.contribution?.replyToId ?? null) !== (input.replyToId || null)) throw new WorkshopError("This request was already used for a different submission.",409);
+        if ((prior.contribution?.revisions[0]?.assistance??prior.contribution?.assistance)!==assistance || prior.roundId !== round.id || (prior.contribution?.revisions[0]?.body ?? prior.contribution?.body) !== body || prior.contribution?.sourceUrl !== sourceUrl || prior.contribution?.claimType!==claimType || prior.contribution?.sourceRole!==sourceRole || (prior.contribution?.replyToId ?? null) !== (input.replyToId || null)) throw new WorkshopError("This request was already used for a different submission.",409);
         if (!prior.contribution) throw new WorkshopError("Submission is incomplete.",409);
         return { contribution: prior.contribution, replayed: true };
       }
@@ -70,7 +73,7 @@ export async function submitContribution(db: PrismaClient, input: Input, guard?:
       const used = await tx.turnUse.findUnique({where:{roundId_memberId_kind:{roundId:round.id,memberId:input.memberId,kind:round.kind}}});
       if (used) throw new WorkshopError("You've already used your turn in this round. Your draft is still here.",409);
       const turn = await tx.turnUse.create({data:{roundId:round.id,memberId:input.memberId,kind:round.kind,requestId:input.requestId}});
-      const contribution = await tx.contribution.create({data:{workshopId:input.workshopId,roundId:round.id,memberId:input.memberId,turnId:turn.id,kind:round.kind,body,sourceUrl,claimType,sourceRole,replyToId:input.replyToId || null}});
+      const contribution = await tx.contribution.create({data:{workshopId:input.workshopId,roundId:round.id,memberId:input.memberId,turnId:turn.id,kind:round.kind,body,assistance,sourceUrl,claimType,sourceRole,replyToId:input.replyToId || null}});
       return {contribution,replayed:false};
     });
   } catch (e) {
@@ -147,7 +150,7 @@ export async function addDemoParticipant(db: PrismaClient, workshopId: string, a
 }
 
 /** Preserve earlier wording before reveal, or append a correction after reveal. */
-export async function reviseContribution(db:PrismaClient, input:{workshopId:string;contributionId:string;memberId:string;body:string},guard?:WorkshopGuard) {
+export async function reviseContribution(db:PrismaClient, input:{workshopId:string;contributionId:string;memberId:string;body:string;assistance?:unknown},guard?:WorkshopGuard) {
   if (typeof input.body !== "string" || !input.body.trim() || input.body.trim().length > 4000) throw new WorkshopError("Write up to 4,000 characters.");
   const body=input.body.trim();
   return db.$transaction(async tx=>{
@@ -161,13 +164,15 @@ export async function reviseContribution(db:PrismaClient, input:{workshopId:stri
     const beforeReveal=contribution.kind==="PRIMARY" && contribution.round.state==="OPEN";
     if(beforeReveal && contribution.round.closesAt<=new Date()) throw new WorkshopError("The round is closed; wait until contributions are revealed to add a correction.",409);
     if(await tx.contributionRevision.count({where:{contributionId:contribution.id}})>=20) throw new WorkshopError("This contribution has reached its revision limit.",429);
+    const assistance=input.assistance===undefined?(beforeReveal?contribution.assistance:"UNDECLARED"):input.assistance;
+    if(!isAssistance(assistance))throw new WorkshopError("Choose a recognized assistance disclosure.");
     if(beforeReveal) {
-      if(body===contribution.body) return {kind:"UNCHANGED"};
-      await tx.contributionRevision.create({data:{contributionId:contribution.id,body:contribution.body,kind:"EDIT"}});
-      await tx.contribution.update({where:{id:contribution.id},data:{body}});
+      if(body===contribution.body&&assistance===contribution.assistance) return {kind:"UNCHANGED"};
+      await tx.contributionRevision.create({data:{contributionId:contribution.id,body:contribution.body,assistance:contribution.assistance,kind:"EDIT"}});
+      await tx.contribution.update({where:{id:contribution.id},data:{body,assistance}});
       return {kind:"EDIT"};
     }
-    await tx.contributionRevision.create({data:{contributionId:contribution.id,body,kind:"CORRECTION"}});
+    await tx.contributionRevision.create({data:{contributionId:contribution.id,body,assistance,kind:"CORRECTION"}});
     return {kind:"CORRECTION"};
   });
 }

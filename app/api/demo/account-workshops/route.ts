@@ -45,7 +45,7 @@ export async function POST(request:Request){
   }
   if(body.action==="invite"||body.action==="withdraw-invite")await sendWorkshopInvitation(db,secret,body.workshopId,body);
   else if(body.action==="add")throw new WorkshopError("Reload and invite the participant so they can choose whether to join.",409);
-  else if(body.action==="submit")await observeLab(db,"submit",()=>submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId}));
+  else if(body.action==="submit")await observeLab(db,"submit",()=>submitAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,roundId:body.roundId,assistance:body.assistance,body:body.body,sourceUrl:body.sourceUrl,claimType:body.claimType,sourceRole:body.sourceRole,replyToId:body.replyToId,requestId:body.requestId}));
   else if(body.action==="advance")await advanceAccountWorkshop(db,secret,body.workshopId,body.roundId);
   else if(body.action==="round-access-time"){
    if(typeof body.roundId!=="string"||!body.roundId)throw new WorkshopError("Round is required.");
@@ -61,7 +61,7 @@ export async function POST(request:Request){
   }
   else if(body.action==="revise-contribution"){
    if(typeof body.contributionId!=="string" || typeof body.body!=="string")throw new WorkshopError("Contribution and revision are required.");
-   await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,body:body.body});
+   await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,assistance:body.assistance,body:body.body});
   }
   else if(body.action==="poll-vote")await observeLab(db,"poll-vote",()=>accountWorkshopPollAction(db,secret,body.workshopId,body.action,body));
   else if(typeof body.action==="string"&&body.action.startsWith("poll-"))await accountWorkshopPollAction(db,secret,body.workshopId,body.action,body);
