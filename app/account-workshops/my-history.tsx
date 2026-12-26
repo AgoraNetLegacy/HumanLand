@@ -11,6 +11,7 @@ const rules:Record<string,string>={AT_LEAST:"At least",AT_MOST:"At most",EXACT:"
 export function MyHistory({handle,workshopId,snapshot}:{handle:string;workshopId:string;snapshot:object}){
   const [history,setHistory]=useState<PrivateHistory|null>(null);
   const [view,choose]=useState<View>("Contributions");
+  const [ready,setReady]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
   const request=useRef<AbortController|null>(null);
@@ -21,7 +22,7 @@ export function MyHistory({handle,workshopId,snapshot}:{handle:string;workshopId
     setHistory(null);setBusy(false);setError(false);choose("Contributions");
   }
   useEffect(()=>{
-    clear();
+    clear();setReady(true);
     const hide=()=>{if(document.hidden)clear()};
     document.addEventListener("visibilitychange",hide);
     window.addEventListener("pagehide",clear);
@@ -53,7 +54,7 @@ export function MyHistory({handle,workshopId,snapshot}:{handle:string;workshopId
     <h3>My history in this workshop</h3>
     <p>View your shared turns, corrections and forecast for a published plan. Only your account can open this view. Closing it or switching tabs clears the view and leaves the originals in place.</p>
     <div className={s.actions}>
-      <button type="button" ref={openButton} disabled={busy} onClick={show} aria-expanded={!!history}>
+      <button type="button" ref={openButton} disabled={!ready||busy} onClick={show} aria-expanded={!!history}>
         {busy?"Loading history…":history?"Refresh my history":"Show my private history"}
       </button>
       {(history||busy)&&<button type="button" className="outline" onClick={()=>{

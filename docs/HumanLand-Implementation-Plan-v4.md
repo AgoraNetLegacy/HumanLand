@@ -20,6 +20,8 @@
 
 **V4-07 implementation.** [Writing disclosures](WRITING-ASSISTANCE.md) separate participant declarations from retained research suggestions. Each revision preserves its own label. The public preview supports a separate editable statement about the preparation of the finding.
 
+**V4-06 implementation.** [Private history](PRIVATE-HISTORY.md) requires a fresh opt-in for one passkey workshop. It displays the participant’s own shared statements, earlier wording, corrections and forecast outcomes. Existing moderation and forecast dispute controls remain in their original workspaces. Public linking stays deferred.
+
 ## A first experiment
 
 Open the fictional [Water comparison](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison) in the [local demo](../README.md#quick-start). Edition 5 reports 81 of 100 homes within a ten-minute walk. A locked gate rules out nine routes in edition 6. The revised count is 72. The target stays at 90. The walking audit covered one weekday and says nothing about water quality.
@@ -56,7 +58,7 @@ Ask a fresh reader to find the contrary citation in the [Water lab](REASONING-MA
 
 ## Work in priority order
 
-Milestone numbers are stable references. The workshop and project demos now cover parts of the first seven rows. Promote further work when a test shows what a reader or participant still needs.
+Milestone numbers are stable references. The workshop and project demos now cover parts of the first eight rows. Promote further work when a test shows what a reader or participant still needs.
 
 | ID | Proposed change | Test that would justify keeping it |
 | --- | --- | --- |

@@ -1094,7 +1094,13 @@ try {
   await institutionReview.getByText("Reopen the recommended phase",{exact:true}).click();
   await institutionReview.getByRole("button",{name:"Confirm reopening · Evaluate"}).click();
   await institutionReview.getByRole("link",{name:"Open workshop"}).click();
-  await showHistory.click();
+  await page.bringToFront();
+  const [forecastHistory]=await Promise.all([
+    page.waitForResponse(r=>r.url()===origin+"/api/demo/account-workshops"&&
+      r.request().method()==="POST"&&r.request().postDataJSON().action==="my-history"),
+    showHistory.click()
+  ]);
+  assert.equal(forecastHistory.status(),200);
   await historyPanel.getByRole("button",{name:"Forecast",exact:true}).click();
   await historyPanel.getByText("Original outcome · Missed",{exact:true}).waitFor();
   await historyPanel.getByText(forecastReason,{exact:true}).waitFor();
