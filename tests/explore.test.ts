@@ -36,3 +36,27 @@ describe("voluntary Explore filters",()=>{
       expect(validFilters({...defaults,...field})).toBe(false);
   });
 });
+
+describe("public case progress",()=>{
+  it("uses the latest corrected result without carrying private measurement fields",()=>{
+    const water=structuredClone(library[0]);
+    const latest=water.editions.at(-1)!;
+    Object.assign(latest.measure!,{participant:"private handle"});
+    const item=indexIssue(water);
+    expect(item.progress).toBe("72 of 100 homes within ten minutes · 18 short of target");
+    expect(item.next).toBe(latest.next);
+    expect(JSON.stringify(item)).not.toContain("private handle");
+  });
+  it("keeps an unset target, an unmeasured trial and a measured zero distinct",()=>{
+    const record=structuredClone(library[0]);
+    const edition=record.editions.at(-1)!;
+    edition.measure=null;
+    expect(indexIssue(record).progress).toBe("No target set yet");
+    edition.measure={unit:"homes",total:100,target:90,observed:null};
+    expect(indexIssue(record).progress).toBe("Awaiting results · Target 90 of 100 homes");
+    edition.measure.observed=0;
+    expect(indexIssue(record).progress).toBe("0 of 100 homes · 90 short of target");
+    edition.measure.observed=93;
+    expect(indexIssue(record).progress).toBe("93 of 100 homes · Target met");
+  });
+});

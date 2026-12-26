@@ -95,7 +95,7 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
       <div className={s.head}>
         <div>
           <Heading id="library-heading">World challenges</Heading>
-          <p>Fictional cases · Inspect the evidence, question a claim or try a proposal.</p>
+          <p>Fictional cases. See what changed, then choose a question to work on.</p>
           <a className={s.inquiry} href={inquiryPath}>Examine a claim · Can 81 homes reach a tap? →</a>
         </div>
         <label className={s.search}>
@@ -148,13 +148,19 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
           const exercise=simulationFor(item.id,item.version);
           const pinned=saved.pinnedIssue===item.id&&saved.pinnedVersion===item.version;
           return <article key={item.id} className={s.tile} data-topic={item.topic}>
-            <a className={d.caseLink} href={"/challenges/"+item.id+view.link}>
+            <a className={d.caseLink} aria-label={item.title+" · "+view.action} href={"/challenges/"+item.id+view.link}>
               <div className={s.tileTop}><span>{item.topic} · {regions[item.id]}</span><TopicArt topic={item.topic}/></div>
               <strong>{item.title}</strong>
               <p>{item[view.field]}</p>
+              {view.field==="question"&&<div className={s.brief}>
+                <div><b>{item.kind==="Correction"?"Corrected result":"Trial progress"}</b>{item.progress}</div>
+                <div><b>Where you can help</b>{item.next}</div>
+              </div>}
               <div className={d.why}>
-                <time dateTime={item.date}>{item.date}</time> · Edition {item.version}<br/>
-                {filters.topics.length?"Chosen topic · ":""}{filters.region?"Chosen region · ":""}{query?"Search match":filters.newest?"Newest first":"Library order"}
+                <time dateTime={item.date}>{item.date}</time> · Edition {item.version}
+                {(filters.topics.length>0||filters.region||query||filters.newest)&&<div>
+                  {filters.topics.length?"Chosen topic · ":""}{filters.region?"Chosen region · ":""}{query?"Search match":filters.newest?"Newest first":"Library order"}
+                </div>}
               </div>
               <div className={s.foot}>{view.action}<span aria-hidden="true">→</span></div>
             </a>

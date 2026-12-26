@@ -88,6 +88,7 @@ export default async function Page({params,searchParams}:Props){
   const file=issueDocument(id,String(version),library)!;
   const exercise=simulationFor(id,version);
   const path=pathForIssue(id);
+  const inquiry=id===waterId&&version>=5;
   return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES">
     <main className={"content product-content "+s.main} data-topic={issue.topic} data-issue={id}>
       <div className={s.crumb}><a href="/challenges">← All challenges</a><span>{id} · Fictional case</span></div>
@@ -102,11 +103,26 @@ export default async function Page({params,searchParams}:Props){
         </div>
         <Progress edition={current}/>
       </header>
+      <section className={s.focus} aria-label="Questions to explore">
+        <div id="dissent" tabIndex={-1}>
+          <h3>{fields.dissent}</h3>
+          <p>{current.dissent}</p>
+          <a href="#assumptions">Check the assumptions ↓</a>
+        </div>
+        <div>
+          <h3>Where you can help</h3>
+          <p>{current.next}</p>
+          <div className={s.actions}>
+            {inquiry&&<a href={inquiryPath}>Examine this claim →</a>}
+            {exercise&&<a href={simulationPath(exercise)}>Try {exercise.title} →</a>}
+            {!inquiry&&!exercise&&<a href="#sources">Review the evidence ↓</a>}
+            <a href="#next">Take part ↓</a>
+          </div>
+        </div>
+      </section>
       <nav className={s.jump} aria-label="Issue sections">
-        <a href="#sources">Evidence</a><a href="#dissent">Disagreement</a>
-        {id===waterId&&version>=5&&<a href={inquiryPath}>Examine this claim →</a>}
-        {exercise&&<a href={simulationPath(exercise)}>Try {exercise.title} →</a>}
-        <a href="#history">Progress history</a><a href="#comparison">Compare editions</a><a href="#next">Take part</a>
+        <a href="#sources">Evidence</a><a href="#experiment">Proposed change</a>
+        <a href="#history">Progress history</a><a href="#comparison">Compare editions</a>
         <a href={path+"/review"}>Propose or review a correction →</a>
       </nav>
       <div className={s.layout}>
@@ -133,7 +149,6 @@ export default async function Page({params,searchParams}:Props){
           <section className={s.panel}>
             <small>03 · Test the explanation</small><h2 id="assumptions">{fields.assumption}</h2><p>{current.assumption}</p>
             <h3>Competing root causes</h3><p>{current.causes}</p>
-            <div className={s.dissent} id="dissent"><h3>{fields.dissent}</h3><p>{current.dissent}</p></div>
           </section>
           <section className={s.panel}>
             <small>04 · Change the system</small><h2 id="experiment">{fields.proposal}</h2><p>{current.proposal}</p>
@@ -142,17 +157,17 @@ export default async function Page({params,searchParams}:Props){
           <Comparison issue={issue} current={current} other={other}/>
         </div>
         <div>
-          <section className={s.panel} id="next">
+          <section className={s.panel} id="next" tabIndex={-1}>
             <small>Take part · Edition {version}</small>
             <h2>{current.next}</h2>
-            <p>Use this question to start a private workshop. You’ll need an active demo membership to prepare it.</p>
+            <p>Start a private workshop with this question. You’ll need an active demo membership.</p>
             <a className={s.action} href={"/account-workshops?issue="+id+"&edition="+version}>Prepare a workshop →</a>
             <div className={s.links}>
               <a href={"/circles?c="+issue.circle}>Visit the {issue.topic.toLowerCase()} circle →</a>
               {issue.circle==="water"&&<a href="/projects#refill">Try the refill experiment →</a>}
               {issue.circle==="governance"&&<a href="/workshop">Try the council workshop →</a>}
             </div>
-            <p>No member findings are linked. Opening these pages won’t join a group or submit anything.</p>
+            <p>You can read the evidence and try the exercises without joining. This case contains no member findings.</p>
           </section>
           <section className={s.panel} id="history">
             <small>From the first question</small><h2>Progress history</h2>

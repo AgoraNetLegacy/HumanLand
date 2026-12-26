@@ -57,9 +57,7 @@
 .source summary{font-weight:bold;cursor:pointer;padding:15px 0;color:var(--tone)}
 .source[open]{padding-bottom:12px}
 .main code{display:block;font-size:13px;overflow-wrap:anywhere}
-.dissent,.pair>div{background:#f6f7f3;border-radius:9px;padding:16px;margin-top:14px}
-.dissent{background:#fff5e4;margin-top:20px}
-.dissent h3{margin:0}
+.pair>div{background:#f6f7f3;border-radius:9px;padding:16px;margin-top:14px}
 .main .action,.compare button{display:inline-block;padding:13px 18px;color:white;background:var(--tone);font-size:14px;border:0;border-radius:8px;text-decoration:none;font-weight:bold}
 .main .action{margin:20px 0 8px}
 .main .action:hover,.compare button:hover{background:#163d32}
@@ -123,3 +121,20 @@
 .inquiry{display:inline-block;color:#205d4d;font-weight:650;margin-top:8px;text-underline-offset:4px;line-height:1.6}
 
 .tile .simulation{display:block;color:var(--tone);font-weight:650;margin-top:10px;text-underline-offset:4px;padding:6px 0}
+
+.brief{display:grid;gap:12px;margin:14px 0;font-size:14px;line-height:1.45;color:#304c42}
+.tile p:has(+.brief){margin-bottom:0}
+.brief b{display:block;font-size:12px;color:var(--tone);margin-bottom:3px}
+.brief>div:first-child{padding:10px 12px;background:#ffffffbd;border-radius:9px;border-left:3px solid var(--tone)}
+.focus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.focus>div{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #cddfd5;border-radius:14px;background:#f0f8f3;padding:18px 22px}
+.focus>div:first-child{background:#fff8ec;border-color:#ecdbbd}
+.focus>div:first-child h3{color:#784614}
+.focus h3{margin:0;color:#20583f;font-size:17px}
+.focus p{margin:6px 0 14px;font-size:15px;line-height:1.5}
+.focus a{font-size:14px;padding:5px 0}
+.focus>div>a,.actions{margin-top:auto}
+.actions{display:flex;gap:4px 18px;flex-wrap:wrap}
+@media(max-width:740px){.focus{grid-template-columns:minmax(0,1fr);gap:10px}.focus>div{padding:16px}}
+.tile a:first-child{font-weight:400}
+.tile .foot{font-weight:650}
