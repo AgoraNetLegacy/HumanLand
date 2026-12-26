@@ -76,7 +76,31 @@ export async function checkWorkshopResearch(page,origin,title,publishedTitle){
   await review.getByRole("group",{name:"Source "+source,exact:true}).getByRole("button",{name:"Keep"}).press("Enter");
   const link=review.getByRole("link",{name:"Discuss this note →"});
   assert.equal(await link.count(),0);
-  await review.getByRole("checkbox").check();
+  const check=review.getByRole("checkbox");
+  if(publishedTitle){
+    const setEarlier=async action=>{
+      for(const n of [1,2,3])
+        await review.getByRole("group",{name:"Source "+n,exact:true}).getByRole("button",{name:action}).press("Enter");
+    };
+    await setEarlier("Keep");
+    await check.check();
+    await review.getByText(/Workshop note exceeds the 4,000-character limit/).waitFor();
+    assert.equal(await link.count(),0);
+    const pending=page.waitForEvent("download");
+    await review.getByRole("button",{name:"Download research note"}).press("Enter");
+    const file=await pending;
+    const text=await readFile(await file.path(),"utf8");
+    assert.ok(text.length>4000 && text.includes(publishedTitle));
+    for(const part of ["[S1]","[S4]","Unresolved disagreement","Edition SHA-256"])assert.ok(text.includes(part));
+    await file.delete();
+    await setEarlier("Reject");
+    assert.ok(!await check.isChecked());
+    assert.equal(await link.count(),0);
+  }
+  await check.check();
+  const budget=await review.getByText(/Workshop note uses/).innerText();
+  const size=Number(budget.match(/uses (\d+) of/)[1]);
+  assert.ok(budget.includes((4000-size)+" remaining"));
   await link.press("Enter");
   const preview=page.getByRole("region",{name:"Research note preview"});
   await preview.getByRole("link",{name:title+" →",exact:true}).press("Enter");
@@ -93,11 +117,20 @@ export async function checkWorkshopResearch(page,origin,title,publishedTitle){
   try{
     await memory.check();
     const reasoning=publishedTitle?"Did we check each register date?":"What if we checked this route on Sunday?";
+    const exact="x".repeat(4000-size-2);
+    await editor.fill(exact+"x");
+    await preview.getByText(/exceed 4,000 characters by 1\./).waitFor();
+    assert.equal(await append.count(),0);
+    assert.equal(await editor.inputValue(),exact+"x");
+    await editor.fill(exact);
+    await preview.getByText("0 characters remaining after adding this note.",{exact:true}).waitFor();
+    assert.ok(await append.isDisabled());
     await editor.fill(reasoning);
     await preview.getByRole("checkbox").press("Space");
     await append.press("Enter");
     await preview.getByText(/already in your draft/).waitFor();
     const body=await editor.inputValue();
+    assert.equal(body.length,reasoning.length+2+size);
     assert.ok(body.startsWith(reasoning+"\n\nResearch note · "+issue+" · Edition "+edition));
     await page.getByText(/Matches the cited edition/).waitFor();
     if(publishedTitle){

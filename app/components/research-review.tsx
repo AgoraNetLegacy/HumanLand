@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {brief, findSources, objections, researchLink, prompts, readSuggestions, type Decision, type Material, type Review, type Suggestions} from "@/lib/issues/research";
+import {brief, findSources, objections, researchHandoff, prompts, readSuggestions, type Decision, type Material, type Review, type Suggestions} from "@/lib/issues/research";
 import s from "./research-review.module.css";
 
 function Choices({label,value,choose}:{label:string;value?:Decision;choose:(d:Decision)=>void}) {
@@ -33,7 +33,7 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
   const [pair,setPair] = useState<number[]>([]);
   const hits=findSources(m,query);
   const draft = brief(m,suggestion,review);
-  const workshop = draft ? researchLink(m,suggestion,review) : "";
+  const workshop = draft ? researchHandoff(m,suggestion,review) : null;
   function reset() {
     setQuery(""); setPair([]); setInput(""); setError(false); setSuggestion(null); setReview(empty);
   }
@@ -128,9 +128,19 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
       <label className={s.confirm}><input type="checkbox" checked={review.checked}
         onChange={e=>setReview({...review,checked:e.target.checked})}/>
         I checked the sources, uncertainty, fairness and attribution.</label>
+      {draft && <div className={s.card}>
+        <strong>Workshop space</strong>
+        <div role="status">
+          {!workshop ? <p>Too many selections for a workshop link. Keep fewer sources or download the full note.</p>
+            : workshop.remaining<0 ? <p>Workshop note exceeds the 4,000-character limit by {-workshop.remaining}. Keep fewer sources and confirm again, or download the full note.</p>
+            : <p>Workshop note uses {workshop.note.text.length} of 4,000 characters. {workshop.remaining} remaining in an empty turn.</p>}
+        </div>
+        {workshop?.href && <>
+          <a className={s.discuss} href={workshop.href}>Discuss this note →</a>
+          <p>Choose a private workshop to check the fit with your draft. Existing text needs two extra line breaks. The link includes your source choices. Nothing is posted.</p>
+        </>}
+      </div>}
       {draft && <div className={s.preview}><strong>Draft preview</strong><p>{draft}</p></div>}
-      {workshop && <div><a className={s.discuss} href={workshop}>Discuss this note →</a>
-        <p>Choose a private workshop and preview the note before adding it. The link includes your source choices. Nothing is posted.</p></div>}
       <div className={s.choices}>
         <button type="button" disabled={!draft} onClick={save}>Download research note</button>
         <button type="button" onClick={reset}>Reset to manual review</button>

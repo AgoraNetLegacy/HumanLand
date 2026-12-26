@@ -10,6 +10,14 @@ A proposal can sound persuasive even when it uses yesterday’s numbers. In Alde
 
 A review is local to the displayed edition. There is no automatic posting, permission change or approval. The existing publication workflow remains separate and does not depend on a model. Historical notes use only the edition being read. Check the latest edition before sharing an older interpretation.
 
+## Workshop space
+
+After confirmation, check **Workshop space** above the preview. The count uses the exact text that would arrive in an empty turn, including the edition, latest finding, limits, disagreement and attribution. The downloaded file has a different heading, so its size can differ.
+
+A 4,000-character workshop note fits an empty turn exactly. At 4,001 the link disappears and the warning shows the excess. Keep fewer findings and confirm again, or download the complete note. Nothing is automatically cut. In the workshop, the counter checks the current draft plus two separating line breaks whenever the draft is nonempty. If the combined text is too long, the editor preserves your text and withholds the append action. Counts follow the editor’s JavaScript string length, so some emoji use two positions.
+
+Run `node scripts/audit-edition-handoff.mjs` to reproduce the long Water example. The seven-source block uses 5,070 characters. Keeping only the new source uses 3,558. The Chrome walkthrough checks that an oversized Governance selection remains downloadable with dissent and that a shorter selection reaches the workshop.
+
 ## Discuss a note in a private workshop
 
 1. After reviewing a note, choose **Discuss this note**. An active fictional membership is required for the workshop. If you need to sign in, use a separate tab and reload the destination afterward.

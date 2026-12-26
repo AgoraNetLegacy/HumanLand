@@ -4,7 +4,7 @@ import {catalogue} from "../lib/issues/catalogue.ts";
 import pins from "../lib/issues/releases.json" with {type:"json"};
 import {noteEditions,preview} from "../lib/issues/edition.ts";
 import {correction} from "../lib/issues/public-edition.ts";
-import {researchLink,researchNote,appendResearch} from "../lib/issues/research.ts";
+import {researchHandoff,appendResearch} from "../lib/issues/research.ts";
 import {inspectResearch} from "../lib/issues/workshop-origins.ts";
 import {measurementsFor,measurementLine,correctionImpact} from "../lib/issues/correction-impact.ts";
 
@@ -12,11 +12,12 @@ function inspect(issue,edition,numbers) {
   const digest=preview(issue)[edition.version-1].manifest.digest;
   const m={...edition,id:issue.id,digest};
   const decisions=Object.fromEntries(numbers.map(n=>[n,"keep"]));
-  const link=researchLink(m,null,{decisions,checked:true});
-  const note=researchNote(m,link.split("#research=")[1]);
-  if (!note) throw Error("Failed to rebuild "+issue.id+" edition "+edition.version);
+  const handoff=researchHandoff(m,null,{decisions,checked:true});
+  if (!handoff) throw Error("Failed to rebuild "+issue.id+" edition "+edition.version);
+  const {note,href,remaining}=handoff;
   const result=appendResearch("",note);
-  return {length:note.text.length, fits:!!result.next,
+  if(!!href!==!!result.next)throw Error("Workshop link and editor disagree");
+  return {length:note.text.length, fits:!!result.next,linkOffered:!!href,remaining,
     matched:inspectResearch(note.text,noteEditions(issue,pins[issue.id]))[0]?.matched===true};
 }
 

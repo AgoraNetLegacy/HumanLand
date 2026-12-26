@@ -88,16 +88,27 @@ function renderNote(m:Material, kept:{n:number;ai:boolean}[], assisted:boolean, 
   ].join("\n\n");
 }
 
+export const workshopLimit=4000;
+
+// The download and the workshop have different headings. Always measure the
+// same reconstructed note that the receiving editor will append.
 // Transfer only source positions, provenance flags and the retained prompt key.
 // Fragment contents are untrusted preferences, never proof of a human decision.
-export function researchLink(m:Material, suggestion:Suggestions|null, review:Review) {
-  if (!brief(m,suggestion,review)) return "";
+export function researchHandoff(m:Material, suggestion:Suggestions|null, review:Review) {
+  if (!brief(m,suggestion,review)) return null;
   const sources = m.sources.flatMap((_,i) => review.decisions[i+1] === "keep"
     ? [(suggestion?.sources.includes(i+1) ? "a" : "m")+(i+1)] : []);
   const focus = suggestion && review.focus==="keep" ? suggestion.focus : "none";
   const code = ["v1",m.digest,suggestion?"ai":"manual",sources.join(","),focus].join(".");
-  if(code.length>1024)return "";
-  return "/account-workshops?issue="+encodeURIComponent(m.id)+"&edition="+m.version+"#research="+code;
+  const note=researchNote(m,code);
+  if(!note)return null;
+  const remaining=workshopLimit-note.text.length;
+  const href=remaining<0?"":"/account-workshops?issue="+encodeURIComponent(m.id)+"&edition="+m.version+"#research="+code;
+  return {note,remaining,href};
+}
+
+export function researchLink(m:Material, suggestion:Suggestions|null, review:Review) {
+  return researchHandoff(m,suggestion,review)?.href??"";
 }
 
 export function researchNote(m:Material, code:string) {
@@ -127,8 +138,9 @@ export type IncomingResearch=NonNullable<ReturnType<typeof researchNote>>;
 export function appendResearch(body:string,note:IncomingResearch) {
   if(body.includes("Edition SHA-256 · "+note.code.split(".")[1]))return {error:"This edition is already in your draft."};
   const next=body ? body+"\n\n"+note.text : note.text;
-  if(next.length>4000)return {error:"This would exceed 4,000 characters. Shorten your draft or select fewer sources."};
-  return {next};
+  const remaining=workshopLimit-next.length;
+  if(remaining<0)return {error:"This would exceed 4,000 characters by "+(-remaining)+". Shorten your draft or select fewer sources."};
+  return {next,remaining};
 }
 
 // An editable citation is a pointer for readers, not an attestation.

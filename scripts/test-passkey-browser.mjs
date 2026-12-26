@@ -393,9 +393,11 @@ try {
  await page.goto(issueURL,{waitUntil:"networkidle"});
  await page.getByRole("link",{name:/Propose or review a correction/}).click();
  await page.waitForURL(reviewURL,{waitUntil:"networkidle"});
- for(const [key,value] of Object.entries({reason:"One update used the wrong date.",observed:"7",
-   experiment:"Seven of ten updates met the deadline.",sourceTitle,method:"Recheck all ten dates.",
-   finding:"An update was late.",limit:"This covers only one report."}))
+ // Long but permitted evidence. All four sources overflow the workshop.
+ // Keeping the new source alone should still allow the full round trip.
+ for(const [key,value] of Object.entries({reason:"One update used the wrong date. ".repeat(12),observed:"7",
+   experiment:"Seven of ten updates met the deadline.",sourceTitle,method:"Recheck all ten dates. ".repeat(21),
+   finding:"An update was late. ".repeat(24),limit:"This covers only one report. ".repeat(17)}))
    await page.locator('[name="'+key+'"]').fill(value);
  await page.getByRole("button",{name:"Preview correction"}).press("Enter");
  await page.getByText("Inspect the complete public JSON and checksum").waitFor();

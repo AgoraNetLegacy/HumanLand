@@ -26,25 +26,24 @@ export function ResearchPanel({note,workshops,editor}:{
   editor?:Editor;
 }){
   const [confirmed,setConfirmed]=useState(false);
-  const result=editor && appendResearch(editor.body,note);
+  const result=appendResearch(editor?.body??"",note);
   return <section className="review-box" aria-label="Research note preview">
     <h2>{note.marker}</h2>
     <p>Check the sources, labels and disagreement. Anyone can change the selections in a link.</p>
     <a href={"/challenges/"+note.issue+"?edition="+note.edition+"#sources"} target="_blank" rel="noreferrer">Inspect this edition in a new tab →</a>
     <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginBlock:16}}>{note.text}</div>
-    {workshops ? <>
+    {result.error ? <p role="status">{result.error}</p> : workshops ? <>
       <p>Choose an open turn or create a workshop below. Nothing has been added to a draft.</p>
       {workshops.filter(w=>w.turn==="available").map(w=>
         <p key={w.id}><a href={workshopWithResearch(w.id,note)}>{w.title} →</a></p>)}
-    </> : editor && result ? <>
+    </> : editor ? <>
       <p>Add your own reasoning in the editor. Check your draft storage preference before appending. You decide when to submit.</p>
-      {result.error ? <p role="status">{result.error}</p> : <>
+      <p role="status">{result.remaining} characters remaining after adding this note.</p>
         <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
           I reviewed the note for this turn</label>
         <button type="button" disabled={!confirmed} onClick={()=>{
           if(confirmed && result.next){setConfirmed(false);editor.append(result.next);}
         }}>Append research to draft</button>
-      </>}
     </> : <p role="status">An available turn is required. Nothing has been added.</p>}
   </section>;
 }

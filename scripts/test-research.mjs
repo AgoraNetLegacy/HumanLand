@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {catalogue} from "../lib/issues/catalogue.ts";
 import {preview} from "../lib/issues/edition.ts";
-import {brief,findSources,readSuggestions,researchLink,researchNote,appendResearch,researchReferences} from "../lib/issues/research.ts";
+import {brief,findSources,readSuggestions,researchHandoff,researchLink,researchNote,appendResearch,researchReferences} from "../lib/issues/research.ts";
 import {suggest} from "./research-local.mjs";
 
 const water = catalogue[0];
@@ -170,4 +170,37 @@ test("local search uses the displayed edition including methods, limits and date
   assert.deepEqual(findSources({...m,...water.editions[4]},"Walking audit"),[]);
   assert.deepEqual(findSources(m,"   "),[]);
   assert.deepEqual(findSources(m,".*"),[]);
+});
+
+test("workshop preflight measures the exact reconstruction for manual and assisted reviews",()=>{
+  const review={checked:true,decisions:{5:"keep",6:"reject"},focus:"keep"};
+  for(const suggestions of [null,selection]){
+    const size=researchHandoff(m,suggestions,review).note.text.length;
+    const exact={...m,reason:m.reason+"x".repeat(4000-size)};
+    const ready=researchHandoff(exact,suggestions,review);
+    assert.equal(ready.remaining,0);
+    assert.equal(researchLink(exact,suggestions,review),ready.href);
+    assert.equal(researchNote(exact,ready.href.split("#research=")[1]).text.length,4000);
+    assert.equal(appendResearch("",ready.note).next.length,4000);
+    assert.ok(brief(exact,suggestions,review).length>4000);
+    const long={...exact,reason:exact.reason+"x"};
+    const blocked=researchHandoff(long,suggestions,review);
+    assert.equal(blocked.remaining,-1);
+    assert.equal(blocked.href,"");
+    assert.equal(researchLink(long,suggestions,review),"");
+    assert.match(appendResearch("",blocked.note).error,/by 1\./);
+    const download=brief(long,suggestions,review);
+    for(const part of [long.reason,m.dissent,m.digest,m.sources[4].finding,m.sources[5].limit])
+      assert.ok(download.includes(part));
+    assert.equal(researchHandoff(long,suggestions,{...review,checked:false}),null);
+  }
+});
+
+test("existing text and both separators count against the editor limit",()=>{
+  const {note,remaining}=researchHandoff(m,null,{checked:true,decisions:{5:"keep"}});
+  const body="x".repeat(remaining-2);
+  assert.equal(appendResearch(body,note).remaining,0);
+  assert.equal(appendResearch(body,note).next,body+"\n\n"+note.text);
+  assert.match(appendResearch(body+"x",note).error,/by 1\./);
+  assert.match(appendResearch(body+"\n\n"+note.text,note).error,/already/);
 });
