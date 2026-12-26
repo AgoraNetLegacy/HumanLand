@@ -1,3 +1,4 @@
+import {privateHistory} from "@/lib/private-history";
 import {sendWorkshopInvitation,respondToInvitation} from "@/lib/workshop-invitations";
 import { observeLab } from "@/lib/observe-lab";
 import { cookies } from "next/headers";
@@ -29,6 +30,10 @@ export async function POST(request:Request){
    const session=await getLabSession(db,secret);
    if(!session)throw new WorkshopError("Sign in again before continuing.",401);
    if(session.handle!==body.expectedHandle)throw new WorkshopError("Account changed. Return to the original account before continuing. Nothing was submitted.",409);
+  }
+  if(body.action==="my-history"){
+   const history=await privateHistory(db,secret,body);
+   return Response.json({history},{headers:{"Cache-Control":"private, no-store"}});
   }
   if(body.action==="create") {const w=await createAccountWorkshop(db,secret,{expectedHandle:body.expectedHandle,title:body.title,question:body.question,solving:body.solving,needToKnow:body.needToKnow,success:body.success,participationChecks:body.participationChecks===true});return Response.json({ok:true,id:w.id})}
   if(body.action==="accept-invite"||body.action==="decline-invite"||body.action==="block-inviter"){

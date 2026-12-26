@@ -1,3 +1,4 @@
+import {privateHistory} from "../lib/private-history";
 import {randomBytes} from "node:crypto";
 import {PrismaClient} from "@prisma/client";
 import {beforeAll,beforeEach,afterAll,it,expect} from "vitest";
@@ -55,6 +56,8 @@ it("keeps a missed prediction despite meeting the target, a dispute and a later 
   const keys=await prepare("PLAN",0);
   await act("forecast",{...keys,...forecast});
   expect((await read()).draft?.mine).toBe("PENDING");
+  const history=()=>privateHistory(db,secret,{workshopId,expectedHandle:handle,consent:true});
+  expect((await history()).forecast).toBeNull();
   expect((await projectWorkspace(db,second,workshopId))!.current!.forecast).toBeNull();
   await publish(keys);
   await expect(act("forecast",{...forecast,baseVersion:1},true)).rejects.toThrow();
@@ -69,6 +72,10 @@ it("keeps a missed prediction despite meeting the target, a dispute and a later 
   const f=(await read()).forecast!;
   expect(f).toMatchObject({...forecast,outcome:"Missed",dispute:"Private count omitted"});
   expect(f.updates.map(r=>r.observed)).toEqual(["110","123"]);
+  const mine=(await history()).forecast!;
+  expect(mine).toMatchObject({outcome:"Missed",target:"100",prediction:"120",dispute:"Private count omitted"});
+  expect(mine.updates.map(r=>r.observed)).toEqual(["110","123"]);
+  expect((await privateHistory(db,second,{workshopId,expectedHandle:peer,consent:true})).forecast).toBeNull();
   expect(JSON.stringify(await publishedProjects(db,workshopId))).not.toMatch(/Private|rationale|forecast|confidence/);
 });
 

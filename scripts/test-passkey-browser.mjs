@@ -623,7 +623,22 @@ try {
  await page.getByRole("button",{name:"Record review"}).click();
  await page.getByText("Restricted in this fictional moderation exercise.").waitFor();
  await signOut();await signIn(alice);await page.goto(workshopUrl,{waitUntil:"networkidle"});
+ const historyPanel=page.getByRole("region",{name:"My private history",exact:true});
+ const showHistory=historyPanel.getByRole("button",{name:"Show my private history",exact:true});
+ const closeHistory=historyPanel.getByRole("button",{name:"Close and clear view",exact:true});
+ const historyRead=page.waitForResponse(r=>r.url()===origin+"/api/demo/account-workshops"&&
+   r.request().method()==="POST"&&r.request().postDataJSON().action==="my-history");
+ await showHistory.click();
+ const historyResponse=await historyRead;
+ assert.equal(historyResponse.status(),200);
+ assert.match(historyResponse.headers()["cache-control"],/no-store/);
+ const reviewAppeal=historyPanel.getByRole("link",{name:"Review appeal options"});
+ await reviewAppeal.waitFor();
+ assert.ok(!(await historyPanel.innerText()).includes("A fictional response."));
  const appealLink=page.getByRole("link",{name:/You can appeal a moderation decision/});
+ assert.equal(await reviewAppeal.getAttribute("href"),await appealLink.getAttribute("href"));
+ await closeHistory.click();
+ assert.equal(await reviewAppeal.count(),0);
  await appealLink.click();
  await page.locator(".moderation-case:target").getByRole("button",{name:"Appeal this decision"}).click();
  await page.getByText("The appeal needs a participant who was not the author, reporter, or original reviewer.",{exact:false}).waitFor();
@@ -635,6 +650,13 @@ try {
  await page.getByLabel("Assistance for this correction").selectOption("OWN");
  await page.getByRole("button",{name:"Add correction"}).click();
  await page.locator("article > p").filter({hasText:"A fictional correction."}).getByText("Author reports · Written without AI assistance",{exact:true}).waitFor();
+ await showHistory.click();
+ await historyPanel.getByText("Earlier wording (1)",{exact:true}).click();
+ await historyPanel.getByText(/A private fictional workshop contribution/).first().waitFor();
+ await historyPanel.getByRole("button",{name:"Corrections",exact:true}).click();
+ await historyPanel.getByText("A fictional correction.",{exact:true}).waitFor();
+ await closeHistory.click();
+ assert.ok(!(await historyPanel.innerHTML()).includes("A fictional correction."));
  await page.getByLabel("Raise an objection").fill("A fictional objection.");
  await page.getByRole("button",{name:"Record objection"}).click();
  await page.getByText("A fictional objection.",{exact:true}).waitFor();
@@ -1071,7 +1093,14 @@ try {
   assert.ok(!(await publicPage.content()).includes(forecastReason));
   await institutionReview.getByText("Reopen the recommended phase",{exact:true}).click();
   await institutionReview.getByRole("button",{name:"Confirm reopening · Evaluate"}).click();
-  await institutionReview.getByRole("link",{name:"Open workshop"}).waitFor();
+  await institutionReview.getByRole("link",{name:"Open workshop"}).click();
+  await showHistory.click();
+  await historyPanel.getByRole("button",{name:"Forecast",exact:true}).click();
+  await historyPanel.getByText("Original outcome · Missed",{exact:true}).waitFor();
+  await historyPanel.getByText(forecastReason,{exact:true}).waitFor();
+  await page.reload({waitUntil:"networkidle"});
+  await showHistory.waitFor();
+  assert.ok(!(await page.content()).includes(forecastReason));
  }finally{await publicContext.close()}
  await signOut();await signIn(ben);
  await page.goto(`${origin}/passkeys`,{waitUntil:"networkidle"});

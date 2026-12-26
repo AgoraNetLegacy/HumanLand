@@ -1,5 +1,6 @@
 "use client";
 import {DraftDisclosure,WritingLabel,ResearchCheck,RevisionFields} from "@/app/components/assistance";
+import {MyHistory} from "./my-history";
 import {MeasurementPicker} from "./measurement";
 import {disclosure} from "@/lib/assistance";
 import {ResearchPanel,useResearch,workshopWithResearch} from "./research";
@@ -104,6 +105,7 @@ export default function Panel({handle,workshops,current,template,invitations,res
   </div>
   {current&&<div className="account-workspace-layout"><div className="account-discussion"><section className="review-box account-workshop-card"><h2>{current.title}</h2><p>{current.question}</p><p>{current.solving}</p><p><strong>Participants:</strong> {current.members.join(", ")}</p><p><strong>Phase:</strong> {current.round?.phase||"No open round"} · {current.round?current.round.kind==="RESPONSE"?"Responses":"Initial contributions":"Review or publication"}</p>
   {current.round&&<><RoundTime key={current.round.id} round={current.round} used={current.used} disabled={!ready||busy} addTime={addTime}/>{current.role==="facilitator"&&current.round.expired&&<form method="post" onSubmit={e=>phaseAction(e,"extend",{roundId:current.round!.id})}><label>Reason for extending this expired round<textarea name="reason" required maxLength={500}/></label><button disabled={!ready||busy}>Extend for seven days</button><p>Existing contributions and used turns stay in place.</p></form>}</>}
+  <MyHistory key={JSON.stringify([handle,current.id])} handle={handle} workshopId={current.id} snapshot={current}/>
   {current.canInvite&&<InviteForm key={handle+":"+current.id} workshopId={current.id} handle={handle}/>}
   <p>Reports and appeals here are a fictional human-review experiment. They do not provide an emergency response or real-world moderation.</p><h3>Ideas and responses</h3>
   <p><a href="/contribute">Find a useful contribution →</a></p>
