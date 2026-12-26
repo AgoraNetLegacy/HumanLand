@@ -286,10 +286,10 @@ HumanLand distinguishes **account control, bounded admission, one-use authorizat
 | Passkeys + recovery | Local WebAuthn account access and replaceable credential; same membership persists through recovery | Unique human, physical presence or production recovery |
 | Sealed admission | Finite, single-use numbered invitation slots; account creation and slot consumption happen atomically in bounded mode | Honest issuers, non-transferability or one person per slot |
 | Scoped turn/vote | Database-level uniqueness, frozen poll electorate and replay-safe transactions | One account = one person or secret ballots |
-| Random freshness checks | Stable HMAC-based selection for around 25% of enabled workshop member-rounds; five-minute receipt bound to one member, workshop and round | Local arithmetic puzzle is deliberately bot-solvable; this tests the mechanism |
-| Major votes | Every eligible voter in a poll designated major needs their own fresh receipt | Real electoral eligibility; classification and accessible outage handling require governance review |
+| Mandatory workshop checks | First contribution per session, periodic follow-ups across workshops and extra checks for high request rates | Frequency and accessibility need field evaluation |
+| Workshop votes | Every voter confirms with a passkey for each poll | A confirmation does not demonstrate independent judgement |
 | [Witnessed admission](WITNESSED-ADMISSION.md) | Two assigned accounts must each report the sealed attendance count before any codes can be released | Independent operators, honest counts or distinct human participants |
-| [Fresh passkey confirmation](PASSKEY-PRESENCE.md) | Session-bound WebAuthn checks for selected turns and major polls. Approval is consumed with the action. | A software credential can also pass. Physical presence and individual uniqueness remain unverified. |
+| [Fresh passkey confirmation](PASSKEY-PRESENCE.md) | Session-bound WebAuthn checks for selected turns and all workshop polls. Approval is consumed with the action. | A software credential can also pass. Physical presence and individual uniqueness remain unverified. |
 | Optional Cloudflare Turnstile | Server-side validation adapter with binding to hostname, action, nonce and timestamp; timeout, no silent puzzle fallback | Live provider not tested with real keys; traffic challenges cannot establish unique human identity |
 | Unique-human admission | [No-KYC admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md): independent witnessed sessions, evaluated issuers and private scope credentials | No real independent personhood issuer or verified unique-human cohort yet |
 
@@ -416,17 +416,13 @@ From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open 
 
 **Find a decision that needs your attention.** On **My workshops**, follow a link under **Your next actions** to jump to a poll, report or appeal. A participant whose contribution is restricted can appeal, as can the reporter when a contribution stays visible. This does not use a speaking turn. The author, reporter and first reviewer cannot decide the appeal. In a workshop with only three people, the appeal can therefore stay pending. Reminders update on reload or **Refresh my reminders**.
 
-### Participation check experiment (optional)
+### Human Participation Assurance V1
 
-**Try a fresh passkey check.** Under the default local configuration, open an account-backed workshop without random checks. In **Create a demo poll**, enter a question and 2 to 6 distinct choices on separate lines. Under **Voter confirmation**, select **Require passkey confirmation from every voter**. This makes it a major decision. The voter confirms a fresh challenge and casts a vote separately. The check expires within five minutes of issuance and works only in the initiating session for that action. No identity documents, biometric samples or ballot choices go into the passkey check. A software credential can pass too. See the [privacy comparison, data flow and testing limits](PASSKEY-PRESENCE.md).
+Account workshops require a passkey for your first contribution in a session and a separate passkey confirmation for every vote. Choose **Start or renew check**, then **Confirm with passkey**. You still need to submit your text or cast the vote before the check expires. Further turn checks apply across workshops. See [policy, setup and test limits](PARTICIPATION-CHECKPOINTS.md).
 
 **If you need more time during a speaking round**, select **Need more time to participate?** before the deadline. Any active member with an unused turn can [add 24 hours for the whole group](PASSKEY-PRESENCE.md#extra-time-for-a-speaking-round) once per round. This works without completing a check or sending your draft. An extended round stays open until its new deadline or until all active members have contributed or passed.
 
 **If a voting check is unavailable**, open **Having trouble completing the check?** in an open major poll to request extra time. A recorded request prevents early closure. The facilitator can grant one additional day to everyone before results become visible. An extension keeps existing votes, the original list of eligible members and the check requirement. [See the timing and privacy limits](PASSKEY-PRESENCE.md#extra-time-for-a-major-poll).
-
-For selected speaking turns and major polls in new workshops, run `HUMANLAND_CHECKPOINT_PROVIDER=PASSKEY npm run demo` and enable random checks when creating a workshop.
-
-When creating a new account-backed workshop, select **Experiment with random participation checks**. Around one in four member-rounds are chosen using a stable server-side selection; refreshes cannot change selection. Mark any new fictional poll as a **Major decision** to require a fresh check for every voter. A successful local puzzle grants five minutes for that specific action; it does not add turns or votes or prove a human is present. Existing workshops and ordinary polls remain unchanged. The optional Cloudflare Turnstile adapter requires real operator-provided keys and external communication only when a Turnstile check starts; the default demo has no external provider. See [Participation checkpoints](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PARTICIPATION-CHECKPOINTS.md) for usage, limits, threat model and the further research plan.
 
 ### Internal security Sentinel (local experiment)
 

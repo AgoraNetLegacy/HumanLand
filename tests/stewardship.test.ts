@@ -26,6 +26,8 @@ beforeAll(()=>{
   process.env.DEMO_MODE="true";
 });
 beforeEach(async()=>{
+ // Keep the older fictional workshop flows separate from the V1 policy suite.
+ process.env.HUMANLAND_ASSURANCE_FIXTURE="1";
   await db.workshop.deleteMany({where:{title:frame.title}});
   await db.passkeyLabAccount.deleteMany({where:{handle:{startsWith:"peer_"}}});
   await db.member.deleteMany({where:{displayName:{startsWith:"peer_"}}});

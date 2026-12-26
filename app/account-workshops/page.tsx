@@ -1,3 +1,4 @@
+import {assuranceEnabled} from "@/lib/participation-assurance";
 import {NoteLibrary} from "../components/note-library";
 import {publishedLibrary,workshopNotes} from "@/lib/issues/archive";
 import {issueDocument,issueTemplate} from "@/lib/issues/library";
@@ -36,6 +37,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
     throw new WorkshopError("Choose one available issue edition.",404);
   const template=selection??(!query.w && query.circle ? await circleTemplate(db,secret,query.circle,query.idea) : undefined);
   const current=query.w?await getAccountWorkshop(db,secret,query.w):null;
-  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><NoteLibrary snapshot={current?await workshopNotes(db):undefined}><Panel research={research} invitations={invitations} template={template} handle={session.handle} workshops={list} current={current}/></NoteLibrary></WorkspaceFrame>;
+  return <WorkspaceFrame active="workshops" title="MY WORKSHOPS" account={session.handle}><NoteLibrary snapshot={current?await workshopNotes(db):undefined}><Panel assurance={assuranceEnabled()} research={research} invitations={invitations} template={template} handle={session.handle} workshops={list} current={current}/></NoteLibrary></WorkspaceFrame>;
  }catch(e){if(e instanceof WorkshopError && (e.status===401||e.status===403||e.status===404||e.status===503))return <WorkspaceFrame active="workshops" title="MY WORKSHOPS"><main className="content product-content"><h1>Workshop unavailable</h1><p role="alert">{e.message}</p>{e.status===503&&<p>If you recently updated HumanLand, stop the local server and restart it with <code>npm run demo</code>. Then reopen the existing workshop. You don’t need to create it again.</p>}<a href="/account-workshops">Return to my workshops</a></main></WorkspaceFrame>;throw e}
 }

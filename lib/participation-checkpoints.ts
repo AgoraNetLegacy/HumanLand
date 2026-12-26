@@ -46,13 +46,13 @@ function key(scope:CheckpointScope){return {workshopId_memberId_kind_scopeId:sco
 export async function checkpointState(tx:Tx,scope:CheckpointScope,provider:CheckpointProvider|null,secret:unknown){
  if(!provider)return null;
  const row=await tx.labParticipationCheckpoint.findUnique({where:key(scope)});
- return {provider,verifiedUntil:row?.provider===provider&&(provider!=="PASSKEY"||row.sessionId===presenceSession(secret))&&row.verifiedUntil&&row.verifiedUntil>new Date()?row.verifiedUntil.toISOString():null};
+ return {provider,verifiedUntil:row?.provider===provider&&(provider==="PUZZLE"||row.sessionId===presenceSession(secret))&&row.verifiedUntil&&row.verifiedUntil>new Date()?row.verifiedUntil.toISOString():null};
 }
 export async function requireCheckpoint(tx:Tx,scope:CheckpointScope,provider:CheckpointProvider|null,secret:unknown){
  if(!provider)return;
  // Consume in the same transaction as the vote or substantive turn.
  // A failed submission rolls back the deletion. Keep no spent session link.
- if(provider==="PASSKEY"){
+ if(provider!=="PUZZLE"){
   const used=await tx.labParticipationCheckpoint.deleteMany({where:{
    ...scope,provider,sessionId:presenceSession(secret),verifiedUntil:{gt:new Date()}
   }});
@@ -64,7 +64,7 @@ export async function requireCheckpoint(tx:Tx,scope:CheckpointScope,provider:Che
 }
 export async function issueCheckpoint(tx:Tx,scope:CheckpointScope,provider:CheckpointProvider,secret:unknown){
  const sitekey=provider==="TURNSTILE"?turnstileConfig().sitekey:null;
- const sessionId=provider==="PASSKEY"?presenceSession(secret):null;
+ const sessionId=provider==="PUZZLE"?null:presenceSession(secret);
  const now=new Date(),existing=await tx.labParticipationCheckpoint.findUnique({where:key(scope)});
  const fresh={provider,sessionId,nonce:randomBytes(24).toString("base64url"),
   puzzleA:provider==="PUZZLE"?randomInt(2,20):null,puzzleB:provider==="PUZZLE"?randomInt(2,20):null,
@@ -75,14 +75,14 @@ export async function issueCheckpoint(tx:Tx,scope:CheckpointScope,provider:Check
   (existing.expiresAt>now||(existing.verifiedUntil&&existing.verifiedUntil>now))?existing:
   await tx.labParticipationCheckpoint.upsert({where:key(scope),create:{...scope,...fresh},update:fresh});
  const verifiedUntil=row.verifiedUntil&&row.verifiedUntil>now?row.verifiedUntil.toISOString():null;
- const options=sessionId&&!verifiedUntil?await presenceOptions(tx,scope.memberId,sessionId,row.nonce):null;
+ const options=provider==="PASSKEY"&&sessionId&&!verifiedUntil?await presenceOptions(tx,scope.memberId,sessionId,row.nonce):null;
  return {provider,nonce:row.nonce,expiresAt:row.expiresAt.toISOString(),verifiedUntil,options,
   prompt:provider==="PUZZLE"?`What is ${row.puzzleA} + ${row.puzzleB}?`:null,sitekey,action:TURNSTILE_ACTION};
 }
 export async function pendingCheckpoint(tx:Tx,scope:CheckpointScope,provider:CheckpointProvider,nonce:unknown,secret?:unknown){
  if(typeof nonce!=="string"||! /^[A-Za-z0-9_-]{32}$/.test(nonce))throw new WorkshopError("Start a participation check first.",400);
  const row=await tx.labParticipationCheckpoint.findUnique({where:key(scope)});
- if(!row||row.provider!==provider||row.nonce!==nonce||(provider==="PASSKEY"&&row.sessionId!==presenceSession(secret)))throw new CheckpointFailure("This challenge does not belong to this action.",403,"wrongScope");
+ if(!row||row.provider!==provider||row.nonce!==nonce||(provider!=="PUZZLE"&&row.sessionId!==presenceSession(secret)))throw new CheckpointFailure("This challenge does not belong to this action.",403,"wrongScope");
  if(row.verifiedUntil&&row.verifiedUntil>new Date())return row;
  if(row.expiresAt<=new Date())throw new CheckpointFailure("This check expired. Start a new check.",409,"expired");
  return row;
@@ -108,10 +108,10 @@ export async function verifyTurnstile(response:unknown,nonce:string,fetcher:type
 export function verifyPuzzle(row:{puzzleA:number|null;puzzleB:number|null},response:unknown){
  if(typeof response!=="string"||! /^\s*\d{1,2}\s*$/.test(response)||row.puzzleA===null||row.puzzleB===null||Number(response)!==row.puzzleA+row.puzzleB)throw new CheckpointFailure("That answer does not match. Retry the demo puzzle.",400,"proofRejected");
 }
-export async function grantCheckpoint(tx:Tx,scope:CheckpointScope,provider:Exclude<CheckpointProvider,"PASSKEY">,nonce:string){
- const row=await pendingCheckpoint(tx,scope,provider,nonce);
+export async function grantCheckpoint(tx:Tx,scope:CheckpointScope,provider:Exclude<CheckpointProvider,"PASSKEY">,nonce:string,secret:unknown){
+ const row=await pendingCheckpoint(tx,scope,provider,nonce,secret);
  if(row.verifiedUntil&&row.verifiedUntil>new Date())return {verifiedUntil:row.verifiedUntil.toISOString()};
- const verifiedUntil=new Date(Date.now()+TTL);
+ const verifiedUntil=row.expiresAt;
  await tx.labParticipationCheckpoint.update({where:key(scope),data:{verifiedUntil,failedAnswers:0,retryAt:null}});
  return {verifiedUntil:verifiedUntil.toISOString()};
 }

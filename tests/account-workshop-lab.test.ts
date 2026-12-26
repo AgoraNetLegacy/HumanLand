@@ -30,6 +30,8 @@ beforeAll(()=>{
  process.env.DEMO_MODE="true";
 });
 beforeEach(async()=>{
+ // Keep the older fictional workshop flows separate from the V1 policy suite.
+ process.env.HUMANLAND_ASSURANCE_FIXTURE="1";
  await db.contribution.deleteMany();await db.turnUse.deleteMany();await db.workshop.deleteMany();await db.passkeyLabAccount.deleteMany();await db.member.deleteMany();accounts=[];
  for(let i=0;i<4;i++){
   const a=await db.passkeyLabAccount.create({data:{handle:`labfixture${i}`,credentialId:`labcredential${i}`,publicKey:Buffer.from([i+1])}});

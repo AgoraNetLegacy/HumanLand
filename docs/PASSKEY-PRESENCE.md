@@ -1,17 +1,15 @@
 # Fresh passkey checks for participation
 
-**Decision, 22 December 2026.** For the no-KYC lab, ask the existing account authenticator to confirm a fresh, scoped challenge when a participant is about to use a consequential action. Keep ordinary actions unchanged. The server verifies the signature and requires the WebAuthn user presence (UP) and user verification (UV) flags. The most HumanLand should display is **Passkey confirmed for this action**.
+**Updated 26 December 2026.** For the no-KYC lab, ask the existing account authenticator to confirm a fresh, scoped challenge when a participant is about to use a consequential action. See the [V1 policy](PARTICIPATION-CHECKPOINTS.md) for the exact actions covered. The server verifies the signature and requires the WebAuthn user presence (UP) and user verification (UV) flags. The most HumanLand should display is **Passkey confirmed for this action**.
 
 This is evidence from a credential. It cannot establish physical liveness, unique enrollment, human authorship, independent judgment, or freedom from coercion. A software credential can produce a valid assertion in automated tests. Someone who controls multiple accounts may confirm each. Sync, shared devices and credential recovery complicate the relationship between credentials and people.
 
 ## Try it on localhost
 
 1. Run `npm run demo` from the updated development branch. It generates the client and applies the database migration to the local demo. Open [Passkey Lab](http://localhost:3000/passkeys), use a fictional account with a demo membership and open the account-backed workshops.
-2. Under the default configuration, create a new workshop with random checks **off**. In **Create a demo poll**, enter a question and two options. Select **Require passkey confirmation from every voter**. This alone makes it a major poll. The facilitator cannot replace the method after opening it.
+2. Open a workshop. In **Create a demo poll**, enter a question and two options. All workshop votes now require a fresh check.
 3. As an eligible voter select **Start or renew check**, then **Confirm with passkey**. Approve the browser request using your registered passkey. Cancellation leaves the vote available. Refreshing resumes a pending check in the same session. A different session needs its own confirmation.
 4. Select an option and **Cast demo vote** separately before expiry. The check does not sign or submit the selected option. It authorizes one opportunity to vote in that poll. The operator can see individual votes in the existing demo database.
-
-To try randomly selected speaking turns, start with `HUMANLAND_CHECKPOINT_PROVIDER=PASSKEY npm run demo`. Create a new workshop with random checks enabled. The existing stable selection applies to roughly one quarter of member-rounds. Major polls inherit the workshop provider. Where no workshop policy is enabled, a major poll uses the configured provider. The extra poll checkbox is available only with the default puzzle setting and no frozen workshop provider. No external service, wallet, document, email, phone, camera or microphone is required by the app.
 
 ## What the implementation enforces
 

@@ -131,8 +131,32 @@ jobs:
       - run: node scripts/test-upgrade.mjs
       - run: npm run build
       - run: node scripts/test-production-guard.mjs
-      - name: Test the local passkey workshop in Chrome
+      - name: Verify mandatory workshop checks in Chrome
         env:
+          HUMANLAND_ASSURANCE_FIXTURE: ""
+          DATABASE_URL: postgresql://humanland:humanland@127.0.0.1:55432/humanland_assurance_test?schema=public
+          HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3003
+          HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3003
+          HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          docker exec "${{ job.services.postgres.id }}" createdb -U humanland humanland_assurance_test
+          npm run db:migrate
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3003 > /tmp/humanland-assurance-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do
+            if curl --silent --fail http://127.0.0.1:3003/passkeys > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run db:seed
+          node scripts/test-assurance-browser.mjs
+
+      - name: Exercise legacy puzzle and seven-phase workshop fixtures in Chrome
+        env:
+          HUMANLAND_ASSURANCE_FIXTURE: "1"
           HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3001
           HUMANLAND_BROWSER_TEST_ORIGIN: http://localhost:3001
           HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES: "1"

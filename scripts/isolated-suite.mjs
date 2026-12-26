@@ -26,7 +26,7 @@ export async function runIsolatedSuite(suite){
  const env={...process.env,CHECKPOINT_DISABLE:"1",NODE_ENV:"test",DEMO_MODE:"true",DATABASE_URL:`postgresql://humanland:${password}@127.0.0.1:${port}/${database}?schema=public`,
   HUMANLAND_ADMISSION_TRIAL_OUTPUT:admission?report:"",
   DIRECT_URL:"",HUMANLAND_PASSKEY_LAB_ORIGIN:"http://localhost:3000",HUMANLAND_CHECKPOINT_PROVIDER:"PUZZLE",
-  HUMANLAND_TURNSTILE_SITE_KEY:"",HUMANLAND_TURNSTILE_SECRET_KEY:"",HUMANLAND_SENTINEL_TRIAL:sentinel?"1":"",HUMANLAND_SENTINEL_TRIAL_OUTPUT:sentinel?report:""};
+  HUMANLAND_TURNSTILE_SITE_KEY:"",HUMANLAND_TURNSTILE_SECRET_KEY:"",HUMANLAND_ASSURANCE_FIXTURE:sentinel?"1":"",HUMANLAND_SENTINEL_TRIAL:sentinel?"1":"",HUMANLAND_SENTINEL_TRIAL_OUTPUT:sentinel?report:""};
  function run(args,workingDir=cwd){
   return new Promise((resolve,reject)=>{
    const child=spawn(process.execPath,args,{cwd:workingDir,env,stdio:["ignore",process.stderr,process.stderr]});

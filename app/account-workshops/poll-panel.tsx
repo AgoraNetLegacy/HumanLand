@@ -59,19 +59,19 @@ export default function PollPanel({current,disabled,act,retry}:Props){
     <label>Options, one per line<textarea name="options" required rows={4} placeholder={"Yes\nNo"} aria-invalid={error?.field==="options"} aria-describedby={error?.field==="options"?"poll-hint error-options":"poll-hint"}/></label>
     <p id="poll-hint">Enter 2 to 6 different choices, up to 200 characters each.</p>
     {feedback("options")}
-    <fieldset>
+    {current.assurance?<p>Every vote requires a fresh passkey confirmation. Your choice stays separate from the check.</p>:<fieldset>
      <legend>Voter confirmation</legend>
      <label><input type="radio" name="checkMode" value="ordinary" defaultChecked required/> Ordinary poll — no extra check</label>
      <label><input type="radio" name="checkMode" value="major"/> Major decision — require a fresh participation check from every voter</label>
      {current.canChoosePasskey&&<label><input type="radio" name="checkMode" value="passkey"/> Require passkey confirmation from every voter (makes this a major decision)</label>}
-    </fieldset>
+    </fieldset>}
     {feedback("poll-create")}
     <button className="primary" disabled={disabled}>Open demo poll</button>
    </form>
   </details>}
   {current.polls.map(p=><article className="challenge" id={"poll-"+p.id} tabIndex={-1} key={p.id}>
    <h4>{p.question}</h4>
-   {p.major&&<p>Major decision · fresh check required for each vote</p>}
+   {current.assurance&&!p.closed?<p>Fresh passkey confirmation required for each vote.</p>:p.major&&<p>Major decision · fresh check required for each vote</p>}
    <p>{p.closed?"Closed":"Open"} · scheduled to close <LocalTime iso={p.closesAt}/>{p.endedEarly?" · ended early for demo":""}</p>
    {p.extension&&<p className="notice" role="status">Voting was extended by 24 hours for everyone on <LocalTime iso={p.extension.at}/>. The original deadline was <LocalTime iso={p.extension.from}/>. Existing votes still count.</p>}
    {!p.closed&&p.eligible&&!p.voted&&p.checkpoint&&<div onClick={()=>{if(error?.field==="poll-vote")setError(null)}}>

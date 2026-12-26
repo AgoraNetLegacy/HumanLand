@@ -1,46 +1,32 @@
-# HumanLand: layered participation checks (local experiment)
+# Human Participation Assurance V1
 
-22 December 2026. This is a development experiment, not a proof-of-humanity
-credential, a human-authorship detector, a production vote system or a Sybil-proof
-network. No KYC, identity documents, biometric database, microphone or camera
-are required. Read [admission research](ADMISSION-RESEARCH.md) for the separate
-unique-person problem.
+26 December 2026 · Local demonstration with fictional accounts
 
-## Try it
+HumanLand asks for fresh evidence of account control during participation. The first stage covers **new contributions and votes in account-backed workshops**, including workshops created before the upgrade. Reading, the guided fictional demo, passing a turn, editing an earlier contribution, other community features and publication consent are outside this policy. No KYC or one-person-one-account requirement applies.
 
-1. Run the local demo, create a fictional passkey and activate a fictional
-   membership. Open My workshops. Create a **new** fictional workshop and select
-   "Experiment with random participation checks". Existing workshops stay
-   unchanged. Each member-round has a roughly 25% chance of being selected.
-2. In a selected round, start the check, answer the local arithmetic puzzle and
-   submit the contribution within five minutes. Refreshing the page does not
-   change selection. The puzzle is deliberately easy (including for a bot):
-   its purpose is to exercise the workflow, not challenge AI. An unselected
-   member can submit normally. Passing a round is always permitted without a
-   check; it forfeits the turn rather than adding substantive content.
-3. For **any** account-backed workshop, create a demo poll and mark it as a major
-   decision. Every eligible voter must complete a fresh check for that poll.
-   Get it before casting the vote; failed/expired checks do not spend votes.
-   Ordinary demo polls behave as before. The facilitator's classification is
-   only a fixture; binding real governance decisions must have mandatory
-   classification rules rather than facilitator discretion.
+## Try the default flow
 
-## Optional passkey confirmation
+1. Run `npm ci` and `npm run demo` from the development checkout. Leave the existing `.data` in place. The migration starts each session without assurance and invalidates old unbound Turnstile challenges. It preserves contributions, votes and memberships.
+2. Create a fictional passkey, activate a demo membership and open **My workshops**. Start a private workshop, enter a draft and try submitting it before confirming. The server should keep the turn available and require a check.
+3. Choose **Start or renew check**, then **Confirm with passkey**. Use your registered authenticator. Confirming never submits text. Submit separately within the five-minute window.
+4. Create a poll, select an option and confirm a fresh passkey challenge. Cast the vote separately. No workshop setting exempts an ordinary poll.
 
-The [fresh passkey experiment](PASSKEY-PRESENCE.md) adds an opt-in method for major votes and selected turns. Existing workshop checks retain their original provider. The session-bound passkey approval lasts only until the earlier of the original challenge deadline or session expiry. The five minutes after verification described below apply to puzzle and Turnstile checks.
+## Server rules
 
-## Scoped participation freshness
+| Trigger | Required action |
+| --- | --- |
+| First contribution in a session or 15 minutes since the last passkey-confirmed contribution | Confirm the registered passkey with user verification. |
+| Scheduled follow-up | Confirm a passkey or use Turnstile if configured. The initial check and votes always use a passkey. |
+| Account at 75% of its current workshop or checkpoint request budget | Require a passkey for the new turn while pressure persists. Sentinel and this rule use the same deterministic budget counters. No model or aggregate traffic spike can suspend a participant. |
+| Every workshop vote | A separate passkey approval bound to this session, member, workshop and poll. A vote cannot refresh the contribution schedule. |
 
-A persisted, randomly generated secret per enabled workshop and a keyed digest
-of the member and round pick one in four member-rounds (a fixed pseudorandom
-assignment, not re-randomization on requests). Neither the seed nor other
-participants' check status is exposed in the UI. Polls marked major require
-every voter, independent of random sampling. Scope includes workshop,
-membership, action kind and round/poll ID. Each issued challenge has a random
-nonce and five-minute expiration. Accepted checks grant a five-minute window
-within that scope; the existing one-turn or one-vote database constraint still
-applies. A fresh scope needs its own check. Idempotent action replay after
-expiry returns the original action, never an additional turn or vote.
+After a checked contribution commits, the server draws a uniform allowance from zero to six further unchecked contributions. This averages one check per four turns before time and pressure rules. The allowance belongs to the membership across workshops. Refreshing, switching workshops, passing, failing, rolling back or retrying the same action cannot draw another allowance. A new login always needs a first check. The server locks the session, account and membership, then spends the receipt and updates the schedule in the contribution transaction. Only one pending challenge per member and action is retained. Logout or recovery invalidates linked approvals.
+
+These thresholds are provisional. An accepted passkey can be controlled by software or shared. It cannot establish authorship or physical presence. [Passkey implementation and recovery](PASSKEY-PRESENCE.md) describes what each party learns.
+
+## Accessibility and failure handling
+
+A cancelled or expired check leaves the action unspent. Retry before the deadline, choose **Use my passkey instead** to avoid Cloudflare, or use [Membership](http://localhost:3000/passkeys) for recovery. Participants can request time on new polls or extend a speaking round under the [access rules](PASSKEY-PRESENCE.md#extra-time-for-a-major-poll). A failure alone never changes voting weight or membership. An independent review process for verification disputes and an equivalent path for people unable to use a passkey remain prerequisites for public enrollment.
 
 Challenge issuance and receipt persistence re-authenticate the active
 membership, workshop membership, round or poll deadline, the frozen electorate
@@ -54,7 +40,7 @@ experimental limits are not protection against distributed attacks.
 
 ## Optional Cloudflare Turnstile adapter
 
-Leave the provider unset for the fully local puzzle. To experiment with
+Leave the provider unset for local passkey checks. To experiment with
 Turnstile, a developer must obtain a real site and secret key from Cloudflare,
 configured for the local test hostname, place them in a private local environment
 or untracked .env, and restart:
@@ -63,8 +49,7 @@ or untracked .env, and restart:
     HUMANLAND_TURNSTILE_SITE_KEY=<real site key>
     HUMANLAND_TURNSTILE_SECRET_KEY=<real secret key>
 
-Never commit secrets. Provider policy is frozen on new enabled workshops and
-new major polls (which inherit an enabled workshop's provider). A real provider
+Never commit secrets. Only scheduled follow-ups can use Turnstile. A real provider
 outage or missing keys fails closed; the user cannot bypass the check by switching
 to the local puzzle. The widget loads only after someone explicitly starts a
 Turnstile check. Server verification goes to the official Siteverify endpoint
@@ -75,7 +60,7 @@ content or vote; Siteverify receives no remoteip field. Cloudflare can still
 process browser/network signals and IP addresses when its script runs. No raw
 challenge token or response is intentionally stored by HumanLand. The local
 database contains membership/scope, provider, challenge nonce, expiry and
-receipt freshness; puzzle operands are fictional. The operator can still
+receipt freshness. The session records the last passkey-confirmed contribution time. The membership stores the remaining turn allowance. The operator can still
 associate a receipt with a membership and its vote. A production retention and
 deletion policy and accessible equivalent checks remain necessary.
 
@@ -92,6 +77,13 @@ Sources (22 Dec 2026):
 - [Cloudflare widget parameters](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/)
 - [Cloudflare privacy addendum](https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/)
 - [W3C accessibility of CAPTCHA discussion](https://www.w3.org/TR/turingtest/)
+
+## Evaluation before a pilot
+
+- Run `npm run test:isolated` and review [the V1 database cases](../tests/participation-assurance.test.ts). CI also runs a [mobile-width browser walkthrough](../scripts/test-assurance-browser.mjs) with a virtual authenticator on a separate database. A successful software assertion is evidence that automation remains possible.
+- The original arithmetic puzzle and opt-in UI are retained for regression fixtures only. The server requires an explicit fixture flag and a dedicated local test database. No request parameter can select that mode.
+- Have an independent reviewer repeat the first turn and poll with a platform authenticator, external security key, keyboard navigation and assistive technology. Rehearse cancellation, expired challenges, provider failure, shared devices and recovery. Use fictional data and obtain consent.
+- Record aggregate attempts, completions, denials, recovery outcomes and elapsed times by method. Separate legitimate participants from controlled automation. Report the denominator and uncertainty for each cohort. Do not retain tokens, account handles or raw credential responses. Review exclusions and appeal outcomes before any hosted trial.
 
 ## Research track: privacy-preserving human attention windows
 

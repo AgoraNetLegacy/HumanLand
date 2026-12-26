@@ -290,6 +290,7 @@ model PasskeyLabChallenge {
   @@index([invitationHash])
 }
 model PasskeyLabSession {
+  lastPresenceAt DateTime?
   presenceChecks LabParticipationCheckpoint[]
   id        String @id
   accountId String
@@ -300,6 +301,7 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  uncheckedTurns Int @default(0)
   forecasts LabProjectForecast[]
   correctionReviews LabCorrectionReview[]
   explorePreference LabExplorePreference?

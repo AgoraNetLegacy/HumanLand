@@ -45,7 +45,7 @@ export default function CheckpointPanel({state,workshopId,kind,scopeId,disabled}
   }
   return data;
  }
- async function start(){setBusy(true);setMessage("");setAnswer("");setToken("");try{const data:Challenge=await post("checkpoint-start");if(data.verifiedUntil){setChallenge(null);setMessage("Your fresh check is still valid.");router.refresh()}else{setChallenge(data);setWidgetVersion(v=>v+1)}}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
+ async function start(preferPasskey=false){setChallenge(null);setBusy(true);setMessage("");setAnswer("");setToken("");try{const data:Challenge=await post("checkpoint-start",{preferPasskey});if(data.verifiedUntil){setChallenge(null);setMessage("Your fresh check is still valid.");router.refresh()}else{setChallenge(data);setWidgetVersion(v=>v+1)}}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
  async function verify(e:React.FormEvent){
   e.preventDefault();
   if(!challenge||busy)return;
@@ -66,12 +66,16 @@ export default function CheckpointPanel({state,workshopId,kind,scopeId,disabled}
    if(challenge.provider==="TURNSTILE"){setToken("");setWidgetVersion(v=>v+1)}
   }finally{setBusy(false)}
  }
- return <section className="challenge" aria-label={kind==="ROUND"?"Participation check":"Major vote check"}>
-  <h4>{kind==="ROUND"?"Random participation check":"Fresh check for this major vote"}</h4>
+ return <section className="challenge" aria-label={kind==="ROUND"?"Participation check":"Vote check"}>
+  <h4>{kind==="ROUND"?"Participation check":"Fresh check for this vote"}</h4>
   <p>{state.provider==="PASSKEY"?"Confirm with your registered passkey for this action. HumanLand receives a signed response. Your PIN or biometric stays with your device. This cannot establish a unique human.":state.provider==="PUZZLE"?"Local puzzle experiment: a bot can solve this too. It is not proof of humanity.":"Optional Cloudflare challenge: checks automation signals, not unique humanity. Starting it contacts Cloudflare. No workshop text, choice or account ID is supplied by HumanLand."}</p>
   {state.verifiedUntil&&<p>Check accepted until <LocalTime iso={state.verifiedUntil}/>. Submit before expiry.</p>}
   {message&&<p role="status">{message}</p>}
-  <button type="button" className="outline" disabled={disabled||busy||!!retryUntil} onClick={start}>{challenge?"Restart or resume check":"Start or renew check"}</button>
+  <button type="button" className="outline" disabled={disabled||busy||!!retryUntil} onClick={()=>start()}>{challenge?"Restart or resume check":"Start or renew check"}</button>
+  {state.provider==="TURNSTILE"&&<button type="button" className="outline" disabled={disabled||busy||!!retryUntil} onClick={()=>start(true)}>Use my passkey instead</button>}
+  <details><summary>Need help with verification?</summary>
+   <p>Retry with your device PIN or a compatible security key registered to this account. A cancelled or expired check leaves the action available until its deadline. Check the time extension options below or visit <a href="/passkeys">Membership</a> for recovery.</p>
+  </details>
   {challenge&&<form method="post" onSubmit={verify}>
    {challenge.provider==="PUZZLE"?<label>{challenge.prompt}<input name="answer" inputMode="numeric" autoComplete="off" value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={4} required/></label>:challenge.provider==="PASSKEY"?<p>Confirmation applies only to this session and action. It does not submit your vote or text.</p>:<TurnstileWidget key={widgetVersion} challenge={challenge} onToken={setToken} onError={setMessage}/>}
    <p>Challenge expires <LocalTime iso={challenge.expiresAt}/>; no turn or vote is spent by a failed check.</p>

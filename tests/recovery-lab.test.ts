@@ -17,6 +17,8 @@ beforeAll(()=>{
  process.env.DEMO_MODE="true";
 });
 beforeEach(async()=>{
+ // Keep the older fictional workshop flows separate from the V1 policy suite.
+ process.env.HUMANLAND_ASSURANCE_FIXTURE="1";
  vi.resetAllMocks();await db.passkeyLabChallenge.deleteMany();await db.passkeyLabAccount.deleteMany();
  const a=await db.passkeyLabAccount.create({data:{handle:"recoverydemo",credentialId:"old-credential",publicKey:Buffer.from([1]),counter:0}});accountId=a.id;
  const m=await db.passkeyLabMembership.create({data:{accountId,revokedAt:new Date()}});membershipId=m.id;

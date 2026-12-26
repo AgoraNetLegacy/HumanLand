@@ -5,6 +5,7 @@ import {hasExploreModel,hasIssueModels,hasProjectModels,hasContributionModels,ha
 // a stale installation. No database connection or data is needed.
 const db=new PrismaClient();
 const missing=[];
+if(!db.passkeyLabSession?.fields?.lastPresenceAt||!db.passkeyLabMembership?.fields?.uncheckedTurns)missing.push("Participation assurance");
 if(!hasExploreModel(db))missing.push("Explore preferences");
 if(!hasIssueModels(db))missing.push("Issue corrections");
 if(!hasProjectModels(db))missing.push("Institution projects and introductions");

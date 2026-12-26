@@ -38,12 +38,11 @@ Our goal is to establish that humans are participating, not to establish their l
 **What exists today:**
 
 - Passkeys, bounded invitations and scoped participation limits.
-- Optional randomized workshop checkpoints selecting approximately one quarter of member-rounds, with a configured puzzle, Cloudflare Turnstile or passkey provider.
-- Server-side Turnstile token validation in the localhost integration; real configured keys are required.
-- Fresh scoped checks for major polls and server-side challenge expiry.
+- [Human Participation Assurance V1](docs/PARTICIPATION-CHECKPOINTS.md) requires a verified passkey for the first account workshop contribution in a session, further checks across workshops and a separate passkey confirmation for every workshop vote.
+- Optional Cloudflare Turnstile on scheduled follow-ups. The server validates the token and its scope. Live keys and human usability trials remain outstanding.
 - [Sentinel](docs/SENTINEL.md) aggregate traffic monitoring, deterministic controls and optional advisory AI.
 
-**What we intend to strengthen:** Mandatory randomized participation checks, unpredictable selection between Turnstile and stronger human-verification puzzles, additional checks for consequential or suspicious activity, session integrity, accessible alternatives and independent adversarial evaluation. This layered policy is proposed, not yet implemented as a platform-wide requirement.
+**What remains open.** Extend coverage beyond new account workshop turns and votes, rehearse recovery and accessible alternatives with consenting testers, and independently evaluate automated participation and mistaken exclusions. The guided fictional workshop remains separate.
 
 **What we do not claim:** Passkeys establish credential control, simple arithmetic puzzles are readily automated, and Turnstile is a bot-resistance mechanism rather than proof of physical humanity. Neither the current controls nor the proposed architecture establish a guarantee of zero bots. Unique-human issuance research remains paused.
 
@@ -156,7 +155,7 @@ Our next test is for an independent operator to repeat the recovery drill, detec
 | Area | What you can inspect today | What remains open |
 | --- | --- | --- |
 | [Deliberation](docs/IDEAS-AND-INFLUENCE.md) | Private initial turns, grouped claims, linked evidence, objections and consent for an exact publication preview | More accounts repeating a claim add no independent evidence. Polls express preferences. |
-| [Participation without KYC](docs/PASSKEY-PRESENCE.md) | Passkeys, bounded invitations, turn limits and fresh checks for major polls | Passkeys demonstrate account control. Unique humanity remains unproven. |
+| [Participation without KYC](docs/PASSKEY-PRESENCE.md) | Passkeys, bounded invitations, turn limits and fresh checks for every workshop vote | Passkeys demonstrate account control. Unique humanity remains unproven. |
 | [Fictional credential trial](docs/CEREMONY-TRIAL.md) | Signed attendance, expiring credentials and a [keyboard appeal walkthrough](docs/CEREMONY-TRIAL.md#try-an-appeal) | The [receipt trial](docs/CEREMONY-TRIAL.md#how-an-observer-checks-a-receipt) detects omitted acknowledged reports. An undelivered objection can still allow a duplicate. No live issuer. |
 | [Sentinel](docs/SENTINEL.md) | Aggregate service signals, deterministic controls and optional local model trials | Traffic patterns cannot establish identity. The model has no authority to sanction people. |
 | [Midnight](midnight-demo/README.md) | Local devnet experiments limit repeat credential use and [compare signed archive releases with a checkpoint](docs/MIDNIGHT-ARCHIVE.md) | Public testnet deployment and integration with the app remain unverified. |
