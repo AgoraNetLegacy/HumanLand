@@ -1,4 +1,4 @@
-# <img src="docs/images/flower-of-life.svg" width="40" height="40" alt=""> HumanLand
+# ![HumanLand](docs/images/humanland-wordmark.svg)
 
 **A community should be able to change its mind and show its work.**
 
