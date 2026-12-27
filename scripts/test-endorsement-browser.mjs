@@ -54,6 +54,10 @@ try{
  await toggle("You endorse an earlier version");
  await page.getByText(/Your endorsement does not cover version 2/).waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const changes="Review changes to the evidence";
+ await toggle(changes);
+ await page.getByText(/You endorsed version 1. Your choice/).waitFor();
+ await toggle(changes);
  const history=page.getByRole("region",{name:"My private history",exact:true});
  const openHistory=async()=>{
   await toggle("My private history");
@@ -76,6 +80,7 @@ try{
  await page.getByRole("group",{name:"History sections"}).waitFor({state:"detached"});
  await button("Withdraw endorsement").click();
  await page.locator("summary").filter({hasText:review}).waitFor();
+ await page.locator("summary").filter({hasText:changes}).waitFor({state:"detached"});
  await page.reload({waitUntil:"networkidle"});
  await toggle(review);
  await button("Endorse version 2 privately").waitFor();
@@ -83,6 +88,13 @@ try{
  await button("Endorsements").click();
  await history.getByText("No active endorsements in this workshop.").waitFor();
  await button("Close and clear view").click();
+ await page.goto(origin+"/labs/reasoning#correction-trail",{waitUntil:"networkidle"});
+ const exercise=page.getByRole("region",{name:"Correction exercise"});
+ await toggle("Follow the correction");
+ await exercise.getByText(/The project used finding 1/).waitFor();
+ await toggle("Compare the two conclusions");
+ await exercise.getByText(/The gap grew from 9 homes to 18/).waitFor();
+ assert.ok(await exercise.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  assert.deepEqual(duplicateKeys,[]);
  console.log("Passed cancellation, passkey, reload, correction, private history, withdrawal and revision review.");
 }finally{await browser.close()}

@@ -104,3 +104,36 @@ export function correctionImpact(round:readonly IdeaInput[],subjects:ReadonlySet
     checks:[...selected].map(m=>({measurement:m,
       affected:[...(groups.get(m)?.values()??[])].sort((a,b)=>Number(b.selected)-Number(a.selected))}))};
 }
+
+// Index once per workshop. Only follow contiguous corrections for the
+// same cited field. An unchanged intermediate edition can precede a change.
+export function dependencyChanges(extra:readonly WorkshopEdition[]=[]){
+  const items=extra.length?measurementsFor(extra):measurements;
+  const refs=new Map(items.map(m=>[m.title+" · "+m.digest,m]));
+  const fields=new Map(items.map(m=>[m.digest+"."+m.field,m]));
+  return (text:string)=>{
+    const changes=new Map<string,{measurement:Measurement;editions:NonNullable<Measurement["correction"]>[];reasons:string[]}>();
+    for(const line of text.split(/\r?\n/)){
+      if(!line.startsWith(prefix))continue;
+      const ref=parse(line,refs);
+      if(ref?.relation!=="Depends on")continue;
+      const key=ref.m.digest+"."+ref.m.field;
+      const prior=changes.get(key);
+      if(prior){
+        if(!prior.reasons.includes(ref.reason))prior.reasons.push(ref.reason);
+        continue;
+      }
+      const editions=[];
+      let m:Measurement|undefined=ref.m;
+      while(m?.correction){
+        if(m.status==="Unknown")break;
+        if(m.status==="Review needed")editions.push(m.correction);
+        const next:Measurement|undefined=fields.get(m.correction.digest+"."+m.field);
+        if(!next||next.edition!==m.edition+1)break;
+        m=next;
+      }
+      if(editions.length)changes.set(key,{measurement:ref.m,editions,reasons:[ref.reason]});
+    }
+    return [...changes.values()];
+  };
+}

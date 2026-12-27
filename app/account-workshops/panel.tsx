@@ -9,6 +9,7 @@ import {startAuthentication} from "@simplewebauthn/browser";
 import {confirmDecision} from "../components/confirm-decision";
 import {DraftDisclosure,WritingLabel,ResearchCheck,RevisionFields} from "@/app/components/assistance";
 import {MyHistory} from "./my-history";
+import {CorrectionTrails} from "./correction-trails";
 import {MeasurementPicker} from "./measurement";
 import {disclosure} from "@/lib/assistance";
 import {ResearchPanel,useResearch,workshopWithResearch} from "./research";
@@ -209,6 +210,7 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
   {current&&<div className="account-workspace-layout"><div className="account-discussion"><section className="review-box account-workshop-card">{focused?<><h1>{current.title}</h1><p>{current.question}</p>{step&&<NextStep workshop={current} step={step} advance={advance} disabled={!ready||busy}/>}</>:<><h2>{current.title}</h2><p>{current.question}</p><p>{current.solving}</p></>}<p><strong>Participants:</strong> {current.members.join(", ")}</p><p>{!focused&&<><strong>Phase:</strong> {current.round?.phase||"No open round"} · </>}{current.round?current.round.kind==="RESPONSE"?"Responses":"Initial contributions":"Review or publication"}</p>
   {current.round&&<><RoundTime key={current.round.id} round={current.round} used={current.used} disabled={!ready||busy} addTime={addTime}/>{current.role==="facilitator"&&current.round.expired&&<form id="extend-round" tabIndex={-1} method="post" onSubmit={e=>phaseAction(e,"extend",{roundId:current.round!.id})}><label>Reason for extending this expired round<textarea name="reason" required maxLength={500}/></label><button disabled={!ready||busy}>Extend for seven days</button><p>Existing contributions and used turns stay in place.</p></form>}</>}
   <FindingSummary key={"findings-"+current.id} current={current}/>
+  <CorrectionTrails current={current}/>
   {focused&&current.canInvite&&<div className={style.invite}>
    <strong>Invite people before anyone submits</strong>
    <p>Wait for everyone to join. The first contribution closes invitations. You can practice alone, but another participant must approve a finding.</p>

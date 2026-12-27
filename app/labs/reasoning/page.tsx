@@ -1,3 +1,4 @@
+import {CorrectionExample} from "../../account-workshops/correction-trails";
 import EndorsementPractice from "./endorsement";
 import {waterInquiry} from "@/lib/issues/water-inquiry";
 import {waterId} from "@/lib/issues/claim-review";
@@ -29,6 +30,7 @@ export default function FacilitatorLab(){
       <p>All statements and citations are invented, including deliberately misleading claims. No model runs on this page.</p>
       <ReasoningMap items={items} question={waterQuestion} lab/>
       <EndorsementPractice before={example(map,before)} after={example(walk,after)}/>
+      <CorrectionExample/>
       <section className="review-box">
         <h2>Did the map connect the right ideas?</h2>
         <p>Out of 30 hand-labelled comparisons, the map linked {PARAPHRASE.suggested} of {PARAPHRASE.total} paraphrases,

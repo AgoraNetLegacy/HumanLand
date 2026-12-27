@@ -39,3 +39,19 @@ Run `node scripts/audit-edition-handoff.mjs` to try the seventh edition in memor
 [Private Inbox follow-up](CORRECTION-REVIEWS.md) uses published version links. This exercise remains local to the open reader.
 
 [Regression tests](../tests/correction-impact.test.ts) · [V4 plan](HumanLand-Implementation-Plan-v4.md#how-a-correction-should-travel) · [Review status](REVIEW-STATUS.md)
+
+## Workshop review
+
+In the [fictional water exercise](http://localhost:3000/labs/reasoning#correction-trail), open **Follow the correction**. Read the original count and the walking audit, then decide whether the proposed tap would close the gap. Open **Compare the two conclusions** to check your reasoning. The endorsement, finding and project are examples. No sign-in or saved choice is needed.
+
+In **My workshops**, open **Review changes to the evidence** when it appears. The list is built from the current member's workshop view and available editions. It offers several reasons to revisit a record.
+
+- A shared, unrestricted statement or an appended correction explicitly depends on a changed field. The trail follows consecutive corrections while the unit and total match. It stops at a gap. Background citations and plain numbers do not establish dependence.
+- Your active private endorsement refers to an earlier statement version or a version with a changed dependency. Withdrawal removes that personal marker. Other reasons to review the statement can remain.
+- A proposed or approved phase finding links to a corrected statement in the same phase and cycle, or directly cites a changed field. The reviewer may already have considered the correction.
+- The current published conclusion has a direct citation, corrects the preceding version, or deserves a context check because an approved phase finding appears above. A context check alone establishes no dependency.
+- The latest published project has a direct citation, uses the affected current publication, or has an explicit chain of corrections starting at its source version. A follow-up or invalidated version breaks that chain.
+
+Opening the list sends no messages and changes no votes, endorsements, findings or plans. It does not search other workshops, infer links from prose or establish that a conclusion is wrong. People review the original records and use the existing decision and publication controls.
+
+[Trail tests](../tests/correction-trails.test.ts) · [Browser walkthrough](../scripts/test-endorsement-browser.mjs)

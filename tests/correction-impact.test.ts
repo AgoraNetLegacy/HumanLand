@@ -1,3 +1,4 @@
+import {dependencyChanges} from "../lib/issues/correction-impact";
 import {catalogue} from "../lib/issues/catalogue";
 import pins from "../lib/issues/releases.json";
 import {noteEditions} from "../lib/issues/edition";
@@ -80,6 +81,12 @@ describe("Published measurement successors",()=>{
   const all=measurementsFor(extra);
   const field=(edition:number,name="observed")=>all.find(x=>x.issue===water.id&&x.edition===edition&&x.field===name)!;
   const depends=(edition:number,name="observed")=>measurementLine(field(edition,name),"Depends on","Compare the gap");
+  it("traces a field across consecutive corrections without skipping a missing edition",()=>{
+    const changes=dependencyChanges(extra)([line,line,depends(5,"target")].join("\n"));
+    expect(changes).toHaveLength(1);
+    expect(changes[0].editions.map(e=>e.measure.observed)).toEqual([72,71,69]);
+    expect(dependencyChanges([extra[1]])(line)[0].editions.map(e=>e.edition)).toEqual([6]);
+  });
   it("keeps each citation on its immediate correction even with later publications",()=>{
     const body=[line,depends(6),depends(7),depends(8)].join("\n");
     const {checks}=examineClaim([claim("a",body)],"a",true,extra)!.impact;
