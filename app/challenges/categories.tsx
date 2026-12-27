@@ -1,4 +1,6 @@
 "use client";
+import {Evidence} from "./evidence";
+import {coverage,evidenceFor} from "@/lib/investigations/evidence";
 import {PlacePicker} from "./place-picker";
 import {noPlace,readPlace,savePlace,validatedPlace,scopedQuestion,type Place} from "@/lib/investigations/place";
 import {useEffect,useState} from "react";
@@ -16,7 +18,11 @@ export default function Categories(){
   }
   const scope=validatedPlace(place);
   const searching=!!query.trim();
-  const results=searching?matchingCategories(query):categories;
+  const [onlyEvidence,setOnlyEvidence]=useState(false);
+  const matches=searching?matchingCategories(query):categories;
+  const results=onlyEvidence?matches.map(group=>({
+    ...group,issues:group.issues.filter(([label])=>!!evidenceFor(label))
+  })).filter(group=>group.issues.length):matches;
   const count=results.reduce((sum,group)=>sum+group.issues.length,0);
   return <section className={s.browser} aria-labelledby="category-title">
     <header>
@@ -33,14 +39,16 @@ export default function Categories(){
     </header>
     <PlacePicker place={place} change={change} storageError={storageError}/>
     <div className={s.bar}>
+      <label className={s.filter}><input type="checkbox" checked={onlyEvidence}
+        onChange={e=>setOnlyEvidence(e.target.checked)}/> With official statistics ({coverage.length})</label>
       <span role="status">{results.length} {results.length===1?"category":"categories"} · {count} {count===1?"issue":"issues"}</span>
       {query&&<button type="button" onClick={()=>{setQuery("");document.getElementById("find-issue")?.focus()}}>Clear search</button>}
       <a href="#practice">Practice investigations ↓</a>
       <a href="#challenges">Case archive ↓</a>
     </div>
-    {!count&&<p>No issues found. Try a shorter search or clear it to see every category.</p>}
+    {!count&&<p>No issues found. Try a shorter search or clear the filters.</p>}
     <div className={s.grid}>
-      {results.map(group=><details className={s.card} key={group.title+query} open={searching}>
+      {results.map(group=><details className={s.card} key={group.title+query+onlyEvidence} open={searching||onlyEvidence}>
         <summary>
           <span><strong>{group.title}</strong>
             <span className={s.preview}>{group.preview}</span>
@@ -48,8 +56,9 @@ export default function Categories(){
           </span>
         </summary>
         {group.issues.map(([label,question])=><details key={label} className={s.issue} open={searching&&count<=5}>
-          <summary>{label}</summary>
+          <summary><span><span>{label}</span>{evidenceFor(label)&&<span className={s.mark}>Data</span>}</span></summary>
           <p>{scope?scopedQuestion(question,scope):question}</p>
+          <Evidence label={label} place={scope??noPlace}/>
           <a href={"/account-workshops?topic="+promptId(label)+(scope&&!storageError?"#use-place":"")}>Prepare a workshop →</a>
         </details>)}
       </details>)}

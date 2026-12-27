@@ -2,6 +2,8 @@
 
 The signed fictional library retains its Water, Housing and Governance editions, IDs and release checksums. The [editorial example](../lib/investigations/housing.ts) is read separately. It has no authority to extend that library, earn an endorsement or create a workshop. Membership settings and subscription topics stay unchanged.
 
+The category directory also includes [dated official statistics](CHALLENGE-EVIDENCE.md) as an editorial preview. They remain outside the fictional library, calculator, signed exports and research corpus.
+
 ## Housing exercise · edition 1
 
 The editorial team chose a question about two full-time jobs and a two-bedroom home because anyone can check the arithmetic. Every figure is invented. The proposed study area is Metro Vancouver. The example makes no claim about that market.

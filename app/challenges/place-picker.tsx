@@ -28,6 +28,6 @@ export function PlacePicker({place,change,storageError}:{
     </div>
     {country&&!validatedPlace(place)&&<p role="alert">Enter a place name without an address or leave it blank.</p>}
     {storageError&&<p role="alert">Tab storage is unavailable. Add the place to your workshop question manually.</p>}
-    <p>Choose a place to study. This sets the scope of your questions in this tab. All issues stay available. We don’t detect your location or load local statistics.</p>
+    <p>Choose a place to study. This sets the scope of your questions in this tab. We don’t detect your location. Issues marked Data show dated sources where available.</p>
   </fieldset>;
 }

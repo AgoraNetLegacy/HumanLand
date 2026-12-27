@@ -42,3 +42,7 @@
 .place button {background:white;color:#215e51;border:0;text-decoration:underline;min-height:44px}
 .place p {font-size:13px}
 .place p[role=alert] {color:#8b301c}
+.filter {display:flex;align-items:center;gap:7px;cursor:pointer;min-height:40px}
+.filter input {width:18px;height:18px;accent-color:#225c48;margin:0}
+.issue .mark {margin-left:7px;display:inline-block;font-size:11px;letter-spacing:.05em;background:#e0f0e6;color:#245941;padding:3px 7px;border-radius:7px}
+.grid:has(>.card:only-child) .card {grid-column:1/-1}

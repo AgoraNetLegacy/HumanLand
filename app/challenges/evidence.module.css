@@ -1,0 +1,11 @@
+.panel {margin:14px 0 0;border:1px solid #c9dcd3;border-radius:12px;background:#f4f9f6;padding:14px;color:#1c463b;line-height:1.45}
+.panel p,.series span {font-size:13px;line-height:1.5;margin:5px 0}
+.panel h3 {font-size:16px;margin:14px 0 0}
+.panel a {padding:6px 0;font-size:13px}
+.local,.series {background:white;border-radius:8px;margin:12px 0;padding:12px;border:1px solid #d5e5dd}
+.local strong,.values strong {display:block;font:600 20px/1.25 Georgia,serif;color:#18523c;margin-top:4px}
+.values {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,95px),1fr));gap:8px;margin:8px 0}
+.values a {background:#e8f4ec;padding:9px;border-radius:8px;text-decoration:none}
+.values a:hover {text-decoration:underline}
+.panel details {border-top:1px solid #cbddd3;margin-top:12px}
+.panel summary {font-size:13px;font-weight:650;padding-top:12px}

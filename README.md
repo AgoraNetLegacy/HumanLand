@@ -8,7 +8,7 @@ HumanLand is a free, open-source platform for human-led problem solving. People 
 
 [Run locally](#quick-start) · [Human-only by design](#human-only-by-design) · [Roadmap](docs/HumanLand-Master-Roadmap.md) · [Contribute](CONTRIBUTING.md) · [V3/V4 readiness audit](docs/V3-V4-READINESS.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
 
-**Local prototype · Fictional data only · [AGPL-3.0-only](LICENSE)**
+**Local prototype · Fictional workshops and dated public statistics · [AGPL-3.0-only](LICENSE)**
 
 Use [work/passkey-lab](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) for the current demo. Public code review is open. Real enrollment is closed.
 
@@ -52,7 +52,9 @@ See [participation checkpoints](docs/PARTICIPATION-CHECKPOINTS.md), [checkpoint 
 
 ## Start with a question
 
-Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Choose one of twelve fictional investigations, try a comparison and trace a proposed link to another subject. For example, explore how advance notice of shifts might affect access to healthcare. Inspect the trade-offs and [preview the workshop process](docs/SHARED-INVESTIGATIONS.md). A member can edit the starting questions before creating a private workshop.
+Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Browse 15 categories and 124 questions. Use **With official statistics** to find four issues with [dated public data](docs/CHALLENGE-EVIDENCE.md). Set Canada, British Columbia and New Westminster, then open Housing affordability for an example. Check the observation dates and open the original tables. No personal location or external service is needed to display the snapshot.
+
+Under **Practice investigations**, choose one of twelve fictional investigations, try a comparison and trace a proposed link to another subject. For example, explore how advance notice of shifts might affect access to healthcare. Inspect the trade-offs and [preview the workshop process](docs/SHARED-INVESTIGATIONS.md). A member can edit the starting questions before creating a private workshop.
 
 ### Housing example
 
