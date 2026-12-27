@@ -53,3 +53,17 @@ The [assurance suite](../tests/participation-assurance.test.ts) exercises local 
 - Complete the [live provider cross-check](ASSURANCE-TRIAL-2026-12-26.md#live-cross-check), measure interruptions and recovery for consenting testers, and keep the [independent review](INDEPENDENT-ASSURANCE-REVIEW.md) pending before public enrollment.
 - Test whether new readers distinguish repetition, citation roles, rewording and independent observations. Compare benign shared campaigns with simulated coordinated repetition before adding any detection claim.
 - Keep endorsements in the existing rehearsal until readers can distinguish inquiry from support and withdraw support for an exact revision. Preserve private history and human review of corrections. Follow [MR-012 through MR-020](HumanLand-Master-Roadmap.md) for the remaining work.
+
+## Review a finding before it becomes a group conclusion
+
+Open the [finding exercise](http://localhost:3000/labs/reasoning#finding-check). Twelve selected contributions repeat one statement and cite one URL. Select **Include the challenge**. Thirteen references now cite the report. Twelve uses are labelled support and one challenges the claim. What did the report measure? What other data would help compare the operators?
+
+In **My workshops**, select references while proposing or revising a finding. The preview updates as you select or remove contributions. During approval, the reviewer sees the saved selection and can trace possible shared origins. A reviewer can raise an objection using the existing workshop controls.
+
+- Counts cover visible shared contributions in the current phase and cycle. Repeated IDs count once. Restricted turns, private drafts, endorsements and poll results stay out.
+- Discussion cards follow the existing grouping rules for wording, claim type, reply target and corrections. Exact URLs remain distinct even if they differ only by a query parameter. A matched research record carried across editions counts once per selected turn. Only the original contribution body is checked for embedded research notes.
+- The panel shows unlinked counterarguments and disputed citations using author labels. An identical statement used to challenge a claim can be easy to miss beside supporting copies. Check what the source actually says before recording agreement.
+
+The preview cannot infer who coordinated, who wrote the text, or how many independent observations exist. It assigns no trust scores, changes no votes, blocks no participants and makes no approval decisions. Source tracing is temporary and does not contact cited sites.
+
+[Finding tests](../tests/finding-evidence.test.ts) · [Cross-edition tests](../tests/workshop-origins.test.ts)

@@ -119,6 +119,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Does a correction change the plan?** In the [water exercise](http://localhost:3000/labs/reasoning#correction-trail), select **Follow the correction**. Decide which conclusion still holds when a locked gate changes the route count. [How workshops trace corrections](docs/CORRECTION-IMPACT.md#workshop-review).
 
+**Do twelve references mean twelve confirmations?** [Try the finding exercise](http://localhost:3000/labs/reasoning#finding-check). In workshops, compare repeated wording, reused sources and omitted challenges as you draft or review a finding.
+
 **Can repetition hide dissent?** Open the [reasoning lab](http://localhost:3000/labs/reasoning), select **Check repetition** and find the challenging citation among 26 matching statements. Then select **Trace amplification** and **Try one shared survey** to see how three links could point back to one observation. See the [Integrity V1 audit and limits](docs/INTEGRITY-V1.md).
 
 **Try it in a workshop.** In the [reasoning lab](http://localhost:3000/labs/reasoning), choose **Challenges** and the third statement. Open **Examine this claim** and select **Read challenging citation**. Can you find the one reader who disputes how 25 others use the same report? You can also [build three offline examples](docs/REASONING-MAP.md#try-it-offline) with `npm run claims:offline -- HumanLand-Examine.html` after installing dependencies.

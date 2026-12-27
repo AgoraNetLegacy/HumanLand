@@ -1,3 +1,4 @@
+import {findingEvidence} from "../lib/finding-evidence";
 import {correction} from "../lib/issues/public-edition";
 import {noteEditions} from "../lib/issues/edition";
 import {inspectResearch} from "../lib/issues/workshop-origins";
@@ -115,4 +116,12 @@ describe("Published corrections in workshop notes",()=>{
       expect(inspectResearch(bad,extra)[0]).toMatchObject({matched:false,unavailable:false,repair:null});
     }
   });
+});
+
+it("counts an inherited research record once per linked turn across editions",()=>{
+ const both=entry("both",{body:note(5,"m5")+"\n\n"+note(6,"m5"),sourceUrl:null});
+ const r=findingEvidence([report,later,both],["report","later","both"]);
+ expect(r.records).toMatchObject([{uses:3}]);
+ expect(r.urls).toEqual([]);
+ expect(r.unresolved).toBe(false);
 });

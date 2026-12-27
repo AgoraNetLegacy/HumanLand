@@ -1,3 +1,4 @@
+import {FindingExercise} from "../../components/finding-check";
 import {CorrectionExample} from "../../account-workshops/correction-trails";
 import EndorsementPractice from "./endorsement";
 import {waterInquiry} from "@/lib/issues/water-inquiry";
@@ -19,7 +20,9 @@ export default function FacilitatorLab(){
     return {claim:{issue:waterId,edition:item.edition,digest:item.digest,field:"observed" as const,value},
       finding:item.source.finding,limit:item.source.limit};
   }
-  const {items}=waterTrial();
+  const {items,sentinels}=waterTrial();
+  const campaign=items.find(i=>i.id===sentinels.find(s=>s.role==="campaign")!.id)!;
+  const sample=items.filter(i=>i.phase===campaign.phase&&i.body===campaign.body).slice(0,13);
   const {PARAPHRASE,DISPUTE,UNRELATED}=trial.counts;
   return <WorkspaceFrame active="labs" title="FACILITATOR LAB">
     <main className="content product-content membership-content">
@@ -29,6 +32,7 @@ export default function FacilitatorLab(){
       <p>In each round, 25 accounts repeat a campaign statement and 13 rephrase it. One account repeats the exact words with a disputing source. Find it under <strong>Challenges</strong>. Look under <strong>Questions</strong> for a concern raised only once.</p>
       <p>All statements and citations are invented, including deliberately misleading claims. No model runs on this page.</p>
       <ReasoningMap items={items} question={waterQuestion} lab/>
+      <FindingExercise items={sample}/>
       <EndorsementPractice before={example(map,before)} after={example(walk,after)}/>
       <CorrectionExample/>
       <section className="review-box">
