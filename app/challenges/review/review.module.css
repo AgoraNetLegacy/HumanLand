@@ -1,0 +1,18 @@
+.main {max-width:880px;line-height:1.55;color:#234438;overflow-wrap:anywhere}
+.main section,.main article {margin:18px 0;padding:clamp(14px,2vw,26px);border:1px solid #cadcd2;border-radius:16px;background:white;scroll-margin-top:80px}
+.main article {background:#f6faf7}
+.main article:target {border:2px solid #247554}
+.main h1,.main h2,.main h3 {line-height:1.2;font-family:Georgia,serif;margin:10px 0}
+.main h1 {font-size:36px}
+.main h2 {font-size:26px}
+.main h3 {font-size:20px}
+.main small,.main a {font-weight:bold;color:#205b43;text-underline-offset:3px}
+.links {display:flex;flex-wrap:wrap;gap:15px;padding:15px;background:#e4f2e8;border-radius:12px}
+.main label {display:block;margin:16px 0;font-weight:600}
+.main input:not([type=checkbox]),.main select,.main textarea {width:100%;min-width:0;max-width:100%;display:block;margin:5px 0;font-size:16px;font-weight:400;background:white;border:1px solid #a6bdb0;color:#204034;padding:11px}
+.main textarea {min-height:90px}
+.main input[type=checkbox] {width:auto;accent-color:#206046}
+.main button {background:#215d49;color:white;border:1px solid #215d49;border-radius:9px;padding:12px;font-weight:650;margin-top:6px}
+.main .secondary {color:#215d49;background:white}
+.main .error {position:sticky;top:8px;background:#fff2de;border:1px solid #b47442;padding:15px;color:#74361e;z-index:3}
+.text {white-space:pre-wrap}

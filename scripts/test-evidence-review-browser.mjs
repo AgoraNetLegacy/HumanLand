@@ -1,0 +1,63 @@
+import {chromium} from "playwright-core";
+import {randomBytes} from "node:crypto";
+import assert from "node:assert/strict";
+const origin=process.env.HUMANLAND_BROWSER_TEST_ORIGIN;
+if(process.env.HUMANLAND_BROWSER_TEST_ALLOW_FIXTURES!=="1"||!origin||!/^http:\/\/localhost:\d+$/.test(origin))
+  throw Error("Use an isolated demo only.");
+const browser=await chromium.launch({executablePath:process.env.HUMANLAND_BROWSER_TEST_CHROMIUM,
+  args:JSON.parse(process.env.HUMANLAND_BROWSER_TEST_ARGS||"[]")});
+const topic="/challenges/review?topic=question-housing-affordability";
+async function member(width){
+  const handle="ev_"+randomBytes(5).toString("hex");
+  const context=await browser.newContext({viewport:{width,height:860},reducedMotion:"reduce"});
+  const page=await context.newPage();
+  const cdp=await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{protocol:"ctap2",transport:"internal",hasResidentKey:true,hasUserVerification:true,isUserVerified:true}});
+  await page.goto(origin+topic,{waitUntil:"networkidle"});
+  await page.getByText("Join the local demo to contribute").waitFor();
+  await page.goto(origin+"/passkeys?start=1",{waitUntil:"networkidle"});
+  await page.getByLabel("Fictional handle").fill(handle);
+  for(const name of [/Create account with a passkey/,/Confirm and sign in/,/Activate demo membership/])
+    await page.getByRole("button",{name}).click();
+  await page.getByRole("heading",{name:"Make it yours"}).waitFor();
+  return {page,handle};
+}
+async function submit(page,name){
+  const reply=page.waitForResponse(r=>r.url().endsWith("/api/demo/evidence-review"));
+  await page.getByRole("button",{name,exact:true}).click();
+  const response=await reply;
+  assert.equal(response.status(),200);
+}
+try{
+  const {page:a}=await member(320);
+  const {page:b,handle}=await member(1200);
+  await a.goto(origin+"/challenges",{waitUntil:"networkidle"});
+  await a.getByLabel("Find a category or issue").fill("housing affordability");
+  await a.getByRole("link",{name:/Contribute evidence/}).click();
+  await a.getByLabel("What would you like to do?").selectOption("correction");
+  await a.getByLabel("Original figure").selectOption({index:1});
+  for(const [name,value] of Object.entries({source:"https://example.org/measure",publisher:"Demo publisher",
+    period:"2025",area:"Canada",description:"Check the reported period against table 1.",limitation:"Only one year."}))
+    await a.locator('#compose [name="'+name+'"]').fill(value);
+  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await submit(a,"Save private draft");
+  await a.getByText(/Private draft ·/).waitFor();
+  await b.goto(origin+"/challenges/review",{waitUntil:"networkidle"});
+  assert.equal(await b.locator("article").count(),0);
+  await a.getByLabel("Reviewer’s demo handle").fill(handle);
+  await submit(a,"Send for review");
+  await a.getByText(/Awaiting review ·/).waitFor();
+  await b.reload({waitUntil:"networkidle"});
+  await b.getByRole("combobox",{name:"Decision",exact:true}).selectOption("changes");
+  await b.getByLabel("Why did you reach this decision?").fill("Please check the observation period.");
+  await b.getByRole("checkbox").check();
+  await submit(b,"Record decision");
+  await b.getByText(/Changes requested ·/).waitFor();
+  await a.reload({waitUntil:"networkidle"});
+  await a.getByText(/Please check the observation period/).waitFor();
+  await a.getByRole("button",{name:"Revise as a new draft"}).click();
+  assert.equal(await a.getByLabel("Publisher").inputValue(),"Demo publisher");
+  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log("Passed private draft, assignment, feedback and revision on two accounts.");
+}finally{await browser.close()}

@@ -301,6 +301,8 @@ model PasskeyLabSession {
 
 // Fictional invitation admission test; not evidence of human uniqueness.
 model PasskeyLabMembership {
+  evidenceAuthored LabEvidenceProposal[] @relation("EvidenceAuthor")
+  evidenceAssigned LabEvidenceProposal[] @relation("EvidenceReviewer")
   uncheckedTurns Int @default(0)
   forecasts LabProjectForecast[]
   correctionReviews LabCorrectionReview[]
@@ -835,4 +837,29 @@ model LabResponseConsent {
   decision String @default("PENDING")
   response LabInstitutionResponse @relation(fields:[responseId], references:[id], onDelete:Cascade)
   @@id([responseId,memberId])
+}
+
+// Local, private editorial queue. No relation to the signed publication tables.
+model LabEvidenceProposal {
+  id String @id @default(cuid())
+  authorId String
+  author PasskeyLabMembership @relation("EvidenceAuthor",fields:[authorId],references:[id],onDelete:Cascade)
+  reviewerId String?
+  reviewer PasskeyLabMembership? @relation("EvidenceReviewer",fields:[reviewerId],references:[id],onDelete:Cascade)
+  topic String
+  kind String
+  target String
+  source String
+  publisher String
+  period String
+  area String
+  description String
+  limitation String
+  status String @default("draft")
+  reason String?
+  createdAt DateTime @default(now())
+  sentAt DateTime?
+  closedAt DateTime?
+  @@index([authorId,createdAt])
+  @@index([reviewerId,status])
 }

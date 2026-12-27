@@ -23,3 +23,17 @@ The rent measures differ in period, currency, household coverage and definition.
 2. Review reuse terms and attribution. [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence) applies to Statistics Canada figures. Adapted from Statistics Canada, Consumer Price Index, November 2025 and November 2026. This does not constitute an endorsement by Statistics Canada of this product. See also [BLS reuse terms](https://www.bls.gov/opub/copyright-information.htm). Local entries use individual numeric facts and link to the original tables.
 3. Update the source, dates, observations, limitations and tests together. Withdraw unsupported entries. Run the isolated tests and browser checks for matched places, unmatched places, country changes, clearing and small screens.
 4. Seek independent human review before public release. The snapshot is manually maintained and has no automatic refresh or independent audit.
+
+## Member review in the local demo
+
+1. Open **World challenges**, expand an issue and choose **Contribute evidence**. An active demo member can propose a public source on any issue. Issues with a snapshot also accept challenges and corrections. Select the exact observation, including its geography and period.
+2. Record the publisher, public HTTPS URL, area, period, explanation and limitations. Use a public link without personal information, tracking codes, access tokens or credentials. The app stores the URL as untrusted text and never fetches it.
+3. Select **Save private draft**. Only your account can see a draft through the app. The local database operator has access. A second member is needed only when you choose **Send for review**. Confirm their handle before sending.
+4. The assigned member opens **Evidence review** in World challenges. Check the original publication independently. Compare units, definitions, dates, coverage, methodology, contrary evidence and whether sources share an underlying dataset. Never open a suspicious address. Record a reason and either request changes, decline or recommend editorial review.
+5. The author can withdraw an undecided item or copy it into a new draft after feedback. Copies have their own IDs. The original stays in the author's history. Withdrawal ends reviewer access through the application. It cannot recall previously viewed material.
+
+Assignments and decisions require active, distinct accounts and respect member blocks. A changed reference invalidates the old target. Each decision closes a single submission. The author chooses the reviewer. This is account separation only. It cannot establish independent people, reviewer qualifications or a lack of conflicts of interest. These actions use the current demo session without a fresh passkey challenge.
+
+Recommendations never publish. An editor still checks sources and reuse terms and proposes a separate repository change through the protected pull request process. There is no public submission feed, automated approval, AI verdict or external notification. The queue is local and updates on reload.
+
+Run `npm run test:isolated` for permission and lifecycle checks. With the same disposable local fixture environment as the profile browser checks, run `node scripts/test-evidence-review-browser.mjs` to test the two-account workflow. Never run fixture tests against personal data.
