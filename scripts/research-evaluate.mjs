@@ -1,4 +1,6 @@
 // MR-005. Only the fixed, bundled fictional cases reach the research adapter.
+import {scenarioKeys,scenarioQuestion} from "./research-scenarios.mjs";
+import baseline from "./research-baseline.json" with {type:"json"};
 import {createInterface} from "node:readline/promises";
 import {pathToFileURL} from "node:url";
 import {researchTask, researchTarget, suggest} from "./research-local.mjs";
@@ -13,11 +15,36 @@ const trials = [
   ["GOVERNANCE","3","challenge",[1],"Naming an office does not clarify its authority"]
 ];
 
-export async function evaluate({fetcher=fetch,reader,progress=()=>{}}={}) {
-  const cases=trials.map(([topic,version,task,expected,reason])=>{
+const references=[
+  [1],[2,3],[4,5],[5],[5,6],[6],[6],[4,6],
+  [1],[2],[3],[3],[2,3],[1],[2,3],[1,3],
+  [1],[2],[3],[2],[2,3],[2,3],[1,3],[1,2]
+];
+
+export function score(rows){
+  const valid=rows.filter(r=>r.status==="valid");
+  const covered=valid.filter(r=>r.expected.every(n=>r.sources.includes(n)));
+  return {valid:valid.length,covered:covered.length,
+    firstChoice:valid.filter(r=>r.expected.includes(r.sources[0])).length,
+    exact:covered.filter(r=>r.expected.length===r.sources.length).length,
+    extra:valid.filter(r=>r.sources.some(n=>!r.expected.includes(n))).length};
+}
+
+export function baselineScore(){
+  return score(baseline.rows.map(([topic,version,task,sources],i)=>{
+    const [t,v,k,expected]=trials[i];
+    if(topic!==t||version!==v||task!==k)throw Error("Baseline tasks changed.");
+    return {status:"valid",sources,expected};
+  }));
+}
+
+export async function evaluate({fetcher=fetch,reader,progress=()=>{},extended=false}={}) {
+  const tasks=extended ? [...trials,...scenarioKeys.map((key,i)=>[...key,references[i]])] : trials;
+  const cases=tasks.map(([topic,version,task,expected,reason])=>{
     const id="HL-"+topic+"-0001";
     const {data,readerPrompt,schema}=researchTask(id,version,task);
-    return {topic,id,version,task,expected,reason,data,readerPrompt,schema};
+    if(!expected?.length||expected.some(n=>!data.sources[n-1]))throw Error("Missing reference");
+    return {topic,id,version,task,expected,reason:reason??scenarioQuestion(id,version,task),data,readerPrompt,schema};
   });
   let target;
   if(!reader){
@@ -44,10 +71,7 @@ export async function evaluate({fetcher=fetch,reader,progress=()=>{}}={}) {
     rows.push({topic,version,task,status,sources,focus,ms:Math.round(performance.now()-start),
       expected,reason,missing:status==="valid"?expected.filter(n=>!sources.includes(n)):null});
   }
-  const valid=rows.filter(r=>r.status==="valid");
-  return {mode:reader?"unassisted reader":"local Qwen",rows,valid:valid.length,
-    covered:valid.filter(r=>!r.missing.length).length,
-    firstChoice:valid.filter(r=>r.expected.includes(r.sources[0])).length};
+  return {mode:reader?"unassisted reader":"local Qwen",rows,...score(rows)};
 }
 
 export function parseChoice(input,schema) {
@@ -74,15 +98,23 @@ function manualReader(terminal){
 }
 
 function printReport(report){
-  const {mode,rows,valid,covered,firstChoice}=report;
-  console.log("\nHumanLand MR-005 v1 · "+mode);
+  const {mode,rows}=report;
+  console.log("\nHumanLand MR-005 v2 · "+mode);
   for(const r of rows){
     console.log(r.topic+" "+r.version+" "+r.task+" · "+r.status+" · "+r.ms+" ms · selected "+(r.sources.join(",")||"—")+
       (r.focus?" · focus "+r.focus:"")+" · reference "+r.expected.join(",")+
       (r.missing?.length?" · missing "+r.missing.join(","):"")+" · "+r.reason);
   }
-  console.log("Usable "+valid+"/"+rows.length+" · all reference sources included "+covered+"/"+rows.length+
-    " · first choice in reference set "+firstChoice+"/"+rows.length);
+  function summary(label,result,n){
+    console.log(label+" · usable "+result.valid+"/"+n+" · coverage "+result.covered+"/"+n+
+      " · first choice "+result.firstChoice+"/"+n+" · exact sets "+result.exact+"/"+n+" · with extras "+result.extra+"/"+n);
+  }
+  summary("Recorded v1 Qwen",baselineScore(),trials.length);
+  summary("Current matched tasks",score(rows.slice(0,trials.length)),trials.length);
+  if(rows.length>trials.length){
+    summary("Additional scenarios",score(rows.slice(trials.length)),rows.length-trials.length);
+    summary("All tasks",report,rows.length);
+  }
   console.log("Editorial source coverage only. Check omissions in context. These results cannot establish fairness, truth or reader understanding.");
 }
 
@@ -90,9 +122,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   let terminal;
   try{
     const args=process.argv.slice(2);
-    if(args.length>1||(args.length&&args[0]!=="--manual"))throw Error();
-    if(args.length)terminal=createInterface({input:process.stdin,output:process.stdout});
-    const report=await evaluate({reader:terminal?manualReader(terminal):undefined,
+    if(new Set(args).size!==args.length||args.some(a=>!["--manual","--extended"].includes(a)))throw Error();
+    if(args.includes("--manual"))terminal=createInterface({input:process.stdin,output:process.stdout});
+    const report=await evaluate({extended:args.includes("--extended"),reader:terminal?manualReader(terminal):undefined,
       progress:(i,n)=>console.error("Research comparison "+i+" of "+n)});
     printReport(report);
     if(report.valid!==report.rows.length)process.exitCode=1;

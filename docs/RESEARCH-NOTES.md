@@ -71,7 +71,7 @@ Only the first two suggested sources open for comparison. Every suggested source
 | Step | Responsibility |
 | --- | --- |
 | Select the material | The command checks the bundled fictional catalogue against the repository’s release fingerprints. It accepts an issue ID and exact edition number. It cannot read a workshop, an arbitrary file, a custom URL or a private draft as research input. |
-| Suggest a focus | The local model sees the question, assumption, disagreement, change reason, source notes with methods and limits, and three predefined review questions. It can select up to three source numbers and one question key. |
+| Suggest a focus | The local model sees the question, assumption, disagreement, change reason, source notes with edition stages, methods and limits, and three predefined review questions. It can select up to three source numbers and one question key. |
 | Check the selection | The browser checks the packet format, issue, edition, fingerprint, source numbers and question key. Extra claims, invented references, repeated selections and mismatched editions are refused. A malformed import leaves prior decisions untouched. |
 | Review the evidence | The reader checks the method, uncertainty, attribution, omissions and fairness. Rejecting a suggestion removes it from the optional selections. The edition’s latest finding and unresolved disagreement remain visible as context. |
 | Assemble the draft | HumanLand copies the selected findings verbatim from the edition. It labels AI-selected items, includes limitations and dissent and links back to the edition. The output is an unpublished text file. |
@@ -90,7 +90,7 @@ Before judging model quality, compare the same editions with a live local model 
 
 ## MR-005 source selection comparison
 
-Run from the repository root with Node 24. The comparison uses six fixed tasks drawn from the bundled fictional Water, Housing and Governance editions. No running HumanLand demo, account or database is required.
+Run from the repository root with Node 24. The default comparison uses six fixed tasks drawn from the bundled fictional Water, Housing and Governance editions. No running HumanLand demo, account or database is required.
 
 ### Independent reader
 
@@ -110,7 +110,19 @@ With a local llama.cpp server running on the model machine, use its port. For ex
 HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate
 ```
 
-The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. It issues six sequential requests through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
+The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues six sequential requests through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
+
+### Expanded comparison
+
+Use this command to run the original six tasks followed by 24 additional questions, eight per case. For the unassisted session use `npm --silent run research:evaluate -- --manual --extended` before the reader sees the reference answers. Use separate readers to avoid showing the six answers twice.
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --extended
+```
+
+Version 2 asks Qwen to rank sources by their methods and limitations, compare trial criteria with outcomes, check for corrections and retain counterevidence. Each source includes its public edition stage. The extra questions test contested claims such as whether a map establishes accessibility, a timetable proves a worker caught the bus, or a report proves a repair was completed. Only the fixed question for that case and edition is sent. The scoring keys and recorded results stay with the evaluator.
+
+In **Build a research note**, expand **Outside the AI selection** to inspect omitted plans, results and corrections. This prompt uses the displayed edition's history. It does not add sources. Rejecting every suggestion is allowed. To create a note, keep a source of your own choosing and confirm the review. The latest finding, limits, assumption and dissent still accompany the draft. Importing suggestions never casts a vote, approves a finding or publishes a note.
 
 ### Read the two reports
 
@@ -118,7 +130,14 @@ Record the Git revision, model version and quantization, server settings and whe
 
 - **Usable** counts structurally valid selections. Explicit refusals, invalid selections, unavailable or incomplete requests and manual skips remain separate. A server discovery failure produces no model score.
 - **Coverage** counts tasks where the selection includes every editorial reference source. The first-choice count checks whether the first selection is in that set. Both use all six tasks as the denominator. Additional sources do not lower coverage. Inspect irrelevant extras and alternative valid choices by hand.
+- **Exact sets** counts selections matching the reference with no extras, regardless of order. **With extras** counts tasks with any source outside the reference. An extra source may be valuable counterevidence. Never hide it to improve a score. Compare the original six separately. All 30 tasks reuse three fictional cases, so they are correlated.
 - **Time** measures each request including local validation, or the reader’s time from display to selection. Model discovery is excluded. Time the subsequent human review separately.
 - **Omissions** deserve individual review. Look for the outdated map count, the correction, the weekday and wheelchair-access limits, late departures from the ward and the difference between naming an office and establishing its authority. Ask the reader to describe the opposing view before and after seeing suggestions. Record any view they dropped or changed and why.
 
-These six exercises are a small editorial sample. Valid source numbers do not establish citation relevance. Coverage cannot measure population bias or prove that AI leaves decisions unchanged. Keep MR-005 open until independent reader and live model evidence have been reviewed. A nonzero exit status signals an incomplete run, including a skipped or rejected answer. A complete run can still miss important evidence.
+These exercises are a small editorial sample. Valid source numbers do not establish citation relevance. Coverage cannot measure population bias or prove that AI leaves decisions unchanged. Keep MR-005 open until independent reader and live model evidence have been reviewed. A nonzero exit status signals an incomplete run, including a skipped or rejected answer. A complete run can still miss important evidence.
+
+### First live baseline
+
+The [operator-reported run](../scripts/research-baseline.json) on 26 December 2026 used the original six tasks at [c2a5df3](https://github.com/AgoraNetLegacy/HumanLand/commit/c2a5df3cf130acc26583558c4659c7cd4e048f43). All six responses passed validation. Five covered the full reference, four put a reference first and two matched the exact set. Four included additional sources. Water edition 5 omitted the trial protocol. Housing timing ranked the late-departure constraint second.
+
+The first request took 13.920 seconds. The next five averaged 1.430 seconds. The cause of that difference is unknown. The exact model build, quantization and warm state were not recorded. These examples informed the new instructions, so gains on the original six require confirmation on fresh evidence. No independent reader or live version 2 result is claimed.

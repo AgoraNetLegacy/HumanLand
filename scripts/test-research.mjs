@@ -140,7 +140,7 @@ test("comparison and challenge select only edition sources and share the review 
     const packet=await suggest(water.id,"6",mock(selection,body=>{
       assert.match(body.messages[0].content,task==="compare"?/exactly two/:/strongest reason/);
       assert.deepEqual(JSON.parse(body.messages[1].content).sources,
-        m.sources.map((source,i)=>({...source,number:i+1})));
+        m.sources.map((source,i)=>({...source,number:i+1,stage:water.editions[i].kind})));
     }),task);
     assert.deepEqual(readSuggestions(JSON.stringify(packet),m),selection);
   }
@@ -205,7 +205,7 @@ test("existing text and both separators count against the editor limit",()=>{
   assert.match(appendResearch(body+"\n\n"+note.text,note).error,/already/);
 });
 
-import {evaluate,parseChoice} from "./research-evaluate.mjs";
+import {evaluate,parseChoice,baselineScore,score} from "./research-evaluate.mjs";
 
 test("MR-005 compares fixed evidence selections without sending the rubric or model identity to reports",async()=>{
   const picks=[[4,5],[6,5],[6],[2,3],[2],[1]];
@@ -265,4 +265,51 @@ test("MR-005 manual comparison never probes a server or reveals expected answers
   assert.equal(report.valid,3);
   assert.equal(report.covered,0);
   assert.equal(report.rows[2].status,"skipped");
+});
+
+test("the reported December run retains its original six denominators and exposes extra picks",()=>{
+  assert.deepEqual(baselineScore(),{valid:6,covered:5,firstChoice:4,exact:2,extra:4});
+  const rows=[{status:"valid",expected:[2],sources:[1,2,3]},{status:"invalid",expected:[1],sources:[]}];
+  assert.deepEqual(score(rows),{valid:1,covered:1,firstChoice:0,exact:0,extra:1});
+});
+
+test("extended evaluation uses 30 distinct prompts without disclosing the scoring key",async()=>{
+  const requests=new Set();
+  let calls=0;
+  const report=await evaluate({extended:true,fetcher:async(url,options)=>{
+    if(url.endsWith("/v1/models"))return mock()(url,options);
+    const {messages,response_format}=JSON.parse(options.body);
+    const schema=response_format.json_schema.schema.properties;
+    const data=JSON.parse(messages[1].content);
+    assert.deepEqual(Object.keys(data).sort(),["assumption","context","dissent","prompts","question","sources"]);
+    assert.doesNotMatch(messages[0].content,/expected|reference set|first choice in|MR-005|selected [0-9]/i);
+    assert.match(messages[0].content,/Keep conflicting evidence/);
+    assert.equal(data.sources.length,schema.sources.items.maximum);
+    requests.add(JSON.stringify(messages));
+    calls++;
+    return mock({sources:schema.sources.minItems===2?[1,2]:[1],focus:schema.focus.enum[0]})(url,options);
+  }});
+  assert.equal(calls,30);
+  assert.equal(requests.size,30);
+  assert.equal(report.valid,30);
+  assert.equal(report.rows.filter(r=>r.task.startsWith("case-")).length,24);
+  for(const r of report.rows){
+    const edition=catalogue.find(i=>i.topic.toUpperCase()===r.topic).editions[Number(r.version)-1];
+    assert.ok(r.expected.every(n=>edition.sources[n-1]));
+  }
+  for(const [version,task] of [["5","case-8"],["6","case-9"],["6","case-0"],["6","case-5 private"]]){
+    await assert.rejects(suggest(water.id,version,mock(),task),/Unknown research task/);
+  }
+});
+
+test("a reviewer can reject every suggestion and use an independently selected source",()=>{
+  const review={checked:true,decisions:{5:"reject",6:"reject"},focus:"reject"};
+  assert.equal(brief(m,selection,review),"");
+  assert.equal(researchHandoff(m,selection,review),null);
+  const kept={...review,decisions:{...review.decisions,4:"keep"}};
+  const note=brief(m,selection,kept);
+  assert.match(note,/\[S4\].*Reviewer selection/);
+  assert.doesNotMatch(note,/AI suggestion retained|AI-selected review question|\[S5\]|\[S6\]/);
+  for(const part of [m.dissent,m.assumption,m.source.limit,m.source.finding])assert.ok(note.includes(part));
+  assert.equal(researchHandoff(m,selection,{...kept,checked:false}),null);
 });

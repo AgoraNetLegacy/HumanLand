@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "commit": "c2a5df3cf130acc26583558c4659c7cd4e048f43",
+  "origin": "Operator-reported local Qwen run, MR-005 v1",
+  "rows": [
+    ["WATER","5","compare",[2,5],"access",13920],
+    ["WATER","6","compare",[5,6],"access",1465],
+    ["WATER","6","access",[6,5,2],"access",1872],
+    ["HOUSING","3","compare",[2,3],"timing",1215],
+    ["HOUSING","3","timing",[3,2,1],"timing",1383],
+    ["GOVERNANCE","3","challenge",[1,2,3],"access",1214]
+  ]
+}

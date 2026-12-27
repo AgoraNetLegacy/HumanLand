@@ -142,6 +142,9 @@ export default async function Page({params,searchParams}:Props){
               <p><strong>Limitation</strong> · {source.limit}</p>
             </details>)}
             <ResearchReview key={file.manifest.digest}
+              milestones={issue.editions.slice(0,version).flatMap(e=>
+                ["Plan","Result","Correction"].includes(e.kind)&&current.sources[e.version-1]
+                  ? [{n:e.version,kind:e.kind}] : [])}
               bundled={(researchPins as Record<string,string[]>)[id]?.[version-1]===file.manifest.digest}
               material={{id,version,digest:file.manifest.digest,question:current.question,
                 reason:current.reason,assumption:current.assumption,dissent:current.dissent,sources:current.sources}}/>

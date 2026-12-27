@@ -23,7 +23,7 @@ function Evidence({material:m,n}:{material:Material;n:number}) {
 
 const empty:Review = {decisions:{},checked:false};
 
-export default function ResearchReview({material:m, bundled}:{material:Material;bundled:boolean}) {
+export default function ResearchReview({material:m, bundled, milestones}:{material:Material;bundled:boolean;milestones:{n:number;kind:string}[]}) {
   const [open,setOpen] = useState(false);
   const [input,setInput] = useState("");
   const [error,setError] = useState(false);
@@ -32,6 +32,7 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
   const [query,setQuery] = useState("");
   const [pair,setPair] = useState<number[]>([]);
   const hits=findSources(m,query);
+  const omitted = suggestion ? milestones.filter(({n})=>!suggestion.sources.includes(n)) : [];
   const draft = brief(m,suggestion,review);
   const workshop = draft ? researchHandoff(m,suggestion,review) : null;
   function reset() {
@@ -80,7 +81,12 @@ export default function ResearchReview({material:m, bundled}:{material:Material;
       {suggestion && <div className={s.card}>
         <strong>AI-selected review question</strong>
         <small>{m.id} · Edition {m.version} · {suggestion.sources.map(n=>"S"+n).join(", ")}</small>
-        <p>Relevance is uncertain. Check each method and limit before deciding.</p>
+        <p>You can reject every suggestion and choose different evidence. Check each method and limit before deciding.</p>
+        {omitted.length>0&&<details>
+          <summary>Outside the AI selection · {omitted.map(({n,kind})=>kind+" S"+n).join(", ")}</summary>
+          <p>Compare the original target with the results and any corrections. You decide which sources to keep.</p>
+          {omitted.map(({n})=><p key={n}><strong>S{n} · {m.sources[n-1].title}</strong> · {m.sources[n-1].finding}</p>)}
+        </details>}
         {review.focus!=="reject" && <>
           <p><strong>Possible objection</strong> · {objections[suggestion.focus]}</p>
           <p><strong>Edition dissent</strong> · {m.dissent}</p>

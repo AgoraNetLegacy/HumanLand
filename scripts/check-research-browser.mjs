@@ -40,6 +40,10 @@ export async function checkResearch(page,waterURL) {
   assert.equal(await search.inputValue(),"");
   assert.match(await comparison.innerText(),/HL-WATER-0001 · Edition 6/);
   await panel.getByText(/People left out/).waitFor();
+  const omissions=panel.getByText("Outside the AI selection · Plan S4",{exact:true});
+  await omissions.press("Enter");
+  await panel.locator("details").getByText("S4 · Refill trial protocol",{exact:true}).waitFor();
+  await omissions.press("Enter");
   await search.fill("private-search-marker");
   await panel.getByText("0 matching sources").waitFor();
   await choose("Source 6","Keep");
@@ -62,6 +66,20 @@ export async function checkResearch(page,waterURL) {
   await file.delete();
   await button("Reset to manual review").press("Enter");
   assert.ok(await download.isDisabled());
+  await panel.getByText("Optional · Review local Qwen suggestions").press("Enter");
+  await input.fill(JSON.stringify({...packet,selection:{sources:[2,5],focus:"access"}}));
+  await button("Load suggestions").press("Enter");
+  await panel.getByText("Outside the AI selection · Plan S4, Correction S6",{exact:true}).waitFor();
+  await choose("Source 2","Reject");
+  await choose("Source 5","Reject");
+  await choose("Review question","Reject");
+  await confirm.press("Space");
+  assert.ok(await download.isDisabled());
+  await choose("Source 4","Keep");
+  assert.ok(!await confirm.isChecked());
+  await confirm.press("Space");
+  assert.ok(await download.isEnabled());
+  await button("Reset to manual review").press("Enter");
   await button("Close research notes").press("Enter");
 }
 
