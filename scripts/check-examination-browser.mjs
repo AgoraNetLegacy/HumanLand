@@ -108,3 +108,29 @@ export async function practiceEndorsement(page){
     assert.deepEqual(writes,[]);
   }finally{page.off("request",capture)}
 }
+
+export async function checkRepetition(page,map){
+  const writes=[];
+  const capture=r=>{if(r.method()!=="GET")writes.push(r.method())};
+  page.on("request",capture);
+  try{
+    await button(map,"Check repetition").and(page.locator("button:enabled")).press("Enter");
+    const panel=map.getByRole("region",{name:"Repetition and dissent"});
+    await panel.getByText("Contributions · 26 / Distinct links · 1 / Disputing citations · 1").waitFor();
+    await panel.getByText("Reader 015",{exact:true}).waitFor();
+    await noOverflow(panel);
+    const dialog=await openExamination(page,button(panel,title));
+    await dialog.getByText("One source, opposing readings.",{exact:true}).waitFor();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({state:"detached"});
+    await page.waitForFunction(()=>document.activeElement?.textContent==="Examine this claim");
+    const groups=panel.getByLabel("What to inspect");
+    await groups.selectOption({index:2});
+    await panel.getByText("Contributions · 38 / Distinct links · 1 / Disputing citations · 3").waitFor();
+    await groups.selectOption("questions");
+    await panel.getByText("Who delivers water to residents without a street address?",{exact:true}).waitFor();
+    await noOverflow(map);
+    assert.deepEqual(writes,[]);
+    await button(map,"Map").press("Enter");
+  }finally{page.off("request",capture)}
+}

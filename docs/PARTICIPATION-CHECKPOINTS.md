@@ -45,6 +45,7 @@ experimental limits are not protection against distributed attacks.
 The server requires a fresh passkey for each of these actions. When Turnstile is configured, it requires **both** checks. This differs from scheduled contribution follow-ups, where participants can choose a local passkey.
 
 - Open, extend or close a poll, approve a phase review or reopen a phase.
+- End the demo objection period early or record a response that preserves or answers an objection. Each requires separate confirmation. Filing an objection remains available without this extra step.
 - Give or decline publication consent, publish a finding, decide a moderation report or rule on an appeal.
 - Approve, decline, discard or publish project and institutional response drafts, reopen a phase from a response or dispute a forecast.
 

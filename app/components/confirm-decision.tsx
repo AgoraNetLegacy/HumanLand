@@ -5,10 +5,11 @@ import {startAuthentication} from "@simplewebauthn/browser";
 import {TurnstileWidget,type Challenge} from "../account-workshops/checkpoint-panel";
 import {protectedDecision,type DecisionArea} from "@/lib/decision-policy";
 
-function Prompt({challenge,label,finish}:{challenge:Challenge;label:string;finish:(token?:string)=>void}){
+function Prompt({challenge,label,response,finish}:{response?:string;challenge:Challenge;label:string;finish:(token?:string)=>void}){
  const [load,setLoad]=useState(false),[token,setToken]=useState(""),[error,setError]=useState("");
  return <>
   <h2 id="confirm-title">Confirm {label}</h2>
+  {response&&<blockquote style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:"30vh",overflowY:"auto"}}>{response}</blockquote>}
   <p>This decision requires a fresh passkey check. Cancel to leave it unchanged.</p>
   {challenge.sitekey&&<>
    <p>This lab also requires Cloudflare Turnstile. Loading it shares browser and network information with Cloudflare.</p>
@@ -32,7 +33,9 @@ export async function confirmDecision(area:DecisionArea,decision:Record<string,u
  }
  const challenge=await check("checkpoint-decision-start");
  if(challenge.fixture)return;
- const label=area+" "+decision.action.replaceAll("-"," ")+(decision.action==="consent"?(decision.agree?" (agree)":" (decline)"):"");
+ const label=area==="workshop"&&decision.action==="finish-demo"?"ending the objection period early":
+  area==="workshop"&&decision.action==="resolve"?(decision.preserve===true?"preserving the objection":"marking the objection answered"):
+  area+" "+decision.action.replaceAll("-"," ")+(decision.action==="consent"?(decision.agree?" (agree)":" (decline)"):"");
  const token=await new Promise<string|undefined>(resolve=>{
   const dialog=document.createElement("dialog");
   dialog.setAttribute("aria-labelledby","confirm-title");
@@ -46,7 +49,7 @@ export async function confirmDecision(area:DecisionArea,decision:Record<string,u
    resolve(value);
   }
   dialog.oncancel=e=>{e.preventDefault();finish()};
-  root.render(<Prompt challenge={challenge} label={label} finish={finish}/>);
+  root.render(<Prompt response={decision.action==="resolve"&&typeof decision.resolution==="string"?decision.resolution:undefined} challenge={challenge} label={label} finish={finish}/>);
   dialog.showModal();
  });
  if(token===undefined)throw Error("Decision cancelled. Nothing was submitted.");

@@ -123,6 +123,8 @@ Proposed 25 December 2026. Recognition for meaningful accepted contributions, no
 **Dependencies:** MR-049 developer onboarding and MR-046 governance; MR-058–060 before MR-061; signed credential baseline before MR-062–063; MR-064 before public launch. No displacement of P0 readiness gates.
 
 ## Hoskinson inspiration traceability
+[Integrity V1](INTEGRITY-V1.md) records the local participation audit, objection safeguards and repeat-citation exercise. Live checks and reader validation remain open.
+
 The prior discussion of [Bots Bots Bots, AI Slop, and the Death of the Internet](https://www.youtube.com/watch?v=89_sG1ZQW2E) inspired the following HumanLand adaptations, not a claim of endorsement or a verbatim video transcript: human-only aspiration (MR-040/043), privacy-preserving credentials (MR-038–042), human/AI distinction (MR-018), epistemic funnel (MR-013), inquiry versus vouching (MR-012), provenance (MR-014), AI evidence research (MR-019), credibility history (MR-017), forecasts (MR-016), self-correcting governance (MR-015/020), durable records (MR-028–030/037), anonymous communities/private communications (MR-041/042). Keep these visible even where paused.
 
 ## Delivery order and change control

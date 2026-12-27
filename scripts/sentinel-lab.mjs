@@ -29,12 +29,17 @@ try{
     const total=key=>windows.reduce((sum,row)=>sum+row[key],0);
     console.log(JSON.stringify({
      window:"Current UTC minute and previous four minutes, all local demo accounts",
+     acceptedProofs:total("proofAccepted"),
+     freshChecksRequested:total("freshnessRequired"),
      combinedChecks:total("combinedAccepted"),
      scheduledTurnstileChecks:total("turnstileAccepted"),
      rejectedProofs:total("proofRejected"),providerUnavailable:total("providerUnavailable"),
      incomplete:triage.flags.includes("INCOMPLETE"),
      assessment:triage.assessment,
-     limits:"Best-effort aggregate checks. Counts do not identify people, confirm a write or measure bot detection."
+     interpretation:triage.assessment==="INSUFFICIENT"
+      ?"Too little evidence to classify traffic. An individual check may still have succeeded."
+      :"Traffic assessment only. Review service conditions before acting.",
+     limits:"Combined and scheduled Turnstile checks are subsets of accepted proofs. Requests count freshness errors. Counts cannot identify people, confirm a write, distinguish test providers or measure bot detection."
     },null,2));
     break;
    }

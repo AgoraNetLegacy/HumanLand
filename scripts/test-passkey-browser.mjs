@@ -3,7 +3,7 @@ import {checkRentExample} from "./check-rent-browser.mjs";
 import {checkGuestBaseline} from "./check-guest-baseline.mjs";
 import {checkChallengeOverview} from "./check-challenge-overview.mjs";
 import {checkResearch,checkWorkshopResearch} from "./check-research-browser.mjs";
-import {checkExamination,openExamination,practiceEndorsement} from "./check-examination-browser.mjs";
+import {checkRepetition,checkExamination,openExamination,practiceEndorsement} from "./check-examination-browser.mjs";
 import {bringTrial,checkTrialDraft,appendBus,checkReplay} from "./check-workshop-trials.mjs";
 import {checkOfflineSimulations} from "./check-offline-simulations.mjs";
 import {checkRegisterBrowser} from "./check-register-browser.mjs";
@@ -269,6 +269,7 @@ try {
   await guidePage.waitForLoadState("networkidle");
   await practiceEndorsement(guidePage);
   const map=guidePage.getByRole("region",{name:"Reasoning map"});
+  await checkRepetition(guidePage,map);
   await map.getByRole("button",{name:"Challenge link"}).first().click();
   await map.getByText("Link challenged",{exact:true}).waitFor();
   await map.getByRole("button",{name:"Explore this idea"}).first().click();

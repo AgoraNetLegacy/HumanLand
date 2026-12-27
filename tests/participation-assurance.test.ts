@@ -5,7 +5,7 @@ import {PrismaClient} from "@prisma/client";
 import {presenceFixture} from "./presence-fixture";
 import {tokenHash} from "../lib/passkey-lab";
 import {assuranceEnabled} from "../lib/participation-assurance";
-import {accountWorkshopCheckpointAction,accountWorkshopPollAction,createAccountWorkshop,getAccountWorkshop,submitAccountWorkshopContribution} from "../lib/account-workshop-lab";
+import {accountWorkshopPhaseAction,advanceAccountWorkshop,accountWorkshopCheckpointAction,accountWorkshopPollAction,createAccountWorkshop,getAccountWorkshop,submitAccountWorkshopContribution} from "../lib/account-workshop-lab";
 
 const db=new PrismaClient(),secret="a".repeat(43),other="b".repeat(43);
 const frame={title:"Assurance test",question:"Who participates?",solving:"A fictional issue",needToKnow:"Evidence",success:"An agreed test"};
@@ -222,3 +222,77 @@ it("exercises the real random schedule across 16 ordinary contributions and obse
  expect(sum("actionAccepted")).toBe(16);
  console.log("Random schedule trial: 16 contributions, one initial passkey,",followups,"simulated Turnstile follow-ups");
 },30000);
+
+it("spends each possible starting allowance across workshops and stops at exactly zero",async()=>{
+ vi.stubEnv("HUMANLAND_CHECKPOINT_PROVIDER","TURNSTILE");
+ vi.stubEnv("HUMANLAND_TURNSTILE_SECRET_KEY","mock-secret");
+ vi.stubEnv("HUMANLAND_TURNSTILE_SITE_KEY","mock-public");
+ for(let allowance=0;allowance<=6;allowance++){
+  await setAllowance(allowance);
+  for(let left=allowance;left>0;left--){
+   const w=await workshop();
+   expect((await w.view()).roundCheck).toBeNull();
+   await w.send();
+   expect((await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId}})).uncheckedTurns).toBe(left-1);
+  }
+  const due=await workshop();
+  expect((await due.view()).roundCheck?.provider).toBe("TURNSTILE");
+  await expect(due.send()).rejects.toMatchObject({status:428});
+  expect((await due.view()).roundCheck?.provider).toBe("TURNSTILE");
+ }
+},30000);
+
+it("separates shared demand from each account pressure threshold and clears expired pressure",async()=>{
+ const w=await workshop();
+ await setAllowance(4);
+ const expiresAt=new Date(Date.now()+60000);
+ for(const [scope,threshold,globalCount] of [["checkpoint",9,110],["workshop",45,290]] as const){
+  const id="lab:account:"+scope+":"+accountId;
+  const shared="lab:global:"+scope;
+  await db.labRequestBudget.upsert({where:{id:shared},create:{id:shared,count:globalCount,expiresAt},update:{count:globalCount,expiresAt}});
+  try{
+   await db.labRequestBudget.create({data:{id,count:threshold-1,expiresAt}});
+   expect((await w.view()).roundCheck).toBeNull();
+   await db.labRequestBudget.update({where:{id},data:{count:threshold}});
+   expect((await w.view()).roundCheck?.provider).toBe("PASSKEY");
+   await expect(w.send()).rejects.toMatchObject({status:428});
+   await db.labRequestBudget.update({where:{id},data:{expiresAt:new Date(Date.now()-1000)}});
+   expect((await w.view()).roundCheck).toBeNull();
+  }finally{await db.labRequestBudget.deleteMany({where:{id:{in:[id,shared]}}})}
+ }
+ await w.send();
+ expect((await db.passkeyLabMembership.findUniqueOrThrow({where:{accountId}})).uncheckedTurns).toBe(3);
+});
+
+it("requires separate confirmation to end objections early and preserve an exact response",async()=>{
+ const w=await workshop();
+ await setAllowance(1);
+ const first=(await w.view()).round!;
+ await w.send();
+ await advanceAccountWorkshop(db,secret,w.id,first.id);
+ const roundId=(await w.view()).round!.id;
+ const act=(input:{action:string}&Record<string,unknown>)=>accountWorkshopPhaseAction(db,secret,w.id,input.action,input);
+ await act({action:"propose",roundId,summary:"A test finding",dissent:"Unknown"});
+ const reviewId=(await w.view()).reviews[0].id;
+ await act({action:"challenge",reviewId,body:"One claim is missing evidence."});
+ const challengeId=(await w.view()).reviews[0].challenges[0].id;
+ const shared={workshopId:w.id,expectedHandle:"assurancefixture",reviewId};
+ const end={...shared,action:"finish-demo"};
+ const answer={...shared,action:"resolve",challengeId,resolution:"Needs a source",preserve:true};
+ let counter=0;
+ async function confirm(decision:object){
+  const {nonce}=await w.check("checkpoint-decision-start",{area:"workshop",decision}) as {nonce:string};
+  await w.check("checkpoint-decision-verify",{area:"workshop",decision,nonce,assertion:sign(nonce,{counter:++counter})});
+ }
+ await expect(act(end)).rejects.toMatchObject({status:428});
+ await confirm(end);
+ await expect(act(answer)).rejects.toMatchObject({status:428});
+ await act(end);
+ await expect(act(end)).rejects.toMatchObject({status:428});
+ await confirm(answer);
+ await expect(act({...answer,resolution:"Different"})).rejects.toMatchObject({status:428});
+ await expect(act({...answer,preserve:false})).rejects.toMatchObject({status:428});
+ expect((await w.view()).reviews[0].challenges[0].status).toBe("OPEN");
+ await act(answer);
+ expect((await w.view()).reviews[0].challenges[0]).toMatchObject({status:"PRESERVED",resolution:"Needs a source"});
+});

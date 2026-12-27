@@ -3,6 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
+import {roundRepetition} from "@/lib/round-repetition";
 import { compareText, branches, createReader } from "@/lib/reasoning";
 import {useNoteLibrary} from "./note-library";
 import {examineClaim} from "@/lib/claim-examination";
@@ -111,7 +112,7 @@ function Branches({nodes,lab,inspect}:{nodes:Node[];lab:boolean;inspect:Examine}
   </>;
 }
 
-type Mode="map"|"compare"|"list";
+type Mode="repetition"|"map"|"compare"|"list";
 type ReaderProps={entries:Entry[];lab:boolean};
 
 function Statement({entry:c,lab}:{entry:Entry;lab:boolean}){
@@ -124,6 +125,46 @@ function Statement({entry:c,lab}:{entry:Entry;lab:boolean}){
       {isSourceRole(c.sourceRole)?SOURCE_ROLES[c.sourceRole]:"Source"}</strong><br/>{c.sourceUrl}</p>:<p>No source attached</p>}
     {lab?<small>{c.alias}</small>:<a href={"#contribution-"+c.id}>Open original</a>}
   </>;
+}
+
+function Repetition({entries,inspect,lab}:{entries:Entry[];inspect:Examine;lab:boolean}){
+  const data=useMemo(()=>roundRepetition(entries,entries[0].phase,entries[0].cycleKey),[entries]);
+  const [selected,setSelected]=useState("");
+  const groups=[
+    ...data.repeats.map(g=>({id:"words-"+g.first.id,label:"Repeated wording · "+g.first.body,uses:g.originals})),
+    ...data.reused.map(([url,uses])=>({id:"url-"+uses[0].id,label:"Reused URL · "+url,uses})),
+    {id:"disputes",label:"All challenges and disputing citations",uses:data.challenges},
+    {id:"questions",label:"Questions appearing once",uses:data.questions}
+  ].filter(g=>g.uses.length);
+  const group=groups.find(g=>g.id===selected)??groups[0];
+  const [choice,setChoice]=useState("");
+  const uses=group?.uses??[];
+  const disputed=uses.filter(c=>c.sourceRole==="DISPUTES");
+  const original=uses.find(c=>c.id===choice)??disputed[0]??uses[0];
+  return <section className={styles.focus} aria-label="Repetition and dissent">
+    <strong>What could repetition hide?</strong>
+    <p>{data.total} shared contributions · {data.cards} idea cards · {data.urls} distinct {data.urls===1?"link":"links"}</p>
+    <p>Matching words can express disagreement. Different links may repeat one study. These counts cannot establish agreement, independent evidence or coordination.</p>
+    {group&&original?<>
+      <label>What to inspect
+        <select value={group.id} onChange={e=>{setSelected(e.target.value);setChoice("")}}>
+          {groups.map(g=><option key={g.id} value={g.id}>{g.uses.length} · {g.label.slice(0,110)}</option>)}
+        </select>
+      </label>
+      <div role="status">
+        <strong>{group.label}</strong>
+        <p>Contributions · {uses.length} / Distinct links · {new Set(uses.map(c=>c.sourceUrl).filter(Boolean)).size} / Disputing citations · {disputed.length}</p>
+        {disputed.length>0&&<p className={styles.caution}>A citation challenges a claim here. Read the original before inferring support.</p>}
+      </div>
+      <label>Read a contribution
+        <select value={original.id} onChange={e=>setChoice(e.target.value)}>
+          {uses.map((c,i)=><option value={c.id} key={c.id}>{i+1} · {isSourceRole(c.sourceRole)?SOURCE_ROLES[c.sourceRole]:typeName(c)} · {c.body.slice(0,65)}</option>)}
+        </select>
+      </label>
+      <Statement entry={original} lab={lab}/>
+      <ExamineButton entry={original} inspect={inspect}/>
+    </>:<p>No repeated cards, reused URLs, marked challenges or single questions found in this round. Paraphrases can still occur.</p>}
+  </section>;
 }
 
 // Compare individual originals rather than collapsing matching wording. The same
@@ -160,9 +201,10 @@ function Reader({entries,lab,nodes,initialMode,question}:{nodes:Node[];initialMo
     <div className={styles.modes} role="group" aria-label="Reading format">
       <button type="button" aria-pressed={current==="map"} onClick={()=>setMode("map")}>Map</button>
       <button type="button" aria-pressed={current==="list"} onClick={()=>setMode("list")}>List view</button>
+      <button type="button" aria-pressed={current==="repetition"} onClick={()=>setMode("repetition")}>Check repetition</button>
       {right&&<button type="button" aria-pressed={current==="compare"} onClick={()=>setMode("compare")}>Compare arguments</button>}
     </div>
-    {current==="map"?<Branches nodes={nodes} lab={lab} inspect={inspect}/>:current==="list"?
+    {current==="repetition"?<Repetition entries={entries} lab={lab} inspect={inspect}/>:current==="map"?<Branches nodes={nodes} lab={lab} inspect={inspect}/>:current==="list"?
       <ol className={styles.flat} aria-label="Statements in discussion order">
         {entries.map(entry=><li key={entry.id}><Statement entry={entry} lab={lab}/><ExamineButton entry={entry} inspect={inspect}/></li>)}
       </ol>:<section aria-label="Argument comparison">
