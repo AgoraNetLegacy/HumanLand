@@ -221,8 +221,8 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
   </More>
   {!focused&&<p>Reports and appeals here are a fictional human-review experiment. They do not provide an emergency response or real-world moderation.</p>}<h3 id="ideas" tabIndex={-1}>Ideas and responses</h3>
   <p><a href="/contribute">Find a useful contribution →</a></p>
-  {focused&&current.round&&<DiscussionOverview key={current.round.id} phase={current.round.phase} cycleKey={current.round.cycleKey} items={current.contributions}/>}
-  {current.round?.phase==="Define the problem"&&current.round.kind==="RESPONSE"&&<CommonGround key={current.round.id} cycle={current.round.cycleKey} items={current.contributions}/>}
+  {focused&&current.round&&<DiscussionOverview key={"overview-"+current.round.id} phase={current.round.phase} cycleKey={current.round.cycleKey} items={current.contributions}/>}
+  {current.round?.phase==="Define the problem"&&current.round.kind==="RESPONSE"&&<CommonGround key={"common-ground-"+current.round.id} cycle={current.round.cycleKey} items={current.contributions}/>}
   {current.contributions.length?<IdeaDiscussion question={current.question} key={current.id} items={current.contributions} renderOriginal={c=><article className="challenge" id={"contribution-"+c.id} key={c.id}><strong>{c.author} · {c.kind.toLowerCase()}</strong><p style={{whiteSpace:"pre-line"}}>{c.body}</p>
   {c.canView&&<WritingLabel value={c.assistance} body={c.body}/>}
   {c.canView&&!c.restricted&&researchReferences(c.body).map(path=><p key={path}><a href={path} target="_blank" rel="noreferrer">Check cited edition →</a></p>)}

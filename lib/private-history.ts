@@ -5,6 +5,7 @@ import {moderationPermissions,restrictedCase} from "./visibility";
 import {myForecast} from "./project-forecast";
 import {WorkshopError} from "./workshop-error";
 import {disclosure} from "./assistance";
+import {supportVersion} from "./endorsement-version";
 import {intentText} from "./claim-types";
 
 // No opt-in table or linked profile. Resolve the viewer from the current cookie
@@ -49,13 +50,43 @@ export async function privateHistory(db:PrismaClient,secret:unknown,input:Record
         earlier:edits.map(r=>({text:r.body,replaced:r.createdAt.toISOString(),assistance:disclosure(r.assistance)})),
         corrections:corrections.map(r=>({text:r.body,date:r.createdAt.toISOString(),assistance:disclosure(r.assistance)}))};
     });
+    // An endorsement can concern another participant's shared statement.
+    // Resolve only this member's active choices, in the same workshop snapshot.
+    const saved=await tx.labEndorsement.findMany({
+      where:{memberId,workshopId,contribution:{workshopId,OR:[
+        {kind:"RESPONSE"},{kind:"PRIMARY",round:{state:"CLOSED"}}
+      ]}},
+      orderBy:{id:"desc"},
+      select:{version:true,correctionCount:true,contribution:{select:{
+        id:true,body:true,assistance:true,claimType:true,sourceUrl:true,sourceRole:true,
+        round:{select:{phase:true}},
+        labModerationCases:{select:{disposition:true,appealStatus:true}},
+        revisions:{orderBy:[{createdAt:"asc"},{id:"asc"}],
+          select:{id:true,kind:true,body:true,assistance:true,createdAt:true}}
+      }}}
+    });
+    const endorsements=saved.map(({contribution:c,version,correctionCount})=>{
+      const anchor="#contribution-"+c.id;
+      const unavailable={type:"unavailable" as const,anchor};
+      if(c.labModerationCases.some(restrictedCase))return unavailable;
+      // Check the original fingerprint before labelling ANY wording as supported.
+      const corrections=c.revisions.filter(r=>r.kind==="CORRECTION");
+      if(correctionCount<0||correctionCount>corrections.length)return unavailable;
+      const end=correctionCount===corrections.length?c.revisions.length:c.revisions.indexOf(corrections[correctionCount]);
+      const verified=supportVersion({...c,revisions:c.revisions.slice(0,end)});
+      if(verified.version!==version||verified.correctionCount!==correctionCount)return unavailable;
+      const notes=corrections.map(r=>({date:r.createdAt.toISOString(),text:r.body,assistance:disclosure(r.assistance)}));
+      return {type:"statement" as const,anchor,phase:c.round.phase,text:c.body,assistance:disclosure(c.assistance),
+        supportedVersion:correctionCount+1,latestVersion:corrections.length+1,
+        included:notes.slice(0,correctionCount),later:notes.slice(correctionCount)};
+    });
     const f=await myForecast(tx,viewer.id,workshopId);
     const forecast=f?.plan.publishedAt?{
       prediction:f.prediction,rule:f.rule,confidence:f.confidence,rationale:f.rationale,date:f.createdAt.toISOString(),
       metric:f.plan.metric,target:f.plan.target,direction:f.plan.direction,reviewOn:f.plan.reviewOn,outcome:f.outcome,dispute:f.dispute,
-      updates:f.updates.map(u=>({version:u.version,observed:u.observed,metric:u.metric,kind:u.kind}))
+      updates:f.updates.map(u=>({version:u.version,observed:u.observed,metric:u.metric,kind:u.kind,changeNote:u.changeNote}))
     }:null;
-    return {turns,forecast};
+    return {turns,forecast,endorsements};
   },{isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead});
 }
 export type PrivateHistory=Awaited<ReturnType<typeof privateHistory>>;

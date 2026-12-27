@@ -22,6 +22,8 @@ async function member(width){
 }
 try{
  const {page}=await member(390);
+ const duplicateKeys=[];
+ page.on("console",message=>{if(message.text().includes("two children with the same key"))duplicateKeys.push(message.text())});
  page.setDefaultTimeout(12000);
  const button=name=>page.getByRole("button",{name,exact:true});
  const toggle=name=>page.locator("summary").filter({hasText:name}).press("Enter");
@@ -52,9 +54,35 @@ try{
  await toggle("You endorse an earlier version");
  await page.getByText(/Your endorsement does not cover version 2/).waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const history=page.getByRole("region",{name:"My private history",exact:true});
+ const openHistory=async()=>{
+  await toggle("My private history");
+  const response=page.waitForResponse(r=>r.url().endsWith("/api/demo/account-workshops")&&
+    r.request().method()==="POST"&&r.request().postDataJSON().action==="my-history");
+  await button("Show my private history").click();
+  const snapshot=await response;
+  assert.equal(snapshot.status(),200);
+  assert.match(snapshot.headers()["cache-control"],/no-store/);
+ };
+ await openHistory();
+ await button("Review 1 updated statement").press("Enter");
+ await history.getByText("You endorsed version 1",{exact:true}).waitFor();
+ await history.getByText("The survey covered seven days.",{exact:true}).waitFor();
+ await history.getByText("Only weekdays were measured.",{exact:true}).waitFor();
+ const link=history.getByRole("link",{name:"Review or withdraw in discussion"});
+ assert.match(await link.getAttribute("href"),/#contribution-/);
+ assert.ok(await history.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await toggle("My private history");
+ await page.getByRole("group",{name:"History sections"}).waitFor({state:"detached"});
  await button("Withdraw endorsement").click();
+ await page.locator("summary").filter({hasText:review}).waitFor();
  await page.reload({waitUntil:"networkidle"});
  await toggle(review);
  await button("Endorse version 2 privately").waitFor();
- console.log("Passed cancellation, passkey, reload, correction, withdrawal and revision review.");
+ await openHistory();
+ await button("Endorsements").click();
+ await history.getByText("No active endorsements in this workshop.").waitFor();
+ await button("Close and clear view").click();
+ assert.deepEqual(duplicateKeys,[]);
+ console.log("Passed cancellation, passkey, reload, correction, private history, withdrawal and revision review.");
 }finally{await browser.close()}

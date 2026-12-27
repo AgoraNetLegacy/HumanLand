@@ -76,6 +76,7 @@ it("keeps a missed prediction despite meeting the target, a dispute and a later 
   const mine=(await history()).forecast!;
   expect(mine).toMatchObject({outcome:"Missed",target:"100",prediction:"120",dispute:"Private count omitted"});
   expect(mine.updates.map(r=>r.observed)).toEqual(["110","123"]);
+  expect(mine.updates[1].changeNote).toBe("Added side door");
   expect((await privateHistory(db,second,{workshopId,expectedHandle:peer,consent:true})).forecast).toBeNull();
   expect(JSON.stringify(await publishedProjects(db,workshopId))).not.toMatch(/Private|rationale|forecast|confidence/);
 });

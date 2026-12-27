@@ -1,3 +1,4 @@
+import {supportVersion} from "./endorsement-version";
 import {decisionCheck,requireDecision} from "./decision-check";
 import {assuranceEnabled,recordTurn,turnProvider,voteProvider} from "./participation-assurance";
 import {ensureMember} from "./community-access";
@@ -393,15 +394,6 @@ export async function accountWorkshopModerationAction(db:PrismaClient,secret:unk
   throw new WorkshopError("Unknown moderation action.");
  });
 }
-type Endorsable={id:string;body:string;claimType:string;sourceUrl:string|null;sourceRole:string|null;assistance:string;
- revisions:{id:string;kind:string;body:string;assistance:string}[]};
-function supportVersion(c:Endorsable){
- const corrections=c.revisions.filter(r=>r.kind==="CORRECTION");
- const version=createHash("sha256").update(JSON.stringify([c.id,c.body,c.claimType,c.sourceUrl,c.sourceRole,c.assistance,
-  c.revisions.map(r=>[r.id,r.kind,r.body,r.assistance])])).digest("hex");
- return {version,correctionCount:corrections.length};
-}
-
 // The reader may remove their own record even after moderation hides the text.
 // Never return other members' endorsements, aggregate them or copy the wording.
 export async function workshopEndorsement(db:PrismaClient,secret:unknown,input:Record<string,unknown>){

@@ -11,3 +11,6 @@
 .entry a{display:inline-block;margin-top:10px;text-underline-offset:3px}
 .correction{border-inline-start:3px solid #4a8a70;padding-inline-start:12px;margin:16px 0}
 .panel :focus-visible{outline:3px solid #b35915;outline-offset:3px}
+.later{margin:14px 0;padding:14px;background:#fff6e6;border-inline-start:3px solid #af722a;border-radius:6px;color:#553819}
+.later p:last-child{margin-bottom:0}
+.entry button{max-width:100%;white-space:normal;min-height:42px}

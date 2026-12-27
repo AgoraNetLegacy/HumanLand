@@ -4,7 +4,7 @@ import type {PrivateHistory} from "@/lib/private-history";
 import {LocalTime} from "../components/local-time";
 import s from "./my-history.module.css";
 
-const views=["Contributions","Corrections","Forecast"] as const;
+const views=["Contributions","Endorsements","Corrections","Forecast"] as const;
 type View=typeof views[number];
 const rules:Record<string,string>={AT_LEAST:"At least",AT_MOST:"At most",EXACT:"Exactly"};
 
@@ -24,10 +24,14 @@ export function MyHistory({handle,workshopId,snapshot}:{handle:string;workshopId
   useEffect(()=>{
     clear();setReady(true);
     const hide=()=>{if(document.hidden)clear()};
+    const parent=openButton.current?.closest("details");
+    const collapse=()=>{if(!parent?.open)clear()};
+    parent?.addEventListener("toggle",collapse);
     document.addEventListener("visibilitychange",hide);
     window.addEventListener("pagehide",clear);
     return ()=>{
       request.current?.abort();
+      parent?.removeEventListener("toggle",collapse);
       document.removeEventListener("visibilitychange",hide);
       window.removeEventListener("pagehide",clear);
     };
@@ -49,10 +53,13 @@ export function MyHistory({handle,workshopId,snapshot}:{handle:string;workshopId
   }
   const address="/account-workshops?w="+encodeURIComponent(workshopId);
   const forecast=history?.forecast;
+  const endorsements=history?.endorsements??[];
+  const changed=endorsements.filter(e=>e.type==="statement"&&e.later.length>0);
+  const forecastChanged=forecast?.updates.some(u=>u.kind==="CORRECTION");
   const turns=history?.turns.filter(t=>view!=="Corrections"||(t.type==="turn"&&t.corrections.length>0))??[];
   return <section className={s.panel} aria-label="My private history">
     <h3>My history in this workshop</h3>
-    <p>View your shared turns, corrections and forecast for a published plan. Only your account can open this view. Closing it or switching tabs clears the view and leaves the originals in place.</p>
+    <p>Review your contributions, endorsements and predictions. Closing this view or switching browser tabs clears the display. Your records stay in the workshop.</p>
     <div className={s.actions}>
       <button type="button" ref={openButton} disabled={!ready||busy} onClick={show} aria-expanded={!!history}>
         {busy?"Loading history…":history?"Refresh my history":"Show my private history"}
@@ -63,18 +70,58 @@ export function MyHistory({handle,workshopId,snapshot}:{handle:string;workshopId
     </div>
     {error&&<p role="alert">Could not load history. Check your account and workshop access, then try again.</p>}
     {history&&<>
+      {view==="Contributions"&&(changed.length>0||forecast)&&<div className={s.entry}>
+        <h4>Worth revisiting</h4>
+        {changed.length>0&&<p><button type="button" className="outline" onClick={()=>choose("Endorsements")}>
+          Review {changed.length} updated {changed.length===1?"statement":"statements"}
+        </button></p>}
+        {forecast&&<p><button type="button" className="outline" onClick={()=>choose("Forecast")}>
+          Prediction · {forecast.outcome}{forecastChanged?" · Correction available":""}
+        </button></p>}
+      </div>}
       <div className={s.actions} role="group" aria-label="History sections">
         {views.map(v=><button type="button" key={v} className="outline" aria-pressed={view===v} onClick={()=>choose(v)}>{v}</button>)}
       </div>
       <div aria-live="polite">
-        {view==="Forecast"?forecast?<div className={s.entry}>
+        {view==="Endorsements"?<>
+          <p>{endorsements.length?"Your active endorsements in this workshop. Withdrawal removes an entry from this list.":"No active endorsements in this workshop."}</p>
+          {[...changed,...endorsements.filter(e=>e.type==="unavailable"||!e.later.length)].map(e=>
+            <article className={s.entry} key={e.anchor}>
+              {e.type==="unavailable"?<h4>Endorsed wording unavailable</h4>:<>
+                <small>{e.phase}</small>
+                <h4>You endorsed version {e.supportedVersion}</h4>
+                <p>{e.text}</p><small>{e.assistance}</small>
+                {e.included.map((r,i)=><div className={s.correction} key={i}>
+                  <strong>Included correction {i+1}</strong>
+                  <p>{r.text}</p><small><LocalTime iso={r.date}/> · {r.assistance}</small>
+                </div>)}
+                {e.later.length?<div className={s.later}>
+                  <h4>What changed since then</h4>
+                  {e.later.map((r,i)=><div key={i}>
+                    <strong>Version {e.supportedVersion+i+1}</strong>
+                    <p>{r.text}</p><small><LocalTime iso={r.date}/> · {r.assistance}</small>
+                  </div>)}
+                  <p>Your endorsement still applies only to version {e.supportedVersion}. Does this change your conclusion? What evidence would help you decide?</p>
+                </div>:<p>You support the current version.</p>}
+              </>}
+              <a href={address+e.anchor}>Review or withdraw in discussion</a>
+            </article>)}
+        </>:view==="Forecast"?forecast?<div className={s.entry}>
           <small>Recorded <LocalTime iso={forecast.date}/></small>
           <h4>{forecast.metric}</h4>
           <p>Project target · {forecast.direction==="MIN"?"At least":"At most"} {forecast.target}</p>
           <p>Your prediction · {rules[forecast.rule]} {forecast.prediction} · {forecast.confidence}% confidence · Due {forecast.reviewOn} UTC</p>
           <p>{forecast.rationale}</p>
           <strong>Original outcome · {forecast.outcome}</strong>
-          {forecast.updates.map(u=><p key={u.version}>Version {u.version} · {u.kind==="RESULT"?"Result":"Correction"} · {u.metric} · {u.observed??"No observation"}</p>)}
+          {forecast.updates.map(u=><div key={u.version} className={u.kind==="CORRECTION"?s.later:undefined}>
+            <p>Version {u.version} · {u.kind==="RESULT"?"Result":"Correction"} · {u.metric} · {u.observed??"No observation"}</p>
+            {u.kind==="CORRECTION"&&u.changeNote&&<p>Reason for correction · {u.changeNote}</p>}
+          </div>)}
+          {forecastChanged&&<p>Later corrections leave the original outcome unchanged.</p>}
+          <p>{forecast.outcome==="Matched"?"Which evidence helped you predict this result?":
+            forecast.outcome==="Missed"?"Which assumption would you revisit before making another prediction?":
+            forecast.outcome==="Inconclusive"?"The comparison was inconclusive. What observation would settle it?":
+            "The result is still pending. Which observation will you check?"}</p>
           {forecast.dispute&&<p>Disputed · {forecast.dispute}</p>}
           <a href={"/projects?w="+encodeURIComponent(workshopId)+"#forecast"}>Review forecast and dispute options</a>
         </div>:<p>No forecast for a published plan in this workshop.</p>:<>

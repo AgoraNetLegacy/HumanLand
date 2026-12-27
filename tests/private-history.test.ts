@@ -81,3 +81,34 @@ it("checks both workshop and membership revocation on subsequent reads",async()=
   try{await expect(read(first)).rejects.toMatchObject({status:403})}
   finally{await db.passkeyLabMembership.update({where:{id:owner},data:{revokedAt:null}})}
 });
+
+it("shows the exact endorsed version and later corrections only to its endorser",async()=>{
+ const {supportVersion}=await import("../lib/endorsement-version");
+ const endorsed=await db.contribution.findFirstOrThrow({where:{workshopId:another,memberId:other}});
+ const patch={workshopId:another,memberId:other,contributionId:endorsed.id};
+ await reviseContribution(db,{...patch,body:"First clarification"});
+ const revisions=await db.contributionRevision.findMany({where:{contributionId:endorsed.id}});
+ const saved=await db.labEndorsement.create({data:{...patch,memberId:owner,...supportVersion({...endorsed,revisions})}});
+ const before=(await read(another)).endorsements;
+ expect(before).toMatchObject([{supportedVersion:2,latestVersion:2,included:[{text:"First clarification"}],later:[]}]);
+ await reviseContribution(db,{...patch,body:"A new observation"});
+ const result=(await read(another)).endorsements;
+ expect(result).toMatchObject([{text:"Another member",supportedVersion:2,latestVersion:3,
+  included:[{text:"First clarification"}],later:[{text:"A new observation"}]}]);
+ expect(JSON.stringify(result)).not.toContain(saved.version);
+ expect((await read(first)).endorsements).toEqual([]);
+ expect((await privateHistory(db,second,{expectedHandle:other,consent:true,workshopId:another,memberId:owner})).endorsements).toEqual([]);
+ await db.labEndorsement.update({where:{id:saved.id},data:{version:"invalid"}});
+ expect((await read(another)).endorsements).toEqual([{type:"unavailable",anchor:"#contribution-"+endorsed.id}]);
+ await db.labEndorsement.delete({where:{id:saved.id}});
+ expect((await read(another)).endorsements).toEqual([]);
+});
+it("omits unrevealed statements and withholds restricted endorsement wording",async()=>{
+ const {supportVersion}=await import("../lib/endorsement-version");
+ for(const workshopId of [hidden,restricted]){
+  const c=await db.contribution.findFirstOrThrow({where:{workshopId,memberId:owner},
+   include:{revisions:{orderBy:[{createdAt:"asc"},{id:"asc"}]}}});
+  await db.labEndorsement.create({data:{workshopId,memberId:owner,contributionId:c.id,...supportVersion(c)}});
+  expect((await read(workshopId)).endorsements).toEqual(workshopId===hidden?[]:[{type:"unavailable",anchor:"#contribution-"+c.id}]);
+ }
+});
