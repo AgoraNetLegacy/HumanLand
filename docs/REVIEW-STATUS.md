@@ -10,7 +10,7 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 ## Guest investigation · 27 December 2026
 
-The [first five delivery phases](PUBLIC-PROBLEM-SOLVING.md) have a local example. Signed-out Explore features a fictional rent comparison. World challenges keeps the example outside the pinned catalogue and archive. The [source record](WORLD-CHALLENGES.md) identifies the assumptions and review limits. The calculator operates in the browser without Qwen, external datasets or a new database table. No calculator entries are imported into workshops. Closing the page discards the local question unless the reader explicitly downloads it.
+The [first five delivery phases](PUBLIC-PROBLEM-SOLVING.md) have a local example. Explore offers [a choice of questions](SHARED-INVESTIGATIONS.md). Housing links to the fictional rent comparison. World challenges keeps the example outside the pinned catalogue and archive. The [source record](WORLD-CHALLENGES.md) identifies the assumptions and review limits. The calculator operates in the browser without Qwen, external datasets or a new database table. No calculator entries are imported into workshops. Closing the page discards the local question unless the reader explicitly downloads it.
 
 [Regression checks and reader protocol](GUEST-CHECKS.md) · [Calculator browser checks](../scripts/check-rent-browser.mjs). Real source approval, independent reproduction, assistive technology review, the five-reader test and a pilot decision are still open. Keep the existing participation and production boundaries.
 

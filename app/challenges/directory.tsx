@@ -57,7 +57,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
   const pin=items.find(i=>i.id===saved.pinnedIssue);
   const changed=filters.region!==saved.region||filters.newest!==saved.newest||
     filters.topics.length!==saved.topics.length||filters.topics.some(t=>!saved.topics.includes(t));
-  const Heading=full?"h1":"h2";
+  const Heading="h2";
 
   useEffect(()=>{
     const restore=(e:PageTransitionEvent)=>{if(e.persisted&&member)window.location.reload()};
@@ -98,7 +98,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
       </div>}
       <div className={s.head}>
         <div>
-          <Heading id="library-heading">World challenges</Heading>
+          <Heading id="library-heading">{full?"Practice archive":"World challenges"}</Heading>
           <p>Fictional cases. See what changed, then choose a question to work on.</p>
           <a className={s.inquiry} href={inquiryPath}>Examine a claim · Can 81 homes reach a tap? →</a>
         </div>

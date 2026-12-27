@@ -17,6 +17,10 @@ This sequence reuses existing capabilities. Phase numbers here describe delivery
 | 09 · Follow-up | Show commitments, corrections, missed targets and review dates. | A new reader can explain the original disagreement and what changed. |
 | 10 · Readiness | Test accessibility, independent operation, moderation, participation and privacy. | Record a hold, revision or invitation decision under the existing pilot rules. |
 
+## Shared local prototype
+
+[Try the cross-topic walkthrough](SHARED-INVESTIGATIONS.md). The twelve practice questions, comparison tools, workshop templates and optional two-idea review are prototypes across phases 02–08. Real evidence review, independent reader sessions and the later decisions below remain open.
+
 ## Decisions before expansion
 
 **After 05.** With consent and approval, ask five new readers to find the source, change one value, explain the result and identify a limitation in ten minutes without coaching. Aim for at least four successful sessions. Stop on any unintended disclosure. Automated checks cannot supply this result.

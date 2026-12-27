@@ -1,3 +1,4 @@
+import {Topics} from "./investigations/topics";
 import WaterTour, {waterTourEditions} from "./components/water-tour";
 import {sampleCard} from "@/lib/investigations/housing";
 import Directory from "./challenges/directory";
@@ -39,8 +40,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
       circles:personal.circles,muted:personal.muted,activity:personal.feed.map(f=>({id:f.circle.id,posted:f.posted}))}:undefined}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>;
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
-      {personal?<PersonalHome me={personal}>{discovery}</PersonalHome>:<>
-        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome example={sampleCard()} signedIn={!!session} hasTour={!!tour}/>}
+      {personal?<PersonalHome me={personal}><Topics/>{discovery}</PersonalHome>:<>
+        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session} hasTour={!!tour}/>}
+        <Topics/>
         {tour&&<WaterTour editions={tour}/>}
         {discovery}
       </>}

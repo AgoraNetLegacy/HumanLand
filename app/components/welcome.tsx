@@ -42,36 +42,19 @@ export type GuestExample = {
   source: string;
 };
 
-const water: GuestExample = {
-  topic: "Water",
-  question: "Can 81 homes really reach a tap?",
-  prompt: "A town counted routes on a map. Walk them with the team and see what changes.",
-  reason: "One locked gate can change a public decision. This exercise lets you check the count and challenge the result.",
-  action: "Try the one-minute case",
-  href: "#first-case",
-  source: "/challenges/HL-WATER-0001?edition=6#sources",
-};
-
-export default function Welcome({signedIn,hasTour,example}:{
-  signedIn:boolean;hasTour:boolean;example?:GuestExample;
-}){
-  const feature = !signedIn && process.env.HUMANLAND_GUEST_EXAMPLE !== "off"
-    ? example ?? (hasTour ? water : undefined) : undefined;
+export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boolean}){
+  const feature = !signedIn && process.env.HUMANLAND_GUEST_EXAMPLE !== "off";
   if (feature) return <section className={s.welcome+" "+s.feature} aria-labelledby="welcome-title">
     <div>
-      <span className={s.kicker}>{feature.topic} · Fictional example</span>
-      <h1 id="welcome-title">{feature.question}</h1>
-      <p>{feature.prompt}</p>
+      <span className={s.kicker}>Human-led problem solving</span>
+      <h1 id="welcome-title">What would you <em>change?</em></h1>
+      <p>Start with a problem that affects your life. Check the evidence, explore connections and compare ideas with people who see things differently.</p>
       <div className="hero-actions">
-        <a className="primary" href={feature.href}>{feature.action} →</a>
-        <a className={s.sources} href={feature.source}>Read the sources</a>
+        <a className="primary" href="#topics">Choose a question ↓</a>
+        <a className={s.sources} href="/challenges#topics">Browse all topics</a>
       </div>
-      <div className={s.entry}>No sign-in needed · No AI required</div>
+      <div className={s.entry}>Fictional practice · No sign-in or AI required</div>
       <div className={s.about}>
-        <details>
-          <summary>Why this question?</summary>
-          <p>The HumanLand team chose this example. {feature.reason} You can disagree or choose another case.</p>
-        </details>
         <details>
           <summary>How do participation checks work?</summary>
           <p>In workshops, a passkey confirms account control. Periodic checks help deter automation. They cannot prove who wrote a post or whether accounts belong to different people.</p>
@@ -79,7 +62,7 @@ export default function Welcome({signedIn,hasTour,example}:{
         </details>
       </div>
       <div className={s.alternatives}>
-        {hasTour && feature !== water && <a href="#first-case">Try the one-minute case</a>}
+        {hasTour && <a href="#first-case">Try the one-minute case</a>}
         <a href="#challenges">Explore world challenges ↓</a>
         <a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>
         <a href="/passkeys?start=1">Create account</a>

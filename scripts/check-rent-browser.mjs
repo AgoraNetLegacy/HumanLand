@@ -6,9 +6,8 @@ export async function checkRentExample(page, origin) {
   const path = "/investigations/metro-vancouver-rent/1";
   const fits = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.goto(origin, {waitUntil:"networkidle"});
-  const guest = page.locator('section[aria-labelledby="welcome-title"]');
-  assert.equal(await guest.getByRole("link", {name:"Read the sources"}).getAttribute("href"), path+"#sources");
-  await guest.getByRole("link", {name:/Check the numbers/}).press("Enter");
+  await page.goto(origin+"/investigations/housing",{waitUntil:"networkidle"});
+  await page.getByRole("link",{name:/Try the separate rent calculator/}).press("Enter");
   await page.waitForURL(origin+path, {waitUntil:"networkidle"});
   const tool = page.getByRole("region", {name:"Rent calculator"});
   const status = tool.getByRole("status");

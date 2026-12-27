@@ -96,6 +96,12 @@ try {
   await page.getByRole("region",{name:"Rent calculator"}).waitFor();
   assert.ok((await page.locator(".account-chip").innerText()).includes(handle));
   await go("/");
+  await go("/account-workshops?topic=food");
+  assert.equal(await page.locator('textarea[name="question"]').inputValue(),"What keeps fresh food within reach?");
+  assert.ok((await page.locator('textarea[name="success"]').inputValue()).includes("produce"));
+  await go("/account-workshops?topic=food&issue=HL-WATER-0001&edition=6");
+  await page.getByRole("heading",{name:"Workshop unavailable"}).waitFor();
+  await go("/");
   const cases=page.locator("#challenges");
   await cases.getByRole("button",{name:"Housing",exact:true}).click();
   await cases.getByLabel("Fictional region").selectOption("Metropolitan");

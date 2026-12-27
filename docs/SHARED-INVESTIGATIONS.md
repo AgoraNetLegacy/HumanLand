@@ -1,0 +1,23 @@
+# One investigation process across topics
+
+## Try it without an account
+
+Choose **Browse all topics** on Explore. The twelve starting questions are fictional exercises for Canadian and US communities. The team selected them to explore different kinds of evidence, dependencies and trade-offs. They are not ranked by urgency, popularity or location. The three featured questions cover time, information and physical access. The signed case archive and subscriptions keep their original IDs and history.
+
+1. Open **Employment**. A count of shifts posted in advance can miss last-minute revisions. Decide what a better record would include.
+2. Change the second count and inspect the method. The groups have the same denominator. The difference describes a scenario, never an observed effect.
+3. Open the proposed link to healthcare. Would earlier notice reduce appointment conflicts? Check the suggested comparison. Look for other explanations, including appointment hours.
+4. Follow the link to **Healthcare** and trace the connection back. Each directional link comes from a specific editorial hypothesis. Reading a link creates no citation, endorsement or extra evidence.
+5. Compare an evening clinic with a weekend session. Preview all seven steps before deciding whether to work with others.
+
+## In a workshop
+
+**Prepare a workshop** passes one allowlisted topic ID. Active members get five editable fields, with no automatic submission. The topic supplies an affected group, a research question and a possible measure. Refine the location, time period and success threshold before creating the workshop. Scenario edits and private comparisons never enter the template. This is a starting draft with no live association to the editorial text.
+
+Invite another participant before the first turn. Each person describes a goal and a concern independently. During responses in the first phase, compare two eligible revealed contributions. The comparison uses the same workshop view and excludes restricted, corrected, unrevealed or previous-cycle material. It makes no inference about consensus. Use an ordinary reply to ask whether the authors agree. Keep unresolved objections in the finding and obtain separate consent before any publication.
+
+## What still requires review
+
+The [topic catalogue](../lib/investigations/topics.ts) contains prompts and invented counts. Reviewing real Canadian and US data requires source rights, geography, dates, population, limitations, contrary evidence and a separate approval. The examples are outside the signed release archive, automated research and correction distribution. The relationship list is an editorial starting point. User-authored evidence links, cross-case notifications and any persistent shared-goal record need their own privacy and consent review.
+
+Run the [topic walkthrough](../scripts/check-topics-browser.mjs) through the isolated passkey browser suite and the [profile checks](../scripts/test-profile-browser.mjs) for member handoff. Review keyboard and assistive technology use with people before expansion. No public enrollment, paid AI or schema changes are required for the exercise.

@@ -50,9 +50,13 @@ Our goal is to establish that humans are participating, not to establish their l
 
 See [participation checkpoints](docs/PARTICIPATION-CHECKPOINTS.md), [checkpoint implementation](lib/participation-checkpoints.ts) and [current readiness](docs/REVIEW-STATUS.md).
 
-## Try the rent calculator
+## Start with a question
 
-Open [the fictional housing example](http://localhost:3000/investigations/metro-vancouver-rent/1) after starting the local demo. Choose **Check the numbers** on signed-out Explore or find it in World challenges. No account, AI service or personal figures are needed.
+Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Choose one of twelve fictional investigations, try a comparison and trace a proposed link to another subject. For example, explore how advance notice of shifts might affect access to healthcare. Inspect the trade-offs and [preview the workshop process](docs/SHARED-INVESTIGATIONS.md). A member can edit the starting questions before creating a private workshop.
+
+### Housing example
+
+Open [the fictional housing example](http://localhost:3000/investigations/metro-vancouver-rent/1) after starting the local demo. Choose **Housing** in World challenges and follow the separate rent calculator link. No account, AI service or personal figures are needed.
 
 At the starting values, rent exceeds the selected benchmark by **$370 per month**. Change rent to **2080** to close the gap. Open **Show the calculation**, then decide what the comparison leaves out. These invented inputs make no claim about actual Metro Vancouver rents. Your edits stay on the page. Downloading a question includes the question and edition only.
 

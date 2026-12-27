@@ -1,3 +1,4 @@
+import {Topics} from "../investigations/topics";
 import {readerAccount} from "../components/reader-account";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
@@ -21,6 +22,8 @@ export default async function Page(){
   return <WorkspaceFrame account={await readerAccount()} active="challenges" title="WORLD CHALLENGES">
     <main data-archive="ready" className={"content product-content "+s.main}>
       <a href="/">← Explore</a>
+      <h1>World challenges</h1>
+      <Topics full/>
       <Directory items={library.map(indexIssue)} example={sampleCard()} full/>
       <section className={s.guide}>
         <small>How to read a case</small>
