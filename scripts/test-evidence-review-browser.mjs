@@ -59,5 +59,41 @@ try{
   await a.getByRole("button",{name:"Revise as a new draft"}).click();
   assert.equal(await a.getByLabel("Publisher").inputValue(),"Demo publisher");
   assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await a.goto(origin+"/challenges",{waitUntil:"networkidle"});
+  await a.getByLabel("Find a category or issue").fill("housing affordability");
+  await a.getByLabel("Country",{exact:true}).selectOption("Canada");
+  await a.getByLabel("Province or territory").selectOption("British Columbia");
+  await a.getByLabel("City or community").fill("New Westminster");
+  await a.locator("details details").getByRole("link",{name:/Explore connections/}).click();
+  await a.waitForLoadState("networkidle");
+  const debt=a.getByRole("button",{name:"Household debt"});
+  await debt.press("Enter");
+  await a.getByText(/New Westminster.*Do renters borrow/).waitFor();
+  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await a.getByRole("link",{name:"Prepare a workshop"}).click();
+  await a.locator('textarea[name="question"]:not([readonly])').waitFor();
+  assert.match(await a.locator('textarea[name="question"]').inputValue(),/New Westminster.*Do renters borrow/);
+  await a.goto(origin+"/challenges/connections?topic=question-housing-affordability",{waitUntil:"networkidle"});
+  await debt.click();
+  await a.getByRole("link",{name:/Explore Household debt/}).click();
+  await a.getByRole("heading",{name:"Household debt",exact:true}).waitFor();
+  await a.waitForLoadState("networkidle");
+  await a.getByRole("button",{name:"Housing affordability"}).click();
+  await a.getByRole("link",{name:/Support or challenge/}).click();
+  const target=a.locator('#compose select[name="target"]');
+  assert.match(await target.inputValue(),/Housing affordability → Household debt.*Do renters borrow/);
+  for(const [name,value] of Object.entries({source:"https://example.org/panel",publisher:"Sample panel",
+    period:"2025",area:"Canada",description:"Check income loss.",limitation:"Survey response bias."}))
+    await a.locator('#compose [name="'+name+'"]').fill(value);
+  await submit(a,"Save private draft");
+  await a.getByText(/Private draft ·/).waitFor();
+  await a.getByLabel("Reviewer’s demo handle").fill(handle);
+  await submit(a,"Send for review");
+  await a.getByText(/Awaiting review ·/).waitFor();
+  await b.reload({waitUntil:"networkidle"});
+  await b.locator("#incoming").getByText(/Housing affordability → Household debt.*Do renters borrow/).waitFor();
+  assert.equal((await b.request.get(origin+"/challenges/connections?topic=bad")).status(),404);
+  assert.equal((await b.request.get(origin+topic+"&link=bad")).status(),404);
+  console.log("Passed connection navigation, scoped drafts and review handoff.");
   console.log("Passed private draft, assignment, feedback and revision on two accounts.");
 }finally{await browser.close()}

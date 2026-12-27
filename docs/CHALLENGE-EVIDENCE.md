@@ -37,3 +37,14 @@ Assignments and decisions require active, distinct accounts and respect member b
 Recommendations never publish. An editor still checks sources and reuse terms and proposes a separate repository change through the protected pull request process. There is no public submission feed, automated approval, AI verdict or external notification. The queue is local and updates on reload.
 
 Run `npm run test:isolated` for permission and lifecycle checks. With the same disposable local fixture environment as the profile browser checks, run `node scripts/test-evidence-review-browser.mjs` to test the two-account workflow. Never run fixture tests against personal data.
+
+## Review a connection
+
+Open **Explore connections** from an issue in World challenges. The directory shortcut starts at housing affordability. The [editorial list](../lib/investigations/links.ts) contains 131 suggested relationships covering all 124 issues. Direction indicates which influence to investigate. The list has no ranking, probability or finding of causality.
+
+- Select a possible contributor or effect. Read the proposed question and the suggested comparison. Follow the adjacent issue to explore another step. Each step needs separate evidence. A chain of links cannot establish a root cause.
+- For housing affordability → household debt, compare changes in borrowing after rent increases. Check income loss and medical expenses over the same period. Consider what would count against the explanation. A shelter price index alone cannot answer this question.
+- **Prepare a workshop** opens an editable title and question with the optional place from this tab. The workshop does not import a finding or other members’ reviews.
+- **Support or challenge this link** selects the relationship in the private evidence form. Specify the source's actual geography. The server checks both endpoints, direction, question and comparison when saving, assigning and deciding. Changing the published wording invalidates the old reference. Reviewers can recommend editorial review, request changes or decline. No decision edits the map automatically.
+
+Tests in tests/connections.test.ts check reachability without assuming cause flows in both directions. The two-account evidence browser script checks the workshop draft and the reference that a reviewer receives.
