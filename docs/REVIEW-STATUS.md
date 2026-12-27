@@ -8,6 +8,10 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Parallel checks.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
+## MR-005 · Two-pass local research review · 26 December 2026
+
+[Recorded V3 results](../scripts/research-baseline-v3.json) show stable rankings with lower coverage than V2 and three unsupported recommendations on three controls. [V4](RESEARCH-NOTES.md#version-4-evidence-review) adds source-field checks, a second assessment and a 103-question evaluation. Simulated tests exercise both agreement and refusal to recommend. The browser walkthrough covers source excerpts, rejection and independent selection. Live Qwen V4 performance and independent reader review remain open.
+
 ## V3-08 · Local source ranking · 26 December 2026
 
 The [second live run](RESEARCH-NOTES.md#second-live-baseline) included extra citations in 28 of 30 selections and missed the Water trial criterion three times. The [version 3 evaluation](RESEARCH-NOTES.md#version-3-local-evaluation) compares individual assessments with keyword matching, checks shuffled request order and tests whether Qwen abstains on missing evidence. Simulated runs verify the workflow. Live performance and independent reader outcomes remain open.

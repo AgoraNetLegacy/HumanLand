@@ -71,7 +71,7 @@ Only the first two suggested sources open for comparison. Every suggested source
 | Step | Responsibility |
 | --- | --- |
 | Select the material | The command checks the bundled fictional catalogue against the repository’s release fingerprints. It accepts an issue ID and exact edition number. It cannot read a workshop, an arbitrary file, a custom URL or a private draft as research input. |
-| Suggest a focus | Local Qwen rates one public source at a time against the request, case question, assumption and dissent. HumanLand ranks the ratings and restores citation numbers. An explicit topic fixes the focus. Otherwise the leading source supplies a predefined question key. |
+| Suggest a focus | Local Qwen reviews the public records twice. HumanLand checks the citations against the pinned edition. An explicit topic fixes the focus. Otherwise the first pass selects a predefined question key. |
 | Check the selection | The browser checks the packet format, issue, edition, fingerprint, source numbers and question key. Extra claims, invented references, repeated selections and mismatched editions are refused. A malformed import leaves prior decisions untouched. |
 | Review the evidence | The reader checks the method, uncertainty, attribution, omissions and fairness. Rejecting a suggestion removes it from the optional selections. The edition’s latest finding and unresolved disagreement remain visible as context. |
 | Assemble the draft | HumanLand copies the selected findings verbatim from the edition. It labels AI-selected items, includes limitations and dissent and links back to the edition. The output is an unpublished text file. |
@@ -110,7 +110,7 @@ With a local llama.cpp server running on the model machine, use its port. For ex
 HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate
 ```
 
-The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues 26 sequential source assessments for six tasks through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
+The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues 12 requests for six tasks through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
 
 ### Expanded comparison
 
@@ -152,11 +152,33 @@ The [operator’s 26 December run](../scripts/research-baseline-v2.json) at d13d
 Qwen sees one source without its number or the reference key. HumanLand ranks primary evidence above direct supporting material. Within a grade, it prioritizes counterevidence, then keyword overlap and title. It keeps a contrasting rating when available. These flags need human scrutiny. Two conflicting ratings do not establish that two sources disagree. Background alone produces no suggestion. Comparisons require two qualifying sources. A failed request invalidates the task.
 
 ```sh
-HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --extended --check-order
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --v3 --extended --check-order
 ```
 
 A complete paired run uses 236 source assessments. Omit `--check-order` for 124. A fixed shuffle changes request order for each scored task. Compare ordered citation lists, including empty lists, across passes. The comparison excludes focus. A change could also reflect model variability. Incomplete repeats receive no stability credit.
 
 Three separate controls ask for lead concentration, electricity bills and invoice amounts absent from the records. Expect three abstentions. A refusal or error is inconclusive. Abstaining on an answerable task earns no coverage credit. Review all omissions and disagreements with a reader before judging improvements.
 
-Run `npm --silent run research:evaluate -- --keywords --extended` offline for a simple word overlap comparison. It selects one source or two for comparisons. It covered 10/30 reference sets and ranked a reference first on 17/30. Different selection limits affect exact matches. Preserve dissent and compare reader choices on fresh cases before changing models. The version 3 live run is pending.
+Run `npm --silent run research:evaluate -- --keywords --extended` offline for a simple word overlap comparison. It selects one source or two for comparisons. It covered 10/30 reference sets and ranked a reference first on 17/30. Different selection limits affect exact matches. Preserve dissent and compare reader choices on fresh cases before changing models. The [operator-reported V3 run](../scripts/research-baseline-v3.json) covered 24/30 sets with 19 reference-first and five exact matches. All 30 ordered lists repeated. All three missing-evidence questions produced suggestions.
+
+
+### Version 4 evidence review
+
+Run the local benchmark with the same model and settings as the previous trial.
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --full --check-order
+```
+
+The full comparison makes up to 362 sequential calls. Without the order check it makes 206. For a shorter comparison use `--extended` alone for the original 30 questions and three controls. The full set adds 48 questions with editorial references and 22 controls without answers. These are fresh prompts on familiar fictional records. They are public, correlated and unsuitable as a blind generalization test.
+
+1. Qwen sees all sources from the chosen edition. It assesses sufficiency and selects up to three source fields with a proposed role for each. Relevant context cannot qualify by itself.
+2. A second prompt asks the same model to check the question afresh. It sees the records in reverse order with new IDs and no first answer. This can catch disagreement. Both passes can share the same mistake.
+3. HumanLand restores source numbers and requires agreement on the set of records, fields and roles. The first pass sets the order with context last. A comparison requires two sources including the trial result if present. In the current catalogue the correction revises the trial result. V4 withholds that result if its correction is missing. Revisit this rule before admitting histories with multiple trials.
+4. The browser displays the exact finding, method or limit from the pinned record. The model supplies no quotation text. A real passage may still be irrelevant. Check the role and read the full record. Reject any or all suggestions. Imported packets cannot authenticate authorship or prove that two passes ran. Older packets remain readable. Approval, voting and publication stay with people.
+
+The report separates joint insufficiency from disagreements, incomplete pairs and missing historical evidence. Check both missing-evidence totals. A withheld suggestion can reflect disagreement. Only joint insufficiency indicates both prompts explicitly found the evidence missing. Invalid outputs and service errors receive no credit. Reordering rotates the records before repeating both passes on the 78 scored questions. Repeated abstentions count as stable empty lists, so review nonempty rankings separately.
+
+Compare V2 and V3 only with the matched 30. Inspect the new 48 separately. Proposed targets are 95% full reference coverage, 85% reference-first, 95% joint abstention on controls and 95% order stability. Check for any misquoted text and review counterevidence by hand. Treat the targets as development goals. Fresh cases and independent readers are still needed.
+
+The assessment callback in `scripts/research-verify.mjs` accepts fixed instructions, public input and a schema, and returns JSON text. The same validation and scoring can support later adapter comparisons. The only configured model path is local llama.cpp. No cloud fallback is enabled.

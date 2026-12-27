@@ -25,7 +25,8 @@ export function findSources(m:Material, query:string) {
   });
 }
 
-export type Suggestions = {sources:number[]; focus:Focus};
+type Citation = {number:number; field:"finding"|"method"|"limit"; role:"direct"|"context"|"counter"};
+export type Suggestions = {sources:number[]; focus:Focus; citations?:Citation[]};
 export type Decision = "keep"|"reject";
 export type Review = {decisions: Record<number,Decision>; focus?: Decision; checked:boolean};
 
@@ -35,13 +36,22 @@ function exact(value:unknown, keys:string[]): value is Record<string,unknown> {
 }
 
 export function selections(raw:unknown, count:number): Suggestions {
-  if (!exact(raw, ["sources","focus"]) || !Array.isArray(raw.sources) ||
+  if ((!exact(raw, ["sources","focus"]) && !exact(raw, ["sources","focus","citations"])) || !Array.isArray(raw.sources) ||
       !raw.sources.length || raw.sources.length > 3 ||
       new Set(raw.sources).size !== raw.sources.length ||
       raw.sources.some(n => !Number.isSafeInteger(n) || n < 1 || n > count) ||
       typeof raw.focus !== "string" || !Object.hasOwn(prompts,raw.focus))
     throw Error("Unknown source, duplicate selection or unsupported suggestion.");
-  return {sources:[...raw.sources],focus:raw.focus as Focus};
+  const result:Suggestions={sources:[...raw.sources],focus:raw.focus as Focus};
+  if(Object.hasOwn(raw,"citations")){
+    if(!Array.isArray(raw.citations)||raw.citations.length!==result.sources.length||
+      raw.citations.some((c,i)=>!exact(c,["number","field","role"])||c.number!==result.sources[i]||
+        typeof c.field!=="string"||!["finding","method","limit"].includes(c.field)||
+        typeof c.role!=="string"||!["direct","counter","context"].includes(c.role))||
+      raw.citations[0].role==="context")throw Error("Invalid citation.");
+    result.citations=raw.citations as Citation[];
+  }
+  return result;
 }
 
 export function readSuggestions(text:string, m:Material): Suggestions {

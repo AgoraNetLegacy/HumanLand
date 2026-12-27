@@ -26,7 +26,8 @@ export async function checkResearch(page,waterURL) {
   assert.ok(await download.isEnabled());
   const payload=await (await page.request.get(waterURL+"/download?edition=6")).json();
   const packet={format:"humanland-research-v1",issue:"HL-WATER-0001",edition:6,
-    digest:payload.manifest.digest,selection:{sources:[5,6],focus:"access"}};
+    digest:payload.manifest.digest,selection:{sources:[5,6],focus:"access",citations:[
+      {number:5,role:"direct",field:"finding"},{number:6,role:"counter",field:"limit"}]}};
   await panel.getByText("Optional · Review local Qwen suggestions").press("Enter");
   const input=panel.getByLabel("Suggestion JSON");
   await input.fill(JSON.stringify({...packet,selection:{...packet.selection,sources:[99]}}));
@@ -36,6 +37,8 @@ export async function checkResearch(page,waterURL) {
   await input.fill(JSON.stringify(packet));
   await button("Load suggestions").press("Enter");
   await panel.getByText(/AI-assisted review/).waitFor();
+  await panel.getByText("AI suggests counterevidence",{exact:true}).waitFor();
+  await panel.getByText(/From the limit · “The audit covered one weekday/).waitFor();
   assert.ok(await download.isDisabled());
   assert.equal(await search.inputValue(),"");
   assert.match(await comparison.innerText(),/HL-WATER-0001 · Edition 6/);

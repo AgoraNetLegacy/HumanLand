@@ -122,8 +122,14 @@ export default function ResearchReview({material:m, bundled, milestones}:{materi
       </div>
       {m.sources.map((source,i)=>{
         const n=i+1;
+        const citation=suggestion?.citations?.find(c=>c.number===n);
         return <div key={n} className={s.card}>
           <small>S{n} · {source.date}{suggestion?.sources.includes(n) && " · AI suggestion"}</small>
+          {citation && <div>
+            <strong>AI suggests {citation.role==="counter"?"counterevidence":citation.role==="direct"?"direct evidence":"context"}</strong>
+            <p>From the {citation.field} · “{source[citation.field]}”</p>
+            <small>Check whether this passage answers the question.</small>
+          </div>}
           <Evidence material={m} n={n}/>
           <Choices label={"Source "+n} value={review.decisions[n]} choose={d=>
             setReview({ ...review,checked:false,decisions:{...review.decisions,[n]:d} })}/>

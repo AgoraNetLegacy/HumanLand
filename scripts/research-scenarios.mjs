@@ -1,3 +1,4 @@
+import {fresh,gaps} from "./research-expansion.mjs";
 // Fixed fictional claims to scrutinize. Only the question for the requested
 // edition goes into a prompt. Scoring keys live in the evaluator.
 const scenarios = [
@@ -36,9 +37,9 @@ const controls=[
 export const controlKeys=controls.map(([topic,version],i)=>[topic,version,"control-"+(i+1)]);
 
 export function scenarioQuestion(id,version,key){
-  if(typeof key!=="string"||!/^(case|control)-[1-9]\d?$/.test(key))return;
+  if(typeof key!=="string"||!/^(case|control|fresh|gap)-[1-9]\d?$/.test(key))return;
   const [group,n]=key.split("-");
-  const row=(group==="case"?scenarios:controls)[Number(n)-1];
+  const row=({case:scenarios,control:controls,fresh,gap:gaps})[group][Number(n)-1];
   if(row && id==="HL-"+row[0]+"-0001" && version===row[1])return row[2];
 }
 

@@ -374,7 +374,7 @@ test("v3 reports missing evidence and order changes separately from the 30 score
   assert.deepEqual(recordedV2(30),{valid:30,covered:26,firstChoice:20,exact:2,extra:28});
   assert.deepEqual(recordedV2(6),{valid:6,covered:5,firstChoice:3,exact:2,extra:4});
   let count=0;
-  const report=await evaluate({extended:true,checkOrder:true,fetcher:rateSource(()=>{
+  const report=await evaluate({mode:"v3",extended:true,checkOrder:true,fetcher:rateSource(()=>{
     count++;
     return count<=5?rating("primary"):rating();
   })});
@@ -388,6 +388,68 @@ test("v3 reports missing evidence and order changes separately from the 30 score
   const offline=await evaluate({mode:"keywords",extended:true,fetcher:()=>assert.fail("no model for keyword search")});
   assert.equal(offline.rows.length,30);
   assert.equal(offline.valid,report.keywords.valid);
-  const failed=await evaluate({fetcher:mock({wrong:true}),checkOrder:true});
+  const failed=await evaluate({mode:"v3",fetcher:mock({wrong:true}),checkOrder:true});
   assert.ok(failed.rows.every(r=>r.status==="invalid"&&r.order==="incomplete"));
+});
+
+import {suggestVerified} from "./research-local.mjs";
+import {recordedV3} from "./research-evaluate.mjs";
+
+const pick=(id,field="finding",role="direct")=>({id,field,role});
+const decision=(...picks)=>({sufficient:!!picks.length,focus:"evidence",picks});
+test("v4 validates two blind passes and restores exact passages from the pinned edition",async()=>{
+  const calls=[];
+  const server=rateSource((input,body)=>{
+    calls.push(input);
+    assert.equal(body.temperature,0);
+    assert.deepEqual(Object.keys(input).sort(),["assumption","dissent","prompts","question","records","request"]);
+    return decision(pick(input.records.find(r=>r.stage==="Result").id),
+      pick(input.records.find(r=>r.stage==="Correction").id,"limit","counter"));
+  });
+  const packet=await suggestVerified(water.id,"6",server,"compare");
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].records[0].title,calls[1].records.at(-1).title);
+  const suggestion=readSuggestions(JSON.stringify(packet),m);
+  assert.deepEqual(suggestion.sources,[5,6]);
+  assert.deepEqual(suggestion,(await suggestVerified(water.id,"6",server,"compare",undefined,true)).selection);
+  assert.match(m.sources[5][suggestion.citations[1].field],/wheelchair/);
+  assert.equal(brief(m,suggestion,{decisions:{5:"reject",6:"reject"},focus:"reject",checked:true}),"");
+  for(const edit of [{number:1},{field:"constructor"},{quote:"made up"},{role:"approved"}]){
+    const copy=structuredClone(packet);
+    Object.assign(copy.selection.citations[0],edit);
+    assert.throws(()=>readSuggestions(JSON.stringify(copy),m));
+  }
+});
+
+test("v4 withholds disputed, incomplete and outdated recommendations",async()=>{
+  const server=rateSource(({records})=>decision(pick(records.find(r=>r.stage==="Result").id)));
+  assert.equal(await suggestVerified(water.id,"6",server),null);
+  assert.equal(await suggestVerified(water.id,"5",server,"compare"),null);
+  assert.deepEqual((await suggestVerified(water.id,"5",server)).selection.sources,[5]);
+  assert.equal(await suggestVerified(water.id,"6",mock(decision(pick(1)))),null);
+  let calls=0;
+  await assert.rejects(suggestVerified(water.id,"6",rateSource(()=>++calls===1?decision():{wrong:true})),{code:"INVALID_SELECTION"});
+  for(const answer of [decision(pick(7)),decision(pick(1),pick(1)),decision(pick(1,"quote")),
+     decision(pick(1,"finding","context")),decision({...pick(1),quote:"fake"}),{...decision(),sufficient:true}]){
+    await assert.rejects(suggestVerified(water.id,"6",mock(answer)),{code:"INVALID_SELECTION"});
+  }
+});
+test("v4 keeps the original benchmark separate and counts only explicit dual abstentions as agreement",async()=>{
+  assert.deepEqual(recordedV3(30),{valid:30,covered:24,firstChoice:19,exact:5,extra:25});
+  const requests=new Set();
+  let calls=0;
+  const report=await evaluate({full:true,checkOrder:true,fetcher:rateSource(input=>{
+    calls++;
+    requests.add(input.request);
+    return decision();
+  })});
+  assert.equal(report.rows.length,78);
+  assert.equal(report.controls.length,25);
+  assert.equal(calls,362);
+  assert.ok(requests.size>=100);
+  assert.ok(report.controls.every(r=>r.withheld==="insufficient"&&r.status==="abstained"));
+  assert.equal(report.covered,0);
+  assert.ok(report.rows.every(r=>r.order==="same"&&r.status==="abstained"));
+  const disputed=await evaluate({extended:true,fetcher:mock(decision(pick(1)))});
+  assert.ok(disputed.controls.every(r=>r.withheld==="disagreement"));
 });

@@ -1,3 +1,4 @@
+import {verifyEvidence} from "./research-verify.mjs";
 import {rankSources} from "./research-rank.mjs";
 import {scenarioQuestion} from "./research-scenarios.mjs";
 import {pathToFileURL} from "node:url";
@@ -80,10 +81,19 @@ export async function suggestRanked(id,version,fetcher=fetch,task="review",targe
   return {format,issue:id,edition:spec.version,digest:spec.digest,selection:selections(result,spec.data.sources.length)};
 }
 
+export async function suggestVerified(id,version,fetcher=fetch,task="review",target,reorder=false,report){
+  const spec=researchTask(id,version,task);
+  const local=target??await researchTarget(fetcher);
+  const assessment=await verifyEvidence(spec,(system,input,schema)=>
+    llamaAssessment(local,system,JSON.stringify(input),schema,fetcher),reorder,report);
+  if(!assessment)return null;
+  return {format,issue:id,edition:spec.version,digest:spec.digest,selection:selections(assessment,spec.data.sources.length)};
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (process.argv.length < 4 || process.argv.length > 5) throw Error("Invalid arguments.");
-    const packet=await suggestRanked(process.argv[2],process.argv[3],fetch,process.argv[4]);
+    const packet=await suggestVerified(process.argv[2],process.argv[3],fetch,process.argv[4]);
     if(packet)console.log(JSON.stringify(packet));
     else console.error("No recommendation. Review the edition manually. No import is needed.");
   } catch (error) {
