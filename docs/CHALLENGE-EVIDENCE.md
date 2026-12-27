@@ -48,3 +48,11 @@ Open **Explore connections** from an issue in World challenges. The directory sh
 - **Support or challenge this link** selects the relationship in the private evidence form. Specify the source's actual geography. The server checks both endpoints, direction, question and comparison when saving, assigning and deciding. Changing the published wording invalidates the old reference. Reviewers can recommend editorial review, request changes or decline. No decision edits the map automatically.
 
 Tests in tests/connections.test.ts check reachability without assuming cause flows in both directions. The two-account evidence browser script checks the workshop draft and the reference that a reviewer receives.
+
+## Examine a dependency
+
+Choose **Who decides?** in World Challenges or on an issue. Each of the 124 issues has five questions about authority, benefits and costs, practical alternatives, loss of access and independence. The [starting points](../lib/investigations/dependencies.ts) are editorial suggestions. Check who has formal authority and who actually makes decisions in the place and period under discussion.
+
+In the fictional housing example, online and in-person applications both need approval from A. Change the third option from B to A. All three usable options now depend on A. Mark control as unknown if evidence is missing. A different decision maker might still rely on the same supplier or funding. These counts describe your assumptions and do not measure real-world concentration.
+
+The exercise stays on the page. **Prepare a workshop** carries the selected question and optional place into an editable draft. **Contribute evidence** selects the question for private review. Enter the source’s actual coverage and limitations. Neither action copies the exercise entries. A reviewer can recommend further investigation without publishing a finding.

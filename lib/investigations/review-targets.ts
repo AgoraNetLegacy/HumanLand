@@ -1,3 +1,4 @@
+import {dependencyQuestions} from "./dependencies";
 import {linksFor} from "./links";
 import {categories,promptId} from "./categories";
 import {evidenceFor,nearby,rate} from "./evidence";
@@ -6,7 +7,7 @@ import {regions,type Place} from "./place";
 export const issues=categories.flatMap(group=>group.issues.map(([label,question])=>({
   topic:promptId(label),label,question,category:group.title
 })));
-export const kinds={source:"Propose a source",connection:"Assess a proposed connection",challenge:"Challenge evidence",correction:"Suggest a correction"};
+export const kinds={source:"Propose a source",dependency:"Examine a dependency",connection:"Assess a proposed connection",challenge:"Challenge evidence",correction:"Suggest a correction"};
 export const decisions={recommend:"Recommend for editorial review",changes:"Request changes",decline:"Decline"};
 export const states={draft:"Private draft",pending:"Awaiting review",withdrawn:"Withdrawn",
   recommend:"Recommended for editorial review",changes:"Changes requested",decline:"Declined"};
@@ -32,6 +33,7 @@ export function targets(label:string){
 export function currentTarget(topic:string,kind:string,target:string){
   const issue=issues.find(item=>item.topic===topic);
   return !!issue && (kind==="source"?target==="":
+    kind==="dependency"?dependencyQuestions(issue.label).some(q=>q.reference===target):
     kind==="connection"?linksFor(issue.label).some(item=>item.reference===target):
     (kind==="challenge"||kind==="correction")&&targets(issue.label).includes(target));
 }

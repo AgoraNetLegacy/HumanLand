@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,type FormEvent} from "react";
 import type {EvidenceBoard} from "@/lib/investigations/review";
+import {dependencyQuestions} from "@/lib/investigations/dependencies";
 import {linksFor} from "@/lib/investigations/links";
 import {issues,targets,kinds,states,decisions} from "@/lib/investigations/review-targets";
 import s from "./review.module.css";
@@ -8,16 +9,17 @@ import s from "./review.module.css";
 type Card=EvidenceBoard["cards"][number];
 const date=(value:string)=>new Date(value).toISOString().slice(0,10);
 
-export default function Queue({board,topic,reference}:{board:EvidenceBoard;topic?:string;reference?:string}){
+export default function Queue({board,topic,reference,dependency}:{board:EvidenceBoard;topic?:string;reference?:string;dependency?:boolean}){
   const [ready,setReady]=useState(false);
   useEffect(()=>setReady(true),[]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [copy,setCopy]=useState<Card>();
-  const [kind,setKind]=useState(reference?"connection":"source");
+  const [kind,setKind]=useState(dependency?"dependency":reference?"connection":"source");
   const [choice,setChoice]=useState(reference??"");
   const selected=issues.find(issue=>issue.topic===(copy?.topic??topic));
   const options=selected?targets(selected.label):[];
+  const questions=selected?dependencyQuestions(selected.label):[];
   const connections=selected?linksFor(selected.label):[];
   const pending=board.cards.filter(card=>!card.mine&&card.status==="pending");
   const own=board.cards.filter(card=>card.mine);
@@ -47,7 +49,7 @@ export default function Queue({board,topic,reference}:{board:EvidenceBoard;topic
       <small>{states[row.status as keyof typeof states]} · {date(row.closedAt??row.sentAt??row.createdAt)}</small>
       <h3>{issue?.label??row.topic}</h3>
       <p><b>{kinds[row.kind as keyof typeof kinds]}</b> · {row.mine?(row.reviewer?"Sent to "+row.reviewer:"Your proposal"):"From "+row.author}</p>
-      {row.target&&<p><b>{row.kind==="connection"?"Proposed connection":"Original figure"}</b><br/>{row.target}</p>}
+      {row.target&&<p><b>{row.kind==="dependency"?"Dependency question":row.kind==="connection"?"Proposed connection":"Original figure"}</b><br/>{row.target}</p>}
       <p className={s.text}>{row.description}</p>
       <p>{row.publisher} · {row.area} · {row.period}</p>
       <p><b>Submitted URL</b> (unverified)<br/><code>{row.source}</code></p>
@@ -73,7 +75,7 @@ export default function Queue({board,topic,reference}:{board:EvidenceBoard;topic
         <button className={s.secondary} disabled={!ready||busy}>Withdraw proposal</button>
       </form>}
       {row.mine&&issue&&row.status!=="pending"&&<button className={s.secondary} disabled={!ready||busy} onClick={()=>{
-        setCopy(row);setChoice(row.current&&row.kind==="connection"?row.target:"");setKind(row.current?row.kind:"source");
+        setCopy(row);setChoice(row.current&&(row.kind==="connection"||row.kind==="dependency")?row.target:"");setKind(row.current?row.kind:"source");
         document.getElementById("compose")?.scrollIntoView();
       }}>Revise as a new draft</button>}
     </article>;
@@ -96,22 +98,25 @@ export default function Queue({board,topic,reference}:{board:EvidenceBoard;topic
         <h3>{selected.label}</h3><p>{selected.question}</p>
         <p>Use public sources only. Leave out personal details and private links. Drafts are stored in the local demo. Its operator can access them.</p>
         <form method="post" key={copy?.id??selected.topic} onSubmit={e=>submit(e,"save")}>
-          <label>What would you like to do?<select disabled={!ready||busy} name="kind" value={kind} onChange={e=>setKind(e.target.value)}>
-            {Object.entries(kinds).filter(([key])=>key==="source"||(key==="connection"?connections.length:options.length)).map(([key,text])=><option key={key} value={key}>{text}</option>)}
+          <label>What would you like to do?<select disabled={!ready||busy} name="kind" value={kind} onChange={e=>{setKind(e.target.value);setChoice("")}}>
+            {Object.entries(kinds).filter(([key])=>key==="source"||key==="dependency"||(key==="connection"?connections.length:options.length)).map(([key,text])=><option key={key} value={key}>{text}</option>)}
           </select></label>
-          {kind==="connection"?<label>Proposed connection<select required name="target" value={choice} onChange={e=>setChoice(e.target.value)}>
+          {kind==="dependency"?<label>Dependency question<select required name="target" value={choice} onChange={e=>setChoice(e.target.value)}>
+            <option value="">Select a question</option>
+            {questions.map(q=><option key={q.id} value={q.reference}>{q.title}</option>)}
+          </select></label>:kind==="connection"?<label>Proposed connection<select required name="target" value={choice} onChange={e=>setChoice(e.target.value)}>
             <option value="">Select a connection</option>
             {connections.map(edge=><option key={edge.id} value={edge.reference}>{edge.from} → {edge.to} · {edge.question}</option>)}
           </select></label>:kind!=="source"&&<label>Original figure<select required name="target" defaultValue={copy?.current?copy.target:""}>
             <option value="">Choose a figure to check</option>
             {options.map(text=><option value={text} key={text}>{text.split(" · https:")[0]}</option>)}
           </select></label>}
-          {kind==="connection"&&choice&&<p className={s.text}>{choice}</p>}
+          {(kind==="dependency"||kind==="connection")&&choice&&<p className={s.text}>{choice}</p>}
           <label>Public source URL<input name="source" required type="url" placeholder="https://" maxLength={1500} defaultValue={copy?.source}/></label>
           <label>Publisher<input name="publisher" required maxLength={160} defaultValue={copy?.publisher}/></label>
           <label>Place covered<input name="area" required maxLength={160} defaultValue={copy?.area}/></label>
           <label>Observation date or period<input name="period" required maxLength={160} defaultValue={copy?.period}/></label>
-          <label>{kind==="connection"?"How does this source support, challenge or qualify the connection?":kind==="correction"?"What should the figure be, and why?":kind==="challenge"?"What does the evidence call into question?":"What does this source show?"}
+          <label>{kind==="dependency"?"What does this source establish or dispute about this dependency?":kind==="connection"?"How does this source support, challenge or qualify the connection?":kind==="correction"?"What should the figure be, and why?":kind==="challenge"?"What does the evidence call into question?":"What does this source show?"}
             <textarea name="description" required maxLength={1500} placeholder="Include the table, units and method." defaultValue={copy?.description}/></label>
           <label>What can’t this source establish?<textarea name="limitation" required maxLength={600} defaultValue={copy?.limitation}/></label>
           <button disabled={!ready||busy}>Save private draft</button>

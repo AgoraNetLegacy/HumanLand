@@ -43,6 +43,7 @@ export default function Categories(){
         onChange={e=>setOnlyEvidence(e.target.checked)}/> With official statistics ({coverage.length})</label>
       <span role="status">{results.length} {results.length===1?"category":"categories"} · {count} {count===1?"issue":"issues"}</span>
       {query&&<button type="button" onClick={()=>{setQuery("");document.getElementById("find-issue")?.focus()}}>Clear search</button>}
+      <a href="/challenges/dependencies">Who decides? →</a>
       <a href="/challenges/connections">Explore connections →</a>
       <a href="/challenges/review">Evidence review →</a>
       <a href="#practice">Practice investigations ↓</a>
@@ -61,6 +62,7 @@ export default function Categories(){
           <summary><span><span>{label}</span>{evidenceFor(label)&&<span className={s.mark}>Data</span>}</span></summary>
           <p>{scope?scopedQuestion(question,scope):question}</p>
           <a href={"/challenges/connections?topic="+promptId(label)}>Explore connections →</a>
+          <br/><a href={"/challenges/dependencies?topic="+promptId(label)}>Who decides? →</a>
           <Evidence label={label} place={scope??noPlace}/>
           <a href={"/challenges/review?topic="+promptId(label)+"#compose"}>Contribute evidence →</a><br/>
           <a href={"/account-workshops?topic="+promptId(label)+(scope&&!storageError?"#use-place":"")}>Prepare a workshop →</a>

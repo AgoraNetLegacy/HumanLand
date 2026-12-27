@@ -94,6 +94,38 @@ try{
   await b.locator("#incoming").getByText(/Housing affordability → Household debt.*Do renters borrow/).waitFor();
   assert.equal((await b.request.get(origin+"/challenges/connections?topic=bad")).status(),404);
   assert.equal((await b.request.get(origin+topic+"&link=bad")).status(),404);
+  await a.goto(origin+"/challenges/dependencies",{waitUntil:"networkidle"});
+  const lost=a.getByRole("button",{name:"What if access is lost?"});
+  await lost.press("Enter");
+  await a.getByText(/New Westminster.*usual process for approval of rental applications/).waitFor();
+  const result=a.getByRole("status").filter({hasText:/affected/});
+  await result.getByText(/2 affected · 1 with/).waitFor();
+  await a.getByLabel("Decision maker for option 3").selectOption("A");
+  await result.getByText(/3 affected · 0 with/).waitFor();
+  await a.getByLabel("Decision maker for option 3").selectOption("");
+  await result.getByText(/1 with unknown control/).waitFor();
+  await a.getByRole("button",{name:"Reset example"}).click();
+  await result.getByText(/2 affected · 1 with/).waitFor();
+  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await a.getByRole("link",{name:"Prepare a workshop"}).click();
+  await a.locator('textarea[name="question"]:not([readonly])').waitFor();
+  assert.match(await a.locator('textarea[name="question"]').inputValue(),/New Westminster.*usual process for approval of rental applications/);
+  await a.goto(origin+"/challenges/dependencies",{waitUntil:"networkidle"});
+  await lost.click();
+  await a.getByRole("link",{name:/Contribute evidence/}).click();
+  assert.match(await target.inputValue(),/usual process for approval of rental applications/);
+  for(const [name,value] of Object.entries({source:"https://example.org/rent",publisher:"Demo agency",
+    period:"2025",area:"Canada",description:"Check the appeals process.",limitation:"One provider."}))
+    await a.locator('#compose [name="'+name+'"]').fill(value);
+  await submit(a,"Save private draft");
+  await a.getByText(/Private draft ·/).waitFor();
+  await a.getByLabel("Reviewer’s demo handle").fill(handle);
+  await submit(a,"Send for review");
+  await a.locator("article:target").getByText(/Awaiting review ·/).waitFor();
+  await b.reload({waitUntil:"networkidle"});
+  await b.locator("#incoming").getByText(/usual process for approval of rental applications/).waitFor();
+  assert.equal((await b.request.get(origin+topic+"&dependency=bad")).status(),404);
+  console.log("Passed dependency exercise, scoped workshop and assigned review.");
   console.log("Passed connection navigation, scoped drafts and review handoff.");
   console.log("Passed private draft, assignment, feedback and revision on two accounts.");
 }finally{await browser.close()}

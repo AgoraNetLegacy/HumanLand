@@ -50,6 +50,7 @@ export default function Explorer({issue}:{issue:typeof issues[number]}){
         <small>{issue.category}</small>
         <h2>{issue.label}</h2>
         <p>{scopedQuestion(issue.question,place)}</p>
+        <a href={"/challenges/dependencies?topic="+issue.topic}>Who decides? →</a>
       </section>
       {group("What might change?",outgoing,false)}
     </div>

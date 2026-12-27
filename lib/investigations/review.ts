@@ -14,7 +14,7 @@ function field(value:unknown,name:string,max=160){
 function parse(input:Input){
   const topic=field(input.topic,"issue"),kind=field(input.kind,"proposal type");
   const target=kind==="source"?"":field(input.target,"review target",1000);
-  if(!currentTarget(topic,kind,target))throw new WorkshopError("Choose a current figure or connection for this issue.",409);
+  if(!currentTarget(topic,kind,target))throw new WorkshopError("Choose a current figure, connection or dependency question for this issue.",409);
   const source=field(input.source,"source URL",1500);
   let url:URL;
   try{url=new URL(source)}catch{throw new WorkshopError("Enter a complete HTTPS source URL.")}
