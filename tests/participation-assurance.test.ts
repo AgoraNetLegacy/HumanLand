@@ -1,3 +1,4 @@
+import {workshopEndorsement,reviseAccountWorkshopContribution} from "../lib/account-workshop-lab";
 import {observeLab} from "../lib/observe-lab";
 import {flushOutcomes,readAssuranceWindows} from "../lib/sentinel-outcomes.mjs";
 import {afterAll,afterEach,beforeEach,expect,it,vi} from "vitest";
@@ -295,4 +296,45 @@ it("requires separate confirmation to end objections early and preserve an exact
  expect((await w.view()).reviews[0].challenges[0].status).toBe("OPEN");
  await act(answer);
  expect((await w.view()).reviews[0].challenges[0]).toMatchObject({status:"PRESERVED",resolution:"Needs a source"});
+});
+
+it("requires a fresh decision for an exact shared version and rejects stale approvals after corrections",async()=>{
+ const w=await workshop();
+ await setAllowance(1);
+ await w.send();
+ const hidden=await w.view();
+ const contributionId=hidden.contributions[0].id;
+ expect(hidden.contributions[0].support).toBeNull();
+ const base={workshopId:w.id,action:"endorse",expectedHandle:"assurancefixture",contributionId};
+ const send=(version:string)=>workshopEndorsement(db,secret,{...base,version});
+ await expect(send("hidden")).rejects.toMatchObject({status:403});
+ await advanceAccountWorkshop(db,secret,w.id,hidden.round!.id);
+ const read=async()=>(await w.view()).contributions[0];
+ let counter=0;
+ const confirm=async(version:string)=>{
+  const decision={...base,version};
+  const {nonce}=await w.check("checkpoint-decision-start",{area:"workshop",decision}) as {nonce:string};
+  await w.check("checkpoint-decision-verify",{area:"workshop",decision,nonce,assertion:sign(nonce,{counter:++counter})});
+ };
+ const version=(await read()).support!.version;
+ await expect(send(version)).rejects.toMatchObject({status:428});
+ await confirm(version);
+ const correct=()=>reviseAccountWorkshopContribution(db,secret,{workshopId:w.id,contributionId,body:"The count only includes weekdays."});
+ await correct();
+ const next=(await read()).support!.version;
+ await expect(send(version)).rejects.toMatchObject({status:409});
+ await expect(send(next)).rejects.toMatchObject({status:428});
+ await confirm(next);
+ await send(next);
+ const endorsed=(await read()).endorsement!;
+ expect(endorsed).toMatchObject({current:true,correctionCount:1});
+ const remove={...base,action:"withdraw-endorsement",endorsementId:endorsed.id};
+ await workshopEndorsement(db,secret,remove);
+ await expect(send(next)).rejects.toMatchObject({status:428});
+ await confirm(next);
+ await send(next);
+ await workshopEndorsement(db,secret,remove);
+ expect((await read()).endorsement?.current).toBe(true);
+ await correct();
+ expect((await read()).endorsement).toMatchObject({current:false,correctionCount:1});
 });

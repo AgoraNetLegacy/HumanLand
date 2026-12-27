@@ -33,7 +33,8 @@ export async function confirmDecision(area:DecisionArea,decision:Record<string,u
  }
  const challenge=await check("checkpoint-decision-start");
  if(challenge.fixture)return;
- const label=area==="workshop"&&decision.action==="finish-demo"?"ending the objection period early":
+ const label=area==="workshop"&&decision.action==="endorse"?"private endorsement of the reviewed version":
+  area==="workshop"&&decision.action==="finish-demo"?"ending the objection period early":
   area==="workshop"&&decision.action==="resolve"?(decision.preserve===true?"preserving the objection":"marking the objection answered"):
   area+" "+decision.action.replaceAll("-"," ")+(decision.action==="consent"?(decision.agree?" (agree)":" (decline)"):"");
  const token=await new Promise<string|undefined>(resolve=>{

@@ -393,6 +393,51 @@ export async function accountWorkshopModerationAction(db:PrismaClient,secret:unk
   throw new WorkshopError("Unknown moderation action.");
  });
 }
+type Endorsable={id:string;body:string;claimType:string;sourceUrl:string|null;sourceRole:string|null;assistance:string;
+ revisions:{id:string;kind:string;body:string;assistance:string}[]};
+function supportVersion(c:Endorsable){
+ const corrections=c.revisions.filter(r=>r.kind==="CORRECTION");
+ const version=createHash("sha256").update(JSON.stringify([c.id,c.body,c.claimType,c.sourceUrl,c.sourceRole,c.assistance,
+  c.revisions.map(r=>[r.id,r.kind,r.body,r.assistance])])).digest("hex");
+ return {version,correctionCount:corrections.length};
+}
+
+// The reader may remove their own record even after moderation hides the text.
+// Never return other members' endorsements, aggregate them or copy the wording.
+export async function workshopEndorsement(db:PrismaClient,secret:unknown,input:Record<string,unknown>){
+ passkeyLabConfig();
+ const {workshopId,contributionId,action}=input;
+ if(typeof workshopId!=="string"||typeof contributionId!=="string"||
+    (action!=="endorse"&&action!=="withdraw-endorsement"))throw new WorkshopError("Choose a workshop contribution.");
+ return db.$transaction(async tx=>{
+  await lockWorkshop(tx,workshopId);
+  await requireLabWorkshop(tx,workshopId);
+  const accountId=await lockLabSession(tx,secret);
+  const memberId=await ensureMember(tx,accountId);
+  const account=await tx.passkeyLabAccount.findUniqueOrThrow({where:{id:accountId},select:{handle:true}});
+  if(input.expectedHandle!==account.handle)throw new WorkshopError("Account changed. Reload this workshop.",409);
+  const participant=await tx.workshopMember.findUnique({where:{workshopId_memberId:{workshopId,memberId}}});
+  if(!participant)throw new WorkshopError("Join this workshop first.",403);
+  const key={workshopId,memberId,contributionId};
+  if(action==="withdraw-endorsement"){
+   if(typeof input.endorsementId!=="string"||!input.endorsementId)throw new WorkshopError("Choose your endorsement.");
+   await tx.labEndorsement.deleteMany({where:{...key,id:input.endorsementId}});
+   return;
+  }
+  const c=await tx.contribution.findFirst({where:{id:contributionId,workshopId},include:{
+   round:{select:{state:true}},labModerationCases:true,revisions:{orderBy:[{createdAt:"asc"},{id:"asc"}]}
+  }});
+  if(!c||(c.kind==="PRIMARY"&&c.round.state!=="CLOSED")||c.labModerationCases.some(restrictedCase)||c.claimType==="QUESTION")
+   throw new WorkshopError("This statement is unavailable for endorsement.",403);
+  const current=supportVersion(c);
+  if(input.version!==current.version)throw new WorkshopError("The statement changed. Reload and review the latest wording.",409);
+  if(await tx.labEndorsement.findUnique({where:{workshopId_memberId_contributionId:key}}))
+   throw new WorkshopError("Review your existing endorsement first.",409);
+  await requireDecision(tx,secret,"workshop",workshopId,memberId,action,input);
+  await tx.labEndorsement.create({data:{...key,...current}});
+ });
+}
+
 export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshopId:string){
  passkeyLabConfig();
  return db.$transaction(async tx=>{
@@ -405,7 +450,8 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
    rounds:{where:{state:"OPEN"},include:{extensions:{orderBy:{createdAt:"asc"}}}},
    contributions:{where:readableContributions(memberId),include:{
     author:{select:{displayName:true}},round:{select:{kind:true,state:true,phase:true,cycleKey:true,closesAt:true}},
-    revisions:{orderBy:{createdAt:"asc"},select:{id:true,kind:true,body:true,assistance:true}},labModerationCases:true
+    endorsements:{where:{memberId,workshopId},select:{id:true,version:true,correctionCount:true}},
+    revisions:{orderBy:[{createdAt:"asc"},{id:"asc"}],select:{id:true,kind:true,body:true,assistance:true}},labModerationCases:true
    },orderBy:{createdAt:"asc"}},
    reviews:{include:{challenges:true,revisions:true},orderBy:{createdAt:"asc"}},
    publicationDrafts:{where:{status:"PENDING"},include:{consents:true},orderBy:{createdAt:"desc"},take:1},
@@ -442,7 +488,9 @@ export async function getAccountWorkshop(db:PrismaClient,secret:unknown,workshop
   const canInvite=membership.role==="facilitator" && round?.phase==="Define the problem" &&
     round.kind==="PRIMARY" && round.closesAt>asOf && !w.reviews.length &&
     !await tx.contribution.count({where:{workshopId}});
-  return {canInvite,roundCheck,assurance:assuranceEnabled(),canChoosePasskey:!assuranceEnabled()&&policy.checkpointProvider==="OFF"&&(!process.env.HUMANLAND_CHECKPOINT_PROVIDER||process.env.HUMANLAND_CHECKPOINT_PROVIDER==="PUZZLE"),randomChecks:assuranceEnabled()||policy.checkpointProvider!=="OFF",id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{accessWindow,waitingForTurns,id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey,closesAt:round.closesAt.toISOString(),expired:round.closesAt<=new Date(),extensions:round.extensions.map(e=>({id:e.id,reason:e.reason,previousClosesAt:e.previousClosesAt.toISOString(),closesAt:e.closesAt.toISOString(),by:w.members.find(m=>m.memberId===e.memberId)?.member.displayName||"Participant"}))}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||moderationPermissions(m,memberId).canDecideAppeal);return {id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,assistance:canView?c.assistance:"UNDECLARED",claimType:canView?c.claimType:"UNCLASSIFIED",sourceRole:canView?c.sourceRole:null,kind:c.kind,phase:c.round.phase,shared:c.kind==="RESPONSE"||c.round.state==="CLOSED",cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body,assistance:r.assistance})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,reviewerName:w.members.find(x=>x.memberId===m.reviewerId)?.member.displayName||null,appealStatus:m.appealStatus,appealReason:m.appealReason,appealReviewerName:w.members.find(x=>x.memberId===m.appealReviewerId)?.member.displayName||null,...moderationPermissions(m,memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,cycleKey:reviewCycles.get(r.roundId)||null,status:r.status,summary:r.summary,dissent:r.dissent,evidenceIds:r.evidenceIds,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent,evidenceIds:x.evidenceIds}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,baseVersion:w.publicationDrafts[0].baseVersion,changeKind:w.publicationDrafts[0].changeKind,changeNote:w.publicationDrafts[0].changeNote,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(publicFinding),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:await Promise.all(w.labPolls.map(async p=>{
+  return {canInvite,roundCheck,assurance:assuranceEnabled(),canChoosePasskey:!assuranceEnabled()&&policy.checkpointProvider==="OFF"&&(!process.env.HUMANLAND_CHECKPOINT_PROVIDER||process.env.HUMANLAND_CHECKPOINT_PROVIDER==="PUZZLE"),randomChecks:assuranceEnabled()||policy.checkpointProvider!=="OFF",id:w.id,title:w.title,question:w.question,solving:w.solving,needToKnow:w.needToKnow,success:w.success,memberId,role:membership.role,members:w.members.map(m=>m.member.displayName),round:round?{accessWindow,waitingForTurns,id:round.id,kind:round.kind,phase:round.phase,cycleKey:round.cycleKey,closesAt:round.closesAt.toISOString(),expired:round.closesAt<=new Date(),extensions:round.extensions.map(e=>({id:e.id,reason:e.reason,previousClosesAt:e.previousClosesAt.toISOString(),closesAt:e.closesAt.toISOString(),by:w.members.find(m=>m.memberId===e.memberId)?.member.displayName||"Participant"}))}:null,used,contributions:contributions.map(c=>{const restricted=c.labModerationCases.some(restrictedCase);const canView=!restricted||c.memberId===memberId||c.labModerationCases.some(m=>m.reporterId===memberId||m.reviewerId===memberId||m.appealReviewerId===memberId||moderationPermissions(m,memberId).canDecideAppeal);const support=!restricted&&c.claimType!=="QUESTION"&&(c.kind==="RESPONSE"||c.round.state==="CLOSED")?supportVersion(c):null;
+   const mine=c.endorsements[0];
+   return {support,endorsement:mine?{id:mine.id,current:mine.version===support?.version,correctionCount:restricted?null:mine.correctionCount}:null,id:c.id,author:c.author.displayName,authorId:c.memberId,body:canView?c.body:"This contribution is restricted in the local moderation demo.",sourceUrl:canView?c.sourceUrl:null,assistance:canView?c.assistance:"UNDECLARED",claimType:canView?c.claimType:"UNCLASSIFIED",sourceRole:canView?c.sourceRole:null,kind:c.kind,phase:c.round.phase,shared:c.kind==="RESPONSE"||c.round.state==="CLOSED",cycleKey:c.round.cycleKey,replyToId:c.replyToId,restricted,canView,canEdit:canView&&c.kind==="PRIMARY"&&c.round.state==="OPEN"&&c.round.closesAt>new Date(),revisions:canView?c.revisions.map(r=>({id:r.id,kind:r.kind,body:r.body,assistance:r.assistance})):[],moderation:c.labModerationCases.map(m=>({id:m.id,rule:m.rule,status:m.status,disposition:m.disposition,reviewReason:m.reviewReason,reviewerName:w.members.find(x=>x.memberId===m.reviewerId)?.member.displayName||null,appealStatus:m.appealStatus,appealReason:m.appealReason,appealReviewerName:w.members.find(x=>x.memberId===m.appealReviewerId)?.member.displayName||null,...moderationPermissions(m,memberId)}))}}),reviews:w.reviews.map(r=>({id:r.id,phase:r.phase,cycleKey:reviewCycles.get(r.roundId)||null,status:r.status,summary:r.summary,dissent:r.dissent,evidenceIds:r.evidenceIds,proposerId:r.proposerId,challengeUntil:r.challengeUntil.toISOString(),windowShortened:r.windowShortened,challenges:r.challenges.map(c=>({id:c.id,body:c.body,status:c.status,resolution:c.resolution})),revisions:r.revisions.map(x=>({id:x.id,summary:x.summary,dissent:x.dissent,evidenceIds:x.evidenceIds}))})),publication:w.publicationDrafts[0]?{id:w.publicationDrafts[0].id,baseVersion:w.publicationDrafts[0].baseVersion,changeKind:w.publicationDrafts[0].changeKind,changeNote:w.publicationDrafts[0].changeNote,summary:w.publicationDrafts[0].summary,dissent:w.publicationDrafts[0].dissent,nextStep:w.publicationDrafts[0].nextStep,consents:w.publicationDrafts[0].consents.map(c=>({memberId:c.memberId,name:w.members.find(m=>m.memberId===c.memberId)?.member.displayName||"Participant",decision:c.decision}))}:null,findings:w.findings.map(publicFinding),reopenings:w.reopenings.map(r=>({id:r.id,phase:r.phase,reason:r.reason})),polls:await Promise.all(w.labPolls.map(async p=>{
    const options=Array.isArray(p.options)?p.options.filter((o):o is string=>typeof o==="string"):[];
    const closed=!!p.closedAt||p.closesAt<=asOf,mine=p.voters[0],tally=tallies.get(p.id);
    const checkpoint=!assuranceEnabled()&&!closed&&mine&&!mine.votedAt?await checkpointState(tx,{workshopId,memberId,kind:"POLL",scopeId:p.id},voteProvider(p.checkpointProvider),secret):null;

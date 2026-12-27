@@ -22,11 +22,22 @@ Open [Endorsement practice](http://localhost:3000/labs/reasoning#endorsement) wi
 
 The rehearsal keys each decision to the issue, edition, edition digest, measured field and value. Even identical numbers on a different edition do not inherit a decision. The exercise keeps state only in this page's memory. It has no account identity, database writes, public totals, votes or effect on a workshop result. Reset clears the rehearsal.
 
+## Private workshop endorsements
+
+In **My workshops**, open a shared contribution and choose **Review for private endorsement**. For grouped wording, expand **Inspect individual contributions and actions** first. Review the original and all corrections shown. The choice applies only to that contribution in that workshop, even when another contribution uses identical words.
+
+- Choose **Endorse version 1 privately** for an original without corrections. The number increases for each appended correction. Earlier private edits remain in the revision history. The current account must confirm a fresh passkey decision and, if configured, Turnstile. Cancel to leave the record unchanged.
+- A later correction leaves your earlier version intact. Expand **You endorse an earlier version** to see which corrections you endorsed. Withdraw before endorsing the new version. The application rejects a stale confirmation even if the same words appear again.
+- **Withdraw endorsement** removes only your selected record. Withdrawal requires an active session and workshop membership and remains available without an extra provider check when moderation hides the wording. A delayed withdrawal cannot delete a later endorsement.
+- Contributions labelled **Question** have no endorsement action. Reading, asking, citing, correcting, voting or acknowledging never creates an endorsement. There are no totals or effects on moderation, speaking turns, approvals or publication.
+
+The account-backed local pilot stores a member and contribution reference, a version fingerprint and correction count in the demo database. Other participants see none of your choices. The local database operator can inspect the rows. Removing a workshop membership or contribution deletes dependent rows. Revoking demo access alone blocks access without erasing rows. The lab exercise above remains ephemeral.
+
+Run `npm run demo` after updating to apply the [additive migration](../prisma/migrations/20261227000047_private_endorsements/migration.sql). The [browser exercise](../scripts/test-endorsement-browser.mjs) requires a disposable local test environment with the normal participation policy enabled and a virtual passkey.
+
 ## What remains open
 
-Ask a new reader to distinguish a question, a firsthand report, a source relationship and a personal endorsement. Have them identify the supported edition after the correction and find the withdrawal. Record any confusion before considering persistent support.
-
-A real workshop endorsement would need a durable revision identity, authorized reads and writes, stale decision checks, repeat-safe withdrawal, privacy rules after loss of access, and a decision about retention. The current exercise supplies none of those permissions. It changes no publication approval or moderation policy.
+Before considering public endorsements, have new readers distinguish a question, a firsthand report, a citation and a personal endorsement. Ask them to identify their supported version after a correction and find withdrawal. Review accessibility, consent, data retention and deletion after loss of access.
 
 ## Local upgrade and checks
 

@@ -21,6 +21,7 @@ import type { getAccountWorkshop,listAccountWorkshops } from "@/lib/account-work
 import {useRetryWindow,RetryNotice} from "./retry";
 import {Inbox,InviteForm,type Invitations} from "./invitations";
 import {CommonGround} from "./common-ground";
+import {Endorsement} from "./endorsement";
 import PhasePanel from "./phase-panel";
 import CheckpointPanel from "./checkpoint-panel";
 import RoundTime from "./round-time";
@@ -227,6 +228,15 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
   {c.canView&&!c.restricted&&researchReferences(c.body).map(path=><p key={path}><a href={path} target="_blank" rel="noreferrer">Check cited edition →</a></p>)}
   {c.canView&&!c.restricted&&<TrialLinks key={draftKey??current.id} body={c.body} editor={editor}/>}
   {isClaimType(c.claimType)&&c.claimType!=="UNCLASSIFIED"&&<p><strong>Author label:</strong> {CLAIM_TYPES[c.claimType]}</p>}{c.sourceUrl&&<p><a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">View source</a>{isSourceRole(c.sourceRole)&&<> · {SOURCE_ROLES[c.sourceRole]}</>}</p>}{c.revisions.filter(r=>r.kind==="CORRECTION").map(r=><p key={r.id}><strong>Author correction:</strong> {r.body} <small>{disclosure(r.assistance)}</small></p>)}{c.revisions.some(r=>r.kind==="EDIT")&&<details><summary>Earlier wording</summary>{c.revisions.filter(r=>r.kind==="EDIT").map(r=><div key={r.id}><p>{r.body}</p><WritingLabel value={r.assistance} body={r.body}/></div>)}</details>}{c.authorId===current.memberId&&<details><summary>{c.canEdit?"Edit before reveal":"Add a correction"}</summary><form method="post" onSubmit={e=>phaseAction(e,"revise-contribution",{contributionId:c.id})}><RevisionFields key={c.id+":"+c.canEdit+":"+c.revisions.length} edit={c.canEdit} body={c.body} assistance={c.assistance}/><button disabled={!ready||busy}>{c.canEdit?"Save revision":"Add correction"}</button></form></details>}{c.shared&&!c.restricted&&(c.sourceUrl||c.claimType==="COUNTERARGUMENT")&&<p><a href={"/contribute?view=feedback#item-"+c.id}>{c.authorId===current.memberId?"Check acknowledgements":"Acknowledge this contribution"} →</a></p>}
+  <Endorsement key={JSON.stringify([c.id,c.support?.version,c.endorsement?.id])} item={c} disabled={!ready||busy}
+    save={async action=>{
+     setBusy(true);setNotice("");
+     try{
+      await post({...action,workshopId:current.id,contributionId:c.id,expectedHandle:handle});
+      setNotice(c.endorsement?"Endorsement withdrawn.":"Private endorsement saved.");
+      router.refresh();
+     }finally{setBusy(false)}
+    }}/>
   <ModerationPanel contribution={c} current={current} disabled={!ready||busy} act={phaseAction}/></article>}/>:<p>No visible contributions yet. Initial contributions remain private until responses open.</p>}
   {!focused&&current.randomChecks&&<p>Participation checks are active. A check confirms control of an account or evaluates automation signals. It cannot establish who wrote a contribution.</p>}
   {!focused&&current.round&&current.roundCheck&&<CheckpointPanel key={current.round.id} state={current.roundCheck} workshopId={current.id} kind="ROUND" scopeId={current.round.id} disabled={!ready||busy}/>}

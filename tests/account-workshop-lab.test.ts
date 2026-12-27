@@ -1,3 +1,4 @@
+import {workshopEndorsement} from "../lib/account-workshop-lab";
 import {projectWorkspace,projectAction,publishedProjects} from "../lib/institution-projects";
 import {meetsTarget} from "../lib/project-fields";
 import {acknowledge,contributionBoard} from "../lib/useful-contributions";
@@ -1066,4 +1067,32 @@ describe("institution projects",()=>{
   await expect(act(0,"publish")).rejects.toThrow("active memberships");
   expect((await publishedProjects(db,id)).history).toEqual([]);
  });
+});
+
+it("separates questions and private endorsements and scopes withdrawal to the owner",async()=>{
+ const {id:workshopId}=await createAccountWorkshop(db,sessions[0],frame);
+ await addAccountWorkshopMember(db,sessions[0],workshopId,"labfixture1");
+ const read=(i:number)=>getAccountWorkshop(db,sessions[i],workshopId);
+ const roundId=(await read(0)).round!.id;
+ await submitAccountWorkshopContribution(db,sessions[0],{workshopId,roundId,body:"Only weekday counts are available.",requestId:"statement-base"});
+ await submitAccountWorkshopContribution(db,sessions[1],{workshopId,roundId,body:"What about Saturday?",claimType:"QUESTION",requestId:"question-base"});
+ await advanceAccountWorkshop(db,sessions[0],workshopId,roundId);
+ const {contributions}=await read(1);
+ const q=contributions.find(c=>c.claimType==="QUESTION")!;
+ const c=contributions.find(c=>c.id!==q.id)!;
+ expect(q.support).toBeNull();
+ expect(await db.labEndorsement.count()).toBe(0);
+ const base={action:"endorse",expectedHandle:"labfixture1",workshopId,contributionId:c.id,version:c.support!.version};
+ await expect(workshopEndorsement(db,sessions[1],{...base,contributionId:q.id})).rejects.toMatchObject({status:403});
+ await expect(workshopEndorsement(db,sessions[2],{...base,expectedHandle:"labfixture2"})).rejects.toMatchObject({status:403});
+ await expect(workshopEndorsement(db,sessions[0],base)).rejects.toMatchObject({status:409});
+ await workshopEndorsement(db,sessions[1],base);
+ expect((await read(0)).contributions.every(x=>!x.endorsement)).toBe(true);
+ const endorsementId=(await read(1)).contributions.find(x=>x.id===c.id)!.endorsement!.id;
+ const remove={...base,action:"withdraw-endorsement",endorsementId};
+ await workshopEndorsement(db,sessions[0],{...remove,expectedHandle:"labfixture0"});
+ expect(await db.labEndorsement.count()).toBe(1);
+ await workshopEndorsement(db,sessions[1],remove);
+ await workshopEndorsement(db,sessions[1],remove);
+ expect(await db.labEndorsement.count()).toBe(0);
 });

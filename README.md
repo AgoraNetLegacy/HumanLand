@@ -113,7 +113,7 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Are these independent sources?** Open **Examine this claim** and [trace a citation](docs/WORKSHOP-ORIGINS.md) to compare repeated URLs, inspect research notes and test a possible shared origin.
 
-**What does a question mean?** Label a workshop turn as a question or firsthand account. [Read the revision history](docs/INTENT.md) or [try supporting a single fictional count](http://localhost:3000/labs/reasoning#endorsement). Support in the exercise stays on that page.
+**What does a question mean?** Label a workshop turn as a question or firsthand account. [Read the revision history](docs/INTENT.md) or [try supporting a single fictional count](http://localhost:3000/labs/reasoning#endorsement). Support in the exercise stays on that page. In account workshops, [private endorsements](docs/INTENT.md#private-workshop-endorsements) survive reloads and stay with the exact version you reviewed. You can withdraw them.
 
 **New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
 

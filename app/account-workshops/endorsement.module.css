@@ -1,0 +1,6 @@
+.card {margin:12px 0; padding:12px 14px; border-radius:10px; background:#edf6ef; color:#214a3c; overflow-wrap:anywhere}
+.card summary {cursor:pointer; font-weight:650}
+.card p {font-size:14px; line-height:1.55; margin:10px 0}
+.statement {padding:14px; background:white; border-left:3px solid #32755e; border-radius:4px}
+.statement p {white-space:pre-wrap}
+.card button {white-space:normal; height:auto; max-width:100%}

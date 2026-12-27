@@ -47,6 +47,7 @@ model WorkshopMember {
   workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
   member     Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
   checkpoints LabParticipationCheckpoint[]
+  endorsements LabEndorsement[]
   @@id([workshopId, memberId])
   @@index([memberId, workshopId])
 }
@@ -101,6 +102,7 @@ model TurnUse {
 model Contribution {
   assistance String @default("UNDECLARED")
   acknowledgements LabAcknowledgement[]
+  endorsements LabEndorsement[]
   id          String @id @default(cuid())
   workshopId  String
   roundId     String
@@ -862,4 +864,17 @@ model LabEvidenceProposal {
   closedAt DateTime?
   @@index([authorId,createdAt])
   @@index([reviewerId,status])
+}
+
+model LabEndorsement {
+  id String @id @default(cuid())
+  workshopId String
+  memberId String
+  contributionId String
+  version String
+  correctionCount Int
+  participant WorkshopMember @relation(fields:[workshopId,memberId],references:[workshopId,memberId],onDelete:Cascade)
+  contribution Contribution @relation(fields:[contributionId],references:[id],onDelete:Cascade)
+  @@unique([workshopId,memberId,contributionId])
+  @@index([contributionId])
 }

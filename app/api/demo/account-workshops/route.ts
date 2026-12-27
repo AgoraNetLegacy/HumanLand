@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { checkOrigin,errorResponse } from "@/lib/http";
 import { readJsonLimited } from "@/lib/request-body";
 import { getLabSession,passkeyLabConfig } from "@/lib/passkey-lab";
-import { useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
+import { workshopEndorsement,useRoundAccessWindow,accountWorkshopCheckpointAction,createAccountWorkshop,submitAccountWorkshopContribution,advanceAccountWorkshop,extendAccountWorkshopRound,accountWorkshopPhaseAction,accountWorkshopPollAction,accountWorkshopModerationAction,reviseAccountWorkshopContribution,passAccountWorkshopRound } from "@/lib/account-workshop-lab";
 import { WorkshopError } from "@/lib/workshop";
 import { LAB_BUDGET_LIMITS } from "@/lib/lab-budget-policy.mjs";
 import { enforceLabBudgets,spendLabBudget,workshopBudgetScope } from "@/lib/lab-request-budget";
@@ -71,6 +71,7 @@ export async function POST(request:Request){
    if(typeof body.contributionId!=="string" || typeof body.body!=="string")throw new WorkshopError("Contribution and revision are required.");
    await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,assistance:body.assistance,body:body.body});
   }
+  else if(body.action==="endorse"||body.action==="withdraw-endorsement")await workshopEndorsement(db,secret,body);
   else if(body.action==="poll-vote")await observeLab(db,"poll-vote",()=>accountWorkshopPollAction(db,secret,body.workshopId,body.action,body));
   else if(typeof body.action==="string"&&body.action.startsWith("poll-"))await accountWorkshopPollAction(db,secret,body.workshopId,body.action,body);
   else if(typeof body.action==="string"&&body.action.startsWith("moderation-"))await accountWorkshopModerationAction(db,secret,body.workshopId,body.action,body);

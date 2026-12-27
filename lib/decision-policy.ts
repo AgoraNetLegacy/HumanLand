@@ -1,6 +1,6 @@
 // The browser uses this list to prompt. The mutation independently enforces it.
 const actions={
- workshop:["poll-create","poll-close","poll-extend","resolve","finish-demo","approve","reopen","consent","publish","moderation-review","moderation-appeal-decision"],
+ workshop:["endorse","poll-create","poll-close","poll-extend","resolve","finish-demo","approve","reopen","consent","publish","moderation-review","moderation-appeal-decision"],
  project:["approve","decline","publish","discard","response-approve","response-decline","response-publish","response-discard","response-reopen","dispute-forecast"]
 };
 export type DecisionArea=keyof typeof actions;
