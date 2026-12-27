@@ -1,7 +1,9 @@
+import {readerAccount} from "../../../components/reader-account";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
 import {readSample} from "@/lib/investigations/housing";
 import {WorkspaceFrame} from "../../../components/navigation";
+import {Calculator, PrivateQuestion} from "./calculator";
 import s from "./housing.module.css";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +18,7 @@ export default async function Page({params}: {
   if (!sample) notFound();
   const {assumptions, source} = sample;
 
-  return <WorkspaceFrame active="challenges" title="HOUSING">
+  return <WorkspaceFrame account={await readerAccount()} active="challenges" title="HOUSING">
     <main className={"content product-content "+s.reader}>
       <nav className={s.back} aria-label="Exercise navigation">
         <a href="/">← Explore</a>
@@ -29,6 +31,7 @@ export default async function Page({params}: {
         <a href="#sources">Where did the numbers come from? ↓</a>
       </header>
 
+      <Calculator initial={assumptions}/>
       <section id="sources" tabIndex={-1} className={s.sources} aria-labelledby="source-title">
         <span className={s.tag}>Source · Edition {sample.edition} · {source.date}</span>
         <h2 id="source-title">{source.title}</h2>
@@ -50,6 +53,8 @@ export default async function Page({params}: {
           <div><h3>Find the missing evidence</h3><p>{sample.missing}</p></div>
         </div>
       </section>
+      <PrivateQuestion edition={sample.edition}/>
+      <a href="#calculator">↑ Return to the calculator</a>
     </main>
   </WorkspaceFrame>;
 }

@@ -40,7 +40,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
       {personal?<PersonalHome me={personal}>{discovery}</PersonalHome>:<>
-        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session} hasTour={!!tour}/>}
+        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome example={sampleCard()} signedIn={!!session} hasTour={!!tour}/>}
         {tour&&<WaterTour editions={tour}/>}
         {discovery}
       </>}

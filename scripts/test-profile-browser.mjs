@@ -90,6 +90,12 @@ try {
   await fits();
   await go("/");
   await page.getByRole("heading",{name:"Following",exact:true}).waitFor();
+  await go("/challenges");
+  assert.ok((await page.locator(".account-chip").innerText()).includes(handle));
+  await page.getByRole("link",{name:/Can two full-time jobs/}).click();
+  await page.getByRole("region",{name:"Rent calculator"}).waitFor();
+  assert.ok((await page.locator(".account-chip").innerText()).includes(handle));
+  await go("/");
   const cases=page.locator("#challenges");
   await cases.getByRole("button",{name:"Housing",exact:true}).click();
   await cases.getByLabel("Fictional region").selectOption("Metropolitan");

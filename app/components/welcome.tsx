@@ -73,7 +73,7 @@ export default function Welcome({signedIn,hasTour,example}:{
           <p>The HumanLand team chose this example. {feature.reason} You can disagree or choose another case.</p>
         </details>
         <details>
-          <summary>What do these checks prove?</summary>
+          <summary>How do participation checks work?</summary>
           <p>In workshops, a passkey confirms account control. Periodic checks help deter automation. They cannot prove who wrote a post or whether accounts belong to different people.</p>
           <a href="/verify#rules">Participation rules →</a>
         </details>

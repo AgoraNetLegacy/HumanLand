@@ -8,6 +8,12 @@ HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.co
 
 **Parallel checks.** Follow the [pilot plan](PILOT.md) for V3-05 and V3-06 recovery and parallel V3-07 usability checks. The signed-out Explore page now includes a keyboard-operated Water case. The demo launcher runs the same setup checks as `npm run doctor` before opening the local database. The [V4 reader test](HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader) and [workshop claim reader](REASONING-MAP.md) are ready to try. See [V4 progress](#v4-progress) for the full list of open work.
 
+## Guest investigation · 27 December 2026
+
+The [first five delivery phases](PUBLIC-PROBLEM-SOLVING.md) have a local example. Signed-out Explore features a fictional rent comparison. World challenges keeps the example outside the pinned catalogue and archive. The [source record](WORLD-CHALLENGES.md) identifies the assumptions and review limits. The calculator operates in the browser without Qwen, external datasets or a new database table. No calculator entries are imported into workshops. Closing the page discards the local question unless the reader explicitly downloads it.
+
+[Regression checks and reader protocol](GUEST-CHECKS.md) · [Calculator browser checks](../scripts/check-rent-browser.mjs). Real source approval, independent reproduction, assistive technology review, the five-reader test and a pilot decision are still open. Keep the existing participation and production boundaries.
+
 ## MR-005 · Resume platform development with local Qwen V3 · 27 December 2026
 
 Keep manual review as the starting point and [V3](RESEARCH-NOTES.md#version-3-local-evaluation) as the optional research assistant. V3 suggested sources for three unanswered questions. Readers retain control of citations and conclusions. The [V4 comparison](RESEARCH-NOTES.md#version-4-evidence-review) remains available through `--v4`. Research tuning and cloud comparisons are paused. This choice affects research assistance only. Platform V4 features and participation checks remain in place.

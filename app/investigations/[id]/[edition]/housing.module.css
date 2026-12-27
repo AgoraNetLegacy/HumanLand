@@ -17,3 +17,37 @@
 .questions>div>div:last-child{background:#e8f3eb}
 .reader .questions{margin-top:32px}
 @media(max-width:760px){.questions>div{grid-template-columns:1fr}.back{margin-bottom:16px}}
+.quickResult{display:none}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:19px;overflow:hidden;background:white;border:1px solid #c7dacf}
+.controls,.result{padding:clamp(18px,2.25vw,32px);min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.row h2{margin:0;font-size:24px}
+.reader button{min-height:42px;font-size:14px}
+.reader button:not(:global(.primary)){padding:7px 4px;color:#255d49;background:none;border:0;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.controls p,.result p{font-size:14px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,38%);align-items:center;gap:6px 12px;padding:10px 0}
+.field label,.note label{font-weight:650;line-height:1.4}
+.field small{display:block;font-size:12px;color:#4a6359;margin-top:3px;font-weight:400}
+.field>div{display:flex;align-items:baseline;border-radius:8px;border:1px solid #afc6b9;background:#fcfdfb}
+.field input{width:100%;min-width:0;background:none;font-size:16px;border:0;padding:12px 6px 12px 10px;font-weight:650;font-variant-numeric:tabular-nums}
+.field>div>span{white-space:nowrap;flex-shrink:0;font-size:12px;padding-right:9px;color:#4c6556}
+.field>div:has([aria-invalid=true]){border-color:#a23f27}
+.field .error{grid-column:1/-1;color:#842c15;font-size:14px}
+.controls .private,.result .limit{margin-top:14px;color:#445f50;font-size:13px}
+.result{background:linear-gradient(135deg,#deefe6,#f0f5e4);font-variant-numeric:tabular-nums}
+.result .tag{color:#2e604c}
+.result h2{font-size:clamp(32px,3.3vw,48px);margin:10px 0 12px}
+.result p{margin:4px 0}
+.bars{margin:24px 0 20px}
+.track{overflow:hidden;margin:8px 0 16px;height:13px;background:#fff;border-radius:7px}
+.track div{height:100%;background:#286c52;border-radius:inherit}
+.bars>.track:nth-child(2) div{background:#b86135}
+.result .baseline{display:inline-block;margin:0 0 12px;padding:10px 13px;background:#fff9e9;border-radius:8px;color:#69401e;font-weight:600}
+.math dt{font-weight:650;margin:12px 0 3px}
+.math dd{margin:0;line-height:1.5}
+.note{margin:16px 0;background:white;border:1px solid #cedfd3;padding:10px 20px;border-radius:12px}
+.note label{display:block;margin-top:10px}
+.note textarea{font-size:16px;line-height:1.5}
+.note>div{display:flex;flex-wrap:wrap;gap:8px 15px;margin:12px 0}
+@media(max-width:990px){.reader .quickResult{display:block;line-height:1.5;padding:11px 14px;background:#e3f2e8;border-radius:8px;margin:14px 0}.tool{grid-template-columns:minmax(0,1fr)}.field{padding:7px 0}.controls,.result{padding:18px}.field label{font-size:13px}}
+@media(max-width:385px){.field{grid-template-columns:minmax(0,1fr) 108px}.controls,.result{padding:14px}.field small{font-size:11px}.field>div span{padding-right:5px}}

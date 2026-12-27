@@ -1,3 +1,4 @@
+import {checkRentExample} from "./check-rent-browser.mjs";
 import {checkGuestBaseline} from "./check-guest-baseline.mjs";
 import {checkChallengeOverview} from "./check-challenge-overview.mjs";
 import {checkResearch,checkWorkshopResearch} from "./check-research-browser.mjs";
@@ -143,6 +144,7 @@ try {
   assert.ok(await guidePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Historical edition must fit mobile");
   const oldWater=await guidePage.request.get(waterURL+"/download?edition=5");
   assert.equal((await oldWater.json()).record.measure.observed,81);
+  await checkRentExample(guidePage,origin);
   await checkChallengeOverview(guidePage,origin);
   await checkLibraryBrowser(guidePage,origin);
   await checkInquiryBrowser(guidePage,origin);

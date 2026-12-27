@@ -50,6 +50,14 @@ Our goal is to establish that humans are participating, not to establish their l
 
 See [participation checkpoints](docs/PARTICIPATION-CHECKPOINTS.md), [checkpoint implementation](lib/participation-checkpoints.ts) and [current readiness](docs/REVIEW-STATUS.md).
 
+## Try the rent calculator
+
+Open [the fictional housing example](http://localhost:3000/investigations/metro-vancouver-rent/1) after starting the local demo. Choose **Check the numbers** on signed-out Explore or find it in World challenges. No account, AI service or personal figures are needed.
+
+At the starting values, rent exceeds the selected benchmark by **$370 per month**. Change rent to **2080** to close the gap. Open **Show the calculation**, then decide what the comparison leaves out. These invented inputs make no claim about actual Metro Vancouver rents. Your edits stay on the page. Downloading a question includes the question and edition only.
+
+[Editorial method](docs/SYSTEMS-RESEARCH.md) · [Sample and future source review](docs/WORLD-CHALLENGES.md) · [Regression checks](docs/GUEST-CHECKS.md)
+
 ## Try the case
 
 **What happens when the evidence changes after a public decision?**

@@ -14,8 +14,9 @@ export async function checkGuestBaseline(page, origin) {
   ), ["Governance", "Housing", "Water"]);
   assert.equal(await page.locator(".account-chip").count(), 0);
   assert.equal(new URL(page.url()).origin, origin);
-  await intro.getByText("What do these checks prove?").press("Enter");
+  const checks = intro.getByText(/How do participation checks work|What do these checks prove/);
+  await checks.press("Enter");
   await intro.getByText(/cannot prove who wrote a post/).waitFor();
-  await intro.getByText("What do these checks prove?").press("Enter");
+  await checks.press("Enter");
   await link(/Try the one-minute case/).press("Enter");
 }

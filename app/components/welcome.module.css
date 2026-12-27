@@ -26,5 +26,6 @@
 .about summary{cursor:pointer;font-weight:600;padding:9px 0}
 .about details p{font-size:14px;margin:0 0 5px}
 .about a{display:inline-block;padding:4px 0 8px}
-.feature .alternatives{border-top:1px solid #bbd9c9;max-width:540px;padding-top:10px}
+.feature .alternatives{border-top:1px solid #bbd9c9;max-width:530px;padding-top:10px;display:grid;grid-template-columns:max-content max-content;gap:0 24px}
+@media(max-width:425px),(min-width:731px) and (max-width:865px){.feature .alternatives{display:flex;gap:0 14px}}
 @media(max-width:730px){.feature>div{width:100%}.feature h1{font-size:32px}.feature :global(.hero-actions) a{padding:12px}.feature .sources{padding-left:0}}

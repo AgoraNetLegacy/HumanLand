@@ -1,3 +1,4 @@
+import {readerAccount} from "../components/reader-account";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
 import {publishedLibrary} from "@/lib/issues/archive";
@@ -17,7 +18,7 @@ export default async function Page(){
   const library=await publishedLibrary(db).catch(archiveFailure);
   if(library==="restart")return <ArchiveNotice update/>;
   if(!library)return <ArchiveNotice/>;
-  return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES">
+  return <WorkspaceFrame account={await readerAccount()} active="challenges" title="WORLD CHALLENGES">
     <main data-archive="ready" className={"content product-content "+s.main}>
       <a href="/">← Explore</a>
       <Directory items={library.map(indexIssue)} example={sampleCard()} full/>
