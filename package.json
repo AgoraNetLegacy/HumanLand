@@ -15,6 +15,7 @@
     "test:checkpoints": "node --experimental-strip-types --test scripts/test-checkpoints.mjs",
     "test:water-note": "node --experimental-strip-types --test scripts/test-water-note.mjs",
     "research:local": "node --experimental-strip-types scripts/research-local.mjs",
+    "research:evaluate": "node --experimental-strip-types scripts/research-evaluate.mjs",
     "test:research": "node --experimental-strip-types --test scripts/test-research.mjs",
     "issues:preserve": "node --experimental-strip-types scripts/issue-recovery.mjs preserve",
     "issues:recover": "node --experimental-strip-types scripts/issue-recovery.mjs recover",

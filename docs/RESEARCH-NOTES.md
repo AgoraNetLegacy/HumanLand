@@ -87,3 +87,38 @@ Before judging model quality, compare the same editions with a live local model 
 [GitHub checks for the implementation](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51843015681) passed on commit 91cf664, including the production build and Chrome exercises. No live model was available in the build workspace.
 
 [Workshop integration checks](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51846182933) passed on a687b6f. The browser exercise selects Water evidence, opens an existing private turn, preserves the participant’s own reasoning, appends once in memory and clears the draft without submitting. The automated handoff uses a manual note. The AI selection round trip is covered by the research unit tests.
+
+## MR-005 source selection comparison
+
+Run from the repository root with Node 24. The comparison uses six fixed tasks drawn from the bundled fictional Water, Housing and Governance editions. No running HumanLand demo, account or database is required.
+
+### Independent reader
+
+Before showing the reader any model output or reference answers, run this command.
+
+```sh
+npm --silent run research:evaluate -- --manual
+```
+
+Read each question and the dated source notes. Enter source numbers in preference order, separated by spaces. Enter two for a comparison and one to three for other tasks. Enter a dash to skip. The terminal shows the reference choices after all six responses. It sends nothing to a model. Use a fresh reader if someone has already seen the answers.
+
+### Local model
+
+With a local llama.cpp server running on the model machine, use its port. For example, for port 8085 run
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate
+```
+
+The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. It issues six sequential requests through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
+
+### Read the two reports
+
+Record the Git revision, model version and quantization, server settings and whether the server was already warm. Keep local paths and personal information out of shared results.
+
+- **Usable** counts structurally valid selections. Explicit refusals, invalid selections, unavailable or incomplete requests and manual skips remain separate. A server discovery failure produces no model score.
+- **Coverage** counts tasks where the selection includes every editorial reference source. The first-choice count checks whether the first selection is in that set. Both use all six tasks as the denominator. Additional sources do not lower coverage. Inspect irrelevant extras and alternative valid choices by hand.
+- **Time** measures each request including local validation, or the reader’s time from display to selection. Model discovery is excluded. Time the subsequent human review separately.
+- **Omissions** deserve individual review. Look for the outdated map count, the correction, the weekday and wheelchair-access limits, late departures from the ward and the difference between naming an office and establishing its authority. Ask the reader to describe the opposing view before and after seeing suggestions. Record any view they dropped or changed and why.
+
+These six exercises are a small editorial sample. Valid source numbers do not establish citation relevance. Coverage cannot measure population bias or prove that AI leaves decisions unchanged. Keep MR-005 open until independent reader and live model evidence have been reviewed. A nonzero exit status signals an incomplete run, including a skipped or rejected answer. A complete run can still miss important evidence.

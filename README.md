@@ -81,6 +81,8 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Build a research note.** Open [Water evidence](http://localhost:3000/challenges/HL-WATER-0001?edition=6#sources) in the local demo. Search the edition, compare two methods and download a draft that retains the correction and disagreement. [Optional Qwen comparisons and objections](docs/RESEARCH-NOTES.md#v4-08--compare-sources-and-test-an-objection) use only bundled fictional editions. AI is off by default. [Discuss this note](docs/RESEARCH-NOTES.md#discuss-a-note-in-a-private-workshop) brings the selection to an open workshop turn for review before you append it to your own draft.
 
+**Evaluate local research suggestions.** [Compare a reader’s source choices with local Qwen](docs/RESEARCH-NOTES.md#mr-005-source-selection-comparison) on six fictional tasks. Model quality and effects on readers remain unverified.
+
 **What happens after a missed target?** [Review an institutional response](docs/INSTITUTIONAL-RESPONSES.md). Decide whether to retain, revise, repeat or stop, record who follows up and when, then choose whether to reopen discussion.
 
 **What do you expect to happen?** [Make a private forecast](docs/PROJECT-FORECASTS.md) before the first project plan is published. Compare the prediction with the observed result and see why a project can meet its target even when a prediction misses.

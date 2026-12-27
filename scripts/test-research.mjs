@@ -204,3 +204,65 @@ test("existing text and both separators count against the editor limit",()=>{
   assert.match(appendResearch(body+"x",note).error,/by 1\./);
   assert.match(appendResearch(body+"\n\n"+note.text,note).error,/already/);
 });
+
+import {evaluate,parseChoice} from "./research-evaluate.mjs";
+
+test("MR-005 compares fixed evidence selections without sending the rubric or model identity to reports",async()=>{
+  const picks=[[4,5],[6,5],[6],[2,3],[2],[1]];
+  let prompts=0,probes=0;
+  const report=await evaluate({fetcher:async(url,options)=>{
+    if(url.endsWith("/v1/models"))probes++;
+    const answer={sources:picks[prompts],focus:prompts===4?"timing":"access"};
+    return mock(answer,body=>{
+      const data=JSON.parse(body.messages[1].content);
+      assert.deepEqual(Object.keys(data).sort(),["assumption","context","dissent","prompts","question","sources"]);
+      if(prompts===0)assert.doesNotMatch(JSON.stringify(data),/Walking audit/);
+      prompts++;
+    })(url,options);
+  }});
+  assert.equal(probes,1);
+  assert.equal(prompts,6);
+  assert.equal(report.valid,6);
+  assert.equal(report.covered,6);
+  assert.equal(report.firstChoice,6);
+  assert.doesNotMatch(JSON.stringify(report),/private|35B|llamacpp/);
+});
+
+test("MR-005 keeps refusals, unusable replies and missing evidence distinct",async()=>{
+  let call=0;
+  const report=await evaluate({fetcher:async(url,options)=>{
+    if(url.endsWith("/v1/models"))return mock()(url,options);
+    call++;
+    if(call===1)return mock({sources:[5,6],focus:"access"})(url,options); // future S6
+    if(call===2)return Response.json({choices:[{message:{refusal:"private reason"}}]});
+    if(call===3)return mock({sources:[1],focus:"access"})(url,options);
+    if(call===4)throw Error("private failure");
+    if(call===5)return mock({sources:[3,2],focus:"timing"})(url,options);
+    return mock({sources:[1],focus:"access",claim:"private prose"})(url,options);
+  }});
+  assert.deepEqual(report.rows.map(r=>r.status),["invalid","refused","valid","unavailable","valid","invalid"]);
+  assert.equal(report.rows[0].missing,null);
+  assert.deepEqual(report.rows[2].missing,[6]);
+  assert.equal(report.covered,1);
+  assert.equal(report.firstChoice,0);
+  assert.doesNotMatch(JSON.stringify(report),/private/);
+  await assert.rejects(evaluate({fetcher:async()=>{throw Error("offline")}}),{code:"NO_MODEL"});
+});
+
+test("MR-005 manual comparison never probes a server or reveals expected answers during selection",async()=>{
+  let requests=0;
+  const report=await evaluate({fetcher:()=>{requests++},reader:async input=>{
+    assert.deepEqual(Object.keys(input).sort(),["data","readerPrompt","schema","task","topic","version"]);
+    assert.equal(parseChoice("1,1",input.schema),null);
+    assert.equal(parseChoice("99",input.schema),null);
+    if(input.task==="compare"){
+      assert.equal(parseChoice("1",input.schema),null);
+      return parseChoice("1, 2",input.schema);
+    }
+    return parseChoice("-",input.schema);
+  }});
+  assert.equal(requests,0);
+  assert.equal(report.valid,3);
+  assert.equal(report.covered,0);
+  assert.equal(report.rows[2].status,"skipped");
+});
