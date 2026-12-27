@@ -51,7 +51,7 @@ export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boo
       <p>Start with a problem that affects your life. Check the evidence, explore connections and compare ideas with people who see things differently.</p>
       <div className="hero-actions">
         <a className="primary" href="#topics">Choose a question ↓</a>
-        <a className={s.sources} href="/challenges#topics">Browse all topics</a>
+        <a className={s.sources} href="/challenges#topics">Browse categories</a>
       </div>
       <div className={s.entry}>Fictional practice · No sign-in or AI required</div>
       <div className={s.about}>

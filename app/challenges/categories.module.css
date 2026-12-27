@@ -1,0 +1,34 @@
+.browser {color:#193f34;margin:18px 0 40px}
+.browser header,.bar {display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.browser header {padding:clamp(17px,2.2vw,32px);background:linear-gradient(110deg,#deefe6,#f0f4dc);border-radius:17px;border:1px solid #c8dfd1}
+.browser header>div:first-child {flex:2 1 340px}
+.browser header h2 {margin:8px 0;font-size:clamp(24px,2.3vw,34px)}
+.search {flex:1 1 260px;min-width:0}
+.search label,.bar,.count {font-weight:650;font-size:13px;color:#315c4b}
+.search input {margin-top:7px;background:white;border:1px solid #95b5a6;border-radius:10px;min-height:46px;font-size:16px}
+.search input::placeholder {color:#50685e;font-size:14px}
+.bar {padding:18px 2px}
+.bar span {margin-right:auto}
+.bar button {color:#215e51;background:none;border:0;text-decoration:underline;padding:6px}
+.grid {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));align-items:start}
+.card {background:white;border-radius:15px;border:1px solid #ccdcd1;overflow-wrap:anywhere;--accent:#22604d;--tint:#e5f3ec}
+.card:nth-child(3n+2) {--accent:#884a23;--tint:#fdf1e2}
+.card:nth-child(3n) {--accent:#404f82;--tint:#edf0fa}
+.card:hover,.card[open] {border-color:var(--accent)}
+.browser summary {cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.browser summary::-webkit-details-marker {display:none}
+.browser summary:focus-visible {outline:3px solid #28664c;outline-offset:-3px;border-radius:10px}
+.card>summary {padding:18px;color:var(--accent);background:linear-gradient(130deg,var(--tint),white);border-radius:15px}
+.card>summary>span {display:flex;flex-direction:column;gap:9px;flex:1}
+.card strong {font:600 22px/1.15 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+.preview {color:#455f54;line-height:1.45}
+.count {color:var(--accent);margin-top:auto}
+.browser summary::after {content:"+";font:500 22px/1 sans-serif;color:var(--accent)}
+.browser details[open]>summary::after {content:"−"}
+.issue {margin:0 18px;border-top:1px solid #dce6df}
+.issue summary {padding:12px 0;font-weight:650;align-items:center}
+.issue p {margin:0}
+.issue a {display:inline-block;padding:14px 0 18px}
+@media(min-width:780px){
+  .card>summary>span {min-height:120px}
+}

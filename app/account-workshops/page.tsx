@@ -1,3 +1,4 @@
+import {promptTemplate} from "@/lib/investigations/categories";
 import {inquiryTemplate} from "@/lib/investigations/topics";
 import {assuranceEnabled} from "@/lib/participation-assurance";
 import {NoteLibrary} from "../components/note-library";
@@ -52,7 +53,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{topic?:
     dissent:file.record.dissent,sources:file.record.sources}:undefined;
   if(fromIssue&&(!selection||query.w!==undefined||query.circle!==undefined||query.idea!==undefined))
     throw new WorkshopError("Choose one available issue edition.",404);
-  const start=inquiryTemplate(query.topic);
+  const start=inquiryTemplate(query.topic)??promptTemplate(query.topic);
   if(query.topic!==undefined&&(!start||Object.keys(query).length!==1))
     throw new WorkshopError("Choose one available discussion topic.",404);
   const template=start??selection??(!query.w && query.circle ? await circleTemplate(db,secret,query.circle,query.idea) : undefined);

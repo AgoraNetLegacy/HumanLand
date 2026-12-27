@@ -20,7 +20,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}) {
   const rent=item.id==="housing"&&sampleCard();
   return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES" account={await readerAccount()}>
     <main className={"content product-content "+s.reader}>
-      <a href="/challenges#topics">← All topics</a>
+      <a href="/challenges#topics">← Browse categories</a>
       <header><small>{item.topic} · Fictional investigation</small>
         <h1>{item.question}</h1>
         <p>Start with {item.group.toLowerCase()}. Pick one community in Canada or the US and one period to examine.</p>

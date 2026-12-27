@@ -96,6 +96,13 @@ try {
   await page.getByRole("region",{name:"Rent calculator"}).waitFor();
   assert.ok((await page.locator(".account-chip").innerText()).includes(handle));
   await go("/");
+  await go("/challenges#topics");
+  await page.getByLabel("Find a category or issue").fill("housing affordability");
+  await page.getByRole("link",{name:/Prepare a workshop/}).first().click();
+  await page.waitForURL(/topic=question-housing-affordability$/);
+  assert.equal(await page.locator('textarea[name="title"]').inputValue(),"Housing affordability");
+  assert.match(await page.locator('textarea[name="question"]').inputValue(),/two full-time incomes/);
+  assert.equal(await page.locator('textarea[name="success"]').inputValue(),"");
   await go("/account-workshops?topic=food");
   assert.equal(await page.locator('textarea[name="question"]').inputValue(),"What keeps fresh food within reach?");
   assert.ok((await page.locator('textarea[name="success"]').inputValue()).includes("produce"));

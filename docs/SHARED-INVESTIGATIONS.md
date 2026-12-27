@@ -2,7 +2,9 @@
 
 ## Try it without an account
 
-Choose **Browse all topics** on Explore. The twelve starting questions are fictional exercises for Canadian and US communities. The team selected them to explore different kinds of evidence, dependencies and trade-offs. They are not ranked by urgency, popularity or location. The three featured questions cover time, information and physical access. The signed case archive and subscriptions keep their original IDs and history.
+Choose **Browse categories** on Explore or open **World challenges**. Search the 15 categories and 124 issues by category, issue or question. Expand an issue to read its starting question. These are discussion prompts, with no ranking or claim of a verified trend. **Prepare a workshop** opens a private demo form for members with an editable title and question. Supply the location, time period and measures before creating anything. Search stays on the page. Only an allowlisted question slug goes to the workshop form.
+
+For a guided example, select **Practice investigations**. The twelve starting questions are fictional exercises for Canadian and US communities. The team selected them to explore different kinds of evidence, dependencies and trade-offs. They are not ranked by urgency, popularity or location. The three featured questions cover time, information and physical access. The signed case archive and subscriptions keep their original IDs and history.
 
 1. Open **Employment**. A count of shifts posted in advance can miss last-minute revisions. Decide what a better record would include.
 2. Change the second count and inspect the method. The groups have the same denominator. The difference describes a scenario, never an observed effect.
@@ -12,7 +14,7 @@ Choose **Browse all topics** on Explore. The twelve starting questions are ficti
 
 ## In a workshop
 
-**Prepare a workshop** passes one allowlisted topic ID. Active members get five editable fields, with no automatic submission. The topic supplies an affected group, a research question and a possible measure. Refine the location, time period and success threshold before creating the workshop. Scenario edits and private comparisons never enter the template. This is a starting draft with no live association to the editorial text.
+**Prepare a workshop** passes one allowlisted topic ID. For a practice investigation, active members get five editable fields, with no automatic submission. The topic supplies an affected group, a research question and a possible measure. Refine the location, time period and success threshold before creating the workshop. Scenario edits and private comparisons never enter the template. This is a starting draft with no live association to the editorial text.
 
 Invite another participant before the first turn. Each person describes a goal and a concern independently. During responses in the first phase, compare two eligible revealed contributions. The comparison uses the same workshop view and excludes restricted, corrected, unrevealed or previous-cycle material. It makes no inference about consensus. Use an ordinary reply to ask whether the authors agree. Keep unresolved objections in the finding and obtain separate consent before any publication.
 

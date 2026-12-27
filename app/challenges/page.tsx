@@ -1,3 +1,4 @@
+import Categories from "./categories";
 import {Topics} from "../investigations/topics";
 import {readerAccount} from "../components/reader-account";
 import {notFound} from "next/navigation";
@@ -23,7 +24,10 @@ export default async function Page(){
     <main data-archive="ready" className={"content product-content "+s.main}>
       <a href="/">← Explore</a>
       <h1>World challenges</h1>
-      <Topics full/>
+      <div id="topics">
+        <Categories/>
+        <Topics full/>
+      </div>
       <Directory items={library.map(indexIssue)} example={sampleCard()} full/>
       <section className={s.guide}>
         <small>How to read a case</small>
