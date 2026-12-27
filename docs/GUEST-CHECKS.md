@@ -16,3 +16,5 @@ On the original UI, Chromium opened the Water exercise by keyboard at 390 and 13
 Run `npm run typecheck`, `npm run test:isolated`, `node scripts/test-upgrade.mjs`, `npm run test:water-note`, `npm run test:research` and `npm run test:assurance`. Use the [CI workflow](../.github/workflows/ci.yml) to exercise guest, passkey and member paths with fictional fixtures. Stop the dev server before `npm run build` and `node scripts/test-production-guard.mjs`.
 
 For a rollback, stop the test server, check out the previous revision in a separate worktree and run against a disposable copy. Reopen the original Water link and verify the correction trail and a saved fictional turn. Never reset a live operator database. Independent restore and fresh-reader checks remain open.
+
+Set `HUMANLAND_GUEST_EXAMPLE=off` on the local demo process and restart it to restore the original guest welcome. This setting selects the welcome only. It does not grant a permission or change a publication state.

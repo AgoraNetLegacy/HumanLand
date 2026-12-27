@@ -14,3 +14,17 @@
 .trust summary,.trust a{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
 .welcome a:focus-visible,.trust summary:focus-visible{outline:3px solid #22604b;outline-offset:3px}
 @media(max-width:730px){.welcome .alternatives{gap:4px 14px}}
+.feature{background:linear-gradient(115deg,#e7f5ec 10%,#e1f1e7 65%)}
+.feature>div{width:65%;position:relative}
+.feature h1{max-width:16em;text-wrap:balance}
+.feature :global(.hero-actions) a{font-size:14px;font-weight:700;padding:13px 18px;border-radius:9px}
+.feature :global(.hero-actions) a:hover{background:#184a39;color:#fff}
+.feature .sources{color:#214e3d;text-underline-offset:4px}
+.feature .entry{margin-top:12px;font-size:13px;color:#395e51}
+.feature .about{margin-top:14px;display:flex;flex-wrap:wrap;gap:0 18px;max-width:530px;color:#294f40;font-size:13px}
+.about details[open]{width:100%}
+.about summary{cursor:pointer;font-weight:600;padding:9px 0}
+.about details p{font-size:14px;margin:0 0 5px}
+.about a{display:inline-block;padding:4px 0 8px}
+.feature .alternatives{border-top:1px solid #bbd9c9;max-width:540px;padding-top:10px}
+@media(max-width:730px){.feature>div{width:100%}.feature h1{font-size:32px}.feature :global(.hero-actions) a{padding:12px}.feature .sources{padding-left:0}}
