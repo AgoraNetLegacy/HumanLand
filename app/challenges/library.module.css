@@ -138,3 +138,7 @@
 @media(max-width:740px){.focus{grid-template-columns:minmax(0,1fr);gap:10px}.focus>div{padding:16px}}
 .tile a:first-child{font-weight:400}
 .tile .foot{font-weight:650}
+.example{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;padding:16px 20px;border:1px solid #dccfb8;background:#fff8ec;border-radius:12px}
+.example small{display:block;font-size:12px;letter-spacing:.02em;margin-bottom:6px;color:#734519;text-transform:none}
+.example a{font-weight:650;text-underline-offset:3px}
+.example div a{font:600 19px/1.35 Georgia,serif}

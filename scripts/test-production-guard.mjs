@@ -28,6 +28,9 @@ try {
       await delay(200);
     }
   }
+  const exercise=await request("/investigations/metro-vancouver-rent/1");
+  assert.equal(exercise.status,404);
+  assert.doesNotMatch(await exercise.text(),/Two earners and a two-bedroom home/);
   for (const path of ["/workshop","/account-workshops","/passkeys"]) {
     const response=await request(path);
     assert.equal(response.status,200);

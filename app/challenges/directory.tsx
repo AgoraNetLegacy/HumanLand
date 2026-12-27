@@ -7,6 +7,7 @@ import {topics,examples} from "@/lib/circle-topics.mjs";
 import type {MemberHome} from "@/lib/member-profile";
 import {Cards} from "../circles/cards";
 import d from "./discovery.module.css";
+import type {GuestExample} from "../components/welcome";
 import type {indexIssue} from "@/lib/issues/search";
 import s from "./library.module.css";
 
@@ -40,7 +41,7 @@ const views=[
 
 function settings({topics,region,newest}:Filters){return {topics,region,newest}}
 
-export default function Directory({items,full=false,member}:{items:Item[];full?:boolean;member?:Member}){
+export default function Directory({items,full=false,member,example}:{items:Item[];example?:GuestExample;full?:boolean;member?:Member}){
   const [query,setQuery]=useState("");
   const [saved,setSaved]=useState(member?.preferences??initialPreferences);
   const [filters,setFilters]=useState<Filters>(settings(saved));
@@ -49,6 +50,9 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
   const results=discover(items,query,filters);
+  const showExample=example && !filters.region && (!filters.topics.length||filters.topics.includes(example.topic))
+    && query.trim().toLowerCase().split(/\s+/).every(term=>
+      [example.topic,example.question,example.prompt].join(" ").toLowerCase().includes(term));
   const circles=suggestCircles([...(member?.circles??[]),...examples],filters.topics,member?.interests??[],member?.muted??[],member?.activity);
   const pin=items.find(i=>i.id===saved.pinnedIssue);
   const changed=filters.region!==saved.region||filters.newest!==saved.newest||
@@ -130,9 +134,14 @@ export default function Directory({items,full=false,member}:{items:Item[];full?:
         <p>Regions are fictional and apply to cases only. No location is detected. {member?
           "Save topics, region and order here without changing your profile or follows.":"Your choices last only on this page."}</p>
       </fieldset>}
+      {example&&showExample&&<aside className={s.example} aria-label="Separate practice exercise">
+        <div><small>Fictional practice · Separate from the case archive</small>
+          <a href={example.href}>{example.question} →</a></div>
+        <a href={example.source}>Sample source</a>
+      </aside>}
       <div role="status" aria-live="polite">
         {notice&&<p>{notice}</p>}
-        {(query||filters.topics.length>0||filters.region)&&<p>{results.length?results.length+" matching "+(results.length===1?"issue":"issues"):"No matching issues."}
+        {(query||filters.topics.length>0||filters.region)&&<p>{results.length?results.length+" matching "+(results.length===1?"issue":"issues"):(showExample?"No matching archived cases. Try the separate exercise above.":"No matching issues.")}
           {query&&<button onClick={()=>setQuery("")}>Clear issue search</button>}</p>}
       </div>
       {error&&<p role="alert">{error}</p>}

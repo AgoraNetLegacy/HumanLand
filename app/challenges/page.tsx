@@ -5,6 +5,7 @@ import {db} from "@/lib/db";
 import {ArchiveNotice,archiveFailure} from "./notice";
 import {indexIssue} from "@/lib/issues/search";
 import {WorkspaceFrame} from "../components/navigation";
+import {sampleCard} from "@/lib/investigations/housing";
 import Directory from "./directory";
 import s from "./library.module.css";
 
@@ -19,7 +20,7 @@ export default async function Page(){
   return <WorkspaceFrame active="challenges" title="WORLD CHALLENGES">
     <main data-archive="ready" className={"content product-content "+s.main}>
       <a href="/">← Explore</a>
-      <Directory items={library.map(indexIssue)} full/>
+      <Directory items={library.map(indexIssue)} example={sampleCard()} full/>
       <section className={s.guide}>
         <small>How to read a case</small>
         <h2>Where did the conclusion change?</h2>

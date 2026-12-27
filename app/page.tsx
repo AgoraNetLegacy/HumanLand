@@ -1,4 +1,5 @@
 import WaterTour, {waterTourEditions} from "./components/water-tour";
+import {sampleCard} from "@/lib/investigations/housing";
 import Directory from "./challenges/directory";
 import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
 import {indexIssue} from "@/lib/issues/search";
@@ -33,7 +34,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   const active=session?.labMembership==="ACTIVE";
   const personal=active?await memberHome(db,secret).catch(updateOnly):null;
   const tour=!session&&library?waterTourEditions(library):null;
-  const discovery=library?<Directory items={library.map(indexIssue)} key={personal?.handle??"guest"}
+  const discovery=library?<Directory example={sampleCard()} items={library.map(indexIssue)} key={personal?.handle??"guest"}
     member={personal?{handle:personal.handle,preferences:personal.explore.preferences,interests:personal.profile.interests,
       circles:personal.circles,muted:personal.muted,activity:personal.feed.map(f=>({id:f.circle.id,posted:f.posted}))}:undefined}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>;
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
