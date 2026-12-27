@@ -6,6 +6,8 @@ Companion to [Knowledge Corpus](corpus/REGISTRY.md). This is a consolidated back
 
 Status: VALIDATE = local capability needs evidence; BUILD = proposed extension; RESEARCH = investigate before selecting; PAUSED = explicit hold; DEFERRED = outside current scope, not a commitment. Priority P0 = readiness gates; P1 = next product work; P2 = subsequent work; P3 = longer-term research. Ordering is a proposed synthesis, not a replacement for founder decisions.
 
+[Public problem-solving plan](PUBLIC-PROBLEM-SOLVING.md) · [Purpose](HUMANLAND-WHY.md) · [Draft charter](FOUNDING-CHARTER.md)
+
 ## Non-negotiable boundaries
 - Preserve AgoraNet independently; no KYC, mandatory wallets, biometric repository or dual identity.
 - Human-led deliberation, equal scoped turns, minority objections, explicit consent and reversible review. AI never receives a member seat, vote, final appeal or autonomous sanction authority.

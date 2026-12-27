@@ -1,10 +1,10 @@
 # ![HumanLand — Seed of Life](docs/images/humanland-wordmark.svg)
 
-**Reclaiming the digital space for humanity.**
+**Investigate an everyday problem. Check the evidence. Test a practical fix.**
 
-*Human by design. Open by principle. Constructive by purpose.*
+HumanLand is a free, open-source platform for human-led problem solving. People can question a claim, compare explanations and keep a record of what changed. Our goal is a **human-only space for participation and decisions**. AI can assist research. People retain authority.
 
-HumanLand is a free, open-source platform being built to create a **human-only digital space** for first-principles thinking, collective intelligence and constructive problem-solving. We want people, not autonomous bots or AI agents, to shape discussions and decisions about the problems we share.
+[Why HumanLand](docs/HUMANLAND-WHY.md) · [Draft founding charter](docs/FOUNDING-CHARTER.md) · [Development plan](docs/PUBLIC-PROBLEM-SOLVING.md)
 
 [Run locally](#quick-start) · [Human-only by design](#human-only-by-design) · [Roadmap](docs/HumanLand-Master-Roadmap.md) · [Contribute](CONTRIBUTING.md) · [V3/V4 readiness audit](docs/V3-V4-READINESS.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
 
