@@ -23,3 +23,11 @@ Invite another participant before the first turn. Each person describes a goal a
 The [topic catalogue](../lib/investigations/topics.ts) contains prompts and invented counts. Reviewing real Canadian and US data requires source rights, geography, dates, population, limitations, contrary evidence and a separate approval. The examples are outside the signed release archive, automated research and correction distribution. The relationship list is an editorial starting point. User-authored evidence links, cross-case notifications and any persistent shared-goal record need their own privacy and consent review.
 
 Run the [topic walkthrough](../scripts/check-topics-browser.mjs) through the isolated passkey browser suite and the [profile checks](../scripts/test-profile-browser.mjs) for member handoff. Review keyboard and assistive technology use with people before expansion. No public enrollment, paid AI or schema changes are required for the exercise.
+
+## Choose a place to study
+
+On World challenges, choose either country, a province, state, district or territory and optionally type a community name. Changing the country clears both narrower fields. Changing the region clears the community. Clear place restores the general questions. All 124 issue prompts remain available. The twelve practice investigations and signed case archive keep their original geography.
+
+This selection is a research scope. It does not verify residence, municipal boundaries, statistics or service availability. City names are entered manually. There is no geolocation request or external lookup. The selection uses session storage in the current tab. Clear it before sharing a browser. If storage is blocked, add the place manually in the draft.
+
+Prepare a workshop uses the topic ID and a generic fragment to apply the selected place to the editable question in the same tab. Opening an ordinary topic URL leaves the question general. Review the wording before creating a workshop. The submitted question, including any place you leave in it, becomes part of the workshop.

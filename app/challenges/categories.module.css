@@ -32,3 +32,13 @@
 @media(min-width:780px){
   .card>summary>span {min-height:120px}
 }
+.place {margin:18px 0 0;min-width:0;border:1px solid #c8dfd1;border-radius:14px;padding:12px 18px 16px;background:white}
+.place legend {font-weight:700;padding:0 5px}
+.place legend span {font-weight:400;color:#50685e;font-size:12px;margin-left:6px}
+.place>div {display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.place label {font-size:13px;font-weight:650;flex:1 1 190px;min-width:0}
+.place input,.place select {display:block;margin-top:6px;min-height:44px;padding:10px;width:100%;background:#fcfdfa;color:#193f34;border:1px solid #95b5a6;border-radius:8px;font-size:16px;font-weight:400}
+.place input::placeholder {font-size:14px;color:#50685e}
+.place button {background:white;color:#215e51;border:0;text-decoration:underline;min-height:44px}
+.place p {font-size:13px}
+.place p[role=alert] {color:#8b301c}
