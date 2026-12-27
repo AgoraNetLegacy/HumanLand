@@ -66,7 +66,7 @@ function failure(error){
   return error.code==="MODEL_REFUSAL"?"refused":error.code==="INVALID_SELECTION"?"invalid":"unavailable";
 }
 
-export async function evaluate({fetcher=fetch,reader,progress=()=>{},extended=false,full=false,mode="v4",checkOrder=false}={}) {
+export async function evaluate({fetcher=fetch,reader,progress=()=>{},extended=false,full=false,mode="v3",checkOrder=false}={}) {
   if(!["v2","v3","v4","keywords"].includes(mode)||checkOrder&&(reader||!["v3","v4"].includes(mode)))throw Error("Invalid mode");
   const tasks=full?expanded:extended?allTasks:trials;
   const run=mode==="v4"?suggestVerified:mode==="v3"?suggestRanked:suggest;
@@ -201,9 +201,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   let terminal;
   try{
     const args=process.argv.slice(2);
-    if(new Set(args).size!==args.length||args.some(a=>!["--manual","--full","--extended","--check-order","--keywords","--v2","--v3"].includes(a)))throw Error();
-    if(args.filter(a=>["--manual","--keywords","--v2","--v3"].includes(a)).length>1)throw Error();
-    const mode=args.includes("--keywords")?"keywords":args.includes("--v2")?"v2":args.includes("--v3")?"v3":"v4";
+    if(new Set(args).size!==args.length||args.some(a=>!["--manual","--full","--extended","--check-order","--keywords","--v2","--v3","--v4"].includes(a)))throw Error();
+    if(args.filter(a=>["--manual","--keywords","--v2","--v3","--v4"].includes(a)).length>1)throw Error();
+    const mode=args.includes("--keywords")?"keywords":args.includes("--v2")?"v2":args.includes("--v4")?"v4":"v3";
     if(args.includes("--manual"))terminal=createInterface({input:process.stdin,output:process.stdout});
     const report=await evaluate({mode,full:args.includes("--full"),checkOrder:args.includes("--check-order"),extended:args.includes("--extended"),reader:terminal?manualReader(terminal):undefined,
       progress:(i,n)=>console.error("Research comparison "+i+" of "+n)});

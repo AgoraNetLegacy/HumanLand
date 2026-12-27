@@ -71,7 +71,7 @@ Only the first two suggested sources open for comparison. Every suggested source
 | Step | Responsibility |
 | --- | --- |
 | Select the material | The command checks the bundled fictional catalogue against the repository’s release fingerprints. It accepts an issue ID and exact edition number. It cannot read a workshop, an arbitrary file, a custom URL or a private draft as research input. |
-| Suggest a focus | Local Qwen reviews the public records twice. HumanLand checks the citations against the pinned edition. An explicit topic fixes the focus. Otherwise the first pass selects a predefined question key. |
+| Suggest a focus | Local Qwen V3 rates one public source at a time. HumanLand ranks the ratings and restores citation numbers. An explicit topic fixes the focus. Otherwise the leading source supplies a predefined question key. |
 | Check the selection | The browser checks the packet format, issue, edition, fingerprint, source numbers and question key. Extra claims, invented references, repeated selections and mismatched editions are refused. A malformed import leaves prior decisions untouched. |
 | Review the evidence | The reader checks the method, uncertainty, attribution, omissions and fairness. Rejecting a suggestion removes it from the optional selections. The edition’s latest finding and unresolved disagreement remain visible as context. |
 | Assemble the draft | HumanLand copies the selected findings verbatim from the edition. It labels AI-selected items, includes limitations and dissent and links back to the edition. The output is an unpublished text file. |
@@ -110,7 +110,7 @@ With a local llama.cpp server running on the model machine, use its port. For ex
 HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate
 ```
 
-The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues 12 requests for six tasks through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
+The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues 26 requests for six tasks through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
 
 ### Expanded comparison
 
@@ -149,6 +149,8 @@ The [operator’s 26 December run](../scripts/research-baseline-v2.json) at d13d
 
 ### Version 3 local evaluation
 
+As of 27 December 2026, both `research:local` and `research:evaluate` default to V3. The browser starts in manual mode. Review suggestions for relevance, especially when the records may lack the requested measurement.
+
 Qwen sees one source without its number or the reference key. HumanLand ranks primary evidence above direct supporting material. Within a grade, it prioritizes counterevidence, then keyword overlap and title. It keeps a contrasting rating when available. These flags need human scrutiny. Two conflicting ratings do not establish that two sources disagree. Background alone produces no suggestion. Comparisons require two qualifying sources. A failed request invalidates the task.
 
 ```sh
@@ -164,13 +166,15 @@ Run `npm --silent run research:evaluate -- --keywords --extended` offline for a 
 
 ### Version 4 evidence review
 
-Run the local benchmark with the same model and settings as the previous trial.
+V4 is available only as an explicit benchmark. The operator’s run at 2b1ceeb yielded usable suggestions on 4/30 original and 7/48 additional questions. Of 78 answerable tasks, 39 returned invalid responses and 28 had disagreement between passes. All 25 missing-evidence controls returned validation errors. These errors leave abstention ability unresolved. The report did not identify the specific validation failures.
+
+To reproduce the V4 trial, select the version explicitly.
 
 ```sh
-HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --full --check-order
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --v4 --full --check-order
 ```
 
-The full comparison makes up to 362 sequential calls. Without the order check it makes 206. For a shorter comparison use `--extended` alone for the original 30 questions and three controls. The full set adds 48 questions with editorial references and 22 controls without answers. These are fresh prompts on familiar fictional records. They are public, correlated and unsuitable as a blind generalization test.
+The full comparison makes up to 362 sequential calls. Without the order check it makes 206. For a shorter comparison use `--v4 --extended` for the original 30 questions and three controls. The full set adds 48 questions with editorial references and 22 controls without answers. These are fresh prompts on familiar fictional records. They are public, correlated and unsuitable as a blind generalization test.
 
 1. Qwen sees all sources from the chosen edition. It assesses sufficiency and selects up to three source fields with a proposed role for each. Relevant context cannot qualify by itself.
 2. A second prompt asks the same model to check the question afresh. It sees the records in reverse order with new IDs and no first answer. This can catch disagreement. Both passes can share the same mistake.

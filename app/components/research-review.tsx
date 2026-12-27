@@ -81,7 +81,7 @@ export default function ResearchReview({material:m, bundled, milestones}:{materi
       {suggestion && <div className={s.card}>
         <strong>AI-selected review question</strong>
         <small>{m.id} · Edition {m.version} · {suggestion.sources.map(n=>"S"+n).join(", ")}</small>
-        <p>You can reject every suggestion and choose different evidence. Check each method and limit before deciding.</p>
+        <p>A suggested source may leave the question unanswered. Check its method and limits. You can reject every suggestion and choose your own evidence.</p>
         {omitted.length>0&&<details>
           <summary>Outside the AI selection · {omitted.map(({n,kind})=>kind+" S"+n).join(", ")}</summary>
           <p>Compare the original target with the results and any corrections. You decide which sources to keep.</p>

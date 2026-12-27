@@ -82,6 +82,12 @@ test("the CLI adapter exchanges JSON over loopback with a simulated llama.cpp se
     let body="";
     for await(const chunk of req)body+=chunk;
     const payload=JSON.parse(body);
+    const {source,records}=JSON.parse(payload.messages[1].content);
+    if(source||records){
+      const answer=source?rating(source.stage==="Correction"?"primary":"context"):decision();
+      res.end(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify(answer)}}]}));
+      return;
+    }
     if(payload.model!=="Qwen-test"||payload.stream!==false||!payload.messages[1].content.includes("Walking audit")){
       res.statusCode=400;res.end();return;
     }
@@ -95,6 +101,14 @@ test("the CLI adapter exchanges JSON over loopback with a simulated llama.cpp se
     const packet=await suggest(water.id,"6");
     assert.deepEqual(readSuggestions(JSON.stringify(packet),m),selection);
     assert.deepEqual(paths,["/v1/models","/v1/chat/completions"]);
+    const {execFile}=await import("node:child_process");
+    const {promisify}=await import("node:util");
+    const run=async(...args)=>(await promisify(execFile)(process.execPath,["--experimental-strip-types",...args])).stdout;
+    const current=await run("scripts/research-local.mjs",water.id,"6");
+    assert.deepEqual(readSuggestions(current,m),{sources:[6],focus:"evidence"});
+    assert.equal(paths.length,9); // Discovery plus one assessment per source.
+    assert.match(await run("scripts/research-evaluate.mjs"),/MR-005 · v3/);
+    assert.match(await run("scripts/research-evaluate.mjs","--v4"),/MR-005 · v4/);
   } finally {
     server.close();
     if(oldPort===undefined)delete process.env.HUMANLAND_LLAMA_PORT;else process.env.HUMANLAND_LLAMA_PORT=oldPort;
@@ -374,10 +388,11 @@ test("v3 reports missing evidence and order changes separately from the 30 score
   assert.deepEqual(recordedV2(30),{valid:30,covered:26,firstChoice:20,exact:2,extra:28});
   assert.deepEqual(recordedV2(6),{valid:6,covered:5,firstChoice:3,exact:2,extra:4});
   let count=0;
-  const report=await evaluate({mode:"v3",extended:true,checkOrder:true,fetcher:rateSource(()=>{
+  const report=await evaluate({extended:true,checkOrder:true,fetcher:rateSource(()=>{
     count++;
     return count<=5?rating("primary"):rating();
   })});
+  assert.equal(report.mode,"v3");
   assert.equal(report.rows.length,30);
   assert.equal(report.rows[0].order,"changed");
   assert.equal(report.rows[1].status,"abstained");
@@ -438,7 +453,7 @@ test("v4 keeps the original benchmark separate and counts only explicit dual abs
   assert.deepEqual(recordedV3(30),{valid:30,covered:24,firstChoice:19,exact:5,extra:25});
   const requests=new Set();
   let calls=0;
-  const report=await evaluate({full:true,checkOrder:true,fetcher:rateSource(input=>{
+  const report=await evaluate({mode:"v4",full:true,checkOrder:true,fetcher:rateSource(input=>{
     calls++;
     requests.add(input.request);
     return decision();
@@ -450,6 +465,6 @@ test("v4 keeps the original benchmark separate and counts only explicit dual abs
   assert.ok(report.controls.every(r=>r.withheld==="insufficient"&&r.status==="abstained"));
   assert.equal(report.covered,0);
   assert.ok(report.rows.every(r=>r.order==="same"&&r.status==="abstained"));
-  const disputed=await evaluate({extended:true,fetcher:mock(decision(pick(1)))});
+  const disputed=await evaluate({mode:"v4",extended:true,fetcher:mock(decision(pick(1)))});
   assert.ok(disputed.controls.every(r=>r.withheld==="disagreement"));
 });

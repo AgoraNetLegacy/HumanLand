@@ -93,7 +93,7 @@ export async function suggestVerified(id,version,fetcher=fetch,task="review",tar
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (process.argv.length < 4 || process.argv.length > 5) throw Error("Invalid arguments.");
-    const packet=await suggestVerified(process.argv[2],process.argv[3],fetch,process.argv[4]);
+    const packet=await suggestRanked(process.argv[2],process.argv[3],fetch,process.argv[4]);
     if(packet)console.log(JSON.stringify(packet));
     else console.error("No recommendation. Review the edition manually. No import is needed.");
   } catch (error) {
