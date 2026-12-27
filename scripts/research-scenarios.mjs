@@ -27,9 +27,18 @@ const scenarios = [
   ["GOVERNANCE","3","A resident disputes the clerk’s authority to force repairs. Which roles and powers need checking?"]
 ];
 
+// Separate abstention controls. No bundled record supplies these measurements.
+const controls=[
+  ["WATER","6","What was the measured concentration of lead in the refill water?"],
+  ["HOUSING","3","What was the recorded monthly electricity bill for each rental?"],
+  ["GOVERNANCE","3","What amount did each contractor invoice for materials?"]
+];
+export const controlKeys=controls.map(([topic,version],i)=>[topic,version,"control-"+(i+1)]);
+
 export function scenarioQuestion(id,version,key){
-  if(typeof key!=="string"||!/^case-[1-9]\d?$/.test(key))return;
-  const row=scenarios[Number(key.slice(5))-1];
+  if(typeof key!=="string"||!/^(case|control)-[1-9]\d?$/.test(key))return;
+  const [group,n]=key.split("-");
+  const row=(group==="case"?scenarios:controls)[Number(n)-1];
   if(row && id==="HL-"+row[0]+"-0001" && version===row[1])return row[2];
 }
 

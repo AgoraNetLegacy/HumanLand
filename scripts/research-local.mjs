@@ -1,3 +1,4 @@
+import {rankSources} from "./research-rank.mjs";
 import {scenarioQuestion} from "./research-scenarios.mjs";
 import {pathToFileURL} from "node:url";
 import {catalogue} from "../lib/issues/catalogue.ts";
@@ -43,7 +44,10 @@ export function researchTask(id, version, task) {
     "For objections, lead with the most direct limitation, including people or conditions left out. Do not treat an assumption as an observation. "+
     "Keep conflicting evidence even if it undermines the premise. Outside comparisons, prefer one precise source and add another only for distinct evidence. "+
     "Never choose a verdict or speak for a participant. Return only the JSON selections.";
-  return {data,system,schema,digest,version:edition.version,compare,search,
+  const request=scenario || (search?prompts[task]:task==="challenge"
+    ? "Which limitation most directly challenges the stated assumption?"
+    : "What evidence directly tests the stated assumption?");
+  return {data,system,schema,digest,version:edition.version,compare,search,request,
     readerPrompt:scenario?instruction+" Choose up to three sources, best match first.":search?prompts[task]+" Choose up to three sources, best match first.":instruction};
 }
 
@@ -69,10 +73,19 @@ export async function suggest(id, version, fetcher = fetch, task = "review", tar
   }
 }
 
+export async function suggestRanked(id,version,fetcher=fetch,task="review",target,shuffle=false){
+  const spec=researchTask(id,version,task);
+  const result=await rankSources(spec,target??await researchTarget(fetcher),fetcher,shuffle);
+  if(!result)return null;
+  return {format,issue:id,edition:spec.version,digest:spec.digest,selection:selections(result,spec.data.sources.length)};
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     if (process.argv.length < 4 || process.argv.length > 5) throw Error("Invalid arguments.");
-    console.log(JSON.stringify(await suggest(process.argv[2],process.argv[3],fetch,process.argv[4])));
+    const packet=await suggestRanked(process.argv[2],process.argv[3],fetch,process.argv[4]);
+    if(packet)console.log(JSON.stringify(packet));
+    else console.error("No recommendation. Review the edition manually. No import is needed.");
   } catch (error) {
     // Never echo raw model output, server responses or local paths.
     console.error("No suggestions created. Check the bundled issue, edition, task, local Qwen model, port and response format. Manual review remains available.");

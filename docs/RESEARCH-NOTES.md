@@ -44,7 +44,7 @@ HUMANLAND_LLAMA_PORT=8085 npm --silent run research:local -- HL-WATER-0001 6
 
 The default port is 8080. The adapter looks for a single loaded 35B Qwen model. If needed, set `HUMANLAND_RESEARCH_MODEL` to the exact loaded Qwen name without its directory. The adapter sends no API key. Check which service is listening and its logging and forwarding settings before use. A loopback address alone cannot establish how the service handles a prompt.
 
-Open **Optional · Review local Qwen suggestions** and paste only the resulting JSON object. Load it to begin a fresh review. Decide whether to keep or reject each marked source and the proposed question. You can keep additional unmarked sources. At least one finding and a fresh human confirmation are required for download. If the model is missing, the results are invalid or the edition has changed, use manual review.
+If the command reports **No recommendation**, continue manually without importing anything. Otherwise open **Optional · Review local Qwen suggestions** and paste only the resulting JSON object. Load it to begin a fresh review. Decide whether to keep or reject each marked source and the proposed question. You can keep additional unmarked sources. At least one finding and a fresh human confirmation are required for download. If the model is missing, the results are invalid or the edition has changed, use manual review.
 
 ## V4-08 · Compare sources and test an objection
 
@@ -71,7 +71,7 @@ Only the first two suggested sources open for comparison. Every suggested source
 | Step | Responsibility |
 | --- | --- |
 | Select the material | The command checks the bundled fictional catalogue against the repository’s release fingerprints. It accepts an issue ID and exact edition number. It cannot read a workshop, an arbitrary file, a custom URL or a private draft as research input. |
-| Suggest a focus | The local model sees the question, assumption, disagreement, change reason, source notes with edition stages, methods and limits, and three predefined review questions. It can select up to three source numbers and one question key. |
+| Suggest a focus | Local Qwen rates one public source at a time against the request, case question, assumption and dissent. HumanLand ranks the ratings and restores citation numbers. An explicit topic fixes the focus. Otherwise the leading source supplies a predefined question key. |
 | Check the selection | The browser checks the packet format, issue, edition, fingerprint, source numbers and question key. Extra claims, invented references, repeated selections and mismatched editions are refused. A malformed import leaves prior decisions untouched. |
 | Review the evidence | The reader checks the method, uncertainty, attribution, omissions and fairness. Rejecting a suggestion removes it from the optional selections. The edition’s latest finding and unresolved disagreement remain visible as context. |
 | Assemble the draft | HumanLand copies the selected findings verbatim from the edition. It labels AI-selected items, includes limitations and dissent and links back to the edition. The output is an unpublished text file. |
@@ -110,7 +110,7 @@ With a local llama.cpp server running on the model machine, use its port. For ex
 HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate
 ```
 
-The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues six sequential requests through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
+The command checks the release pins and discovers one loaded Qwen 35B model. Use the exact model alias override described above if needed. By default it issues 26 sequential source assessments for six tasks through the existing research adapter. It passes only the same public fictional material, fixed task instructions and selection schema as the ordinary research command. It never sends the reader’s choices or reference answers. No suggestions enter a workshop. The command prints a report to the terminal and creates no report file. Check your server’s logging settings separately.
 
 ### Expanded comparison
 
@@ -120,7 +120,7 @@ Use this command to run the original six tasks followed by 24 additional questio
 HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --extended
 ```
 
-Version 2 asks Qwen to rank sources by their methods and limitations, compare trial criteria with outcomes, check for corrections and retain counterevidence. Each source includes its public edition stage. The extra questions test contested claims such as whether a map establishes accessibility, a timetable proves a worker caught the bus, or a report proves a repair was completed. Only the fixed question for that case and edition is sent. The scoring keys and recorded results stay with the evaluator.
+Use `--v2` to repeat the earlier procedure. Version 2 asks Qwen to rank sources by their methods and limitations, compare trial criteria with outcomes, check for corrections and retain counterevidence. Each source includes its public edition stage. The extra questions test contested claims such as whether a map establishes accessibility, a timetable proves a worker caught the bus, or a report proves a repair was completed. Only the fixed question for that case and edition is sent. The scoring keys and recorded results stay with the evaluator.
 
 In **Build a research note**, expand **Outside the AI selection** to inspect omitted plans, results and corrections. This prompt uses the displayed edition's history. It does not add sources. Rejecting every suggestion is allowed. To create a note, keep a source of your own choosing and confirm the review. The latest finding, limits, assumption and dissent still accompany the draft. Importing suggestions never casts a vote, approves a finding or publishes a note.
 
@@ -129,9 +129,9 @@ In **Build a research note**, expand **Outside the AI selection** to inspect omi
 Record the Git revision, model version and quantization, server settings and whether the server was already warm. Keep local paths and personal information out of shared results.
 
 - **Usable** counts structurally valid selections. Explicit refusals, invalid selections, unavailable or incomplete requests and manual skips remain separate. A server discovery failure produces no model score.
-- **Coverage** counts tasks where the selection includes every editorial reference source. The first-choice count checks whether the first selection is in that set. Both use all six tasks as the denominator. Additional sources do not lower coverage. Inspect irrelevant extras and alternative valid choices by hand.
+- **Coverage** counts tasks where the selection includes every editorial reference source. The first-choice count checks whether the first selection is in that set. Both use every task in the reported group as the denominator. Additional sources do not lower coverage. Inspect irrelevant extras and alternative valid choices by hand.
 - **Exact sets** counts selections matching the reference with no extras, regardless of order. **With extras** counts tasks with any source outside the reference. An extra source may be valuable counterevidence. Never hide it to improve a score. Compare the original six separately. All 30 tasks reuse three fictional cases, so they are correlated.
-- **Time** measures each request including local validation, or the reader’s time from display to selection. Model discovery is excluded. Time the subsequent human review separately.
+- **Time** measures each task including local validation and all initial source requests, excluding the reordered repeat, or the reader’s time from display to selection. Model discovery is excluded. Time the subsequent human review separately.
 - **Omissions** deserve individual review. Look for the outdated map count, the correction, the weekday and wheelchair-access limits, late departures from the ward and the difference between naming an office and establishing its authority. Ask the reader to describe the opposing view before and after seeing suggestions. Record any view they dropped or changed and why.
 
 These exercises are a small editorial sample. Valid source numbers do not establish citation relevance. Coverage cannot measure population bias or prove that AI leaves decisions unchanged. Keep MR-005 open until independent reader and live model evidence have been reviewed. A nonzero exit status signals an incomplete run, including a skipped or rejected answer. A complete run can still miss important evidence.
@@ -140,4 +140,23 @@ These exercises are a small editorial sample. Valid source numbers do not establ
 
 The [operator-reported run](../scripts/research-baseline.json) on 26 December 2026 used the original six tasks at [c2a5df3](https://github.com/AgoraNetLegacy/HumanLand/commit/c2a5df3cf130acc26583558c4659c7cd4e048f43). All six responses passed validation. Five covered the full reference, four put a reference first and two matched the exact set. Four included additional sources. Water edition 5 omitted the trial protocol. Housing timing ranked the late-departure constraint second.
 
-The first request took 13.920 seconds. The next five averaged 1.430 seconds. The cause of that difference is unknown. The exact model build, quantization and warm state were not recorded. These examples informed the new instructions, so gains on the original six require confirmation on fresh evidence. No independent reader or live version 2 result is claimed.
+The first request took 13.920 seconds. The next five averaged 1.430 seconds. The cause of that difference is unknown. The exact model build, quantization and warm state were not recorded. These examples informed the new instructions, so gains on the original six require confirmation on fresh evidence. Independent reader results remain open.
+
+
+### Second live baseline
+
+The [operator’s 26 December run](../scripts/research-baseline-v2.json) at d13d52c produced 30 valid selections. On the original six, coverage stayed at five and first choices fell from four to three. Across all 30, coverage reached 26, first choices matched 20 and only two sets matched exactly. All four omissions involved Water. Three missed the original trial criterion. The other missed how addresses were counted. Every additional Housing and Governance answer included every available source. Coverage alone rewards that strategy.
+
+### Version 3 local evaluation
+
+Qwen sees one source without its number or the reference key. HumanLand ranks primary evidence above direct supporting material. Within a grade, it prioritizes counterevidence, then keyword overlap and title. It keeps a contrasting rating when available. These flags need human scrutiny. Two conflicting ratings do not establish that two sources disagree. Background alone produces no suggestion. Comparisons require two qualifying sources. A failed request invalidates the task.
+
+```sh
+HUMANLAND_LLAMA_PORT=8085 npm --silent run research:evaluate -- --extended --check-order
+```
+
+A complete paired run uses 236 source assessments. Omit `--check-order` for 124. A fixed shuffle changes request order for each scored task. Compare ordered citation lists, including empty lists, across passes. The comparison excludes focus. A change could also reflect model variability. Incomplete repeats receive no stability credit.
+
+Three separate controls ask for lead concentration, electricity bills and invoice amounts absent from the records. Expect three abstentions. A refusal or error is inconclusive. Abstaining on an answerable task earns no coverage credit. Review all omissions and disagreements with a reader before judging improvements.
+
+Run `npm --silent run research:evaluate -- --keywords --extended` offline for a simple word overlap comparison. It selects one source or two for comparisons. It covered 10/30 reference sets and ranked a reference first on 17/30. Different selection limits affect exact matches. Preserve dissent and compare reader choices on fresh cases before changing models. The version 3 live run is pending.

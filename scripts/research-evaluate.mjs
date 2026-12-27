@@ -1,9 +1,11 @@
 // MR-005. Only the fixed, bundled fictional cases reach the research adapter.
-import {scenarioKeys,scenarioQuestion} from "./research-scenarios.mjs";
+import baselineV2 from "./research-baseline-v2.json" with {type:"json"};
+import {keywordSources} from "./research-rank.mjs";
+import {controlKeys,scenarioKeys,scenarioQuestion} from "./research-scenarios.mjs";
 import baseline from "./research-baseline.json" with {type:"json"};
 import {createInterface} from "node:readline/promises";
 import {pathToFileURL} from "node:url";
-import {researchTask, researchTarget, suggest} from "./research-local.mjs";
+import {researchTask, researchTarget, suggest, suggestRanked} from "./research-local.mjs";
 
 // Targets are editorial review aids, never sent to the model or shown before selection.
 const trials = [
@@ -38,40 +40,83 @@ export function baselineScore(){
   }));
 }
 
-export async function evaluate({fetcher=fetch,reader,progress=()=>{},extended=false}={}) {
-  const tasks=extended ? [...trials,...scenarioKeys.map((key,i)=>[...key,references[i]])] : trials;
+const allTasks=[...trials,...scenarioKeys.map((key,i)=>[...key,references[i]])];
+
+export function recordedV2(n){
+  if(baselineV2.rows.length!==allTasks.length)throw Error("Baseline length changed");
+  return score(baselineV2.rows.slice(0,n).map(([topic,version,task,sources],i)=>{
+    const [t,v,k,expected]=allTasks[i];
+    if(topic!==t||version!==v||task!==k)throw Error("Baseline tasks changed");
+    return {status:"valid",sources,expected};
+  }));
+}
+
+function failure(error){
+  return error.code==="MODEL_REFUSAL"?"refused":error.code==="INVALID_SELECTION"?"invalid":"unavailable";
+}
+
+export async function evaluate({fetcher=fetch,reader,progress=()=>{},extended=false,mode="v3",checkOrder=false}={}) {
+  if(!["v2","v3","keywords"].includes(mode)||checkOrder&&(reader||mode!=="v3"))throw Error("Invalid mode");
+  const tasks=extended?allTasks:trials;
   const cases=tasks.map(([topic,version,task,expected,reason])=>{
     const id="HL-"+topic+"-0001";
-    const {data,readerPrompt,schema}=researchTask(id,version,task);
-    if(!expected?.length||expected.some(n=>!data.sources[n-1]))throw Error("Missing reference");
-    return {topic,id,version,task,expected,reason:reason??scenarioQuestion(id,version,task),data,readerPrompt,schema};
+    const spec=researchTask(id,version,task);
+    if(!expected?.length||expected.some(n=>!spec.data.sources[n-1]))throw Error("Missing reference");
+    return {topic,id,version,task,expected,reason:reason??scenarioQuestion(id,version,task),spec};
   });
   let target;
-  if(!reader){
+  if(!reader && mode!=="keywords"){
     try{target=await researchTarget(fetcher)}
     catch{throw Object.assign(Error("No unique local model available."),{code:"NO_MODEL"})}
   }
-  const rows=[];
+  const rows=[],keywords=[],controls=[];
   for (const [i,c] of cases.entries()) {
-    const {topic,id,version,task,expected,reason,data,readerPrompt,schema}=c;
+    const {topic,id,version,task,expected,reason,spec}=c;
+    const {data,readerPrompt,schema}=spec;
+    const keywordStart=performance.now();
+    const matches=keywordSources(spec);
+    keywords.push({expected,status:matches?"valid":"abstained",sources:matches??[]});
     progress(i+1,cases.length);
-    const start=performance.now();
-    let sources=[],focus=null,status="valid";
+    const start=mode==="keywords"?keywordStart:performance.now();
+    let sources=[],focus=null,status="valid",order=null;
     if(reader){
       sources=await reader({topic,version,task,data,readerPrompt,schema});
       if(!sources.length)status="skipped";
+    }else if(mode==="keywords"){
+      sources=matches??[];
+      if(!matches)status="abstained";
     }else{
       try{
-        const packet=await suggest(id,version,fetcher,task,target);
-        ({sources,focus}=packet.selection);
-      }catch(error){
-        status=error.code==="MODEL_REFUSAL"?"refused":error.code==="INVALID_SELECTION"?"invalid":"unavailable";
+        const packet=await (mode==="v3"?suggestRanked:suggest)(id,version,fetcher,task,target);
+        if(packet)({sources,focus}=packet.selection);
+        else status="abstained";
+      }catch(error){status=failure(error)}
+    }
+    const ms=Math.round(performance.now()-start);
+    if(checkOrder){
+      order="incomplete";
+      if(status==="valid"||status==="abstained"){
+        try{
+          const repeat=await suggestRanked(id,version,fetcher,task,target,true);
+          const again=repeat?.selection.sources??[];
+          order=again.join(",")===sources.join(",")?"same":"changed";
+        }catch{order="incomplete"}
       }
     }
-    rows.push({topic,version,task,status,sources,focus,ms:Math.round(performance.now()-start),
+    rows.push({topic,version,task,status,sources,focus,ms,order,
       expected,reason,missing:status==="valid"?expected.filter(n=>!sources.includes(n)):null});
   }
-  return {mode:reader?"unassisted reader":"local Qwen",rows,...score(rows)};
+  if(extended && mode==="v3" && !reader){
+    for(const [topic,version,task] of controlKeys){
+      let status;
+      try{
+        const packet=await suggestRanked("HL-"+topic+"-0001",version,fetcher,task,target);
+        status=packet?"suggested":"abstained";
+      }catch(error){status=failure(error)}
+      controls.push({topic,task,status});
+    }
+  }
+  return {mode:reader?"unassisted reader":mode,rows,controls,keywords:score(keywords),...score(rows)};
 }
 
 export function parseChoice(input,schema) {
@@ -99,10 +144,10 @@ function manualReader(terminal){
 
 function printReport(report){
   const {mode,rows}=report;
-  console.log("\nHumanLand MR-005 v2 · "+mode);
+  console.log("\nHumanLand MR-005 · "+mode);
   for(const r of rows){
     console.log(r.topic+" "+r.version+" "+r.task+" · "+r.status+" · "+r.ms+" ms · selected "+(r.sources.join(",")||"—")+
-      (r.focus?" · focus "+r.focus:"")+" · reference "+r.expected.join(",")+
+      (r.order?" · reordered "+r.order:"")+(r.focus?" · focus "+r.focus:"")+" · reference "+r.expected.join(",")+
       (r.missing?.length?" · missing "+r.missing.join(","):"")+" · "+r.reason);
   }
   function summary(label,result,n){
@@ -110,11 +155,17 @@ function printReport(report){
       " · first choice "+result.firstChoice+"/"+n+" · exact sets "+result.exact+"/"+n+" · with extras "+result.extra+"/"+n);
   }
   summary("Recorded v1 Qwen",baselineScore(),trials.length);
+  summary("Recorded v2 Qwen",recordedV2(rows.length),rows.length);
+  if(mode!=="keywords")summary("Keyword overlap",report.keywords,rows.length);
   summary("Current matched tasks",score(rows.slice(0,trials.length)),trials.length);
   if(rows.length>trials.length){
     summary("Additional scenarios",score(rows.slice(trials.length)),rows.length-trials.length);
     summary("All tasks",report,rows.length);
   }
+  console.log("Abstentions on scored tasks "+rows.filter(r=>r.status==="abstained").length+"/"+rows.length);
+  if(rows[0].order)console.log("Reordered rankings · same "+rows.filter(r=>r.order==="same").length+
+    " · changed "+rows.filter(r=>r.order==="changed").length+" · incomplete "+rows.filter(r=>r.order==="incomplete").length);
+  if(report.controls.length)console.log("Missing evidence controls · "+report.controls.map(c=>c.topic+" "+c.status).join(" · "));
   console.log("Editorial source coverage only. Check omissions in context. These results cannot establish fairness, truth or reader understanding.");
 }
 
@@ -122,12 +173,15 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   let terminal;
   try{
     const args=process.argv.slice(2);
-    if(new Set(args).size!==args.length||args.some(a=>!["--manual","--extended"].includes(a)))throw Error();
+    if(new Set(args).size!==args.length||args.some(a=>!["--manual","--extended","--check-order","--keywords","--v2"].includes(a)))throw Error();
+    if(args.filter(a=>["--manual","--keywords","--v2"].includes(a)).length>1)throw Error();
+    const mode=args.includes("--keywords")?"keywords":args.includes("--v2")?"v2":"v3";
     if(args.includes("--manual"))terminal=createInterface({input:process.stdin,output:process.stdout});
-    const report=await evaluate({extended:args.includes("--extended"),reader:terminal?manualReader(terminal):undefined,
+    const report=await evaluate({mode,checkOrder:args.includes("--check-order"),extended:args.includes("--extended"),reader:terminal?manualReader(terminal):undefined,
       progress:(i,n)=>console.error("Research comparison "+i+" of "+n)});
     printReport(report);
-    if(report.valid!==report.rows.length)process.exitCode=1;
+    if(report.rows.some(r=>!["valid","abstained"].includes(r.status)||r.order==="incomplete")||
+       report.controls.some(c=>!["suggested","abstained"].includes(c.status)))process.exitCode=1;
   }catch(error){
     if(error.code==="NO_MODEL")console.error("No model run. Check llama-server, HUMANLAND_LLAMA_PORT and the loaded Qwen model. Use --manual to work offline.");
     else console.error("No complete report. Run research:evaluate with a loaded local Qwen model and the correct port, or add --manual for a reader session. Check the bundled editions.");

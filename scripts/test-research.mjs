@@ -210,7 +210,7 @@ import {evaluate,parseChoice,baselineScore,score} from "./research-evaluate.mjs"
 test("MR-005 compares fixed evidence selections without sending the rubric or model identity to reports",async()=>{
   const picks=[[4,5],[6,5],[6],[2,3],[2],[1]];
   let prompts=0,probes=0;
-  const report=await evaluate({fetcher:async(url,options)=>{
+  const report=await evaluate({mode:"v2",fetcher:async(url,options)=>{
     if(url.endsWith("/v1/models"))probes++;
     const answer={sources:picks[prompts],focus:prompts===4?"timing":"access"};
     return mock(answer,body=>{
@@ -230,7 +230,7 @@ test("MR-005 compares fixed evidence selections without sending the rubric or mo
 
 test("MR-005 keeps refusals, unusable replies and missing evidence distinct",async()=>{
   let call=0;
-  const report=await evaluate({fetcher:async(url,options)=>{
+  const report=await evaluate({mode:"v2",fetcher:async(url,options)=>{
     if(url.endsWith("/v1/models"))return mock()(url,options);
     call++;
     if(call===1)return mock({sources:[5,6],focus:"access"})(url,options); // future S6
@@ -246,12 +246,12 @@ test("MR-005 keeps refusals, unusable replies and missing evidence distinct",asy
   assert.equal(report.covered,1);
   assert.equal(report.firstChoice,0);
   assert.doesNotMatch(JSON.stringify(report),/private/);
-  await assert.rejects(evaluate({fetcher:async()=>{throw Error("offline")}}),{code:"NO_MODEL"});
+  await assert.rejects(evaluate({mode:"v2",fetcher:async()=>{throw Error("offline")}}),{code:"NO_MODEL"});
 });
 
 test("MR-005 manual comparison never probes a server or reveals expected answers during selection",async()=>{
   let requests=0;
-  const report=await evaluate({fetcher:()=>{requests++},reader:async input=>{
+  const report=await evaluate({mode:"v2",fetcher:()=>{requests++},reader:async input=>{
     assert.deepEqual(Object.keys(input).sort(),["data","readerPrompt","schema","task","topic","version"]);
     assert.equal(parseChoice("1,1",input.schema),null);
     assert.equal(parseChoice("99",input.schema),null);
@@ -276,7 +276,7 @@ test("the reported December run retains its original six denominators and expose
 test("extended evaluation uses 30 distinct prompts without disclosing the scoring key",async()=>{
   const requests=new Set();
   let calls=0;
-  const report=await evaluate({extended:true,fetcher:async(url,options)=>{
+  const report=await evaluate({mode:"v2",extended:true,fetcher:async(url,options)=>{
     if(url.endsWith("/v1/models"))return mock()(url,options);
     const {messages,response_format}=JSON.parse(options.body);
     const schema=response_format.json_schema.schema.properties;
@@ -312,4 +312,82 @@ test("a reviewer can reject every suggestion and use an independently selected s
   assert.doesNotMatch(note,/AI suggestion retained|AI-selected review question|\[S5\]|\[S6\]/);
   for(const part of [m.dissent,m.assumption,m.source.limit,m.source.finding])assert.ok(note.includes(part));
   assert.equal(researchHandoff(m,selection,{...kept,checked:false}),null);
+});
+
+import {suggestRanked} from "./research-local.mjs";
+import {recordedV2} from "./research-evaluate.mjs";
+
+const rating=(relevance="context",counter=false)=>({relevance,counter,focus:"evidence"});
+function rateSource(assess){
+  return async(url,options)=>{
+    if(url.endsWith("/v1/models"))return mock()(url,options);
+    const body=JSON.parse(options.body);
+    return mock(assess(JSON.parse(body.messages[1].content),body))(url,options);
+  };
+}
+
+test("v3 isolates one pinned source at a time and restores the exact original citation after permutation",async()=>{
+  const visits=[];
+  const server=rateSource((input,body)=>{
+    const {source}=input;
+    visits.push(source.title);
+    assert.deepEqual(Object.keys(input).sort(),["assumption","dissent","prompts","question","request","source"]);
+    assert.deepEqual(Object.keys(source).sort(),["date","finding","limit","method","stage","title"]);
+    assert.doesNotMatch(JSON.stringify(body.messages),/Walking audit|72 homes|MR-005/);
+    assert.match(input.request,/planned criterion/);
+    assert.ok(!body.tools);
+    return rating(["Result","Plan"].includes(source.stage)?"primary":"context");
+  });
+  const a=await suggestRanked(water.id,"5",server,"compare");
+  const b=await suggestRanked(water.id,"5",server,"compare",undefined,true);
+  assert.equal(visits.length,10);
+  assert.notDeepEqual(visits.slice(0,5),visits.slice(5));
+  assert.deepEqual(a,b);
+  assert.deepEqual([...a.selection.sources].sort(),[4,5]);
+});
+
+test("v3 retains contrasting direct evidence and requires fresh reviewer decisions",async()=>{
+  const packet=await suggestRanked(water.id,"6",rateSource(({source})=>
+    source.stage==="Correction"?rating("direct",true):rating("primary")),"access");
+  const choices=readSuggestions(JSON.stringify(packet),m);
+  assert.equal(choices.focus,"access");
+  assert.equal(choices.sources.length,3);
+  assert.ok(choices.sources.includes(6));
+  assert.equal(brief(m,choices,{checked:true,decisions:{6:"keep"},focus:"keep"}),"");
+  assert.equal(researchHandoff(m,choices,{checked:false,decisions:{},focus:"reject"}),null);
+});
+
+test("v3 abstains on background alone or an incomplete comparison and rejects malformed partial runs",async()=>{
+  assert.equal(await suggestRanked(water.id,"6",mock(rating("unrelated"))),null);
+  const one=rateSource(({source})=>rating(source.stage==="Result"?"primary":"context"));
+  assert.equal(await suggestRanked(water.id,"6",one,"compare"),null);
+  assert.deepEqual((await suggestRanked(water.id,"6",one)).selection.sources,[5]);
+  for(const invalid of [{...rating(),sources:[1]},rating("confirmed"),rating("direct","true"),{...rating(),focus:"approve"}]){
+    await assert.rejects(suggestRanked(water.id,"6",rateSource(({source})=>source.stage==="Correction"?invalid:rating("primary"))),{code:"INVALID_SELECTION"});
+  }
+  let calls=0;
+  await assert.rejects(suggestRanked(water.id,"6",()=>{calls++},"private question"));
+  assert.equal(calls,0);
+});
+
+test("v3 reports missing evidence and order changes separately from the 30 scored tasks",async()=>{
+  assert.deepEqual(recordedV2(30),{valid:30,covered:26,firstChoice:20,exact:2,extra:28});
+  assert.deepEqual(recordedV2(6),{valid:6,covered:5,firstChoice:3,exact:2,extra:4});
+  let count=0;
+  const report=await evaluate({extended:true,checkOrder:true,fetcher:rateSource(()=>{
+    count++;
+    return count<=5?rating("primary"):rating();
+  })});
+  assert.equal(report.rows.length,30);
+  assert.equal(report.rows[0].order,"changed");
+  assert.equal(report.rows[1].status,"abstained");
+  assert.equal(report.rows[1].order,"same");
+  assert.deepEqual(report.controls.map(c=>c.status),["abstained","abstained","abstained"]);
+  assert.equal(report.covered,0);
+  assert.equal(count,2*report.rows.reduce((n,r)=>n+Number(r.version),0)+12);
+  const offline=await evaluate({mode:"keywords",extended:true,fetcher:()=>assert.fail("no model for keyword search")});
+  assert.equal(offline.rows.length,30);
+  assert.equal(offline.valid,report.keywords.valid);
+  const failed=await evaluate({fetcher:mock({wrong:true}),checkOrder:true});
+  assert.ok(failed.rows.every(r=>r.status==="invalid"&&r.order==="incomplete"));
 });
