@@ -117,7 +117,7 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **New in V4 · Examine this claim.** [Try the three-step Water investigation](http://localhost:3000/challenges/HL-WATER-0001/examine) in the local demo. Two articles share a map. Question the link, inspect a walking audit and decide which plan needs review. No sign-in or vote. Choices clear on reload.
 
-**Can repetition hide dissent?** Open the [reasoning lab](http://localhost:3000/labs/reasoning), select **Check repetition** and find the challenging citation among 26 matching statements. See the [Integrity V1 audit and limits](docs/INTEGRITY-V1.md).
+**Can repetition hide dissent?** Open the [reasoning lab](http://localhost:3000/labs/reasoning), select **Check repetition** and find the challenging citation among 26 matching statements. Then select **Trace amplification** and **Try one shared survey** to see how three links could point back to one observation. See the [Integrity V1 audit and limits](docs/INTEGRITY-V1.md).
 
 **Try it in a workshop.** In the [reasoning lab](http://localhost:3000/labs/reasoning), choose **Challenges** and the third statement. Open **Examine this claim** and select **Read challenging citation**. Can you find the one reader who disputes how 25 others use the same report? You can also [build three offline examples](docs/REASONING-MAP.md#try-it-offline) with `npm run claims:offline -- HumanLand-Examine.html` after installing dependencies.
 

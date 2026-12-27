@@ -1,10 +1,12 @@
 "use client";
 
-import {useState} from "react";
+import {useState,type ReactNode} from "react";
 import {traceWorkshop,type Citations,type Reading} from "../../lib/issues/workshop-origins";
 import s from "./claim-examination.module.css";
 
-export function SourceTrace({refs}:{refs:Citations}){
+export function SourceTrace({refs,example,overview}:{
+  refs:Citations;example?:Reading;overview?:(result:ReturnType<typeof traceWorkshop>)=>ReactNode;
+}){
   const [index,select]=useState(0);
   const [reading,setReading]=useState<Reading>({});
   const [target,setTarget]=useState("");
@@ -27,7 +29,12 @@ export function SourceTrace({refs}:{refs:Citations}){
   const hypotheses=result.origins.length-matched.length;
   return <section className={s.card} aria-label="Source paths">
     <h3>Do the sources share an origin?</h3>
-    <p>Start with the selected wording. Compare its citations with other visible contributions in this round.</p>
+    {overview?<p>Trace links across this round. Choose an original observation, then link reports that draw on it. Your assumptions disappear when you leave this view.</p>:
+      <p>Start with the selected wording. Compare its citations with other visible contributions in this round.</p>}
+    {example&&<p>Imagine the news article and brief both quote the same survey. What would change?<br/>
+      <button type="button" onClick={()=>{setReading(example);inspect(0)}}>Try one shared survey</button>
+    </p>}
+    {overview&&<button type="button" onClick={()=>{setReading({});inspect(0);}}>Clear assumptions</button>}
     <div className={s.traceStatus} role="status">
       <strong>{matched.length} matched source {matched.length===1?"record":"records"} · {hypotheses} reader {hypotheses===1?"hypothesis":"hypotheses"}</strong>
       <div>{result.unresolved.length} unresolved {result.unresolved.length===1?"step":"steps"} · Independence unknown</div>
@@ -35,17 +42,18 @@ export function SourceTrace({refs}:{refs:Citations}){
         {result.titles.get(origin)} · {paths.length} visible {paths.length===1?"reference":"references"} to this origin
       </div>)}
     </div>
+    {overview?.(result)}
     <details>
       <summary>Trace a citation</summary>
       <p>These choices stay in this view. Closing the reader clears them. No sites are contacted.</p>
       <label>Visible citation
         <select value={index} onChange={e=>inspect(Number(e.target.value))}>
-          {refs.map((r,i)=><option key={r.id} value={i}>{r.selected?"Selected":"Other"} · {r.title}</option>)}
+          {refs.map((r,i)=><option key={r.id} value={i}>{overview?"":r.selected?"Selected · ":"Other · "}{r.title}</option>)}
         </select>
       </label>
       <div aria-live="polite">
         <strong><bdi>{ref.title}</bdi></strong>
-        <p>{ref.selected} uses in the selected wording · {ref.uses} in this round</p>
+        <p>{!overview&&<>{ref.selected} uses in the selected wording · </>}{ref.uses} in this round</p>
         {(ref.supports+ref.challenges+ref.context)>0&&<p>{ref.supports} supporting · {ref.challenges} challenging · {ref.context} for context</p>}
         {ref.record&&<>
           <p>{ref.record.finding}</p><p>{ref.record.method}</p><p><strong>Limit</strong> · {ref.record.limit}</p>
@@ -89,7 +97,7 @@ export function SourceTrace({refs}:{refs:Citations}){
         }}>Dispute this link</button>
         {!ref.record&&<button type="button" onClick={clear}>Remove proposal</button>}
       </div>}
-      <button type="button" onClick={()=>{setReading({});inspect(0);}}>Reset source paths</button>
+      {!overview&&<button type="button" onClick={()=>{setReading({});inspect(0);}}>Reset source paths</button>}
     </details>
   </section>;
 }

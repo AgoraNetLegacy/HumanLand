@@ -8,7 +8,7 @@ it("retains the dissenting use and lone question among repetitions in all five f
   const r=roundRepetition(items,phase,"first");
   expect(r.total).toBe(100);
   expect(r.repeats.map(g=>g.originals.length)).toEqual([26,13]);
-  expect(r.reused).toHaveLength(1);
+  expect(r.reused.map(([,uses])=>uses.length)).toEqual([38,7,6]);
   expect(r.reused[0][1]).toHaveLength(38);
   const dispute=r.repeats[0].originals.filter(c=>c.sourceRole==="DISPUTES");
   expect(dispute).toHaveLength(1);

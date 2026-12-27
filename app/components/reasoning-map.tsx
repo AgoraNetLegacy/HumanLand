@@ -3,6 +3,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
+import {SourceTrace} from "./source-trace";
+import {amplification,citationRound,waterHypothesis} from "@/lib/amplification";
 import {roundRepetition} from "@/lib/round-repetition";
 import { compareText, branches, createReader } from "@/lib/reasoning";
 import {useNoteLibrary} from "./note-library";
@@ -112,7 +114,7 @@ function Branches({nodes,lab,inspect}:{nodes:Node[];lab:boolean;inspect:Examine}
   </>;
 }
 
-type Mode="repetition"|"map"|"compare"|"list";
+type Mode="amplification"|"repetition"|"map"|"compare"|"list";
 type ReaderProps={entries:Entry[];lab:boolean};
 
 function Statement({entry:c,lab}:{entry:Entry;lab:boolean}){
@@ -125,6 +127,47 @@ function Statement({entry:c,lab}:{entry:Entry;lab:boolean}){
       {isSourceRole(c.sourceRole)?SOURCE_ROLES[c.sourceRole]:"Source"}</strong><br/>{c.sourceUrl}</p>:<p>No source attached</p>}
     {lab?<small>{c.alias}</small>:<a href={"#contribution-"+c.id}>Open original</a>}
   </>;
+}
+
+function Amplification({entries,inspect,lab}:{entries:Entry[];inspect:Examine;lab:boolean}){
+  const round=useMemo(()=>citationRound(entries,entries[0].phase,entries[0].cycleKey),[entries]);
+  const [selection,setSelection]=useState("");
+  if(!round.refs.length)return <p>No attached links to trace in this round. Use Check repetition to inspect wording.</p>;
+  return <section aria-label="Amplification review">
+    <p>{round.entries.length} of {entries.length} shared contributions attach a link. A shared source can reflect honest reuse. These patterns cannot establish coordination.</p>
+    <SourceTrace refs={round.refs} key={JSON.stringify(round.refs)} example={lab?waterHypothesis(round.refs):undefined} overview={result=>{
+      const family=result.shared.find(g=>g.origin===selection)??result.shared[0];
+      if(!family)return <p>Choose <strong>Trace a citation</strong> to test a source link. Unresolved links stay outside the counts below.</p>;
+      const data=amplification(round.entries,family.paths);
+      return <>
+        {result.shared.length>1&&<label>Origin to inspect
+          <select value={family.origin} onChange={e=>setSelection(e.target.value)}>
+            {result.shared.map(g=><option key={g.origin} value={g.origin}>{result.titles.get(g.origin)}</option>)}
+          </select>
+        </label>}
+        <div className={styles.insight} role="status">
+          <strong>Under this assumption</strong>
+          <p>Links · {data.links} / Contributions · {data.uses} / Idea cards · {data.cards.length} / Disputing citations · {data.challenges}</p>
+          <p>Repeated cards account for {data.repeated.reduce((n,c)=>n+c.originals.length,0)} of these {data.uses} contributions. Each card keeps its own wording and context.</p>
+        </div>
+        <details className={styles.origins}><summary>Which links are included?</summary>
+          <ul>{family.paths.map(p=><li key={p.id}>{p.title} · {p.uses} uses</li>)}</ul>
+        </details>
+        {data.repeated.length>0&&<h4>Repeated wording citing this origin</h4>}
+        {data.repeated.map(g=>{
+          const dispute=g.originals.find(c=>c.sourceRole==="DISPUTES");
+          return <div className={styles.edge} key={g.first.id}>
+            <p>{g.first.body}</p>
+            <p>Contributions · {g.originals.length} / Links · {g.sources.size}</p>
+            <button type="button" onClick={e=>inspect((dispute??g.first).id,e.currentTarget)}>
+              {dispute?"Inspect disputing citation":"Inspect wording"}
+            </button>
+          </div>;
+        })}
+        <p>Check whether these statements describe the same observation. Look for independent measurements, changes in scope and objections.</p>
+      </>;
+    }}/>
+  </section>;
 }
 
 function Repetition({entries,inspect,lab}:{entries:Entry[];inspect:Examine;lab:boolean}){
@@ -202,9 +245,10 @@ function Reader({entries,lab,nodes,initialMode,question}:{nodes:Node[];initialMo
       <button type="button" aria-pressed={current==="map"} onClick={()=>setMode("map")}>Map</button>
       <button type="button" aria-pressed={current==="list"} onClick={()=>setMode("list")}>List view</button>
       <button type="button" aria-pressed={current==="repetition"} onClick={()=>setMode("repetition")}>Check repetition</button>
+      <button type="button" aria-pressed={current==="amplification"} onClick={()=>setMode("amplification")}>Trace amplification</button>
       {right&&<button type="button" aria-pressed={current==="compare"} onClick={()=>setMode("compare")}>Compare arguments</button>}
     </div>
-    {current==="repetition"?<Repetition entries={entries} lab={lab} inspect={inspect}/>:current==="map"?<Branches nodes={nodes} lab={lab} inspect={inspect}/>:current==="list"?
+    {current==="amplification"?<Amplification entries={entries} lab={lab} inspect={inspect}/>:current==="repetition"?<Repetition entries={entries} lab={lab} inspect={inspect}/>:current==="map"?<Branches nodes={nodes} lab={lab} inspect={inspect}/>:current==="list"?
       <ol className={styles.flat} aria-label="Statements in discussion order">
         {entries.map(entry=><li key={entry.id}><Statement entry={entry} lab={lab}/><ExamineButton entry={entry} inspect={inspect}/></li>)}
       </ol>:<section aria-label="Argument comparison">

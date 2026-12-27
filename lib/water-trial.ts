@@ -98,7 +98,10 @@ export function waterTrial(){
     sentinels.push({id:add(campaign[round],labels[round],"SUPPORTS"),role:"campaign"});
     sentinels.push({id:add(campaign[round],labels[round],"DISPUTES"),role:"counterexample"});
     for(let n=0;n<24;n++)add(campaign[round],labels[round],"SUPPORTS");
-    for(let n=0;n<13;n++)add(variants[round],labels[round]);
+    for(let n=0;n<13;n++){
+      add(variants[round],labels[round],"SUPPORTS");
+      items[items.length-1].sourceUrl="https://water.example/round/"+(round+1)+(n<7?"/brief":"/news");
+    }
     const reports=[];
     for(const place of locations)for(const [topic,detail] of details[round].entries()){
       reports.push({id:add(place+" "+detail+".",labels[round]),topic});

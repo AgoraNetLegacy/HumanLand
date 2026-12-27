@@ -15,6 +15,21 @@ The [reader](../lib/round-repetition.ts) uses the visible, shared records for th
 
 Exact wording can miss paraphrases. Different outlets can cite the same underlying observation. Inspect source paths and use **Compare arguments** for possible rewordings. Never infer independent confirmation, coordinated intent, bot activity or a majority from these counts.
 
+## Trace amplification
+
+Choose **Trace amplification** in the [reasoning lab](http://localhost:3000/labs/reasoning). Each fictional round starts with three unresolved URLs. **Try one shared survey** assumes the brief and news article both quote the report. The example is available only in the lab.
+
+| What the reader sees | How to interpret it |
+| --- | --- |
+| 51 contributions with links | 38 cite the report, seven cite the brief and six cite the news article. The other 49 contributions have no attached URL. |
+| 14 idea cards under this assumption | Two cards contain 26 and 13 contributions. Twelve cards appear once each. |
+| 39 contributions on repeated cards | The two wordings stay separate. One of the 26 cites the report to challenge the claim. There are three disputing citations across all 51 contributions. |
+| 44 contributions after disputing the brief’s link | Seven contributions leave the proposed source group. They remain visible in the discussion. Restoring the link restores the group. |
+
+In a workshop, open **Trace a citation**. Mark a report as an original observation only with a reason. Select a second publication, choose the report it cites and enter the reason. Follow or dispute links as needed. Test an alternative by removing a proposal and selecting a different origin. Changing rounds or leaving this view clears the exercise. The tool never visits the URLs or saves the reader’s assumptions.
+
+Only visible URL attachments in one phase and cycle enter these counts. Use **Examine this claim** separately for retained research notes. Missing evidence, cycles and contested paths remain unresolved. Multiple origins can still share a method, sample or sponsor. Repetition may reflect coordinated promotion, a shared public announcement or independent interest. No accounts are profiled, penalized or labelled. Readers must weigh those explanations and look for contrary evidence.
+
 ## Participation audit
 
 | Path | Current local policy | Evidence and limits |

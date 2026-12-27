@@ -134,3 +134,54 @@ export async function checkRepetition(page,map){
     await button(map,"Map").press("Enter");
   }finally{page.off("request",capture)}
 }
+
+export async function checkAmplification(page,map){
+  const writes=[];
+  const capture=r=>{if(r.method()!=="GET"||new URL(r.url()).hostname==="water.example")writes.push(r.method())};
+  page.on("request",capture);
+  try{
+    await button(map,"Trace amplification").and(page.locator("button:enabled")).press("Enter");
+    const panel=map.getByRole("region",{name:"Amplification review"});
+    const initial=panel.getByText("3 unresolved steps · Independence unknown");
+    await initial.waitFor();
+    await button(panel,"Try one shared survey").press("Enter");
+    const result=panel.getByText("Links · 3 / Contributions · 51 / Idea cards · 14 / Disputing citations · 3");
+    await result.waitFor();
+    await panel.getByText(/Repeated cards account for 39 of these 51/).waitFor();
+    await noOverflow(map);
+    const dialog=await openExamination(page,button(panel,"Inspect disputing citation"));
+    await dialog.getByText("One source, opposing readings.",{exact:true}).waitFor();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({state:"detached"});
+    await panel.locator("summary").filter({hasText:"Trace a citation"}).press("Enter");
+    await panel.getByLabel("Visible citation").selectOption({index:1});
+    await panel.getByLabel("Why might this link be wrong?").fill("A different sample could have been used.");
+    await button(panel,"Dispute this link").press("Enter");
+    await panel.getByText(/Links · 2 \/ Contributions · 44/).waitFor();
+    await button(panel,"Restore this link").press("Enter");
+    await result.waitFor();
+    await button(panel,"Clear assumptions").press("Enter");
+    await initial.waitFor();
+    const target=panel.getByLabel("What does it draw on?");
+    const reason=panel.getByLabel("Reason for this link");
+    await target.selectOption("original");
+    await reason.fill("The report describes the survey.");
+    await button(panel,"Test this link").press("Enter");
+    await panel.getByText(/Links · 1 \/ Contributions · 38/).waitFor();
+    await panel.getByLabel("Visible citation").selectOption({index:1});
+    await target.selectOption({index:2});
+    await reason.fill("The brief quotes the report.");
+    await button(panel,"Test this link").press("Enter");
+    await panel.getByText(/Links · 2 \/ Contributions · 45/).waitFor();
+    await button(panel,"Try one shared survey").press("Enter");
+    await result.waitFor();
+    await map.getByLabel("Discussion round").selectOption({index:1});
+    await button(map,"Trace amplification").press("Enter");
+    await initial.waitFor();
+    await map.getByLabel("Discussion round").selectOption({index:0});
+    await button(map,"Trace amplification").press("Enter");
+    await initial.waitFor();
+    assert.deepEqual(writes,[]);
+    await button(map,"Map").press("Enter");
+  }finally{page.off("request",capture)}
+}

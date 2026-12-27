@@ -41,7 +41,7 @@ type Publication={
 
 // The caller filters authorization, phase and cycle BEFORE this projection.
 // Only source descriptors and counts leave here, never a contribution or member ID.
-export function visibleCitations(round:readonly IdeaInput[],subjects:ReadonlySet<string>,extra:readonly Material[]=[]){
+export function visibleCitations(round:readonly IdeaInput[],subjects:ReadonlySet<string>,extra:readonly Material[]=[],scope:"all"|"urls"="all"){
   const refs=new Map<string,Publication>();
   function add(c:IdeaInput,key:string,title:string,record?:RecordRef){
     const row=refs.get(key)??{id:"p"+refs.size,title,record,uses:0,selected:0,supports:0,challenges:0,context:0};
@@ -56,6 +56,7 @@ export function visibleCitations(round:readonly IdeaInput[],subjects:ReadonlySet
   }
   for(const c of round){
     if(c.sourceUrl)add(c,"url:"+c.sourceUrl,c.sourceUrl);
+    if(scope==="urls")continue;
     const text=c.body.replace(/\r\n/g,"\n");
     const seen=new Set<string>();
     for(const match of text.matchAll(/^Research note · [^\n]+\n[\s\S]*?^Edition SHA-256 · [0-9a-f]{64}$/gm)){
