@@ -1,5 +1,6 @@
 // Exercise the default policy with a virtual WebAuthn device and fictional data.
 // This checks protocol and UI behaviour, never physical human presence.
+import {setTimeout as delay} from "node:timers/promises";
 import assert from "node:assert/strict";
 import {randomBytes} from "node:crypto";
 import {chromium} from "playwright-core";
@@ -124,6 +125,11 @@ try{
   }
   assert.ok(turn<7,"Expected a scheduled check by the seventh subsequent turn");
  }
+ // The draft and scheduled-check exercises consume up to six checkpoint
+ // requests. Poll creation, voting and objection review can add seven more.
+ // Start the next group outside the real 12-per-minute account window.
+ console.log("Waiting one request window before the poll and objection checks.");
+ await delay(61_000);
  await page.goto(firstWorkshop,{waitUntil:"networkidle"});
  await page.getByRole("link",{name:/Try the guided workshop/}).waitFor();
  assert.equal(await invitations.count(),0);
