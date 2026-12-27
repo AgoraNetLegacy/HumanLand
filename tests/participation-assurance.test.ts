@@ -311,8 +311,8 @@ it("requires a fresh decision for an exact shared version and rejects stale appr
  await advanceAccountWorkshop(db,secret,w.id,hidden.round!.id);
  const read=async()=>(await w.view()).contributions[0];
  let counter=0;
- const confirm=async(version:string)=>{
-  const decision={...base,version};
+ const confirm=async(version:string,replaceId?:string)=>{
+  const decision={...base,version,...(replaceId?{replaceId}:{})};
   const {nonce}=await w.check("checkpoint-decision-start",{area:"workshop",decision}) as {nonce:string};
   await w.check("checkpoint-decision-verify",{area:"workshop",decision,nonce,assertion:sign(nonce,{counter:++counter})});
  };
@@ -337,4 +337,14 @@ it("requires a fresh decision for an exact shared version and rejects stale appr
  expect((await read()).endorsement?.current).toBe(true);
  await correct();
  expect((await read()).endorsement).toMatchObject({current:false,correctionCount:1});
+ const before=await read();
+ const replace={...base,version:before.support!.version,replaceId:before.endorsement!.id};
+ const apply=()=>workshopEndorsement(db,secret,replace);
+ await expect(apply()).rejects.toMatchObject({status:428});
+ expect((await read()).endorsement).toEqual(before.endorsement);
+ await confirm(replace.version,replace.replaceId);
+ await apply();
+ await expect(apply()).rejects.toMatchObject({status:409});
+ await workshopEndorsement(db,secret,{...remove,endorsementId:replace.replaceId});
+ expect((await read()).endorsement).toMatchObject({current:true,correctionCount:2});
 });

@@ -71,7 +71,7 @@ export async function POST(request:Request){
    if(typeof body.contributionId!=="string" || typeof body.body!=="string")throw new WorkshopError("Contribution and revision are required.");
    await reviseAccountWorkshopContribution(db,secret,{workshopId:body.workshopId,contributionId:body.contributionId,assistance:body.assistance,body:body.body});
   }
-  else if(body.action==="endorse"||body.action==="withdraw-endorsement")await workshopEndorsement(db,secret,body);
+  else if(body.action==="endorse"||body.action==="keep-endorsement"||body.action==="withdraw-endorsement")await workshopEndorsement(db,secret,body);
   else if(body.action==="poll-vote")await observeLab(db,"poll-vote",()=>accountWorkshopPollAction(db,secret,body.workshopId,body.action,body));
   else if(typeof body.action==="string"&&body.action.startsWith("poll-"))await accountWorkshopPollAction(db,secret,body.workshopId,body.action,body);
   else if(typeof body.action==="string"&&body.action.startsWith("moderation-"))await accountWorkshopModerationAction(db,secret,body.workshopId,body.action,body);

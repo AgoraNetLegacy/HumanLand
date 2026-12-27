@@ -8,3 +8,8 @@ export function supportVersion(c:Endorsable){
   c.revisions.map(r=>[r.id,r.kind,r.body,r.assistance])])).digest("hex");
  return {version,correctionCount:corrections.length};
 }
+
+// A later correction or a replacement endorsement gets its own dismissal key.
+export function endorsementNoticeKey(id:string,revisionId:string){
+ return createHash("sha256").update(JSON.stringify(["endorsement-review",id,revisionId])).digest("hex");
+}

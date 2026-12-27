@@ -1,3 +1,5 @@
+import {endorsementNoticeKey} from "./endorsement-version";
+import {restrictedCase} from "./visibility";
 import {answerCorrection,correctionRequests,openCorrection,reviewList} from "./correction-requests";
 import {createHash} from "node:crypto";
 import {Prisma,type PrismaClient} from "@prisma/client";
@@ -12,7 +14,7 @@ import {WorkshopError} from "./workshop-error";
 type Tx=Prisma.TransactionClient;
 type Member={id:string;memberId:string|null};
 type ActivityItem={
-  key:string; kind:"turn"|"collaboration"|"invitation"|"circle"|"question"|"finding";
+  key:string; kind:"endorsement"|"turn"|"collaboration"|"invitation"|"circle"|"question"|"finding";
   label:string; title:string; href:string; date:string;
 };
 const eventKey=(...parts:(string|number)[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
@@ -143,6 +145,28 @@ async function collaborationNotices(tx:Tx,id:string):Promise<ActivityItem[]>{
 
 // Rebuild from current permissions in a single snapshot. Marks alone can
 // never produce a notification or recover a removed preview.
+async function endorsementNotices(tx:Tx,memberId:string,excluded:string[]):Promise<ActivityItem[]>{
+  const rows=await tx.labEndorsement.findMany({
+    where:{memberId,contribution:{revisions:{some:{kind:"CORRECTION"}},workshop:{passkeyLabWorkshop:{isNot:null},members:{some:{memberId}}}}},
+    select:{id:true,workshopId:true,correctionCount:true,contribution:{select:{
+      id:true,workshopId:true,workshop:{select:{title:true}},author:{select:{passkeyLabMembership:{select:{id:true,revokedAt:true}}}},
+      kind:true,claimType:true,round:{select:{state:true}},labModerationCases:{select:{disposition:true,appealStatus:true}},
+      revisions:{where:{kind:"CORRECTION"},orderBy:[{createdAt:"desc"},{id:"desc"}],take:1,select:{id:true,createdAt:true}},
+      _count:{select:{revisions:{where:{kind:"CORRECTION"}}}}
+    }}}
+  });
+  return rows.flatMap(({id,workshopId,correctionCount,contribution:c})=>{
+    const latest=c.revisions[0],author=c.author.passkeyLabMembership;
+    if(!latest||c._count.revisions<=correctionCount||c.workshopId!==workshopId||!author||author.revokedAt||
+      excluded.includes(author.id)||c.claimType==="QUESTION"||c.labModerationCases.some(restrictedCase)||
+      (c.kind==="PRIMARY"&&c.round.state!=="CLOSED"))return [];
+    return [{kind:"endorsement" as const,key:endorsementNoticeKey(id,latest.id),title:c.workshop.title,
+      label:"You endorsed version "+(correctionCount+1)+". Review version "+(c._count.revisions+1)+" and decide whether to change your support.",
+      href:"/account-workshops?w="+encodeURIComponent(workshopId)+"#contribution-"+encodeURIComponent(c.id),
+      date:latest.createdAt.toISOString()}];
+  });
+}
+
 export async function projectInbox(tx:Tx,member:Member){
   const {id,memberId}=member;
   const excluded=await blockedPeers(tx,id);
@@ -182,6 +206,7 @@ export async function projectInbox(tx:Tx,member:Member){
       title:"Workshop invitations · "+invitations.length,label:"Review in My workshops",date:first,href:"/account-workshops#invitations"});
   }
   if(memberId)upcoming.push(...await collaborationNotices(tx,id));
+  if(memberId)alerts.push(...await endorsementNotices(tx,memberId,excluded));
   const following=[...stream,...findings.stream].sort(newest);
   const notices=[...upcoming.sort((a,b)=>a.date.localeCompare(b.date)),...[...alerts,...findings.alerts].sort(newest)];
   const marks=notices.length?await tx.labInboxMark.findMany({where:{membershipId:id,eventKey:{in:notices.map(n=>n.key)}},

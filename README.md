@@ -95,7 +95,7 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 **Take a turn.** [Choose solo practice or a group workshop](docs/USABILITY-JOURNEY.md). For independent review, invite a second participant and wait for them to join before anyone submits. Sign in and open [My workshops](http://localhost:3000/account-workshops). Choose a workshop and follow **Your next step**. Select **Write now** on an open turn, then **Submit contribution**. If your session ends, sign in again from the same tab to keep your draft.
 
-**What changed since I endorsed this?** In a passkey workshop, [open your private history](docs/PRIVATE-HISTORY.md) to compare the version you supported with later corrections. Review your shared turns and compare your original prediction with published results. Close the view to clear it.
+**What changed since I endorsed this?** Check **Inbox → Updates** after an author correction. [Compare the wording](docs/INTENT.md#reviewing-an-author-correction) and keep, switch or withdraw your private endorsement. In a passkey workshop, [open your private history](docs/PRIVATE-HISTORY.md) to compare the version you supported with later corrections. Review your shared turns and compare your original prediction with published results. Close the view to clear it.
 
 **Who wrote this?** [Follow writing disclosures through revisions](docs/WRITING-ASSISTANCE.md), inspect retained AI suggestions and decide what belongs in the public finding. All authorship labels are self-reported.
 

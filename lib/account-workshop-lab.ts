@@ -1,4 +1,4 @@
-import {supportVersion} from "./endorsement-version";
+import {endorsementNoticeKey,supportVersion} from "./endorsement-version";
 import {decisionCheck,requireDecision} from "./decision-check";
 import {assuranceEnabled,recordTurn,turnProvider,voteProvider} from "./participation-assurance";
 import {ensureMember} from "./community-access";
@@ -400,7 +400,7 @@ export async function workshopEndorsement(db:PrismaClient,secret:unknown,input:R
  passkeyLabConfig();
  const {workshopId,contributionId,action}=input;
  if(typeof workshopId!=="string"||typeof contributionId!=="string"||
-    (action!=="endorse"&&action!=="withdraw-endorsement"))throw new WorkshopError("Choose a workshop contribution.");
+    (action!=="endorse"&&action!=="keep-endorsement"&&action!=="withdraw-endorsement"))throw new WorkshopError("Choose a workshop contribution.");
  return db.$transaction(async tx=>{
   await lockWorkshop(tx,workshopId);
   await requireLabWorkshop(tx,workshopId);
@@ -423,9 +423,21 @@ export async function workshopEndorsement(db:PrismaClient,secret:unknown,input:R
    throw new WorkshopError("This statement is unavailable for endorsement.",403);
   const current=supportVersion(c);
   if(input.version!==current.version)throw new WorkshopError("The statement changed. Reload and review the latest wording.",409);
-  if(await tx.labEndorsement.findUnique({where:{workshopId_memberId_contributionId:key}}))
-   throw new WorkshopError("Review your existing endorsement first.",409);
+  const prior=await tx.labEndorsement.findUnique({where:{workshopId_memberId_contributionId:key}});
+  if(action==="keep-endorsement"||input.replaceId!==undefined){
+   if(!prior||prior.id!==input.replaceId||prior.correctionCount>=current.correctionCount)
+    throw new WorkshopError("Your endorsement changed. Refresh before deciding.",409);
+   if(action==="keep-endorsement"){
+    const latest=c.revisions.filter(r=>r.kind==="CORRECTION").at(-1)!;
+    const membership=await tx.passkeyLabMembership.findUniqueOrThrow({where:{accountId},select:{id:true}});
+    const mark={membershipId:membership.id,eventKey:endorsementNoticeKey(prior.id,latest.id)};
+    await tx.labInboxMark.upsert({where:{membershipId_eventKey:mark},create:{...mark,cleared:true},update:{cleared:true}});
+    return;
+   }
+  }else if(prior)throw new WorkshopError("Review your existing endorsement first.",409);
   await requireDecision(tx,secret,"workshop",workshopId,memberId,action,input);
+  // Replace atomically with a fresh ID so an old withdrawal cannot undo a new decision.
+  if(prior)await tx.labEndorsement.delete({where:{id:prior.id}});
   await tx.labEndorsement.create({data:{...key,...current}});
  });
 }

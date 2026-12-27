@@ -4,3 +4,6 @@
 .statement {padding:14px; background:white; border-left:3px solid #32755e; border-radius:4px}
 .statement p {white-space:pre-wrap}
 .card button {white-space:normal; height:auto; max-width:100%}
+.changes {padding:14px;background:#fff5df;color:#523819;border-radius:8px;margin:12px 0}
+.changes div p {white-space:pre-wrap}
+.changes button {display:block;margin:8px 0}

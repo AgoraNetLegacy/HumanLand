@@ -27,13 +27,25 @@ The rehearsal keys each decision to the issue, edition, edition digest, measured
 In **My workshops**, open a shared contribution and choose **Review for private endorsement**. For grouped wording, expand **Inspect individual contributions and actions** first. Review the original and all corrections shown. The choice applies only to that contribution in that workshop, even when another contribution uses identical words.
 
 - Choose **Endorse version 1 privately** for an original without corrections. The number increases for each appended correction. Earlier private edits remain in the revision history. The current account must confirm a fresh passkey decision and, if configured, Turnstile. Cancel to leave the record unchanged.
-- A later correction leaves your earlier version intact. Expand **You endorse an earlier version** to see which corrections you endorsed. Withdraw before endorsing the new version. The application rejects a stale confirmation even if the same words appear again.
+- A later correction leaves your earlier version intact. Expand **You endorse an earlier version** to see which corrections you endorsed. Compare the additions with the wording you supported. The application rejects a stale confirmation even if the same words appear again.
 - **Withdraw endorsement** removes only your selected record. Withdrawal requires an active session and workshop membership and remains available without an extra provider check when moderation hides the wording. A delayed withdrawal cannot delete a later endorsement.
 - Contributions labelled **Question** have no endorsement action. Reading, asking, citing, correcting, voting or acknowledging never creates an endorsement. There are no totals or effects on moderation, speaking turns, approvals or publication.
 
 The account-backed local pilot stores a member and contribution reference, a version fingerprint and correction count in the demo database. Other participants see none of your choices. The local database operator can inspect the rows. Removing a workshop membership or contribution deletes dependent rows. Revoking demo access alone blocks access without erasing rows. The lab exercise above remains ephemeral.
 
 Run `npm run demo` after updating to apply the [additive migration](../prisma/migrations/20261227000047_private_endorsements/migration.sql). The [browser exercise](../scripts/test-endorsement-browser.mjs) requires a disposable local test environment with the normal participation policy enabled and a virtual passkey.
+
+## Reviewing an author correction
+
+Open **Inbox → Updates** and follow the workshop title under **Endorsement review**. Expand **You endorse an earlier version** on the linked statement.
+
+- **Keep** leaves the endorsement on the original version and clears the current notice. You can still switch later.
+- **Switch endorsement** replaces the original only after confirmation of the updated statement. Cancelling leaves the original intact.
+- **Withdraw endorsement** removes support. Close the panel to decide later.
+
+Updates refresh when you load the Inbox. One notice per endorsed contribution shows the latest version. A subsequent author correction can produce a new notice even if you cleared the previous one. Marking a notice read or clearing it never changes support. The notice contains the workshop title and version numbers. It omits statement text and author names. Existing private Inbox marks store the dismissal separately.
+
+The notice is personal and only covers appended author corrections. For changes to an underlying measurement, use [the workshop evidence review](CORRECTION-IMPACT.md#workshop-review). There are no external messages or automatic transfers of support.
 
 ## What remains open
 

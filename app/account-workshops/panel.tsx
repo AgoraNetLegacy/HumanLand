@@ -235,7 +235,8 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
      setBusy(true);setNotice("");
      try{
       await post({...action,workshopId:current.id,contributionId:c.id,expectedHandle:handle});
-      setNotice(c.endorsement?"Endorsement withdrawn.":"Private endorsement saved.");
+      setNotice(action.action==="withdraw-endorsement"?"Endorsement withdrawn.":
+       action.action==="keep-endorsement"?"Original endorsement kept.":action.replaceId?"Endorsement updated.":"Private endorsement saved.");
       router.refresh();
      }finally{setBusy(false)}
     }}/>

@@ -1,3 +1,4 @@
+import {projectInbox} from "../lib/inbox";
 import {workshopEndorsement} from "../lib/account-workshop-lab";
 import {projectWorkspace,projectAction,publishedProjects} from "../lib/institution-projects";
 import {meetsTarget} from "../lib/project-fields";
@@ -1089,10 +1090,31 @@ it("separates questions and private endorsements and scopes withdrawal to the ow
  await workshopEndorsement(db,sessions[1],base);
  expect((await read(0)).contributions.every(x=>!x.endorsement)).toBe(true);
  const endorsementId=(await read(1)).contributions.find(x=>x.id===c.id)!.endorsement!.id;
+ const notices=async(i:number)=>db.$transaction(async tx=>{
+  const m=await tx.passkeyLabMembership.findUniqueOrThrow({where:{accountId:accounts[i]}});
+  return (await projectInbox(tx,m)).inbox.filter(n=>n.kind==="endorsement");
+ });
+ const change=(body:string)=>reviseAccountWorkshopContribution(db,sessions[0],{workshopId,contributionId:c.id,body});
+ await change("Saturday figures were added.");
+ expect(await notices(0)).toEqual([]);
+ const first=await notices(1);
+ expect(first).toHaveLength(1);
+ expect(JSON.stringify(first)).not.toContain("Saturday figures");
+ const keep={...base,action:"keep-endorsement",replaceId:endorsementId,
+  version:(await read(1)).contributions.find(x=>x.id===c.id)!.support!.version};
+ await workshopEndorsement(db,sessions[1],keep);
+ expect(await notices(1)).toEqual([]);
+ expect((await read(1)).contributions.find(x=>x.id===c.id)!.endorsement!.id).toBe(endorsementId);
+ await change("Sunday remains unmeasured.");
+ await expect(workshopEndorsement(db,sessions[1],keep)).rejects.toMatchObject({status:409});
+ const fresh=await notices(1);
+ expect(fresh).toHaveLength(1);
+ expect(fresh[0].key).not.toBe(first[0].key);
  const remove={...base,action:"withdraw-endorsement",endorsementId};
  await workshopEndorsement(db,sessions[0],{...remove,expectedHandle:"labfixture0"});
  expect(await db.labEndorsement.count()).toBe(1);
  await workshopEndorsement(db,sessions[1],remove);
  await workshopEndorsement(db,sessions[1],remove);
+ expect(await notices(1)).toEqual([]);
  expect(await db.labEndorsement.count()).toBe(0);
 });

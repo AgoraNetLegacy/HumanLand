@@ -8,7 +8,7 @@ import {FindingControls,useControls} from "./controls";
 import s from "./inbox.module.css";
 
 const tabs=[["updates","Updates"],["reviews","Correction reviews"],["following","Following"],["saved","Reading list"],["manage","Subscriptions"]];
-const labels={collaboration:"Project",turn:"Your turn",invitation:"Invitation",question:"Question",circle:"New circle",finding:"Finding"};
+const labels={endorsement:"Endorsement review",collaboration:"Project",turn:"Your turn",invitation:"Invitation",question:"Question",circle:"New circle",finding:"Finding"};
 
 export default function Inbox({handle,activity,view,selected}:{handle:string;activity:Activity;view?:string;selected?:string}){
   const current=tabs.some(([key])=>key===view)?view:"updates";
