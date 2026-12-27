@@ -153,6 +153,8 @@ jobs:
           done
           npm run db:seed
           node scripts/test-assurance-browser.mjs
+          node scripts/test-endorsement-browser.mjs
+          node scripts/test-evidence-review-browser.mjs
 
       - name: Exercise legacy puzzle and seven-phase workshop fixtures in Chrome
         env:

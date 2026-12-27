@@ -84,6 +84,9 @@ try{
   }else await createWorkshop(1+turn/2);
   if(turn===1){
    const unanswered=overview.getByRole("button",{name:"1 No replies"});
+   await unanswered.first().waitFor();
+   assert.equal(await overview.count(),1,"Show the round overview only once");
+   assert.equal(await unanswered.count(),1,"Duplicate unanswered controls");
    await unanswered.click();
    await overview.getByRole("link",{name:text}).click();
    await page.locator("article:target").filter({hasText:text}).waitFor();
@@ -164,8 +167,20 @@ try{
  await page.getByLabel("Raise an objection").fill("Check the new timetable.");
  await click("Record objection");
  await findings.getByText("Disagreement · 1 open · 0 preserved").waitFor();
- await page.getByLabel("Response or reason to preserve").fill("The new schedule is still pending.");
+ const response="The new schedule is still pending.";
+ const reason=page.getByLabel("Response or reason to preserve");
+ const confirmation=page.getByRole("dialog",{name:"Confirm preserving the objection",exact:true});
+ const preview=confirmation.getByText(response,{exact:true});
+ await reason.fill(response);
  await click("Preserve and address");
+ await preview.waitFor();
+ await confirmation.getByRole("button",{name:"Cancel",exact:true}).click();
+ await page.getByText("Decision cancelled. Nothing was submitted.",{exact:true}).first().waitFor();
+ assert.equal(await reason.inputValue(),response);
+ await findings.getByText("Disagreement · 1 open · 0 preserved").waitFor();
+ await click("Preserve and address");
+ await preview.waitFor();
+ await confirmation.getByRole("button",{name:"Confirm decision with passkey",exact:true}).click();
  await findings.getByText("Disagreement · 0 open · 1 preserved").waitFor();
  await findings.getByText("Explore findings by phase").click();
  await findings.getByText(/Response recorded · The new schedule/).waitFor();
