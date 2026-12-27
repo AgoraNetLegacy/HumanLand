@@ -66,7 +66,14 @@ try {
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
   const tour=guidePage.locator("[data-water-tour]");
   const startTour=tour.locator(":scope > summary");
-  await startTour.press("Enter");
+  const intro=guidePage.getByRole("region",{name:/What could we solve together/});
+  assert.equal(await intro.getByRole("link",{name:"Sign in with a passkey"}).getAttribute("href"),"/passkeys?start=1&mode=signin");
+  await intro.getByText("What do these checks prove?").press("Enter");
+  await intro.getByText(/cannot prove who wrote a post/).waitFor();
+  await intro.getByText("What do these checks prove?").press("Enter");
+  await intro.getByRole("link",{name:/Try the one-minute case/}).press("Enter");
+  await tour.locator("#first-case").waitFor();
+  assert.equal(await tour.evaluate(node=>node.open),true);
   await tour.getByText("Walk the routes",{exact:true}).press("Space");
   await tour.getByText(/doubles the shortfall from 9 to 18/).waitFor();
   assert.equal(await tour.getByRole("link",{name:/Compare editions 5 and 6/}).getAttribute("href"),

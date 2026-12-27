@@ -32,19 +32,34 @@ function RiverTown(){
   </svg>;
 }
 
-export default function Welcome({signedIn}:{signedIn:boolean}){
-  return <section className={s.welcome}>
+export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boolean}){
+  return <section className={s.welcome} aria-labelledby="welcome-title">
     <div>
-      <span className={s.kicker}>The human commons</span>
-      <h1>What could we <em>solve together?</em></h1>
-      <p>Start with a real-world problem. Explore a fictional case, check the evidence and try a solution.</p>
+      <span className={s.kicker}>Human-led problem solving</span>
+      <h1 id="welcome-title">What could we <em>solve together?</em></h1>
+      <p>People use HumanLand to find the root causes of shared problems, question assumptions and test solutions against evidence.</p>
       <div className="hero-actions">
-        <a className="primary" href="/passkeys?start=1">{signedIn?"Continue account setup":"Create account"} →</a>
-        <a className="hero-secondary" href="#challenges">Explore world challenges <span aria-hidden="true">↓</span></a>
+        {signedIn?<a className="primary" href="/passkeys?start=1">Continue account setup →</a>:
+          <a className="primary" href={hasTour?"#first-case":"/workshop"}>
+            {hasTour?"Try the one-minute case":"Try the guided workshop"} →
+          </a>}
+        {!signedIn&&<span className={s.free}>Fictional practice · No sign-in</span>}
       </div>
       <div className={s.alternatives}>
-        {!signedIn&&<a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>}
-        <a href="/workshop">Try the guided workshop</a>
+        <a href="#challenges">Explore world challenges ↓</a>
+        {!signedIn&&<>
+          <a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>
+          <a href="/passkeys?start=1">Create account</a>
+        </>}
+      </div>
+      <div className={s.trust}>
+        <strong>How people stay in control</strong>
+        <p>In protected workshops, each vote requires a fresh passkey confirmation. Random checks during discussions help deter bots. No ID upload is required.</p>
+        <details>
+          <summary>What do these checks prove?</summary>
+          <p>A passkey confirms control of an account. Checks cannot prove who wrote a post or that each account belongs to a different person.</p>
+          <a href="/verify#rules">Read the participation rules →</a>
+        </details>
       </div>
     </div>
     <RiverTown/>

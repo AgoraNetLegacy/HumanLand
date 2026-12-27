@@ -1,4 +1,4 @@
-import WaterTour from "./components/water-tour";
+import WaterTour, {waterTourEditions} from "./components/water-tour";
 import Directory from "./challenges/directory";
 import {publishedLibrary,issueUnavailable} from "@/lib/issues/archive";
 import {indexIssue} from "@/lib/issues/search";
@@ -32,14 +32,15 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   ]);
   const active=session?.labMembership==="ACTIVE";
   const personal=active?await memberHome(db,secret).catch(updateOnly):null;
+  const tour=!session&&library?waterTourEditions(library):null;
   const discovery=library?<Directory items={library.map(indexIssue)} key={personal?.handle??"guest"}
     member={personal?{handle:personal.handle,preferences:personal.explore.preferences,interests:personal.profile.interests,
       circles:personal.circles,muted:personal.muted,activity:personal.feed.map(f=>({id:f.circle.id,posted:f.posted}))}:undefined}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>;
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
       {personal?<PersonalHome me={personal}>{discovery}</PersonalHome>:<>
-        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session}/>}
-        {!session&&library&&<WaterTour library={library}/>}
+        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session} hasTour={!!tour}/>}
+        {tour&&<WaterTour editions={tour}/>}
         {discovery}
       </>}
       <ContributionPaths/>

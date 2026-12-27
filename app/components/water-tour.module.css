@@ -79,3 +79,5 @@
 }
 .actions button:first-child {background:#215d4b;color:white}
 .actions button:disabled {background:#dae6df;color:#496356;border-color:#b2c6bc;cursor:default}
+.body:focus-visible{outline:3px solid #286452;outline-offset:2px}
+.body{scroll-margin-top:100px}
