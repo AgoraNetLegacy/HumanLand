@@ -28,7 +28,14 @@ try {
       await delay(200);
     }
   }
-  assert.equal((await request("/investigations/food")).status,404);
+  for (const path of [
+    "/investigations/food","/challenges/review","/labs/reasoning",
+    "/challenges/connections","/challenges/dependencies"
+  ]) {
+    const response=await request(path);
+    assert.equal(response.status,404,path);
+    assert.equal(response.headers.has("set-cookie"),false,path);
+  }
   const exercise=await request("/investigations/metro-vancouver-rent/1");
   assert.equal(exercise.status,404);
   assert.doesNotMatch(await exercise.text(),/Two earners and a two-bedroom home/);
@@ -40,16 +47,24 @@ try {
   for (const [path,status,body] of [
     ["/api/demo/session",404,{handle:"alice"}],
     ["/api/demo/passkey",403,{action:"register-start",handle:"alice"}],
+    ["/api/demo/account-workshops",403,{action:"my-history"}],
+    ["/api/demo/evidence-review",403,{action:"save"}],
+    ["/api/demo/inbox",403,{action:"read"}],
+    ["/api/demo/projects",403,{action:"approve"}],
     ["/api/contribution",401,{}]
   ]) {
     const response=await request(path,{method:"POST",headers:{
       origin,"Content-Type":"application/json",cookie:"humanland-demo=alice"
     },body:JSON.stringify(body)});
     assert.equal(response.status,status,path);
+    // An origin or session error alone would also return 403.
+    if (status===403 && path!=="/api/demo/passkey") {
+      assert.equal((await response.json()).error,"Passkey Lab is available only in local demo mode.",path);
+    }
     assert.equal(response.headers.has("set-cookie"),false,path);
   }
   assert.equal(server.exitCode,null);
-  console.log("Production blocked fictional sessions, passkey enrollment and contributions.");
+  console.log("Production blocked demo pages, sessions, enrollment, private actions and contributions.");
 } finally {
   server.kill();
   await stopped;

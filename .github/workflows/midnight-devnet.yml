@@ -10,7 +10,13 @@ on:
       - 'midnight-demo/package.json'
       - 'midnight-demo/package-lock.json'
       - '.github/workflows/midnight-devnet.yml'
+  # Exercise workflow edits before they reach the development branch.
+  pull_request:
+    branches: [work/passkey-lab]
+    paths: ['.github/workflows/midnight-devnet.yml']
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   fictional-devnet:
     runs-on: ubuntu-latest
@@ -18,8 +24,10 @@ jobs:
     env:
       HUMANLAND_MIDNIGHT_NETWORK: local
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Install pinned SDK dependencies
@@ -47,13 +55,13 @@ jobs:
           node midnight-demo/network/verify-scope-evidence.mjs "$RUNNER_TEMP/humanland-scope-evidence.json"
       - name: Compare signed releases with the local archive checkpoint
         run: node --experimental-strip-types midnight-demo/network/archive-devnet.mjs "$RUNNER_TEMP/archive"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fictional-archive-comparison
           path: ${{ runner.temp }}/archive/
           retention-days: 14
       - name: Retain selected fictional public evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fictional-midnight-scope-evidence
           path: ${{ runner.temp }}/humanland-scope-evidence.json
