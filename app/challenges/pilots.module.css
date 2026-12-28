@@ -1,0 +1,21 @@
+.strip {margin:18px 0;overflow-wrap:anywhere}
+.strip h3 {font-size:21px;margin:0 0 10px}
+.choices,.columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.choices button,.jump {font:inherit;font-weight:650;color:#19533f;min-height:46px;background:#eff7f2;border:1px solid #bed8ca;border-radius:10px;text-align:left;padding:12px 15px}
+.choices button::after {content:"+";float:right}
+.choices button[aria-expanded=true] {background:#215c48;color:white}
+.choices button[aria-expanded=true]::after {content:"−"}
+.choices button:hover,.jump:hover {border-color:#215c48}
+.jump {margin:10px 0}
+.panel {scroll-margin-top:90px;background:white;border:1px solid #b7d0c4;border-radius:15px;margin-top:10px;padding:clamp(15px,3vw,32px)}
+.panel>h3 {font:700 clamp(22px,3vw,30px)/1.2 Georgia,serif;margin:10px 0;max-width:42ch}
+.panel p {line-height:1.5;margin:6px 0 12px}
+.panel small {color:#486457}
+.columns {grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:clamp(16px,3vw,36px);margin:20px 0}
+.columns>div {min-width:0}
+.panel h4 {font-size:17px;margin:0 0 6px}
+.record {border-left:3px solid #93b7a6;padding:4px 12px;margin:14px 0}
+.task,.guide {background:#edf6ef;padding:16px;border-radius:12px;margin:16px 0}
+.guide {background:#fdf4e6}
+.guide select {background:white;border:1px solid #8aa99d;padding:8px;font-size:16px;border-radius:8px}
+.panel summary {font-weight:650;min-height:40px}

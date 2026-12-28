@@ -21,7 +21,14 @@ export async function checkTopics(page,origin){
   const panel=browse.getByRole("region",{name:"Evidence for Housing affordability"});
   await panel.getByText("CAD $1,063 → $1,887").waitFor();
   assert.equal(await panel.getByText("U.S. city average",{exact:false}).count(),0);
+  const guides=browse.getByRole("region",{name:"Guided investigations"});
+  await guides.getByRole("button",{name:"Rent on two incomes"}).press("Enter");
+  await guides.getByText("CAD 1898.00").waitFor();
+  await guides.getByLabel("Weekly hours each").selectOption("35");
+  await guides.getByText("CAD 1660.75").waitFor();
   await city.fill("Abbotsford");
+  assert.equal(await guides.getByLabel("Weekly hours each").count(),0);
+  await guides.getByRole("button",{name:"Rent on two incomes"}).click();
   await panel.getByText(/No local figure/).waitFor();
   assert.equal(await panel.getByText(/1,887/).count(),0);
   await country.selectOption("United States");
@@ -31,9 +38,19 @@ export async function checkTopics(page,origin){
   await city.fill("Seattle");
   await panel.getByText("US $2,030").waitFor();
   assert.equal(await panel.locator('a[href*="statcan.gc.ca"]').count(),0);
+  await guides.getByRole("button",{name:"A doctor this week"}).click();
+  await guides.getByText(/King County health centres/).waitFor();
+  assert.equal(await guides.getByText(/83%/).count(),0);
+  assert.equal(await guides.getByRole("link",{name:/Add or challenge/}).getAttribute("href"),
+    "/challenges/review?topic=question-public-healthcare#compose");
+  await guides.getByRole("button",{name:"Records before a vote"}).click();
+  await guides.getByText(/84%/).waitFor();
+  assert.equal(await guides.getByRole("link",{name:/Discuss in/}).getAttribute("href"),
+    "/account-workshops?topic=question-access-to-public-records#use-place");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const filter=browse.getByLabel(/With official statistics/);
   await filter.check();
-  await browse.getByText("1 category · 4 issues").waitFor();
+  await browse.getByText("3 categories · 6 issues").waitFor();
   await browse.locator("summary").filter({hasText:"Purchasing power"}).press("Enter");
   await browse.getByText("U.S. West region",{exact:true}).waitFor();
   await filter.uncheck();

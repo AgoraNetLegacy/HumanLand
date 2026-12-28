@@ -1,3 +1,4 @@
+import {localGuide,pilotFor} from "./pilots";
 import {dependencyQuestions} from "./dependencies";
 import {linksFor} from "./links";
 import {categories,promptId} from "./categories";
@@ -14,7 +15,9 @@ export const states={draft:"Private draft",pending:"Awaiting review",withdrawn:"
 
 export function targets(label:string){
   const data=evidenceFor(label);
-  if(!data)return [];
+  const extra=pilotFor(label)?.sources.map(row=>
+    [row.country,row.period,row.observation,row.publisher,row.url].join(" · "))??[];
+  if(!data)return extra;
   const items=new Set<string>();
   for(const [country,series] of [["Canada",data.canada],["U.S. city average",data.us]] as const){
     series.rates.forEach((value,i)=>items.add([country,series.measure,"Nov "+(2025+i),rate(value),series.sources[i]].join(" · ")));
@@ -22,12 +25,17 @@ export function targets(label:string){
   const add=(place:Place)=>{
     const row=nearby(label,place);
     if(row)items.add([row.area,row.metric,row.period,row.value,row.url].join(" · "));
+    if(place.city){
+      const guide=localGuide(label,place);
+      if(guide?.wage!==undefined)
+        items.add([guide.name,guide.currency+" "+guide.wage.toFixed(2)+" per hour",guide.url].join(" · "));
+    }
   };
   for(const country of ["Canada","United States"] as const)
     for(const region of regions[country])add({country,region,city:""});
   add({country:"Canada",region:"British Columbia",city:"New Westminster"});
   add({country:"United States",region:"Washington",city:"Seattle"});
-  return [...items];
+  return [...items,...extra];
 }
 
 export function currentTarget(topic:string,kind:string,target:string){
