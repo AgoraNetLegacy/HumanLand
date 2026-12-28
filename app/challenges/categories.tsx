@@ -29,6 +29,10 @@ export default function Categories(){
     setActive(label);
     requestAnimationFrame(()=>document.getElementById("pilot-panel")?.focus());
   }
+  useEffect(()=>{
+    const pilot=pilots.find(p=>location.hash==="#guide-"+promptId(p.label));
+    if(pilot)openPilot(pilot.label);
+  },[]);
   const matches=searching?matchingCategories(query):categories;
   const results=onlyEvidence?matches.map(group=>({
     ...group,issues:group.issues.filter(([label])=>withData.has(label))

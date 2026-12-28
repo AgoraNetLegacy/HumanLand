@@ -29,7 +29,7 @@ try {
     }
   }
   for (const path of [
-    "/investigations/food","/challenges/review","/labs/reasoning",
+    "/investigations/food","/challenges/review","/labs/reasoning","/help","/progress",
     "/challenges/connections","/challenges/dependencies"
   ]) {
     const response=await request(path);
@@ -45,6 +45,7 @@ try {
     assert.match(await response.text(),/<main class="disabled">/,path);
   }
   for (const [path,status,body] of [
+    ["/api/demo/help",404,{terms:["vote"]}],
     ["/api/demo/session",404,{handle:"alice"}],
     ["/api/demo/passkey",403,{action:"register-start",handle:"alice"}],
     ["/api/demo/account-workshops",403,{action:"my-history"}],
