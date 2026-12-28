@@ -1,11 +1,16 @@
 "use client";
+import {PilotPanel} from "./pilots";
+import {pilots,pilotFor} from "@/lib/investigations/pilots";
+import ps from "./pilots.module.css";
 import {Evidence} from "./evidence";
-import {coverage,evidenceFor} from "@/lib/investigations/evidence";
+import {coverage} from "@/lib/investigations/evidence";
 import {PlacePicker} from "./place-picker";
 import {noPlace,readPlace,savePlace,validatedPlace,scopedQuestion,type Place} from "@/lib/investigations/place";
 import {useEffect,useState} from "react";
 import {categories,matchingCategories,promptId} from "@/lib/investigations/categories";
 import s from "./categories.module.css";
+
+const withData=new Set([...coverage,...pilots.filter(p=>p.sources.length).map(p=>p.label)]);
 
 export default function Categories(){
   const [query,setQuery]=useState("");
@@ -19,10 +24,16 @@ export default function Categories(){
   const scope=validatedPlace(place);
   const searching=!!query.trim();
   const [onlyEvidence,setOnlyEvidence]=useState(false);
+  const [active,setActive]=useState("");
+  function openPilot(label:string){
+    setActive(label);
+    requestAnimationFrame(()=>document.getElementById("pilot-panel")?.focus());
+  }
   const matches=searching?matchingCategories(query):categories;
   const results=onlyEvidence?matches.map(group=>({
-    ...group,issues:group.issues.filter(([label])=>!!evidenceFor(label))
+    ...group,issues:group.issues.filter(([label])=>withData.has(label))
   })).filter(group=>group.issues.length):matches;
+  const featured=pilots.filter(p=>results.some(group=>group.issues.some(([label])=>label===p.label)));
   const count=results.reduce((sum,group)=>sum+group.issues.length,0);
   return <section className={s.browser} aria-labelledby="category-title">
     <header>
@@ -34,21 +45,29 @@ export default function Categories(){
       <div className={s.search}>
         <label htmlFor="find-issue">Find a category or issue</label>
         <input id="find-issue" type="search" placeholder="Try housing, crime or AI" value={query}
-          onChange={event=>setQuery(event.target.value)} maxLength={100}/>
+          onChange={event=>{setActive("");setQuery(event.target.value)}} maxLength={100}/>
       </div>
     </header>
     <PlacePicker place={place} change={change} storageError={storageError}/>
     <div className={s.bar}>
       <label className={s.filter}><input type="checkbox" checked={onlyEvidence}
-        onChange={e=>setOnlyEvidence(e.target.checked)}/> With official statistics ({coverage.length})</label>
+        onChange={e=>{setActive("");setOnlyEvidence(e.target.checked)}}/> With official statistics ({withData.size})</label>
       <span role="status">{results.length} {results.length===1?"category":"categories"} · {count} {count===1?"issue":"issues"}</span>
-      {query&&<button type="button" onClick={()=>{setQuery("");document.getElementById("find-issue")?.focus()}}>Clear search</button>}
+      {query&&<button type="button" onClick={()=>{setActive("");setQuery("");document.getElementById("find-issue")?.focus()}}>Clear search</button>}
       <a href="/challenges/dependencies">Who decides? →</a>
       <a href="/challenges/connections">Explore connections →</a>
       <a href="/challenges/review">Evidence review →</a>
       <a href="#practice">Practice investigations ↓</a>
       <a href="#challenges">Case archive ↓</a>
     </div>
+    {featured.length>0&&<section className={ps.strip} aria-label="Guided investigations">
+      <h3>Start with a local question</h3>
+      <div className={ps.choices}>
+        {featured.map(p=><button key={p.label} type="button" aria-expanded={active===p.label}
+          onClick={()=>active===p.label?setActive(""):openPilot(p.label)}>{p.title}</button>)}
+      </div>
+      <PilotPanel label={active} place={scope??noPlace} usePlace={!!scope&&!storageError}/>
+    </section>}
     {!count&&<p>No issues found. Try a shorter search or clear the filters.</p>}
     <div className={s.grid}>
       {results.map(group=><details className={s.card} key={group.title+query+onlyEvidence} open={searching||onlyEvidence}>
@@ -59,8 +78,9 @@ export default function Categories(){
           </span>
         </summary>
         {group.issues.map(([label,question])=><details key={label} className={s.issue} open={searching&&count<=5}>
-          <summary><span><span>{label}</span>{evidenceFor(label)&&<span className={s.mark}>Data</span>}</span></summary>
+          <summary><span><span>{label}</span>{(withData.has(label))&&<span className={s.mark}>Data</span>}</span></summary>
           <p>{scope?scopedQuestion(question,scope):question}</p>
+          {pilotFor(label)&&<div><button className={ps.jump} type="button" onClick={()=>openPilot(label)}>Open guided investigation ↑</button></div>}
           <a href={"/challenges/connections?topic="+promptId(label)}>Explore connections →</a>
           <br/><a href={"/challenges/dependencies?topic="+promptId(label)}>Who decides? →</a>
           <Evidence label={label} place={scope??noPlace}/>

@@ -1,6 +1,6 @@
 # World Challenges evidence snapshot
 
-The directory displays a dated editorial selection of public statistics for four questions. The remaining 120 questions have no statistics in this edition. The signed practice library, AI research inputs, rent calculator and private workshop templates remain separate. Opening a workshop carries the question and optional place only. No figures, conclusions or citations are submitted on the member’s behalf.
+The directory displays a dated editorial selection of public statistics for six questions. The remaining 118 questions have no statistics in this edition. The signed practice library, AI research inputs, rent calculator and private workshop templates remain separate. Opening a workshop carries the question and optional place only. No figures, conclusions or citations are submitted on the member’s behalf.
 
 ## Source register · checked December 27, 2026
 
@@ -16,6 +16,18 @@ The [data file](../lib/investigations/evidence.ts) contains the source links use
 | [U.S. Census Bureau, Seattle QuickFacts](https://www.census.gov/quickfacts/fact/table/seattlecitywashington/HSG860223) | Median gross rent, 2020–2024, USD | Five-year estimate across unit sizes. QuickFacts updates periodically. Check the period before reuse. |
 
 The rent measures differ in period, currency, household coverage and definition. Do not rank the cities by comparing them. Each city match requires the correct country, region and city name. A missing match means this edition lacks local coverage. No location lookup runs in the background.
+
+## Local investigation guides
+
+Open **Start with a local question** in the category browser. The three guides use the existing issue IDs. The place picker narrows the sources shown. Local examples need a matching city and region. The review form includes both countries so another reader can question any listed observation. Workshop links use the broader editable category question. No workshop activity or agreement is inferred from a guide.
+
+| Guide | Canadian starting point | U.S. starting point | Interpretation |
+| --- | --- | --- | --- |
+| Rent on two incomes | [BC general minimum wage, June 2026](https://news.gov.bc.ca/releases/2026LBR0021-000581) | [Seattle minimum wage, January 2026](https://laborstandards.seattle.gov/2025/09/30/office-of-labor-standards-announces-seattles-2026-minimum-wage/) | Multiply two hourly wages by 35 or 40 paid hours per week and 52 weeks. Divide by 12 and take 30%. This illustrative threshold excludes benefits, taxes and essential expenses. Never infer current affordability from older rents. |
+| A doctor this week | [CIHI, 2025 provider access](https://www.cihi.ca/en/primary-health-care-in-canada-access-experience-and-progress-2026/how-primary-health-care-is-working-for-canadians) and [Fraser Health](https://www.fraserhealth.ca/your-community/North/new-westminster) | [CDC, 2025 unmet need due to cost](https://www.cdc.gov/nchs/fastats/access-to-health-care.htm) and [King County](https://kingcounty.gov/en/dept/dph/health-safety/disease-illness/tuberculosis/testing/federally-qualified-health-centers) | Distinct national measures. Check actual eligibility and dates locally. The directories do not promise an appointment. |
+| Records before a vote | [Justice Canada, 2024–25 closed requests](https://justice.canada.ca/eng/trans/atip-aiprp/rep-rap/a2024_25/index.html) | [U.S. DOJ, FY 2025 federal workload](https://www.justice.gov/index.php/oip/media/1450791/dl?inline=#page=4) | Timeliness at one department and share of requests at five agencies have different denominators. Neither establishes local publication dates. |
+
+Review [guide data](../lib/investigations/pilots.ts) when the underlying editions or wage schedules change. Check the source date before reuse. Keep solution ideas separate from participant findings.
 
 ## Updating or correcting a figure
 

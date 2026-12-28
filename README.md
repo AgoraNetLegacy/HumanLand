@@ -52,7 +52,7 @@ See [participation checkpoints](docs/PARTICIPATION-CHECKPOINTS.md), [checkpoint 
 
 ## Start with a question
 
-Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Browse 15 categories and 124 questions. Use **With official statistics** to find four issues with [dated public data](docs/CHALLENGE-EVIDENCE.md). Set Canada, British Columbia and New Westminster, then open Housing affordability for an example. Check the observation dates and open the original tables. No personal location or external service is needed to display the snapshot.
+Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Browse 15 categories and 124 questions. Use **With official statistics** to find six issues with [dated public data](docs/CHALLENGE-EVIDENCE.md). Set Canada, British Columbia and New Westminster, then open **Rent on two incomes** to try different paid hours. Try **A doctor this week** or **Records before a vote** to investigate another local question. Each guide shows a gap in the evidence and one task a visitor can take on. Check the observation dates and open the original tables. No personal location or external service is needed to display the snapshot.
 
 Choose [Explore connections](http://localhost:3000/challenges/connections) to trace a possible cause or effect. Start with housing affordability and select household debt. Compare explanations, prepare a workshop or ask another member to [review the proposed link](docs/CHALLENGE-EVIDENCE.md#review-a-connection).
 
