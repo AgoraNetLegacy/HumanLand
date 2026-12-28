@@ -830,7 +830,8 @@ try {
   if(i===1){
    // Another participant's initial contribution is still sealed.
    assert.equal(await page.locator("[data-idea-group]").count(),0);
-   assert.ok(!(await page.content()).includes("https://example.org/trace-source"));
+   // Check the unique fixture marker even in hidden markup or escaped URLs.
+   assert.equal((await page.content()).includes("trace-source"),false,"Sealed source visible before reveal");
    await page.getByLabel("Source URL (optional)").fill("https://example.org/trace-source");
    await page.getByLabel("How the source relates").selectOption("SUPPORTS");
   }

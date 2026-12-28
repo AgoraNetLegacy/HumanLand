@@ -22,7 +22,7 @@ Expected result
 Observed result and why it matters
 ```
 
-**Public repository.** Exclude names, handles, personal paths, credentials, invitations, raw logs, databases, private drafts, ballots and sensitive security details. Check screenshots for browser tabs and account information. For a suspected vulnerability, use GitHub's private vulnerability reporting if enabled. Otherwise request a private contact route from a maintainer without describing the issue publicly.
+**Public repository.** Exclude names, handles, personal paths, credentials, invitations, raw logs, databases, private drafts, ballots and sensitive security details. Check screenshots for browser tabs and account information. For a suspected vulnerability, follow the [private reporting instructions](SECURITY.md).
 
 ## Make a small change
 
