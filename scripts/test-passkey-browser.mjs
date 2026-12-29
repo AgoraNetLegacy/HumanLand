@@ -1,3 +1,4 @@
+import {checkContracts} from "./check-contracts-browser.mjs";
 import {checkAccountability} from "./check-accountability-browser.mjs";
 import {checkHelp} from "./check-help-browser.mjs";
 import {checkTopics} from "./check-topics-browser.mjs";
@@ -1003,6 +1004,17 @@ try {
   assert.deepEqual(corrected.record.findings,[{...original,version:2,summary:replacement,
    publishedAt:corrected.record.findings[0].publishedAt,
    tracking:{kind:"CORRECTION",baseVersion:1,note,reviewAt:original.tracking.reviewAt}},original]);
+
+  const accounts=[alice,ben,casey],originalRecord=publicPage.url();
+  let currentReviewer=alice;
+  await checkContracts({origin,id,guest:publicPage,count:accounts.length,asMember:async i=>{
+    if(accounts[i]!==currentReviewer){
+      await signOut();await signIn(accounts[i]);currentReviewer=accounts[i];
+    }
+    return page;
+  }});
+  await page.goto(workshopUrl,{waitUntil:"networkidle"});
+  await publicPage.goto(originalRecord,{waitUntil:"networkidle"});
 
   // Run the project review against a real, consented version two in this isolated lab.
   await page.getByRole("link",{name:/Open institution project/}).click();

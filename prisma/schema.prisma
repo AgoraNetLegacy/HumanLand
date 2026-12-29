@@ -169,6 +169,7 @@ model PhaseChallenge {
 model Finding {
   correctionReviews LabCorrectionReview[]
   projectEditions LabProjectEdition[]
+  contractRevisions LabContractRevision[]
   changeKind  String?
   changeNote  String?
   baseVersion Int?
@@ -879,4 +880,39 @@ model LabEndorsement {
   contribution Contribution @relation(fields:[contributionId],references:[id],onDelete:Cascade)
   @@unique([workshopId,memberId,contributionId])
   @@index([contributionId])
+}
+
+// One series per workshop. Internal review numbers stay private. Public
+// editions have a separate sequence so withdrawn drafts leave no visible gap.
+model LabContractRevision {
+  id            String @id @default(cuid())
+  workshopId    String
+  sourceVersion Int
+  source        Finding @relation(fields:[workshopId,sourceVersion],references:[workshopId,version],onDelete:Cascade)
+  revision      Int
+  topic         String
+  terms         Json
+  roster        String[]
+  createdAt     DateTime @default(now())
+  withdrawnAt   DateTime?
+  edition       Int?
+  publishedAt   DateTime?
+  reviews       LabContractReview[]
+  @@unique([workshopId, revision])
+  @@unique([workshopId, edition])
+  @@index([publishedAt])
+}
+
+// Append-only decisions on permission to share an exact proposal.
+// Draft text, objections and member identifiers never enter a public export.
+model LabContractReview {
+  revisionId String
+  sequence   Int
+  memberId   String
+  action     String
+  field      String?
+  reason     String?
+  createdAt  DateTime @default(now())
+  revision   LabContractRevision @relation(fields:[revisionId],references:[id],onDelete:Cascade)
+  @@id([revisionId,sequence])
 }

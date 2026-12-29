@@ -83,6 +83,12 @@ export default async function Gambling(){
         <a href={"/challenges/dependencies?topic="+gamblingTopic}>Examine the system →</a>
         <a href={"/challenges/connections?topic="+gamblingTopic}>Test the connections →</a>
       </section>
+      <section className={s.debate} aria-labelledby="promise-title">
+        <small>Living Social Contracts · Illustration</small>
+        <h2 id="promise-title">What could a public body promise?</h2>
+        <p>Compare a promise to report gambling income with a second proposal that adds a plan for protecting services.</p>
+        <a href="/contracts/example">Compare the proposed terms →</a>
+      </section>
       <section aria-labelledby="next-title">
         <h2 id="next-title">What can you verify?</h2>
         <p>Find a dated budget line tracing the income to a specific service. Include the funding agreement, time period and any limits. Leave out personal details.</p>

@@ -1,12 +1,13 @@
 import s from "./wayfinding.module.css";
 import { Fragment, type ReactNode } from "react";
 
-export type Destination = "explore" | "challenges" | "projects" | "inbox" | "profile" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided" | "help" | "progress";
+export type Destination = "explore" | "contracts" | "challenges" | "projects" | "inbox" | "profile" | "circles" | "workshops" | "membership" | "verify" | "labs" | "guided" | "help" | "progress";
 
 const links: { key: Destination; href: string; icon: string; label: string }[] = [
   { key: "explore", href: "/", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M16 8l-2.5 5.5L8 16l2.5-5.5Z", label: "Explore" },
   { key: "challenges", href: "/challenges", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20", label: "World challenges" },
   { key: "circles", href: "/circles", icon: "M8 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12 M16 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12", label: "Circles" },
+  { key: "contracts", href: "/contracts", icon: "M5 3h14v18H5z M9 7h6 M9 11h6 M9 15l2 2 4-4", label: "Social contracts" },
   { key: "progress", href: "/progress", icon: "M4 3v17h17 M8 16v-4m5 4V6m5 10V9", label: "Progress" },
   { key: "inbox", href: "/inbox", icon: "M2 5h20v14H2z M2 5l10 8L22 5", label: "Inbox" },
   { key: "workshops", href: "/account-workshops", icon: "M3 4h18v13H9l-6 4Z M7 9h10M7 13h6", label: "My workshops" },

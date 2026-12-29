@@ -72,6 +72,10 @@ Choose **Contribute evidence** under an issue to save a private source proposal.
 
 Under **Practice investigations**, choose one of twelve fictional investigations, try a comparison and trace a proposed link to another subject. For example, explore how advance notice of shifts might affect access to healthcare. Inspect the trade-offs and [preview the workshop process](docs/SHARED-INVESTIGATIONS.md). A member can edit the starting questions before creating a private workshop.
 
+### Living Social Contracts
+
+[Compare two proposed promises](http://localhost:3000/contracts/example) about protecting services if gambling income falls. These are editorial examples. Open [Social contracts](http://localhost:3000/contracts) to read published proposals or start from a workshop finding. Members can request changes, compare revisions and give permission to share the exact text. Every member must consent before the facilitator can publish. Sharing a proposal does not adopt it. [Walkthrough and privacy limits](docs/LIVING-SOCIAL-CONTRACTS.md)
+
 ### Housing example
 
 Open [the fictional housing example](http://localhost:3000/investigations/metro-vancouver-rent/1) after starting the local demo. Choose **Housing** in World challenges and follow the separate rent calculator link. No account, AI service or personal figures are needed.

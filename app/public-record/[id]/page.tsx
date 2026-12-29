@@ -21,6 +21,7 @@ export default async function PublicRecordPage({params}:{params:Promise<{id:stri
   <p><a href={"/inbox?view=manage&record="+encodeURIComponent(id)}>Save or follow this finding in your private inbox →</a></p>
   <details className="record-check"><summary>Current record checksum</summary><p><code>{manifest.digest}</code></p><p>Save this separately if you want to detect later replacement.</p></details>
   <p><a href={"/projects?record="+encodeURIComponent(id)}>Check for an approved institution project →</a></p>
+  <p><a href={"/contracts?record="+encodeURIComponent(id)}>Check for a published social contract proposal →</a></p>
   <FindingHistory findings={w.findings} />
  </main></WorkspaceFrame>
 }

@@ -1,10 +1,11 @@
 import {PrismaClient} from "@prisma/client";
-import {hasExploreModel,hasIssueModels,hasProjectModels,hasContributionModels,hasInboxModels,hasCommunityModels,hasMembershipModels,hasStewardshipModels} from "../lib/community-models.mjs";
+import {hasContractModels,hasExploreModel,hasIssueModels,hasProjectModels,hasContributionModels,hasInboxModels,hasCommunityModels,hasMembershipModels,hasStewardshipModels} from "../lib/community-models.mjs";
 
 // Run in a new process after generation so the module cache cannot hide
 // a stale installation. No database connection or data is needed.
 const db=new PrismaClient();
 const missing=[];
+if(!hasContractModels(db))missing.push("Living Social Contracts");
 if(!db.passkeyLabSession?.fields?.lastPresenceAt||!db.passkeyLabMembership?.fields?.uncheckedTurns)missing.push("Participation assurance");
 if(!hasExploreModel(db))missing.push("Explore preferences");
 if(!hasIssueModels(db))missing.push("Issue corrections");
@@ -23,5 +24,5 @@ if(missing.length) {
   console.error("This checkout still has an outdated Prisma client. Stop any running demo, then run npm ci && npm run demo in the HumanLand folder. Keep .data intact.");
   process.exitCode=1;
 } else {
-  console.log("Prisma client check passed for Circles, profiles, Membership, invitations, Inbox, contribution discovery, Projects, issue corrections and Explore.");
+  console.log("Prisma client check passed for Living Social Contracts, Circles, profiles, Membership, invitations, Inbox, contribution discovery, Projects, issue corrections and Explore.");
 }

@@ -3,6 +3,7 @@ import {createRoot} from "react-dom/client";
 import {useState} from "react";
 import {startAuthentication} from "@simplewebauthn/browser";
 import {TurnstileWidget,type Challenge} from "../account-workshops/checkpoint-panel";
+import {isContractAction} from "@/lib/contract-actions";
 import {protectedDecision,type DecisionArea} from "@/lib/decision-policy";
 
 function Prompt({challenge,label,response,finish}:{response?:string;challenge:Challenge;label:string;finish:(token?:string)=>void}){
@@ -33,7 +34,14 @@ export async function confirmDecision(area:DecisionArea,decision:Record<string,u
  }
  const challenge=await check("checkpoint-decision-start");
  if(challenge.fixture)return;
- const label=area==="workshop"&&decision.action==="endorse"?(decision.replaceId?"switching your endorsement to the corrected version":"private endorsement of the reviewed version"):
+ const label=area==="project"&&isContractAction(decision.action)?({
+  "contract-propose":"submitting this proposal for private review",
+  "contract-request":"requesting a change to this revision",
+  "contract-consent":"permission to share this revision publicly in the demo",
+  "contract-retract":"retracting your response to this revision",
+  "contract-withdraw":"withdrawing this proposal from review",
+  "contract-publish":"publishing this exact proposal in the demo history"
+ })[decision.action]:area==="workshop"&&decision.action==="endorse"?(decision.replaceId?"switching your endorsement to the corrected version":"private endorsement of the reviewed version"):
   area==="workshop"&&decision.action==="finish-demo"?"ending the objection period early":
   area==="workshop"&&decision.action==="resolve"?(decision.preserve===true?"preserving the objection":"marking the objection answered"):
   area+" "+decision.action.replaceAll("-"," ")+(decision.action==="consent"?(decision.agree?" (agree)":" (decline)"):"");
