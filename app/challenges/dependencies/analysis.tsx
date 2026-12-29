@@ -1,4 +1,6 @@
 "use client";
+import {ValueLinks} from "@/app/components/value-links";
+import {promptValues} from "@/lib/prompt-values";
 import {useEffect,useState} from "react";
 import {categories,promptId} from "@/lib/investigations/categories";
 import {compareOptions,dependencyQuestions,type Option} from "@/lib/investigations/dependencies";
@@ -58,6 +60,7 @@ export default function Analysis({issue}:{issue:typeof issues[number]}){
   return <main className={"content product-content "+s.main}>
     <a href="/challenges#topics">← World challenges</a>
     <h1>Who decides?</h1>
+    <ValueLinks entry={promptValues.get(issue.topic)} why/>
     <p>Trace who can make a decision, who can challenge it and what choices people have if access changes.</p>
     <form action="/challenges/dependencies" className={s.line}>
       <label>Choose an issue<select name="topic" defaultValue={issue.topic}>

@@ -1,3 +1,4 @@
+import {ValueBrowser} from "@/app/components/value-browser";
 import Categories from "./categories";
 import {Topics} from "../investigations/topics";
 import {readerAccount} from "../components/reader-account";
@@ -24,11 +25,13 @@ export default async function Page(){
     <main data-archive="ready" className={"content product-content "+s.main}>
       <a href="/">← Explore</a>
       <h1>World challenges</h1>
+      <ValueBrowser surface="challenges">
       <div id="topics">
         <Categories/>
         <Topics full/>
       </div>
       <Directory items={library.map(indexIssue)} example={sampleCard()} full/>
+      </ValueBrowser>
       <section className={s.guide}>
         <small>How to read a case</small>
         <h2>Where did the conclusion change?</h2>

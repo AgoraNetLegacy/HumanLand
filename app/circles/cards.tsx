@@ -1,3 +1,4 @@
+import {circleValues,valueNames} from "@/lib/values";
 import styles from "./circles.module.css";
 
 const tones:Record<string,string[]>={
@@ -43,7 +44,7 @@ export function Landscape({topic}:{topic:string}) {
   </svg>;
 }
 
-type Card={reason?:string;id:string;topic:string;name:string;starter:string;joined?:boolean;saved?:boolean;archived?:boolean;following?:boolean;muted?:boolean};
+type Card={valueIds?:string[];reason?:string;id:string;topic:string;name:string;starter:string;joined?:boolean;saved?:boolean;archived?:boolean;following?:boolean;muted?:boolean};
 export function Cards({items}:{items:Card[]}) {
   return <div className={styles.grid}>{items.map(c=>
     <a className={styles.card} key={c.id} href={"/circles?c="+encodeURIComponent(c.id)}>
@@ -52,6 +53,7 @@ export function Cards({items}:{items:Card[]}) {
         <span className={styles.label}>{c.topic}{c.reason?" · "+c.reason:""}{c.archived?" · Archived":c.muted?" · Muted":c.following?" · Following":""}{c.joined?" · Joined":""}{c.saved?" · Saved":""}</span>
         <h3>{c.name} <span aria-hidden="true">→</span></h3>
         <p>{c.starter}</p>
+        {circleValues(c).length>0&&<small className={styles.values}>{valueNames(circleValues(c))}</small>}
       </div>
     </a>)}</div>;
 }

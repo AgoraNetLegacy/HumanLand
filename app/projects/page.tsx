@@ -1,3 +1,5 @@
+import {ValueLinks} from "@/app/components/value-links";
+import {valueNames,caseValues} from "@/lib/values";
 import {NextAction} from "../components/next-action";
 import {ResponseDetails} from "./response-details";
 import {simulations,simulationPath} from "@/lib/simulations/catalogue";
@@ -79,12 +81,14 @@ function Directory({space,list}:{space:Private;list:Public["list"]}){
         <small>{item.topic} · Fictional · No sign-in</small>
         <b>Try {item.title} →</b>
         <span>{item.prompt}</span>
+        <span>{valueNames(caseValues[item.issueId].ids)}</span>
       </a>)}
     </section>
     <section className={s.banner} id="refill" tabIndex={-1}>
       <div>
         <small>Fictional case study · Water access</small>
         <h2>How far is a free refill?</h2>
+        <ValueLinks entry={caseValues["HL-WATER-0001"]}/>
         <p>A route audit found that the nearest tap was across a busy highway. Under its public space charter, the town water board allowed two temporary refill points in parks. Existing taps stayed open.</p>
         <ol className={s.steps}>
           <li><strong>Plan</strong> · Bring 90 of 100 homes within a 10-minute walk.</li>

@@ -18,7 +18,7 @@
 .caseLink{display:flex;flex:1;flex-direction:column;text-decoration:none;color:inherit}
 .why{margin-top:auto;padding-bottom:12px;font-size:12px;line-height:1.55;color:#4e6059}
 .caseLink>div:last-child{margin-top:0}
-.caseLink+.pin{font-size:13px;text-align:left;color:var(--tone);padding:10px 0 2px}
+.valueInfo+.pin{font-size:13px;text-align:left;color:var(--tone);padding:10px 0 2px}
 .pin[aria-pressed=true]::before{content:"✓ "}
 .resume,.empty{padding:12px 18px;background:#e4f0e7;border:1px solid #d5e5da;border-radius:12px;gap:10px 20px;margin-bottom:22px}
 .resume span{color:#355847;font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
@@ -36,3 +36,4 @@
   .modes{margin-top:10px}
   .resume button{margin:0;padding-left:0}
 }
+.valueInfo {border-top:1px solid #1d493421;margin-top:12px}

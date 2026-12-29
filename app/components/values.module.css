@@ -1,0 +1,41 @@
+.panel {
+  display:grid;grid-template-columns:minmax(280px, 36%) 1fr;align-items:center;gap:clamp(12px,3vw,52px);
+  padding:10px clamp(16px,3vw,40px);margin:20px 0 28px;
+  border:1px solid #cadfd0;border-radius:20px;
+  background:radial-gradient(ellipse at 16% 48%,#fdfef7 4%,transparent 47%),linear-gradient(116deg,#e6f1e6,#f4f8ef);
+  color:#153f31;overflow-wrap:anywhere;container-type:inline-size;
+}
+.seed {width:100%;max-width:354px;aspect-ratio:1;position:relative;justify-self:center;container-type:inline-size}
+.seed svg circle {cursor:pointer}
+.seed svg {width:100%;height:100%;display:block}
+.panel .seed .petal {
+  position:absolute;transform:translate(-50%,-50%);margin:0;min-height:44px;min-width:24%;
+  font:650 clamp(12px,4.6cqw,16px)/1.15 Georgia,serif;letter-spacing:-.025em;white-space:nowrap;
+  padding:6px 2.4%;border-radius:22px;text-align:center;background:#f5faf1;color:#174b39;border:1px solid transparent;
+  cursor:pointer;box-shadow:none;
+}
+.panel .seed .petal:hover,.panel .seed .petal:focus-visible {background:white;border-color:#50816a;color:#133e30}
+.panel .seed .petal[aria-pressed=true] {background:#184f3b;border-color:#184f3b;color:white;box-shadow:0 3px 9px #17483026}
+.intro {padding:20px 0;min-width:0;max-width:610px}
+.eyebrow {color:#32654d;font-size:11px;letter-spacing:.14em;font-weight:750;text-transform:uppercase}
+.panel .intro h2 {margin:9px 0 10px;color:#143f31;font:600 clamp(25px,3.6cqw,39px)/1.1 Georgia,serif;letter-spacing:-.028em;text-wrap:balance}
+.panel .intro p {font-size:15px;line-height:1.55;margin:8px 0;color:#385b4b}
+.panel .intro .question {font:500 19px/1.35 Georgia,serif;color:#1a4d38}
+.panel .intro .hint {font-size:13px;color:#486253}
+.actions {display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:14px}
+.panel .actions button,.panel .actions a {display:inline-flex;align-items:center;min-height:42px;color:#174f3b;font-weight:650;font-size:14px;text-underline-offset:4px}
+.panel .actions button {padding:6px 14px;border:1px solid #81a48e;background:white;border-radius:22px;cursor:pointer}
+.panel .actions button:hover {background:#1c533f;color:white}
+.links {margin:12px 0}
+.tags {display:flex;align-items:center;flex-wrap:wrap;font-size:12px;gap:5px 8px}
+.tags span {font-weight:600;color:#456457}
+.links .tags a,.tags a[href] {display:inline-flex;align-items:center;min-height:32px;font-size:13px;line-height:1.3;font-weight:650;color:#215541;background:#e7f3e9;padding:4px 10px;border-radius:18px;text-decoration:none}
+.tags a[href]:hover {color:white;background:#205a42;text-decoration:underline}
+.links .reason {display:block;font-size:14px;color:#3d5c50;line-height:1.55;margin-top:6px}
+@media(max-width:780px){
+  .panel {grid-template-columns:minmax(0,1fr);gap:0;padding:12px 16px}
+  .seed {max-width:302px}
+  .intro {padding:0 0 7px}
+  .panel .intro p {font-size:14px}
+}
+@media(forced-colors:active){.panel .seed .petal[aria-pressed=true]{border:3px solid ButtonText}}
