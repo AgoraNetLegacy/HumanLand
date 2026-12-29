@@ -1,4 +1,5 @@
 "use client";
+import {gamblingTopic} from "@/lib/investigations/gambling";
 import {ValueLinks} from "@/app/components/value-links";
 import {promptValues} from "@/lib/prompt-values";
 import {useEffect,useState} from "react";
@@ -33,10 +34,11 @@ export default function Explorer({issue}:{issue:typeof issues[number]}){
     </section>;
   }
   return <main className={"content product-content "+s.main}>
-    <a href="/challenges#topics">← World challenges</a>
+    <a href={"/challenges#"+issue.topic}>← Back to the question</a>
     <h1>Explore connections</h1>
     <ValueLinks entry={promptValues.get(issue.topic)} why/>
     <p>Choose a possible cause or effect to see how to test it. Each arrow represents an open question.</p>
+    {issue.topic===gamblingTopic&&<a href="/challenges/gambling">Follow B.C. gambling revenue →</a>}
     <form action="/challenges/connections" className={s.jump}>
       <label>Start from another issue
         <select name="topic" defaultValue={issue.topic}>

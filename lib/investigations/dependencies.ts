@@ -126,6 +126,24 @@ const subjects:Record<string,string>={
   "Political influence": "access to policy consultations",
   "Citizen representation": "selection of citizen representatives",
   "Concentration of power": "delegation of local decision rights",
+  "Waits for counselling": "access to a first counselling appointment",
+  "Loneliness and social isolation": "funding for accessible community spaces",
+  "Early mental health support": "eligibility for early support at school",
+  "Care after a crisis": "coordination of follow-up care",
+  "Cost of mental health care": "coverage of counselling costs",
+  "Gambling and mental health": "funding for independent research on gambling and wellbeing",
+  "Addiction prevention": "selection of prevention programmes",
+  "Treatment availability": "admission to funded treatment places",
+  "Continuity of treatment": "coordination between treatment providers",
+  "Housing during recovery": "access to stable housing during recovery",
+  "Returning to work and community": "eligibility for supported employment after treatment",
+  "Preventing gambling harm": "rules for gambling promotions and spending limits",
+  "Gambling revenue and public services": "the use of gambling income in public budgets",
+  "Independence of regulators": "appointments and budgets for regulators",
+  "Funding incentives": "the formula for annual programme funding",
+  "Research sponsorship": "publication of sponsored research",
+  "Disclosure and recusal": "enforcement of disclosure and recusal procedures",
+  "Protecting services through a transition": "the selection of replacement funding for public services",
 };
 
 const lines=[
@@ -138,7 +156,13 @@ const lines=[
   ["loss","What if access is lost?",(s:string)=>`If the usual process for ${s} stops working, who loses access and for how long?`,
    "Look for documented interruptions, appeal outcomes and recovery times. Check whether backup options depend on the same provider."],
   ["change","What could improve independence?",(s:string)=>`Which change to ${s} would give affected people more independent options?`,
-   "Compare an independent appeal or community alternative with the current process. Measure cost, access and unintended effects."]
+   "Compare an independent appeal or community alternative with the current process. Measure cost, access and unintended effects."],
+  ["incentives","What could discourage change?",(s:string)=>`Which incentives might delay improvements to ${s}?`,
+   "Check funding rules, disclosures and decision records. Look for decisions that went against financial interests and compare staffing or legal limits."],
+  ["success","What if prevention works?",(s:string)=>`If the problem became less common, how would budgets and decisions about ${s} change?`,
+   "Compare a year with lower demand to a similar year. Separate one-time costs, changes in income and lasting savings. Identify who would cover a shortfall."],
+  ["evidence","What could change our minds?",(s:string)=>`What evidence would challenge the leading explanation for decisions about ${s}?`,
+   "Seek an independent source and a competing explanation. Compare an alternative safeguard with current practice. Name a measurable outcome and a reason to reverse course."]
 ] as const;
 
 export function dependencyQuestions(label:string){

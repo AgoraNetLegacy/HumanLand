@@ -2,7 +2,9 @@
 
 ## Try it without an account
 
-Choose **Browse categories** on Explore or open **World challenges**. Search the 15 categories and 124 issues by category, issue or question. Expand an issue to read its starting question. These are discussion prompts, with no ranking or claim of a verified trend. **Prepare a workshop** opens a private demo form for members with an editable title and question. Supply the location, time period and measures before creating anything. Search stays on the page. Only an allowlisted question slug goes to the workshop form.
+Choose **Browse categories** on Explore or open **World challenges**. Search the 18 categories and 142 issues by category, issue or question. Expand an issue to read its starting question. These are discussion prompts, with no ranking or claim of a verified trend. **Prepare a workshop** opens a private demo form for members with an editable title and question. Supply the location, time period and measures before creating anything. Search stays on the page. Only an allowlisted question slug goes to the workshop form.
+
+Open [the B.C. gambling investigation](http://localhost:3000/challenges/gambling) to compare a historical public record with a hypothetical budget and a different kind of evidence about health. [Review the assumptions](CHALLENGE-EVIDENCE.md#gambling-revenue-in-british-columbia) before drawing conclusions.
 
 For a guided example, select **Practice investigations**. The twelve starting questions are fictional exercises for Canadian and US communities. The team selected them to explore different kinds of evidence, dependencies and trade-offs. They are not ranked by urgency, popularity or location. The three featured questions cover time, information and physical access. The signed case archive and subscriptions keep their original IDs and history.
 

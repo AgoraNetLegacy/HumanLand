@@ -37,6 +37,8 @@ export default async function Progress(){
       </article>)}
       <section className={s.banner}><h2>Where you can help</h2>
         <p>These are starting questions from the guides. You can explore them without joining a workshop.</p>
+        <div><a href="/challenges/gambling">Gambling revenue in B.C. →</a>
+          <p>Find an appropriation record that shows which services depend on the income.</p></div>
         {pilots.map(p=><div key={p.label}><a href={"/challenges#guide-"+promptId(p.label)}>{p.title} →</a><p>{p.missing}</p></div>)}
       </section>
     </main>

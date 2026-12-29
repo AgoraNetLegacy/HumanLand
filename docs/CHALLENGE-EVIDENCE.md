@@ -1,6 +1,6 @@
 # World Challenges evidence snapshot
 
-The directory displays a dated editorial selection of public statistics for six questions. The remaining 118 questions have no statistics in this edition. The signed practice library, AI research inputs, rent calculator and private workshop templates remain separate. Opening a workshop carries the question and optional place only. No figures, conclusions or citations are submitted on the member’s behalf.
+The directory displays a dated editorial selection of public statistics for nine questions. The remaining 133 questions have no statistics in this edition. The signed practice library, AI research inputs, rent calculator and private workshop templates remain separate. Opening a workshop carries the question and optional place only. No figures, conclusions or citations are submitted on the member’s behalf.
 
 ## Source register · checked December 27, 2026
 
@@ -19,7 +19,7 @@ The rent measures differ in period, currency, household coverage and definition.
 
 ## Local investigation guides
 
-Open **Start with a local question** in the category browser. The three guides use the existing issue IDs. The place picker narrows the sources shown. Local examples need a matching city and region. The review form includes both countries so another reader can question any listed observation. Workshop links use the broader editable category question. No workshop activity or agreement is inferred from a guide.
+Open **Guided investigations** in the category browser. The three local guides use the existing issue IDs. The place picker narrows the sources shown. Local examples need a matching city and region. The review form includes both countries so another reader can question any listed observation. Workshop links use the broader editable category question. No workshop activity or agreement is inferred from a guide.
 
 | Guide | Canadian starting point | U.S. starting point | Interpretation |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Run `npm run test:isolated` for permission and lifecycle checks. With the same d
 
 ## Review a connection
 
-Open **Explore connections** from an issue in World challenges. The directory shortcut starts at housing affordability. The [editorial list](../lib/investigations/links.ts) contains 131 suggested relationships covering all 124 issues. Direction indicates which influence to investigate. The list has no ranking, probability or finding of causality.
+Open **Explore connections** from an issue in World challenges. The directory shortcut starts at housing affordability. The [editorial list](../lib/investigations/links.ts) contains 154 suggested relationships covering all 142 issues. Direction indicates which influence to investigate. The list has no ranking, probability or finding of causality.
 
 - Select a possible contributor or effect. Read the proposed question and the suggested comparison. Follow the adjacent issue to explore another step. Each step needs separate evidence. A chain of links cannot establish a root cause.
 - For housing affordability → household debt, compare changes in borrowing after rent increases. Check income loss and medical expenses over the same period. Consider what would count against the explanation. A shelter price index alone cannot answer this question.
@@ -63,8 +63,33 @@ Tests in tests/connections.test.ts check reachability without assuming cause flo
 
 ## Examine a dependency
 
-Choose **Who decides?** in World Challenges or on an issue. Each of the 124 issues has five questions about authority, benefits and costs, practical alternatives, loss of access and independence. The [starting points](../lib/investigations/dependencies.ts) are editorial suggestions. Check who has formal authority and who actually makes decisions in the place and period under discussion.
+Choose **Who decides?** in World Challenges or **Examine the system** on an issue. Each of the 142 issues has eight questions about authority, benefits and costs, alternatives, loss of access, independence, incentives, the financial effects of successful prevention and evidence that could change the conclusion. The [starting points](../lib/investigations/dependencies.ts) are editorial suggestions. Check who has formal authority and who actually makes decisions in the place and period under discussion.
 
 In the fictional housing example, online and in-person applications both need approval from A. Change the third option from B to A. All three usable options now depend on A. Mark control as unknown if evidence is missing. A different decision maker might still rely on the same supplier or funding. These counts describe your assumptions and do not measure real-world concentration.
 
 The exercise stays on the page. **Prepare a workshop** carries the selected question and optional place into an editable draft. **Contribute evidence** selects the question for private review. Enter the source’s actual coverage and limitations. Neither action copies the exercise entries. A reviewer can recommend further investigation without publishing a finding.
+
+## Health and recovery
+
+Keep the [legacy crisis prompt](http://localhost:3000/challenges#question-addiction-and-mental-health) and the new questions distinct. The [CIHI definition](https://www.cihi.ca/en/indicators/wait-times-for-scheduled-ongoing-mental-health-counselling-in-the-community) concerns scheduled counselling. Attendance, people still waiting, drop-in care and actual treatment openings require separate evidence. This method link does not count as a local observation.
+
+Two historical snapshots checked December 29, 2026 are available for member review.
+
+- [CIHI, reporting jurisdictions in Canada, 2023/24](https://www.cihi.ca/en/taking-the-pulse-measuring-shared-priorities-for-canadian-health-care-2024/making-mental-health-and-substance-use-services-accessible-in-the-community). One in ten clients in the scheduled community counselling data waited 143 days or longer. Excludes private payment and walk-in services.
+- [British Columbia, June 2025, data snapshot p. 30](https://www2.gov.bc.ca/assets/gov/health/mental-health/building_a_mental_health_and_substance_use_system_of_care_snapshot.pdf#page=30). The total of 3,780 publicly funded community beds combines several kinds of substance use services for adults and youth. Do not infer a vacancy or an individual wait.
+
+No live bed or appointment inventory is available. Require a dated, attributable source, location, eligibility, fees and missing counts before describing availability. Distinguish licensed capacity, staffed places, eligible openings and starts. Treat undated or expired counts as unverified. Use aggregate or fictional examples. Seek qualified review before any clinical guidance.
+
+## Gambling revenue in British Columbia
+
+Sources checked December 29, 2026. [Investigation](http://localhost:3000/challenges/gambling) · [Assumptions and calculation](../lib/investigations/gambling.ts)
+
+- [BCLC consolidated statements](https://bcbudget.gov.bc.ca/Annual_Reports/2024_2025/pdf/agency/bclc.pdf), year ended March 31, 2025, statements of income, equity and cash flows and [note 20](https://bcbudget.gov.bc.ca/Annual_Reports/2024_2025/pdf/agency/bclc.pdf#page=76). In thousands of CAD, 2,803,327 in revenue less 1,320,603 in expenses and 75,166 in indirect tax yields 1,407,558 net income. Deduct 12,731 paid federally to obtain the provincial distribution of 1,394,827. Cash paid was 1,448,193. The timing differs. Revenue sharing is included. The operator's accounts alone cannot identify harmful play, net social costs or the reliance of a particular service.
+- [WHO overview](https://www.who.int/news-room/fact-sheets/detail/gambling/), December 2, 2024. Global public health context for financial and mental distress and possible conflicts of interest. Establishing a local conflict requires evidence of actual decisions.
+- [B.C. announcement](https://news.gov.bc.ca/releases/2026PSSG0025-000312), March 25, 2026. A government account of a planned service change. Seek independent evidence of access and outcomes. Avoid comparing these dates as if they measured the same year.
+
+The two sliders vary the annual distribution and the replacement share of the loss. Neither represents a measured change in harm. Hold other budgets constant, calculate in dollars and round only for display. Model revenue sharing, recurring funding and service demand separately before applying a scenario to policy. Each published source can be challenged through the existing topic-specific review process. Scenario outputs and current editorial tags stay outside the signed case archive.
+
+### Updating the catalogue
+
+Preserve the explicit slug in each catalogue row. Changing a title must retain the slug and update any dependent display labels, aliases, prompts, connections and source lookups. A new prompt needs its own stable ID, value rationale, decision subject, testable link and check for an alternative explanation. Keep the Phase 0 fixture unchanged. Check existing review references before editing source descriptions or wording. A changed reference must be reviewed again.

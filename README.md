@@ -58,7 +58,11 @@ Choose more than one value to include matches for any of them. Topic search stil
 
 ## Start with a question
 
-Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Browse 15 categories and 124 questions. Use **With official statistics** to find six issues with [dated public data](docs/CHALLENGE-EVIDENCE.md). Set Canada, British Columbia and New Westminster, then open **Rent on two incomes** to try different paid hours. Try **A doctor this week** or **Records before a vote** to investigate another local question. Each guide shows a gap in the evidence and one task a visitor can take on. Check the observation dates and open the original tables. No personal location or external service is needed to display the snapshot.
+Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Browse 18 categories and 142 questions. Use **With official statistics** to find nine issues with [dated public data](docs/CHALLENGE-EVIDENCE.md). Set Canada, British Columbia and New Westminster, then open **Rent on two incomes** to try different paid hours. Try **A doctor this week** or **Records before a vote** to investigate another local question. Each guide shows a gap in the evidence and one task a visitor can take on. Check the observation dates and open the original tables. No personal location or external service is needed to display the snapshot.
+
+Explore [Mental Health & Wellbeing](http://localhost:3000/challenges#question-counselling-waits), [Addiction, Recovery & Society](http://localhost:3000/challenges#question-treatment-access) and [Institutional Conflicts of Interest](http://localhost:3000/challenges#question-regulator-independence). Each issue offers **Examine the system** to compare incentives, counterevidence and the financial effects of prevention.
+
+Try the [B.C. gambling revenue investigation](http://localhost:3000/challenges/gambling). Trace the 2024/25 provincial distribution, change the assumptions and see how much funding would need replacing. Compare the accounts with public health evidence and an alternative explanation. The exercise keeps its inputs on the page. [Sources and method](docs/CHALLENGE-EVIDENCE.md#gambling-revenue-in-british-columbia)
 
 Choose [Explore connections](http://localhost:3000/challenges/connections) to trace a possible cause or effect. Start with housing affordability and select household debt. Compare explanations, prepare a workshop or ask another member to [review the proposed link](docs/CHALLENGE-EVIDENCE.md#review-a-connection).
 

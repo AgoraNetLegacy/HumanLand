@@ -1,3 +1,5 @@
+import {healthRecords} from "./health";
+import {gamblingTopic,gamblingSources} from "./gambling";
 import {localGuide,pilotFor} from "./pilots";
 import {dependencyQuestions} from "./dependencies";
 import {linksFor} from "./links";
@@ -14,6 +16,10 @@ export const states={draft:"Private draft",pending:"Awaiting review",withdrawn:"
   recommend:"Recommended for editorial review",changes:"Changes requested",decline:"Declined"};
 
 export function targets(label:string){
+  const topic=issues.find(item=>item.label===label)?.topic;
+  if(topic===gamblingTopic)return [...gamblingSources];
+  const record=topic&&healthRecords.get(topic);
+  if(record)return [[record.area,record.period,record.observation,record.limit,record.publisher,record.url].join(" · ")];
   const data=evidenceFor(label);
   const extra=pilotFor(label)?.sources.map(row=>
     [row.country,row.period,row.observation,row.publisher,row.url].join(" · "))??[];

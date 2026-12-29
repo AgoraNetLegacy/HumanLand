@@ -2,9 +2,9 @@ import {it,expect} from "vitest";
 import {categories,matchingCategories,promptId,promptTemplate} from "../lib/investigations/categories";
 
 it("gives every issue a distinct editable workshop prompt",()=>{
-  expect(new Set(categories.map(group=>group.title)).size).toBe(15);
+  expect(new Set(categories.map(group=>group.title)).size).toBe(18);
   const issues=categories.flatMap(group=>group.issues);
-  expect(issues).toHaveLength(124);
+  expect(issues).toHaveLength(142);
   expect(new Set(issues.map(([label])=>promptId(label))).size).toBe(issues.length);
   for(const [title,question] of issues){
     const prompt=promptId(title);

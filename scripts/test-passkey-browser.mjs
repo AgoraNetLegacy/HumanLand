@@ -1,3 +1,4 @@
+import {checkAccountability} from "./check-accountability-browser.mjs";
 import {checkHelp} from "./check-help-browser.mjs";
 import {checkTopics} from "./check-topics-browser.mjs";
 import {checkRentExample} from "./check-rent-browser.mjs";
@@ -152,6 +153,7 @@ try {
   await checkRentExample(guidePage,origin);
   await checkChallengeOverview(guidePage,origin);
   await checkValues(guidePage,origin);
+  await checkAccountability(guidePage,origin);
   await checkLibraryBrowser(guidePage,origin);
   await checkInquiryBrowser(guidePage,origin);
   await checkBusBrowser(guidePage,origin);

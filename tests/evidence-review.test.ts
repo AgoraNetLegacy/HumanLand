@@ -74,3 +74,21 @@ it("stops blocked or revoked accounts and rejects untrusted inputs",async()=>{
  await db.passkeyLabMembership.update({where:{id:ids[0]},data:{revokedAt:new Date()}});
  await expect(act(0,source)).rejects.toMatchObject({status:403});
 });
+
+it("keeps gambling source challenges private and tied to the published record",async()=>{
+ const topic="question-gambling-revenue";
+ const target=targets("Gambling revenue and public services")[0];
+ const proposal={...source,topic,target,kind:"challenge",period:"2024/25",
+   description:"Check the distribution against the cash flow statement.",limitation:"Different settlement periods."};
+ await expect(act(0,{...proposal,topic:"question-treatment-access"})).rejects.toMatchObject({status:409});
+ await expect(act(0,{...proposal,target:target+" changed"})).rejects.toMatchObject({status:409});
+ const {id}=await act(0,proposal);
+ expect((await evidenceBoard(db,secrets[1]))?.cards).toHaveLength(0);
+ await act(0,{...send,id});
+ expect((await evidenceBoard(db,secrets[1]))?.cards[0]).toMatchObject({topic,target,current:true});
+ expect((await evidenceBoard(db,secrets[2]))?.cards).toHaveLength(0);
+ await expect(act(2,{...decide,id})).rejects.toMatchObject({status:403});
+ await act(1,{...decide,id});
+ expect((await evidenceBoard(db,secrets[0]))?.cards[0].status).toBe("recommend");
+ expect(targets("Gambling revenue and public services")[0]).toBe(target);
+});

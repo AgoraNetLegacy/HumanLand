@@ -4,7 +4,7 @@ import {currentTarget,issues} from "../lib/investigations/review-targets";
 
 it("connects every issue without dangling references or duplicate directions",()=>{
  const labels=issues.map(item=>item.label);
- expect(labels).toHaveLength(124);
+ expect(labels).toHaveLength(142);
  expect(new Set(links.map(link=>link.id)).size).toBe(links.length);
  const seen=new Set([labels[0]]);
  for(const label of seen)for(const link of linksFor(label)){

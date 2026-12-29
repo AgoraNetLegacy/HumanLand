@@ -1,4 +1,5 @@
 "use client";
+import {gamblingTopic} from "@/lib/investigations/gambling";
 import {ValueLinks} from "@/app/components/value-links";
 import {promptValues} from "@/lib/prompt-values";
 import {useEffect,useState} from "react";
@@ -58,10 +59,10 @@ export default function Analysis({issue}:{issue:typeof issues[number]}){
   const [index,setIndex]=useState(0);
   const selected=items[index];
   return <main className={"content product-content "+s.main}>
-    <a href="/challenges#topics">← World challenges</a>
+    <a href={"/challenges#"+issue.topic}>← Back to the question</a>
     <h1>Who decides?</h1>
     <ValueLinks entry={promptValues.get(issue.topic)} why/>
-    <p>Trace who can make a decision, who can challenge it and what choices people have if access changes.</p>
+    <p>Trace who has authority, who bears the cost and what might change if prevention succeeds.</p>
     <form action="/challenges/dependencies" className={s.line}>
       <label>Choose an issue<select name="topic" defaultValue={issue.topic}>
         {categories.map(group=><optgroup key={group.title} label={group.title}>
@@ -76,10 +77,17 @@ export default function Analysis({issue}:{issue:typeof issues[number]}){
       <p>{scopedQuestion(issue.question,place)}</p>
       <a href={"/challenges/connections?topic="+issue.topic}>Explore connected issues →</a>
     </div>
+    <h2>Examine the system</h2>
+    <p>Pick a question. Compare the official mandate with actual decisions, including evidence that may undermine your explanation.</p>
+    {issue.topic===gamblingTopic&&<a href="/challenges/gambling">Try a lower gambling distribution in B.C. →</a>}
     <div className={s.split}>
       <div className={s.choices} role="group" aria-label="Questions to investigate">
         {items.map((item,i)=><button key={item.key} aria-pressed={index===i} aria-controls="current-question"
-          onClick={()=>setIndex(i)}>{item.title}</button>)}
+          onClick={()=>{
+            setIndex(i);
+            if(window.matchMedia("(max-width:760px)").matches)
+              document.getElementById("current-question")?.scrollIntoView({block:"nearest"});
+          }}>{item.title}</button>)}
       </div>
       <section className={s.question} id="current-question">
         <div aria-live="polite">

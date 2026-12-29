@@ -6,7 +6,7 @@ it("binds each question to its issue, workshop and exact review text",()=>{
   const ids=new Set<string>();
   for(const [index,issue] of issues.entries()){
     const items=dependencyQuestions(issue.label);
-    expect(items.length).toBe(5);
+    expect(items.length).toBe(8);
     for(const q of items){
       ids.add(q.id);
       expect(dependencyTemplate(q.id)?.question).toBe(q.question);
@@ -16,7 +16,7 @@ it("binds each question to its issue, workshop and exact review text",()=>{
       expect(currentTarget(issue.topic,"connection",q.reference)).toBe(false);
     }
   }
-  expect(ids.size).toBe(620);
+  expect(ids.size).toBe(1136);
   expect(dependencyTemplate(["bad"])).toBeUndefined();
   expect(dependencyTemplate("dependency-bad-question-housing-affordability")).toBeUndefined();
 });

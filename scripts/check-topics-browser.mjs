@@ -6,7 +6,7 @@ export async function checkTopics(page,origin){
   await page.waitForURL(origin+"/challenges#topics",{waitUntil:"networkidle"});
   const browse=page.locator("#topics");
   const search=browse.getByLabel("Find a category or issue");
-  await browse.getByText("15 categories · 124 issues").waitFor();
+  await browse.getByText("18 categories · 142 issues").waitFor();
   await browse.locator("summary").filter({hasText:"Inflation & affordability"}).press("Enter");
   await browse.locator("summary").filter({hasText:"Housing affordability"}).press("Enter");
   await browse.getByText(/Can two full-time incomes/).waitFor();
@@ -50,7 +50,7 @@ export async function checkTopics(page,origin){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const filter=browse.getByLabel(/With official statistics/);
   await filter.check();
-  await browse.getByText("3 categories · 6 issues").waitFor();
+  await browse.getByText("6 categories · 9 issues").waitFor();
   await browse.locator("summary").filter({hasText:"Purchasing power"}).press("Enter");
   await browse.getByText("U.S. West region",{exact:true}).waitFor();
   await filter.uncheck();
@@ -65,7 +65,7 @@ export async function checkTopics(page,origin){
   await search.fill("nothingmatchesxyz");
   await browse.getByText(/No issues found/).waitFor();
   await browse.getByRole("button",{name:"Clear search"}).press("Enter");
-  await browse.getByText("15 categories · 124 issues").waitFor();
+  await browse.getByText("18 categories · 142 issues").waitFor();
   const paths=await page.locator('#topics a[href^="/investigations/"]').evaluateAll(links=>links.map(link=>link.pathname));
   assert.equal(new Set(paths).size,12);
   for(const path of paths){

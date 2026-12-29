@@ -69,3 +69,23 @@ assign(["freedom","progress"],"People need meaningful alternatives when a paymen
   "cash-accessibility","digital-currencies","alternative-payments","platform-dependence");
 assign(["harmony","unity","progress"],"Neighbouring communities rely on shared resources and can plan for disruptions together.",
   "farmland-ownership","supply-chains","local-production","essential-resources");
+
+// Health, recovery and public accountability. These are editorial associations.
+assign(["compassion","justice","progress"],"Counting completed visits separately helps uncover delays that can hide behind a short waiting list.","counselling-waits");
+assign(["unity","harmony","compassion"],"A gathering can be open to everyone and still be out of reach for some neighbours.","social-isolation");
+assign(["hope","compassion"],"An early chance to ask for help can matter to students who have few other options.","early-support");
+assign(["hope","compassion","progress"],"A promised handoff matters only if someone can reach the next service.","care-after-crisis");
+assign(["justice","freedom"],"Fees and lost wages can limit who has a practical choice of provider.","cost-of-care");
+assign(["compassion","harmony"],"A household may carry financial and emotional costs beyond the person who gambles.","gambling-distress");
+assign(["compassion","progress"],"Measuring reach and outcomes can reveal who misses out on prevention.","addiction-prevention");
+assign(["justice","compassion","hope"],"A licensed bed offers little hope to someone who cannot meet the entry conditions.","treatment-access");
+assign(["unity","hope"],"People moving between providers depend on those services working together.","recovery-continuity");
+assign(["hope","harmony","justice"],"Recovery can require somewhere to return to as well as a place to receive care.","recovery-housing");
+assign(["hope","freedom","unity"],"Fair routes back to work give people choices and a way to reconnect.","reintegration");
+assign(["freedom","compassion","harmony","progress"],"A safeguard can reduce risk for some people while limiting choices for others.","gambling-prevention");
+assign(["justice","compassion","freedom","harmony","progress"],"Public services, personal choice and the costs carried by households can pull a decision in different directions.","gambling-revenue");
+assign(["justice","freedom"],"Independent scrutiny can protect people who have little power to contest a rule.","regulator-independence");
+assign(["progress","justice"],"A funding formula can reward activity even when fewer people need the service.","funding-incentives");
+assign(["freedom","justice","progress"],"A right to publish unfavourable findings helps the public judge a programme.","research-sponsorship");
+assign(["justice","unity"],"A shared record lets residents check whether a conflict changed who made the decision.","disclosure-and-recusal");
+assign(["harmony","unity","hope"],"A transition plan must account for groups with different needs and fewer alternatives.","service-transition");
