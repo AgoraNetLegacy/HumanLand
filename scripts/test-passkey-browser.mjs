@@ -1,3 +1,4 @@
+import {checkHelp} from "./check-help-browser.mjs";
 import {checkTopics} from "./check-topics-browser.mjs";
 import {checkRentExample} from "./check-rent-browser.mjs";
 import {checkGuestBaseline} from "./check-guest-baseline.mjs";
@@ -146,6 +147,7 @@ try {
   const oldWater=await guidePage.request.get(waterURL+"/download?edition=5");
   assert.equal((await oldWater.json()).record.measure.observed,81);
   await checkTopics(guidePage,origin);
+  await checkHelp(guidePage,origin);
   await checkRentExample(guidePage,origin);
   await checkChallengeOverview(guidePage,origin);
   await checkLibraryBrowser(guidePage,origin);

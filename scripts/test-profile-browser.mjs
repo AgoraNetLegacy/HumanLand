@@ -26,7 +26,8 @@ try {
     await page.setViewportSize({width,height:900});
     await fits();
     const labels=await mainNav.locator(".nav-text").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
-    assert.equal(labels.length,8);
+    assert.equal(labels.length,10);
+    assert.equal(await mainNav.locator('a[href="/help"]').count(),1);
     assert.ok(labels.every(w=>w>10),"Navigation labels must stay readable");
     assert.equal(await mainNav.locator('[aria-current="page"]').count(),1);
   }
@@ -66,6 +67,11 @@ try {
   await page.getByRole("link",{name:/Skip for now/}).click();
   await page.waitForURL(origin+"/circles?c=water");
   await page.getByRole("button",{name:"Join circle"}).waitFor();
+  for(const path of ["/help","/progress"]){
+    await go(path);
+    assert.equal(await page.locator(".account-chip").getAttribute("href"),"/profile");
+    await fits();
+  }
   await go("/profile?start=1&circle=water");
   assert.equal(await page.locator("textarea").inputValue(),"");
   assert.equal(await page.getByRole("checkbox",{checked:true}).count(),0);

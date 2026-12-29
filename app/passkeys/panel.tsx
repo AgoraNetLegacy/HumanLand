@@ -69,6 +69,7 @@ export default function PasskeyLab({signInOnly,session,reconciliation,turn,cohor
    {returning&&<p>New here? <a href="/passkeys?start=1">Create account →</a></p>}
    <p role="status">{busy?"Working…":notice}</p>
    <p className={styles.help}>Use fictional details only. Passkeys confirm account control. They cannot establish a unique person.</p>
+   <p><a href="/help?topic=HLC-04">Trouble signing in?</a></p>
    <a href="/passkeys">Membership settings and recovery</a>
   </section>
  </main>;

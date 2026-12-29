@@ -1,0 +1,22 @@
+.page{max-width:920px;margin:auto;color:#23483d;line-height:1.55;overflow-wrap:anywhere}
+.page h1,.page h2{font-family:Georgia,serif;line-height:1.18;margin:0 0 12px}
+.page h1{font-size:clamp(30px,4vw,42px)}
+.page h2{font-size:25px}
+.page p{margin:10px 0 16px}
+.page a{color:#195c46;text-underline-offset:3px;font-weight:600}
+.page input{width:100%;padding:14px;border-radius:11px;border:1px solid #829f92;background:white;color:inherit;font-size:16px;margin:8px 0}
+.banner,.page details,.card{background:white;border-radius:14px;border:1px solid #cedfd5;padding:16px 20px;margin-bottom:9px}
+.banner{padding:clamp(18px,3vw,32px);background:linear-gradient(115deg,#def2e9,#f4f6df);margin:18px 0 26px}
+.page summary{cursor:pointer;font-weight:650}
+.row,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.controls{margin-top:18px;border-top:1px solid #bed6c6;padding-top:16px}
+.page button{border:1px solid #2b624c;background:#215f48;color:white;min-height:44px;border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.page button[aria-pressed=false],.controls button:last-child{background:white;color:#215f48}
+.page button:hover{box-shadow:0 0 0 2px #65957b}
+.page button:disabled{opacity:.7}
+.page small{font-weight:600;letter-spacing:.04em}
+.row a+a{font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.stats div{border-left:2px solid #65957b;padding-left:12px}
+.stats dd{font: bold 32px Georgia;margin:0}
+.page input::placeholder{color:#4e6c60;opacity:1}

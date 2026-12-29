@@ -160,6 +160,12 @@ Open [World challenges](http://localhost:3000/challenges), choose **Download sna
 
 The [HumanLand Master Roadmap](docs/HumanLand-Master-Roadmap.md) consolidates 64 validation, development, research and deferred items, including the proposed V5 Founding Contributors Program across the original and V2–V4 plans. It preserves paused ideas without treating them as approved implementation or deployment commitments. See the [review checkpoint](docs/REVIEW-STATUS.md) for current readiness.
 
+## First visit and help
+
+In the local demo, open [Help centre](http://localhost:3000/help) to try a private, six-step tour or search 14 short answers linked to the corpus. Only the step and guide index are saved for resuming in this tab. Practice does not post anything. [Progress](http://localhost:3000/progress) counts the latest published findings and project editions, including findings under review. Suggested investigations are separate from those counts.
+
+Search works without AI. To optionally suggest an article with an existing local Qwen llama.cpp server, start the demo with `HUMANLAND_HELP_QWEN=1 HUMANLAND_LLAMA_PORT=8085 npm run demo`. Adjust the port to match your local server. Click **Suggest with local Qwen** after searching. The browser sends only the displayed vocabulary matches. The server supplies public article IDs and titles to loopback and accepts only a matching ID. It never displays model prose, grants permissions or performs workshop actions. If unavailable, keep using ordinary search. Leave this disabled on shared hosts.
+
 ## HumanLand Knowledge Corpus
 
 The [knowledge registry](docs/corpus/REGISTRY.md) explains 26 platform mechanisms, their boundaries and technical references. Use the [founder learning guide](docs/corpus/FOUNDER-GUIDE.md) or [machine-readable registry](docs/corpus/REGISTRY.json) for onboarding and knowledge retrieval. This is a documentation baseline, not a new security audit or production certification.

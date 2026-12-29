@@ -193,6 +193,8 @@ export default function Panel({sessionUntil,assurance,handle,workshops,current,t
  {focused?<a href="/account-workshops">← All workshops</a>:<div className="page-intro"><h1>My workshops</h1><p>Your private workshop space, signed in as <strong>{handle}</strong>.</p></div>}
  {!focused&&<div className="preview-status"><span className="preview-dot"/><div><strong>Local fictional membership</strong><p>Passkeys authenticate accounts; demo invitations do not prove unique humanity.</p></div><a href="/passkeys">Manage membership →</a></div>}
  {notice&&<p className="notice" role="status">{notice}</p>}
+ {notice&&/sign in|passkey|verification|check required|participation check|used your turn/i.test(notice)&&
+   <a href={"/help?topic="+(/sign in/i.test(notice)?"HLC-04":/turn/i.test(notice)?"HLC-08":"HLC-07")} target="_blank" rel="noreferrer">Get help in a new tab →</a>}
  {note===null&&<p role="alert">This research link does not match an available edition. Nothing has been added.</p>}
  {!current&&note&&<ResearchPanel note={note} workshops={workshops}/>}
  {current&&note&&<p className="notice"><a href="#incoming-research" onClick={e=>{e.preventDefault();document.getElementById("incoming-research")?.focus()}}>Review research before adding it to your turn ↓</a></p>}
