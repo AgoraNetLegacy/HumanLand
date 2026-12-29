@@ -212,9 +212,17 @@ Open [guided account setup](http://localhost:3000/passkeys?start=1) in the local
 
 Choose an avatar, write a short introduction and pick topics. Preview exactly which fields will appear beside your circle questions. All three are private by default. The local operator can read the database. [Explore](http://localhost:3000/) now shows your next turn, private saves and circle suggestions. Membership still contains the invitation, recovery and witness controls. Account access does not establish human uniqueness.
 
+### Seven foundational Circles
+
+On Explore, World challenges and Circles, choose a name in the Seed of Life with a pointer, or use Tab and Enter or Space. Try [Harmony](http://localhost:3000/circles#values=harmony). As a guest you will see Water commons and Community power. Add Compassion to include Care close to home. Each community appears once. Select a name again to remove it, or choose **Clear values** to keep your other filters.
+
+Follow **Explore challenges** to carry the selection across. On World challenges, the same selection filters all 124 prompts, twelve practice investigations and three bundled cases. Text searches and the statistics switch apply within their own sections. Open a question to read its editorial rationale, follow a value back to Circles, examine evidence or prepare a private workshop. Full downloads always contain the entire published archive. The value labels are current editorial guidance and do not amend historical editions or imply consensus.
+
+Explore applies the values to practice questions, suggested communities and cases. A selected topic also narrows cases and suggestions. Your activity, bookmarks, chronological updates, practice tour and private work remain accessible. Values are not saved with Explore preferences. Explicit links use a URL fragment, which can appear in browser history or be shared when copying the link. Selections do not update profiles or subscriptions.
+
 ### Circles
 
-[Read the v2 plan and AgoraNet code review](HumanLand-Implementation-Plan-v2.md). Try [Circles](http://localhost:3000/circles) in the local demo. Explore six fictional topics, start a circle, save privately, share one question and use it to frame a separate private workshop. Anyone with active demo membership can join. Use fictional content only.
+[Read the v2 plan and AgoraNet code review](HumanLand-Implementation-Plan-v2.md). Try [Circles](http://localhost:3000/circles) in the local demo. Explore six example communities under the seven values, start a circle, save privately, share one question and use it to frame a separate private workshop. Anyone with active demo membership can join. Use fictional content only.
 
 ## Quick start
 
@@ -579,3 +587,11 @@ Keep the checksum somewhere separate from the downloaded file. A successful comp
 ## Project records
 
 See [docs/DECISIONS.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [docs/PROVENANCE.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md). The project is licensed under AGPL-3.0-only. See [LICENSE](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/LICENSE).
+
+### Community value stewardship
+
+The seven foundational Circles are permanent navigation choices. Use **Start a circle** to create a separate community. Check the values that fit its purpose. If none are checked, the topic supplies suggested values. Other has no automatic suggestions. A community with no tags remains discoverable when the value filter is clear. Existing topic follows, joins, blocks, role rules, private saves and workshop links keep their meaning.
+
+Only a joined steward can change a community’s values in **Steward tools**. Publishing a revision requires the current version. Previous explicit choices are retained with the old purpose and rules. A change never grants workshop access. Community tags are visible to active demo members. Do not enter real personal details.
+
+**Upgrade.** Stop the previous local demo and use the normal `npm run demo` launcher from the updated checkout. It regenerates Prisma and deploys the additive migration. Preserve the local data directory. The two new array fields default to an empty list. No reseed or change to passkey or Turnstile settings is needed. If reverting, keep the added columns and stored tags. Before resuming edits on a reverted version, prevent charter revisions until the value-aware client is restored so tag history remains complete.

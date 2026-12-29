@@ -29,7 +29,7 @@ export function discover(items:Item[],query:string,filters:Filters){
   return matches;
 }
 
-type Circle={id:string;topic:string;name:string;starter:string;joined?:boolean;saved?:boolean;following?:boolean};
+type Circle={id:string;valueIds?:string[];topic:string;name:string;starter:string;joined?:boolean;saved?:boolean;following?:boolean};
 export function suggestCircles(available:Circle[],selected:string[],interests:string[],muted:string[],activity:{id:string;posted:string}[]=[]){
   const known=new Set<string>();
   const candidates=available.filter(c=>{

@@ -1,3 +1,5 @@
+import {ValueLinks} from "@/app/components/value-links";
+import {caseValues} from "@/lib/values";
 import ResearchReview from "../../components/research-review";
 import researchPins from "@/lib/issues/releases.json";
 import {simulationFor,simulationPath} from "@/lib/simulations/catalogue";
@@ -103,6 +105,7 @@ export default async function Page({params,searchParams}:Props){
         </div>
         <Progress edition={current}/>
       </header>
+      <ValueLinks entry={caseValues[issue.id]} why/>
       <section className={s.focus} aria-label="Questions to explore">
         <div id="dissent" tabIndex={-1}>
           <h3>{fields.dissent}</h3>

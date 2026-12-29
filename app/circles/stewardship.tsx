@@ -1,3 +1,5 @@
+import {CharterValues} from "./charter-values";
+import {isValue,valueNames} from "@/lib/values";
 import type {CircleView} from "@/lib/circles";
 import s from "./circles.module.css";
 
@@ -9,6 +11,7 @@ export function Charter({view,act,busy}:Actions&{view:CircleView}){
       <summary>Previous purposes and rules · {view.history.length}</summary>
       {view.history.map(h=><article className={s.post} key={h.revision}>
         <strong>Version {h.revision}</strong><p>{h.purpose}</p><p>{h.rules}</p>
+        <p>Values · {valueNames(h.valueIds.filter(isValue))||"Topic suggestions"}</p>
       </article>)}
     </details>}
     {!c.example&&c.joined&&!c.manage&&<details className={s.box}>
@@ -31,6 +34,7 @@ export function Charter({view,act,busy}:Actions&{view:CircleView}){
       {c.joined&&!c.archived&&<>
       <p>Earlier versions stay visible to active members. Your role applies only to this circle.</p>
       <form method="post" key={c.revision} onSubmit={e=>{e.preventDefault();act("revise",e.currentTarget)}}>
+        <CharterValues selected={c.valueIds}/>
         <label>Shared purpose<textarea name="purpose" minLength={12} maxLength={240} required defaultValue={c.purpose}/></label>
         <label>Participation rules<textarea name="rules" minLength={12} maxLength={320} required defaultValue={c.rules}/></label>
         <button disabled={busy} className={s.button}>Publish revision</button>

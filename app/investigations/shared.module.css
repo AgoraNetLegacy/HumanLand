@@ -37,3 +37,5 @@
 @media(min-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:770px){.split{grid-template-columns:1fr}.grid>a{min-height:0}.grid>a strong{margin:6px 0 12px}}
 .box select{display:block;margin:10px 0;padding:10px;background:white;color:#204438;border:1px solid #9ab6a6;border-radius:6px;max-width:100%}
+
+.grid em+em,.grid span+em{margin-top:10px}

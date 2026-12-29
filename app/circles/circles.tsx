@@ -1,4 +1,8 @@
 "use client";
+import {ValueBrowser,useValues} from "@/app/components/value-browser";
+import {CharterValues} from "./charter-values";
+import {ValueTags} from "../components/value-links";
+import {circleValues,matchesValues,valueNames} from "@/lib/values";
 import {NextAction} from "../components/next-action";
 import {Charter,Reviews,Safety} from "./stewardship";
 import {Identity} from "../profile/avatar";
@@ -9,7 +13,17 @@ import {topics} from "@/lib/circle-topics.mjs";
 import {Cards,Landscape} from "./cards";
 import s from "./circles.module.css";
 
-export default function Circles({view,initialFilter}:{view:CircleView;initialFilter:string}) {
+type Props={view:CircleView;initialFilter:string};
+export default function Circles(props:Props){
+  if(props.view.chosen)return <Community {...props}/>;
+  return <>
+    <div className="page-intro"><h1>Circles</h1></div>
+    <ValueBrowser surface="circles"><Community {...props}/></ValueBrowser>
+  </>;
+}
+
+function Community({view,initialFilter}:Props) {
+  const {selected,clear}=useValues();
   const {items,chosen,questions,handle,active}=view;
   const [query,setQuery]=useState("");
   const [filter,setFilter]=useState(initialFilter);
@@ -17,13 +31,14 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
   const [busy,start]=useTransition();
   const router=useRouter();
   const own=questions.find(q=>q.author===handle);
-  const results=items.filter(c=>(filter==="Joined"?c.joined:filter==="Saved"?c.saved:filter==="Following"?c.following:
+  const results=items.filter(c=>matchesValues(circleValues(c),selected) && (filter==="Joined"?c.joined:filter==="Saved"?c.saved:filter==="Following"?c.following:
     filter==="Muted"?c.muted:filter==="Archived"?c.archived:!c.archived) &&
-    [c.topic,c.name,c.purpose,c.starter].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+    [c.topic,c.name,c.purpose,c.starter,valueNames(circleValues(c))].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
 
   function act(action:string,form?:HTMLFormElement,extra?:Record<string,string>) {
     if(busy)return;
-    const fields=form?Object.fromEntries(new FormData(form)):{};
+    const dataForm=form?new FormData(form):null;
+    const fields=dataForm?{...Object.fromEntries(dataForm),valueIds:dataForm.getAll("valueIds")}:{};
     setNotice("");
     start(async()=>{
       try {
@@ -34,7 +49,7 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
         if(action==="create")router.push("/circles?c="+encodeURIComponent(data.id));
         else {
           if(action==="report")setNotice("Report sent. See Question reviews.");
-          if(action==="revise")setNotice("New purpose and rules published.");
+          if(action==="revise")setNotice("Circle revision published.");
           if(action==="block")setNotice("Blocked. Manage blocked handles in All circles.");
           router.refresh();
         }
@@ -44,8 +59,8 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
   const status=<div role="status" className={s.status}>{busy?"Updating…":notice}</div>;
   const membership=<a className={s.button} href={"/passkeys?start=1"+(chosen?"&circle="+encodeURIComponent(chosen.id):"")}>Create account or sign in →</a>;
   if(!chosen) return <div className={s.area}>
-    <div className="page-intro"><h1>Circles</h1>
-      <p>Choose a circle to read its opening question. Join to share your own and take an idea into a workshop. Use fictional details only.</p>
+    <div className="page-intro"><h2>Community circles</h2>
+      <p>Read an opening question or join to share your own. Use fictional details only.</p>
     </div>
     {active?<details className={s.box}>
       <summary>Start a circle</summary>
@@ -54,6 +69,7 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
         <input type="hidden" name="namedSteward" value="yes"/>
         <label>Circle name<input required name="name" minLength={3} maxLength={60}/></label>
         <label>Topic<select aria-label="Topic" name="topic">{topics.map(t=><option key={t}>{t}</option>)}</select></label>
+        <CharterValues/>
         <label>Shared purpose<textarea required name="purpose" minLength={12} maxLength={240}/></label>
         <label>Participation rules<textarea name="rules" minLength={12} maxLength={320} required defaultValue="Challenge ideas respectfully. Explain your reasoning and use fictional examples only."/></label>
         <label>Opening question<textarea required name="starter" minLength={8} maxLength={240}/></label>
@@ -66,13 +82,14 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
       <div className={s.tools}>{view.blocked.map(target=><button key={target} disabled={busy} onClick={()=>act("unblock",undefined,{target})}>Unblock {target}</button>)}</div>
     </details>}
     <div className={s.tools}>
-      <input type="search" aria-label="Search circles" placeholder="Search by topic, purpose or question" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <input type="search" aria-label="Search circles" placeholder="Search by value, topic or question" value={query} onChange={e=>setQuery(e.target.value)}/>
       {active&&["All","Joined","Saved","Following","Muted","Archived"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}
       <button disabled={!results.length} onClick={()=>router.push("/circles?c="+encodeURIComponent(results[Math.floor(Math.random()*results.length)].id))}>Surprise me ↗</button>
     </div>
+    <p role="status">{results.length} {results.length===1?"community":"communities"}{selected.length?" · "+valueNames(selected):""}</p>
     {results.length?<Cards items={results}/>:<div className={s.box} role="status">
       <p>No circles here yet. Try a different search or filter.</p>
-      {(query||filter!=="All")&&<button className={s.button} onClick={()=>{setQuery("");setFilter("All")}}>Show all current circles</button>}
+      {(selected.length>0||query||filter!=="All")&&<button className={s.button} onClick={()=>{clear();setQuery("");setFilter("All")}}>Show all current circles</button>}
     </div>}
   </div>;
 
@@ -85,6 +102,7 @@ export default function Circles({view,initialFilter}:{view:CircleView;initialFil
         <span className={s.label}>{chosen.topic} · {chosen.example?"Example circle":"Member circle"}</span>
         <h1>{chosen.name}</h1>
         <p>{chosen.purpose}</p>
+        <ValueTags ids={circleValues(chosen)} to="/challenges"/>
         <div className={s.rules}>
           <strong>Participation rules · Version {chosen.revision}</strong>
           <p>{chosen.rules}</p>

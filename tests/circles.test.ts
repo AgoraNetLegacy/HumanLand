@@ -236,3 +236,37 @@ describe("Private member home and optional profile",()=>{
     } finally {await db.workshop.deleteMany({where:{id:{in:[a.id,b.id]}}})}
   });
 });
+
+describe("Community value associations",()=>{
+  it("keeps the foundational names and tags under server control",async()=>{
+    for(const name of [" Unity ","JUSTICE","Ｆｒｅｅｄｏｍ"]){
+      await expect(act(first,"create",{...create,name})).rejects.toThrow(/foundational Circle/);
+    }
+    for(const valueIds of ["hope",["hope","hope"],["unlisted"],null,["constructor"],[42]]){
+      await expect(act(first,"create",{...create,valueIds})).rejects.toThrow(/listed value/);
+    }
+    await expect(act(first,"revise",{...create,revision:1,valueIds:["progress"]})).rejects.toMatchObject({status:403});
+    expect(await db.labCircle.count()).toBe(examples.length);
+  });
+  it("versions tags under the same steward and revision lock and preserves private links",async()=>{
+    const {id}=await act(first,"create",{...create,valueIds:["hope","harmony"]});
+    const circleId=id!;
+    const open=()=>circleDirectory(db,first,circleId);
+    const original=(await open()).chosen!;
+    expect(original.valueIds).toEqual(["harmony","hope"]);
+    expect((await circleDirectory(db,undefined,circleId)).chosen).toBeUndefined();
+    await act(second,"join",{circleId,revision:1});
+    await act(second,"save",{circleId});
+    const change={circleId,purpose:original.purpose,rules:original.rules,revision:1,valueIds:["unity"]};
+    await expect(act(second,"revise",change)).rejects.toMatchObject({status:403});
+    await expect(act(first,"revise",{...change,valueIds:["unknown"]})).rejects.toThrow(/listed value/);
+    await act(first,"revise",change);
+    await expect(act(first,"revise",change)).rejects.toMatchObject({status:409});
+    expect((await open()).history[0].valueIds).toEqual(original.valueIds);
+    await act(first,"revise",{circleId,purpose:"Maintain our paths all year.",rules:original.rules,revision:2});
+    expect((await circleDirectory(db,second,circleId)).chosen).toMatchObject({valueIds:["unity"],joined:true,saved:true});
+    expect((await memberHome(db,second))?.circles.find(c=>c.id===circleId)?.valueIds).toEqual(["unity"]);
+    await act(first,"revise",{...change,revision:3,valueIds:[]});
+    expect((await open()).chosen?.valueIds).toEqual([]);
+  });
+});

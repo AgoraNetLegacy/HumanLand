@@ -1,4 +1,7 @@
 "use client";
+import {useValues} from "@/app/components/value-browser";
+import {ValueLinks} from "@/app/components/value-links";
+import {matchesValues,circleValues,caseValues,inquiryValues} from "@/lib/values";
 import {simulationFor,simulationPath} from "@/lib/simulations/catalogue";
 import {inquiryPath} from "@/lib/issues/claim-review";
 import {useEffect,useState} from "react";
@@ -42,6 +45,7 @@ const views=[
 function settings({topics,region,newest}:Filters){return {topics,region,newest}}
 
 export default function Directory({items,full=false,member,example}:{items:Item[];example?:GuestExample;full?:boolean;member?:Member}){
+  const {selected,clear}=useValues();
   const [query,setQuery]=useState("");
   const [saved,setSaved]=useState(member?.preferences??initialPreferences);
   const [filters,setFilters]=useState<Filters>(settings(saved));
@@ -49,11 +53,11 @@ export default function Directory({items,full=false,member,example}:{items:Item[
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
-  const results=discover(items,query,filters);
-  const showExample=example && !filters.region && (!filters.topics.length||filters.topics.includes(example.topic))
+  const results=discover(items,query,filters).filter(item=>matchesValues(caseValues[item.id]?.ids??[],selected));
+  const showExample=example && matchesValues(inquiryValues.housing.ids,selected) && !filters.region && (!filters.topics.length||filters.topics.includes(example.topic))
     && query.trim().toLowerCase().split(/\s+/).every(term=>
       [example.topic,example.question,example.prompt].join(" ").toLowerCase().includes(term));
-  const circles=suggestCircles([...(member?.circles??[]),...examples],filters.topics,member?.interests??[],member?.muted??[],member?.activity);
+  const circles=suggestCircles([...(member?.circles??[]),...examples].filter(c=>matchesValues(circleValues(c),selected)),filters.topics,member?.interests??[],member?.muted??[],member?.activity);
   const pin=items.find(i=>i.id===saved.pinnedIssue);
   const changed=filters.region!==saved.region||filters.newest!==saved.newest||
     filters.topics.length!==saved.topics.length||filters.topics.some(t=>!saved.topics.includes(t));
@@ -86,7 +90,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
     finally{setBusy(false)}
   }
   function reset(){
-    setQuery("");setView(views[0]);update(defaults);
+    clear();setQuery("");setView(views[0]);update(defaults);
   }
   return <>
     <section className={s.directory} aria-labelledby="library-heading" id="challenges">
@@ -100,7 +104,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
         <div>
           <Heading id="library-heading">{full?"Practice archive":"World challenges"}</Heading>
           <p>Fictional cases. See what changed, then choose a question to work on.</p>
-          <a className={s.inquiry} href={inquiryPath}>Examine a claim · Can 81 homes reach a tap? →</a>
+          {matchesValues(caseValues["HL-WATER-0001"].ids,selected)&&<a className={s.inquiry} href={inquiryPath}>Examine a claim · Can 81 homes reach a tap? →</a>}
         </div>
         <label className={s.search}>
           <span className="sr-only">Search world challenges</span>
@@ -141,7 +145,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
       </aside>}
       <div role="status" aria-live="polite">
         {notice&&<p>{notice}</p>}
-        {(query||filters.topics.length>0||filters.region)&&<p>{results.length?results.length+" matching "+(results.length===1?"issue":"issues"):(showExample?"No matching archived cases. Try the separate exercise above.":"No matching issues.")}
+        {(selected.length>0||query||filters.topics.length>0||filters.region)&&<p>{results.length?results.length+" matching "+(results.length===1?"issue":"issues"):(showExample?"No matching archived cases. Try the separate exercise above.":"No matching issues.")}
           {query&&<button onClick={()=>setQuery("")}>Clear issue search</button>}</p>}
       </div>
       {error&&<p role="alert">{error}</p>}
@@ -173,6 +177,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
               </div>
               <div className={s.foot}>{view.action}<span aria-hidden="true">→</span></div>
             </a>
+            <div className={d.valueInfo}><ValueLinks entry={caseValues[item.id]} why={selected.length>0}/></div>
             {exercise&&<a className={s.simulation} href={simulationPath(exercise)}>Try {exercise.title} →</a>}
             {member&&<button className={d.pin} aria-pressed={pinned} disabled={busy} onClick={()=>persist(pinned?"unpin":"pin",item)}>
               {pinned?"Bookmarked":pin?"Move bookmark to":"Bookmark"} {item.topic} · Edition {item.version}
@@ -199,7 +204,7 @@ export default function Directory({items,full=false,member,example}:{items:Item[
         <a href="/circles?view=Saved">Private saves · {member.circles.filter(c=>c.saved).length}</a>
         <a href="/circles?view=Joined">Joined · {member.circles.filter(c=>c.joined).length}</a>
       </div>}
-      {circles.length?<Cards items={circles}/>:<p>No available circles match these topics.</p>}
+      {circles.length?<Cards items={circles}/>:<p>No available circles match these filters.</p>}
     </section>}
   </>;
 }

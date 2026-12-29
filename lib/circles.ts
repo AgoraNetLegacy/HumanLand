@@ -1,3 +1,4 @@
+import {validSelection,valueIds,isValue} from "./values";
 import {randomUUID} from "node:crypto";
 import {activeAccount,blockedPeers,blockPeer} from "./community-access";
 import {restricted,reviewQueue,reviewCards,reviewAction} from "./circle-review";
@@ -16,6 +17,13 @@ function field(value:unknown,label:string,min:number,max:number) {
   return text;
 }
 
+function charterValues(raw:unknown,existing:string[]=[]){
+  // Legacy clients omit this field. Never clear a steward's choices by omission.
+  if(raw===undefined)return existing;
+  if(!validSelection(raw))throw new WorkshopError("Choose each listed value at most once.");
+  return valueIds.filter(id=>raw.includes(id));
+}
+
 // Project only the viewer's links. No reverse join to workshop, vote or draft data.
 export async function circleDirectory(db:PrismaClient,secret:unknown,selected?:unknown) {
   passkeyLabConfig();
@@ -29,7 +37,7 @@ export async function circleDirectory(db:PrismaClient,secret:unknown,selected?:u
     const rows=await tx.labCircle.findMany({
       where:active?{}:{ownerId:null},
       orderBy:[{createdAt:"desc"},{id:"asc"}],
-      select:{id:true,name:true,topic:true,purpose:true,starter:true,ownerId:true,
+      select:{id:true,name:true,topic:true,valueIds:true,purpose:true,starter:true,ownerId:true,
         revision:true,rules:true,namedSteward:true,archivedAt:true,owner:{select:{revokedAt:true,account:{select:{handle:true}}}},
         mutes:me?{where:{membershipId:me.id},select:{circleId:true}}:false,
         links:active?{where:{membership:{account:{handle}}},select:{saved:true,joinedAt:true,following:true,reviewRole:true}}:false}
@@ -42,7 +50,7 @@ export async function circleDirectory(db:PrismaClient,secret:unknown,selected?:u
     }));
     const chosen=items.find(c=>c.id===selected);
     const history=chosen&&chosen.revision>1?await tx.labCircleRevision.findMany({where:{circleId:chosen.id},
-      select:{revision:true,purpose:true,rules:true},orderBy:{revision:"desc"}}):[];
+      select:{revision:true,purpose:true,rules:true,valueIds:true},orderBy:{revision:"desc"}}):[];
     const reviewers=chosen?.joined?await tx.labCircleLink.findMany({
       where:{circleId:chosen.id,joinedAt:{not:null},membershipId:{notIn:excluded},membership:{revokedAt:null},
         reviewRole:chosen.manage?{in:["VOLUNTEER","MODERATOR"]}:"MODERATOR"},
@@ -81,13 +89,15 @@ export async function circleAction(db:PrismaClient,secret:unknown,input:Record<s
     const {action}=input;
     if(action==="create") {
       const name=field(input.name,"Circle name",3,60);
+      if(isValue(name.normalize("NFKC").toLowerCase()))throw new WorkshopError("That name belongs to a foundational Circle. Give your community a distinct name.");
+      const tags=charterValues(input.valueIds);
       const purpose=field(input.purpose,"Purpose",12,240);
       const starter=field(input.starter,"Opening question",8,240);
       if(typeof input.topic!=="string" || !topics.includes(input.topic)) throw new WorkshopError("Choose a topic.");
       if(await tx.labCircle.count({where:{ownerId:membershipId}})>=3)
         throw new WorkshopError("Each demo membership can create up to three circles.",409);
       try {
-        return await tx.labCircle.create({data:{name,nameKey:name.toLowerCase(),purpose,starter,
+        return await tx.labCircle.create({data:{name,nameKey:name.toLowerCase(),purpose,starter,valueIds:tags,
           namedSteward:input.namedSteward==="yes",rules:input.rules?field(input.rules,"Participation rules",12,320):undefined,
           topic:input.topic,ownerId:membershipId,links:{create:{membershipId,joinedAt:new Date()}}},
           select:{id:true}});
@@ -140,9 +150,11 @@ export async function circleAction(db:PrismaClient,secret:unknown,input:Record<s
       }else{
         const purpose=field(input.purpose,"Purpose",12,240);
         const rules=field(input.rules,"Participation rules",12,320);
-        if(circle.purpose===purpose&&circle.rules===rules)throw new WorkshopError("Change the purpose or rules before publishing.");
-        await tx.labCircle.update({where:{id:circleId},data:{purpose,rules,revision:{increment:1},
-          history:{create:{purpose:circle.purpose,rules:circle.rules,revision:circle.revision}}}});
+        const tags=charterValues(input.valueIds,circle.valueIds);
+        if(circle.purpose===purpose&&circle.rules===rules&&tags.join()===circle.valueIds.join())
+          throw new WorkshopError("Change the purpose, rules or values before publishing.");
+        await tx.labCircle.update({where:{id:circleId},data:{purpose,rules,valueIds:tags,revision:{increment:1},
+          history:{create:{valueIds:circle.valueIds,purpose:circle.purpose,rules:circle.rules,revision:circle.revision}}}});
       }
       return {id:circleId};
     }

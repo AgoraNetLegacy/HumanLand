@@ -1,3 +1,5 @@
+import {ValueLinks} from "@/app/components/value-links";
+import {inquiryValues} from "@/lib/values";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
 import {connections,inquiry} from "@/lib/investigations/topics";
@@ -23,6 +25,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}) {
       <a href="/challenges#topics">← Browse categories</a>
       <header><small>{item.topic} · Fictional investigation</small>
         <h1>{item.question}</h1>
+        <ValueLinks entry={inquiryValues[item.id]} why/>
         <p>Start with {item.group.toLowerCase()}. Pick one community in Canada or the US and one period to examine.</p>
         <a href="#links">Explore connections ↓</a> · <a href="#discussion">Work together ↓</a>
       </header>

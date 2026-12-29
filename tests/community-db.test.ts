@@ -7,7 +7,8 @@ import {memberHome,saveProfile} from "../lib/member-profile";
 
 const delegates={
   ...Object.fromEntries(["labTopicWatch","labInboxMark","labFindingLink","labCircleRevision","labMemberBlock","labCircleMute","labCircleReview","labWorkshopInvitation"].map(k=>[k,{findMany:vi.fn()}])),
-  labCircle:{fields:{namedSteward:{}},findMany:vi.fn()},
+  labCircleRevision:{fields:{valueIds:{}},findMany:vi.fn()},
+  labCircle:{fields:{namedSteward:{},valueIds:{}},findMany:vi.fn()},
   labCircleLink:{fields:{reviewRole:{}},findMany:vi.fn()},
   labMemberProfile:{findUnique:vi.fn(),upsert:vi.fn()}
 };
@@ -17,7 +18,7 @@ function client(tx:object) {
 }
 
 describe("community upgrade guard",()=>{
-  it.each([{}, {...delegates,labInboxMark:undefined}, {...delegates,labCircle:undefined},{...delegates,labCircleLink:undefined},
+  it.each([{}, {...delegates,labCircle:{fields:{namedSteward:{}},findMany:vi.fn()}}, {...delegates,labInboxMark:undefined}, {...delegates,labCircle:undefined},{...delegates,labCircleLink:undefined},
     {...delegates,labCircleReview:undefined},{...delegates,labWorkshopInvitation:undefined},{...delegates,labMemberProfile:undefined}])("fails closed before reading or writing through an obsolete client",async tx=>{
     vi.stubEnv("DEMO_MODE","true");
     try {

@@ -1,3 +1,5 @@
+import {inquiryValues} from "@/lib/values";
+import {ValueLinks} from "@/app/components/value-links";
 import {readerAccount} from "../../../components/reader-account";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
@@ -31,6 +33,7 @@ export default async function Page({params}: {
         <a href="#sources">Where did the numbers come from? ↓</a>
       </header>
 
+      <ValueLinks entry={inquiryValues.housing} why/>
       <Calculator initial={assumptions}/>
       <section id="sources" tabIndex={-1} className={s.sources} aria-labelledby="source-title">
         <span className={s.tag}>Source · Edition {sample.edition} · {source.date}</span>

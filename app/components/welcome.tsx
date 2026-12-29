@@ -64,6 +64,7 @@ export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boo
       <div className={s.alternatives}>
         {hasTour && <a href="#first-case">Try the one-minute case</a>}
         <a href="#challenges">Explore world challenges ↓</a>
+        <a href="#values">Explore by value ↓</a>
         <a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>
         <a href="/passkeys?start=1">Create account</a>
       </div>
@@ -84,6 +85,7 @@ export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boo
       </div>
       <div className={s.alternatives}>
         <a href="#challenges">Explore world challenges ↓</a>
+        <a href="#values">Explore by value ↓</a>
         {!signedIn&&<>
           <a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>
           <a href="/passkeys?start=1">Create account</a>

@@ -50,6 +50,12 @@ Our goal is to establish that humans are participating, not to establish their l
 
 See [participation checkpoints](docs/PARTICIPATION-CHECKPOINTS.md), [checkpoint implementation](lib/participation-checkpoints.ts) and [current readiness](docs/REVIEW-STATUS.md).
 
+## Seven foundational Circles
+
+[Explore by value](http://localhost:3000/circles) with the seven circles of the HumanLand logo. Unity sits in the centre, surrounded by Compassion, Justice, Freedom, Progress, Hope and Harmony. Try [Harmony in World challenges](http://localhost:3000/challenges#values=harmony) to see how shared spaces connect questions about work, energy and community life.
+
+Choose more than one value to include matches for any of them. Topic search still works. Values describe the subject. Selecting one does not join a community, change your profile or cast a vote. [Guide and privacy details](docs/DEMO-GUIDE.md#seven-foundational-circles)
+
 ## Start with a question
 
 Open [World challenges](http://localhost:3000/challenges#topics) in the local demo. Browse 15 categories and 124 questions. Use **With official statistics** to find six issues with [dated public data](docs/CHALLENGE-EVIDENCE.md). Set Canada, British Columbia and New Westminster, then open **Rent on two incomes** to try different paid hours. Try **A doctor this week** or **Records before a vote** to investigate another local question. Each guide shows a gap in the evidence and one task a visitor can take on. Check the observation dates and open the original tables. No personal location or external service is needed to display the snapshot.

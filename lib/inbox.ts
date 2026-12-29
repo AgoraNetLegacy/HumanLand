@@ -29,12 +29,12 @@ async function circleActivity(tx:Tx,id:string,excluded:string[]){
   const rows=await tx.labCircleLink.findMany({
     where:{membershipId:id,circle:{OR:[{ownerId:null},{owner:{revokedAt:null}}]},OR:[{saved:true},{joinedAt:{not:null}}]},
     orderBy:[{saved:"desc"},{circle:{name:"asc"}}],
-    select:{saved:true,joinedAt:true,following:true,circle:{select:{id:true,name:true,topic:true,starter:true,ownerId:true,archivedAt:true}}}
+    select:{saved:true,joinedAt:true,following:true,circle:{select:{id:true,name:true,topic:true,valueIds:true,starter:true,ownerId:true,archivedAt:true}}}
   });
   const visible=rows.filter(({circle:c})=>!c.archivedAt&&(!c.ownerId||!excluded.includes(c.ownerId)));
   const saved=visible.filter(l=>l.saved).map(({circle:c})=>({id:c.id,name:c.name,topic:c.topic}));
   const circles=visible.filter(l=>!muted.includes(l.circle.id)).map(({circle:c,joinedAt,saved,following})=>({
-    id:c.id,name:c.name,topic:c.topic,starter:c.starter,joined:!!joinedAt,saved,following
+    id:c.id,name:c.name,topic:c.topic,valueIds:c.valueIds,starter:c.starter,joined:!!joinedAt,saved,following
   }));
   const followed=circles.filter(c=>c.joined&&c.following).map(c=>c.id);
   // Topic discovery reads directory fields only, never the unjoined board.

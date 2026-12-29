@@ -1,3 +1,4 @@
+import {ValueBrowser} from "@/app/components/value-browser";
 import {Topics} from "./investigations/topics";
 import WaterTour, {waterTourEditions} from "./components/water-tour";
 import {sampleCard} from "@/lib/investigations/housing";
@@ -38,13 +39,13 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   const discovery=library?<Directory example={sampleCard()} items={library.map(indexIssue)} key={personal?.handle??"guest"}
     member={personal?{handle:personal.handle,preferences:personal.explore.preferences,interests:personal.profile.interests,
       circles:personal.circles,muted:personal.muted,activity:personal.feed.map(f=>({id:f.circle.id,posted:f.posted}))}:undefined}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>;
+  const browse=<ValueBrowser surface="explore"><Topics/>{discovery}</ValueBrowser>;
   return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
     <main className="content product-content">
-      {personal?<PersonalHome me={personal}><Topics/>{discovery}</PersonalHome>:<>
+      {personal?<PersonalHome me={personal}>{browse}</PersonalHome>:<>
         {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session} hasTour={!!tour}/>}
-        <Topics/>
         {tour&&<WaterTour editions={tour}/>}
-        {discovery}
+        {browse}
       </>}
       <ContributionPaths/>
       <div className="preview-status"><span className="preview-dot" aria-hidden="true"/><div><strong>Local development preview</strong><p>Use fictional data only. Passkey access is working; unique-human verification and live Midnight integration are not yet enabled.</p></div><a href="/labs">Explore the research →</a></div>
