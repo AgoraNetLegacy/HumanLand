@@ -30,7 +30,7 @@ try {
   }
   for (const path of [
     "/investigations/food","/challenges/review","/labs/reasoning","/help","/progress",
-    "/challenges/connections","/challenges/dependencies"
+    "/challenges/connections","/challenges/dependencies","/challenges/gambling"
   ]) {
     const response=await request(path);
     assert.equal(response.status,404,path);

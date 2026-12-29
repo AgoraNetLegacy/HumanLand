@@ -27,7 +27,7 @@ export async function checkValues(page,origin){
     assert.equal(await page.locator("#practice a[href^='/investigations/']").count(),4);
     const input=topics.getByLabel("Find a category or issue");
     await input.fill("addiction");
-    await topics.getByText("1 category · 1 issue",{exact:true}).waitFor();
+    await topics.getByText("2 categories · 3 issues",{exact:true}).waitFor();
     await topics.getByText(/A crisis response can affect recovery/).waitFor();
     await topics.getByLabel(/With official statistics/).check();
     await topics.getByText(/No issues found/).waitFor();

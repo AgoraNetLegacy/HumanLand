@@ -216,9 +216,17 @@ Choose an avatar, write a short introduction and pick topics. Preview exactly wh
 
 On Explore, World challenges and Circles, choose a name in the Seed of Life with a pointer, or use Tab and Enter or Space. Try [Harmony](http://localhost:3000/circles#values=harmony). As a guest you will see Water commons and Community power. Add Compassion to include Care close to home. Each community appears once. Select a name again to remove it, or choose **Clear values** to keep your other filters.
 
-Follow **Explore challenges** to carry the selection across. On World challenges, the same selection filters all 124 prompts, twelve practice investigations and three bundled cases. Text searches and the statistics switch apply within their own sections. Open a question to read its editorial rationale, follow a value back to Circles, examine evidence or prepare a private workshop. Full downloads always contain the entire published archive. The value labels are current editorial guidance and do not amend historical editions or imply consensus.
+Follow **Explore challenges** to carry the selection across. On World challenges, the same selection filters all 142 prompts, twelve practice investigations and three bundled cases. Text searches and the statistics switch apply within their own sections. Open a question to read its editorial rationale, follow a value back to Circles, examine evidence or prepare a private workshop. Full downloads always contain the entire published archive. The value labels are current editorial guidance and do not amend historical editions or imply consensus.
 
 Explore applies the values to practice questions, suggested communities and cases. A selected topic also narrows cases and suggestions. Your activity, bookmarks, chronological updates, practice tour and private work remain accessible. Values are not saved with Explore preferences. Explicit links use a URL fragment, which can appear in browser history or be shared when copying the link. Selections do not update profiles or subscriptions.
+
+### Health, recovery and accountability
+
+Try [the original crisis question](http://localhost:3000/challenges#question-addiction-and-mental-health). Follow the links to examine continuity of care or treatment access. Direct question links open the full list and focus the requested prompt. Your chosen place stays in this tab. Use published totals or fictional examples only. No personal history, intake or service matching is needed.
+
+Choose [Gambling revenue in B.C.](http://localhost:3000/challenges/gambling) in Guided investigations. The example always uses provincial figures for the year ended March 2025. It stays separate from the place selector. At a 10% decline with half the loss replaced, the gap rounds to CAD 69.74 million. Replacing the whole loss brings the gap to zero. Reset to the starting assumptions, then inspect a competing explanation. No slider setting is stored or imported to a workshop.
+
+Follow **Examine the system** and choose **What if prevention works?**. Take that specific question to a workshop or submit a source for private review using the existing membership flow. Verify the geography and period before interpreting a comparison. See [the source register](CHALLENGE-EVIDENCE.md#gambling-revenue-in-british-columbia).
 
 ### Circles
 

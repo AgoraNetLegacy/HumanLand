@@ -1,5 +1,8 @@
 "use client";
 import {useValues} from "@/app/components/value-browser";
+import {QuestionContext,CollectionNote} from "./question-context";
+import {healthRecords} from "@/lib/investigations/health";
+import {gamblingTopic} from "@/lib/investigations/gambling";
 import {ValueLinks} from "@/app/components/value-links";
 import {promptValues} from "@/lib/prompt-values";
 import {matchesValues} from "@/lib/values";
@@ -11,13 +14,14 @@ import {coverage} from "@/lib/investigations/evidence";
 import {PlacePicker} from "./place-picker";
 import {noPlace,readPlace,savePlace,validatedPlace,scopedQuestion,type Place} from "@/lib/investigations/place";
 import {useEffect,useState} from "react";
-import {categories,matchingCategories,promptId} from "@/lib/investigations/categories";
+import {categories,matchingCategories,promptId,promptTemplate} from "@/lib/investigations/categories";
 import s from "./categories.module.css";
 
-const withData=new Set([...coverage,...pilots.filter(p=>p.sources.length).map(p=>p.label)]);
+const gamblingLabel=promptTemplate(gamblingTopic)!.title;
+const withData=new Set([gamblingLabel,...Array.from(healthRecords.keys(),id=>promptTemplate(id)!.title),...coverage,...pilots.filter(p=>p.sources.length).map(p=>p.label)]);
 
 export default function Categories(){
-  const {selected}=useValues();
+  const {selected,clear}=useValues();
   const [query,setQuery]=useState("");
   const [place,setPlace]=useState(noPlace);
   const [storageError,setStorageError]=useState(false);
@@ -34,16 +38,43 @@ export default function Categories(){
     setActive(label);
     requestAnimationFrame(()=>document.getElementById("pilot-panel")?.focus());
   }
+  // A native fragment can open a parent <details> before hydration.
+  // Mount question anchors after React has taken over the server markup.
+  const [mounted,setMounted]=useState(false);
+  const [focusRequest,setFocusRequest]=useState<{id:string}>();
   useEffect(()=>{
-    const pilot=pilots.find(p=>location.hash==="#guide-"+promptId(p.label));
-    if(pilot)openPilot(pilot.label);
+    setMounted(true);
+    function jump(){
+      const id=location.hash.slice(1);
+      const pilot=pilots.find(p=>id==="guide-"+promptId(p.label));
+      if(pilot){openPilot(pilot.label);return}
+      if(!promptTemplate(id))return;
+      // A linked question may be outside the current search. Restore the
+      // directory without discarding the place selected for this tab.
+      clear();setQuery("");setOnlyEvidence(false);setActive("");
+      setFocusRequest({id});
+    }
+    jump();
+    window.addEventListener("hashchange",jump);
+    return ()=>window.removeEventListener("hashchange",jump);
   },[]);
+  useEffect(()=>{
+    if(!focusRequest)return;
+    const item=document.getElementById(focusRequest.id);
+    if(!(item instanceof HTMLDetailsElement))return;
+    const parent=item.parentElement?.closest("details");
+    if(parent)parent.open=true;
+    item.open=true;
+    item.querySelector("summary")?.focus({preventScroll:true});
+    item.scrollIntoView({block:"start"});
+  },[focusRequest]);
   const matches=searching?matchingCategories(query):categories;
   const results=matches.map(group=>({
     ...group,issues:group.issues.filter(([label])=>(!onlyEvidence||withData.has(label)) &&
       matchesValues(promptValues.get(promptId(label))?.ids??[],selected))
   })).filter(group=>group.issues.length);
   const featured=pilots.filter(p=>results.some(group=>group.issues.some(([label])=>label===p.label)));
+  const showGambling=results.some(g=>g.issues.some(([label])=>label===gamblingLabel));
   const visiblePilot=featured.some(p=>p.label===active)?active:"";
   const dataCount=results.flatMap(g=>g.issues).filter(([label])=>withData.has(label)).length;
   const count=results.reduce((sum,group)=>sum+group.issues.length,0);
@@ -56,10 +87,16 @@ export default function Categories(){
       </div>
       <div className={s.search}>
         <label htmlFor="find-issue">Find a category or issue</label>
-        <input id="find-issue" type="search" placeholder="Try housing, crime or AI" value={query}
+        <input id="find-issue" type="search" placeholder="Try housing, gambling or care" value={query}
           onChange={event=>{setActive("");setQuery(event.target.value)}} maxLength={100}/>
       </div>
     </header>
+    {!searching&&!onlyEvidence&&!selected.length&&<nav className={s.quick} aria-label="Health and accountability">
+      <strong>Start with</strong>
+      <a href="#question-counselling-waits">Mental health</a>
+      <a href="#question-treatment-access">Addiction and recovery</a>
+      <a href="#question-regulator-independence">Institutional conflicts</a>
+    </nav>}
     <PlacePicker place={place} change={change} storageError={storageError}/>
     <div className={s.bar}>
       <label className={s.filter}><input type="checkbox" checked={onlyEvidence}
@@ -72,11 +109,12 @@ export default function Categories(){
       <a href="#practice">Practice investigations ↓</a>
       <a href="#challenges">Case archive ↓</a>
     </div>
-    {featured.length>0&&<section className={ps.strip} aria-label="Guided investigations">
-      <h3>Start with a local question</h3>
+    {(featured.length>0||showGambling)&&<section className={ps.strip} aria-label="Guided investigations">
+      <h3>Guided investigations</h3>
       <div className={ps.choices}>
         {featured.map(p=><button key={p.label} type="button" aria-expanded={visiblePilot===p.label}
           onClick={()=>active===p.label?setActive(""):openPilot(p.label)}>{p.title}</button>)}
+        {showGambling&&<a className={ps.feature} href="/challenges/gambling">Gambling revenue in B.C. →</a>}
       </div>
       <PilotPanel label={visiblePilot} place={scope??noPlace} usePlace={!!scope&&!storageError}/>
     </section>}
@@ -89,13 +127,15 @@ export default function Categories(){
             <span className={s.count}>{group.issues.length} {group.issues.length===1?"issue":"issues"}</span>
           </span>
         </summary>
-        {group.issues.map(([label,question])=><details key={label} className={s.issue} open={searching&&count<=5}>
+        <CollectionNote title={group.title}/>
+        {group.issues.map(([label,question])=><details id={mounted?promptId(label):undefined} key={label} className={s.issue} open={searching&&count<=5}>
           <summary><span><span>{label}</span>{(withData.has(label))&&<span className={s.mark}>Data</span>}</span></summary>
           <p>{scope?scopedQuestion(question,scope):question}</p>
           <ValueLinks entry={promptValues.get(promptId(label))} why/>
+          <QuestionContext id={promptId(label)} scoped={!!scope}/>
           {pilotFor(label)&&<div><button className={ps.jump} type="button" onClick={()=>openPilot(label)}>Open guided investigation ↑</button></div>}
           <a href={"/challenges/connections?topic="+promptId(label)}>Explore connections →</a>
-          <br/><a href={"/challenges/dependencies?topic="+promptId(label)}>Who decides? →</a>
+          <br/><a href={"/challenges/dependencies?topic="+promptId(label)}>Examine the system →</a>
           <Evidence label={label} place={scope??noPlace}/>
           <a href={"/challenges/review?topic="+promptId(label)+"#compose"}>Contribute evidence →</a><br/>
           <a href={"/account-workshops?topic="+promptId(label)+(scope&&!storageError?"#use-place":"")}>Prepare a workshop →</a>

@@ -3,6 +3,7 @@ import {useEffect,useState,type FormEvent} from "react";
 import type {EvidenceBoard} from "@/lib/investigations/review";
 import {dependencyQuestions} from "@/lib/investigations/dependencies";
 import {linksFor} from "@/lib/investigations/links";
+import {gamblingTopic} from "@/lib/investigations/gambling";
 import {issues,targets,kinds,states,decisions} from "@/lib/investigations/review-targets";
 import s from "./review.module.css";
 
@@ -49,7 +50,7 @@ export default function Queue({board,topic,reference,dependency}:{board:Evidence
       <small>{states[row.status as keyof typeof states]} · {date(row.closedAt??row.sentAt??row.createdAt)}</small>
       <h3>{issue?.label??row.topic}</h3>
       <p><b>{kinds[row.kind as keyof typeof kinds]}</b> · {row.mine?(row.reviewer?"Sent to "+row.reviewer:"Your proposal"):"From "+row.author}</p>
-      {row.target&&<p><b>{row.kind==="dependency"?"Dependency question":row.kind==="connection"?"Proposed connection":"Original figure"}</b><br/>{row.target}</p>}
+      {row.target&&<p><b>{row.kind==="dependency"?"Dependency question":row.kind==="connection"?"Proposed connection":row.topic===gamblingTopic?"Original source":"Original figure"}</b><br/>{row.target}</p>}
       <p className={s.text}>{row.description}</p>
       <p>{row.publisher} · {row.area} · {row.period}</p>
       <p><b>Submitted URL</b> (unverified)<br/><code>{row.source}</code></p>
@@ -107,8 +108,8 @@ export default function Queue({board,topic,reference,dependency}:{board:Evidence
           </select></label>:kind==="connection"?<label>Proposed connection<select required name="target" value={choice} onChange={e=>setChoice(e.target.value)}>
             <option value="">Select a connection</option>
             {connections.map(edge=><option key={edge.id} value={edge.reference}>{edge.from} → {edge.to} · {edge.question}</option>)}
-          </select></label>:kind!=="source"&&<label>Original figure<select required name="target" defaultValue={copy?.current?copy.target:""}>
-            <option value="">Choose a figure to check</option>
+          </select></label>:kind!=="source"&&<label>{selected.topic===gamblingTopic?"Original source":"Original figure"}<select required name="target" defaultValue={copy?.current?copy.target:""}>
+            <option value="">Choose evidence to check</option>
             {options.map(text=><option value={text} key={text}>{text.split(" · https:")[0]}</option>)}
           </select></label>}
           {(kind==="dependency"||kind==="connection")&&choice&&<p className={s.text}>{choice}</p>}
