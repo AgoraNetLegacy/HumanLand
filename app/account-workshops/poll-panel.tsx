@@ -59,7 +59,7 @@ export default function PollPanel({current,disabled,act,retry}:Props){
     <label>Options, one per line<textarea name="options" required rows={4} placeholder={"Yes\nNo"} aria-invalid={error?.field==="options"} aria-describedby={error?.field==="options"?"poll-hint error-options":"poll-hint"}/></label>
     <p id="poll-hint">Enter 2 to 6 different choices, up to 200 characters each.</p>
     {feedback("options")}
-    {current.assurance?<p>Every vote requires a fresh passkey confirmation. Your choice stays separate from the check.</p>:<fieldset>
+    {current.assurance?<p>Every voter reviews their choice first. A fresh passkey confirmation casts that vote immediately.</p>:<fieldset>
      <legend>Voter confirmation</legend>
      <label><input type="radio" name="checkMode" value="ordinary" defaultChecked required/> Ordinary poll — no extra check</label>
      <label><input type="radio" name="checkMode" value="major"/> Major decision — require a fresh participation check from every voter</label>

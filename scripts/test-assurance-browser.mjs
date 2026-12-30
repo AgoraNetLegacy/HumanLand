@@ -134,6 +134,7 @@ try{
  await page.getByRole("link",{name:/Try the guided workshop/}).waitFor();
  assert.equal(await invitations.count(),0);
  await page.getByText("Create a demo poll",{exact:true}).click();
+ await page.getByText(/A fresh passkey confirmation casts that vote immediately/).waitFor();
  await page.getByLabel("Poll question").fill("Which fictional option?");
  await page.getByLabel("Options, one per line").fill("First option\nSecond option");
  assert.equal(await page.locator('[name="checkMode"]').count(),0);
@@ -148,6 +149,7 @@ try{
  assert.equal(await page.getByLabel("Poll question").inputValue(),"Which fictional option?");
  await click("Open demo poll");
  await click("Confirm decision with passkey");
+ await page.getByText(/Confirming with your passkey casts that vote immediately/).waitFor();
  await page.getByLabel("First option").waitFor();
  const optionCount=await page.locator('input[name="choice"]').count();
  assert.equal(optionCount,2);

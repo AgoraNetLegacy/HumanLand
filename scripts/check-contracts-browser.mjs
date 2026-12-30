@@ -80,13 +80,58 @@ export async function checkContracts({origin,id,guest,asMember,passkeys=false}){
   author=await workspace(0);
   await author.locator("li").filter({hasText:"Preserve a disagreement"}).waitFor();
   await author.getByLabel(/I can publish these exact terms/).check();
+  const reviewed=await author.locator("dl dd").allTextContents();
+  assert.equal(reviewed.length,16);
+  if(passkeys){
+    const account=await author.locator(".account-chip").innerText();
+    const publish=author.getByRole("button",{name:"Publish proposal",exact:true});
+    const dialog=author.getByRole("dialog",{name:/Confirm publishing your own proposal/});
+    const cancelled=async()=>{
+      await author.getByText("Confirmation did not finish. No proposal change was sent.",{exact:true}).waitFor();
+      await open(guest,history);
+      await guest.getByText("No public proposal is available for this finding.",{exact:true}).waitFor();
+      assert.ok(!(await guest.content()).includes(title));
+    };
+    await publish.click();
+    await dialog.getByRole("button",{name:"Cancel"}).click();
+    await cancelled();
+
+    // Simulate the browser reporting a dismissed OS prompt once. Restore
+    // the actual WebAuthn method before the subsequent successful attempt.
+    await publish.click();
+    await dialog.waitFor();
+    await author.evaluate(()=>{
+      const credentials=navigator.credentials;
+      Object.defineProperty(credentials,"get",{configurable:true,value:async()=>{
+        delete credentials.get;
+        throw new DOMException("Cancelled","NotAllowedError");
+      }});
+    });
+    await dialog.getByRole("button",{name:"Confirm decision with passkey"}).click();
+    await cancelled();
+    await open(author,history);
+    assert.equal(await author.locator(".account-chip").innerText(),account);
+    author=await workspace(0);
+    await author.locator("li").filter({hasText:"Preserve a disagreement"}).waitFor();
+    assert.deepEqual(await author.locator("dl dd").allTextContents(),reviewed);
+    await author.getByLabel(/I can publish these exact terms/).check();
+  }
   await send(author,"Publish proposal");
   await author.getByRole("link",{name:/Read public edition 1/}).waitFor();
   await open(guest,history);
   await guest.getByRole("heading",{level:1,name:title,exact:true}).waitFor();
   await guest.getByText("Revised trial evidence includes the affected groups.",{exact:true}).waitFor();
+  assert.equal(await guest.locator('article[id^="edition-"]').count(),1);
+  assert.deepEqual(await guest.locator("#edition-1 dl dd").allTextContents(),reviewed);
+  assert.equal(await guest.locator(".account-chip").count(),0);
   const html=await guest.content();
   assert.ok(!html.includes("Fictional draft evidence")&&!html.includes("Include an affected group")&&!html.includes("Preserve a disagreement"));
   await fits(guest);
+  if(passkeys){
+    const account=await author.locator(".account-chip").innerText();
+    await open(author,history);
+    assert.equal(await author.locator(".account-chip").innerText(),account);
+    await author.getByRole("heading",{level:1,name:title,exact:true}).waitFor();
+  }
   console.log("Living Social Contracts passed private review, revision and publication checks.");
 }

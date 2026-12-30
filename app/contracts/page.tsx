@@ -7,6 +7,7 @@ import {passkeyLabConfig} from "@/lib/passkey-lab";
 import {updateOnly} from "@/lib/community-db";
 import {gamblingTopic} from "@/lib/investigations/gambling";
 import {promptValues} from "@/lib/prompt-values";
+import {readerAccount} from "../components/reader-account";
 import {WorkspaceFrame} from "../components/navigation";
 import {CommunityUpdate} from "../components/community-update";
 import {ValueLinks} from "../components/value-links";
@@ -105,7 +106,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{w?:stri
   const secret=local&&!record?(await cookies()).get("humanland-passkey-lab-session")?.value:undefined;
   const space=await contractWorkspace(db,secret,w,series).catch(updateOnly);
   const rows=w?[]:await publicContracts(db,record).catch(updateOnly);
-  return <WorkspaceFrame active="contracts" title="LIVING SOCIAL CONTRACTS" account={space?.handle}>
+  return <WorkspaceFrame active="contracts" title="LIVING SOCIAL CONTRACTS" account={space?.handle??await readerAccount()}>
     <main className={"content product-content "+s.main}>
       {(w||record)&&<a href="/contracts">← Living Social Contracts</a>}
       {space===undefined||rows===undefined?<CommunityUpdate section="Social contracts"/>:
