@@ -24,7 +24,10 @@ export async function checkContracts({origin,id,guest,asMember,passkeys=false}){
   const title="Fictional service trial "+id;
   await open(guest,"/contracts");
   await fits(guest);
-  await guest.getByRole("link",{name:/Read the example/}).click();
+  const example=guest.getByRole("region",{name:/Protecting services if gambling income falls/});
+  assert.equal(await example.locator('a[href^="/circles"]').count(),5);
+  assert.equal(await example.getByRole("link",{name:/Investigate the evidence/}).getAttribute("href"),"/challenges/gambling");
+  await example.getByRole("link",{name:/Explore the proposal/}).click();
   await guest.getByText(/Compare versions 1 and 2/).click();
   await guest.getByText("Before",{exact:true}).first().waitFor();
   await fits(guest);

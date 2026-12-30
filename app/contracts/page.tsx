@@ -64,18 +64,14 @@ function Directory({rows,space}:{rows:Public;space:Private}){
       <a className={s.primary} href="#workshops">Start with a workshop ↓</a>
       <a href="#public">Read published proposals ↓</a>
     </header>
-    <section className={s.feature}>
-      <div>
-        <small>Worked example · British Columbia</small>
-        <h2>Protecting services if gambling income falls</h2>
-        <p>A proposal to disclose public income leaves an important question open. What happens to the services it supports?</p>
-        <ValueLinks entry={promptValues.get(gamblingTopic)}/>
-      </div>
-      <div>
-        <h3>See how the promise changes</h3>
-        <p>Compare two editorial drafts, the evidence behind them and a case against the proposal.</p>
-        <a href="/contracts/example">Read the example →</a>
-        <a href="/challenges/gambling">Investigate the question →</a>
+    <section className={s.feature} aria-labelledby="gambling-example">
+      <small>Worked example · British Columbia</small>
+      <h2 id="gambling-example">Protecting services if gambling income falls</h2>
+      <p>If gambling revenue falls, how can we protect the public services that depend on it?</p>
+      <ValueLinks entry={promptValues.get(gamblingTopic)}/>
+      <div className={s.actions}>
+        <a className={s.primary} href="/contracts/example">Explore the proposal →</a>
+        <a href="/challenges/gambling">Investigate the evidence →</a>
       </div>
     </section>
     <div className={s.grid}>

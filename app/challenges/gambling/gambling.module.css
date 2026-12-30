@@ -15,7 +15,7 @@
 .main .ledger {background:#fff;margin:0;padding:20px;font-size:14px}
 .main dl {margin:10px 0;font-variant-numeric:tabular-nums}
 .main dl div {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:8px 0;border-bottom:1px solid #89b99f66}
-.main dd {margin:0 0 0 auto;font-weight:650}
+.main dd {text-align:right;margin:0 0 0 auto;font-weight:650}
 .ledger dl div:nth-child(4),.ledger dl div:last-child {font-weight:750;color:#164c37;border-top:2px solid #548c75}
 .ledger a {font-size:14px}
 .main .note {padding:14px 18px;border-left:4px solid #c07538;background:#fcf4e7;color:#613d22}
@@ -24,7 +24,7 @@
 .controls label {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-weight:600}
 .controls input {width:100%;margin:0 0 16px;min-height:44px;accent-color:#1c674b;cursor:pointer}
 .main .result {background:#163f34;color:white;padding:20px;border-radius:14px;font-size:15px}
-.result strong {display:block;color:#ffdfaa;font-size:clamp(25px,3vw,36px);font-variant-numeric:tabular-nums}
+.result strong {display:block;color:#ffdfaa;font-size:clamp(21px,2.3vw,30px);font-variant-numeric:tabular-nums}
 .bar {height:14px;background:#ffcf8b;border-radius:5px;overflow:hidden;display:flex;margin:10px 0}
 .bar i:first-child {background:#81cead}
 .bar i+i {background:#c2d7f5}

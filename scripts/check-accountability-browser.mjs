@@ -22,14 +22,18 @@ export async function checkAccountability(page,origin){
     await page.locator("#topics").getByText("1 category · 1 issue",{exact:true}).waitFor();
     await link("Investigate gambling revenue →").press("Enter");
     await page.waitForURL(challenge+"/gambling",{waitUntil:"networkidle"});
-    await page.getByText("$1,394,827,000",{exact:true}).waitFor();
+    const ledger=page.getByRole("region",{name:"What reached the province?"}).locator("dl");
+    for(const value of ["$2.8 billion CAD","$2,803,327,000 CAD","−$1,320,603,000 CAD","$1,394,827,000 CAD"]){
+      await ledger.getByText(value,{exact:true}).waitFor();
+    }
     const scenario=page.locator("#scenario");
     const gap=scenario.getByRole("status").locator("strong");
-    assert.equal(await gap.innerText(),"$69.74M");
+    await gap.getByText("$69.74 million CAD",{exact:true}).waitFor();
+    await gap.getByText("$69,741,350 CAD",{exact:true}).waitFor();
     await scenario.getByRole("slider",{name:/Share of loss replaced/}).press("End");
-    await gap.getByText("$0.00M",{exact:true}).waitFor();
+    await gap.getByText("$0 CAD",{exact:true}).waitFor();
     await scenario.getByRole("button",{name:"Reset scenario"}).click();
-    await gap.getByText("$69.74M",{exact:true}).waitFor();
+    await gap.getByText("$69.74 million CAD",{exact:true}).waitFor();
     assert.equal(await link("Prepare a workshop →").getAttribute("href"),"/account-workshops?topic=question-gambling-revenue");
     await fits();
     await link("Examine the system →").click();

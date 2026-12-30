@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect, useState} from "react";
+import {Figure} from "@/app/components/figure";
 import type {RentInputs} from "@/lib/investigations/housing";
 import {calculate, fields, startingValues} from "@/lib/investigations/rent-calculation";
 import s from "./housing.module.css";
@@ -83,13 +84,13 @@ export function Calculator({initial}: {initial: RentInputs}) {
           <summary>Show the calculation</summary>
           <dl className={s.math}>
             <dt>Annual pay before tax</dt>
-            <dd>2 × {money(result.inputs.wage)} × {result.inputs.hours} hours × {result.inputs.weeks} weeks = {money(result.annual)}</dd>
+            <dd>2 × {money(result.inputs.wage)} × {result.inputs.hours} hours × {result.inputs.weeks} weeks = <Figure value={result.annual} unit="CAD"/></dd>
             <dt>Monthly pay</dt>
-            <dd>Annual pay ÷ 12 = {money(result.monthly)}</dd>
+            <dd>Annual pay ÷ 12 = <Figure value={result.monthly} unit="CAD"/></dd>
             <dt>Monthly benchmark</dt>
-            <dd>Monthly pay × {result.inputs.percent}% = {money(result.benchmark)}</dd>
+            <dd>Monthly pay × {result.inputs.percent}% = <Figure value={result.benchmark} unit="CAD"/></dd>
             <dt>Monthly gap</dt>
-            <dd>Rent minus the monthly benchmark = {money(result.gap)}</dd>
+            <dd>Rent minus the monthly benchmark = <Figure value={result.gap} unit="CAD"/></dd>
           </dl>
           <p>Only the displayed amounts are rounded. Rent share is rent divided by monthly pay, expressed as a percentage.</p>
         </details>

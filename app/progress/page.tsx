@@ -1,3 +1,4 @@
+import {Figure} from "../components/figure";
 import {notFound} from "next/navigation";
 import {demoEnabled} from "@/lib/demo";
 import {db} from "@/lib/db";
@@ -21,10 +22,10 @@ export default async function Progress(){
         <h2>What’s been published?</h2>
         <p>Local demo records only. Each workshop counts once per list, using its latest public version.</p>
         <dl className={s.stats}>
-          <div><dt>Findings</dt><dd>{records.length}</dd></div>
-          <div><dt>Of those, under review</dt><dd>{records.filter(r=>r.underReview).length}</dd></div>
-          {projects&&<><div><dt>Projects</dt><dd>{projects.list.length}</dd></div>
-            <div><dt>Latest entry is a result</dt><dd>{projects.list.filter(p=>p.kind==="RESULT").length}</dd></div></>}
+          <div><dt>Findings</dt><dd><Figure value={records.length} unit="count"/></dd></div>
+          <div><dt>Of those, under review</dt><dd><Figure value={records.filter(r=>r.underReview).length} unit="count"/></dd></div>
+          {projects&&<><div><dt>Projects</dt><dd><Figure value={projects.list.length} unit="count"/></dd></div>
+            <div><dt>Latest entry is a result</dt><dd><Figure value={projects.list.filter(p=>p.kind==="RESULT").length} unit="count"/></dd></div></>}
         </dl>
         {!projects&&<p>Project totals unavailable.</p>}
         <a href="/projects">Compare plans and reported results →</a>
