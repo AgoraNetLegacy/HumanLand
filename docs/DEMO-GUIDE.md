@@ -434,7 +434,11 @@ From Passkey Lab, create a fictional passkey and redeem a demo invitation. Open 
 
 ### Human Participation Assurance V1
 
-Account workshops require a passkey for your first contribution in a session and a separate passkey confirmation for every vote. Choose **Start or renew check**, then **Confirm with passkey**. You still need to submit your text or cast the vote before the check expires. Further turn checks apply across workshops. See [policy, setup and test limits](PARTICIPATION-CHECKPOINTS.md).
+**Contribute.** In **My workshops**, choose **Write now**, enter your idea and select **Submit contribution**. Your first contribution in a session requires a passkey. Choose **Back to draft** to keep editing or **Confirm and submit with passkey** to continue. When no check is due, submitting records your contribution immediately. Look for **Fictional contribution recorded**.
+
+**Vote.** Select an answer and choose **Review vote**. Read the question and your choice. Choose **Change answer** to go back without voting. **Approving the passkey prompt casts that exact vote immediately.** Select **Confirm and cast with passkey** only when you are ready. Every account workshop vote needs fresh approval, even after a contribution check.
+
+Further contribution checks follow you across workshops. If a scheduled check offers Cloudflare Turnstile, you can choose a passkey instead. See [participation rules and test limits](PARTICIPATION-CHECKPOINTS.md).
 
 **If you need more time during a speaking round**, select **Need more time to participate?** before the deadline. Any active member with an unused turn can [add 24 hours for the whole group](PASSKEY-PRESENCE.md#extra-time-for-a-speaking-round) once per round. This works without completing a check or sending your draft. An extended round stays open until its new deadline or until all active members have contributed or passed.
 

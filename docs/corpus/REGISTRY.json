@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "reviewDate": "2026-12-25",
+  "version": "1.1",
+  "reviewDate": "2026-12-30",
   "entries": [
     {
       "id": "HLC-01",
@@ -53,9 +53,9 @@
     {
       "id": "HLC-07",
       "title": "Participation checks",
-      "source": "docs/PASSKEY-PRESENCE.md",
-      "mechanism": "Stable selection for around quarter of enabled member-rounds; major polls require scoped fresh receipt consumed with action; extension paths.",
-      "limit": "Software credentials can pass; no personhood guarantee.",
+      "source": "docs/PARTICIPATION-CHECKPOINTS.md",
+      "mechanism": "In account workshops, the first contribution in a session and every vote require fresh passkey approval. Further contribution checks occur unpredictably across workshops. Inactivity or elevated activity can bring a check forward. A scheduled check can offer Turnstile when configured.",
+      "limit": "A passkey demonstrates credential control. It cannot establish unique humanity or authorship.",
       "status": "documented local scope"
     },
     {
@@ -78,8 +78,8 @@
       "id": "HLC-10",
       "title": "Intent and polls",
       "source": "docs/INTENT.md",
-      "mechanism": "Separate author intent from citation role; frozen electorate and hidden interim totals express preferences.",
-      "limit": "Polls do not approve findings; operator can see ballots.",
+      "mechanism": "A citation describes how a source relates to a claim. It carries no vote. Eligible members review the question and answer before voting. Approving the passkey casts that exact vote immediately. The electorate is fixed when the poll opens and totals stay hidden until it closes.",
+      "limit": "Polls express preferences. They cannot approve findings. The local operator can see individual choices.",
       "status": "documented local scope"
     },
     {
@@ -110,8 +110,8 @@
       "id": "HLC-14",
       "title": "Research and writing",
       "source": "docs/RESEARCH-NOTES.md",
-      "mechanism": "Manual selection and optional local Qwen suggestions from bundled editions; explicit review and append to private draft; check size and preserve dissent.",
-      "limit": "AI off by default; live quality unmeasured; authorship self-reported.",
+      "mechanism": "Review the bundled sources manually or ask local Qwen V3 for suggestions. Check citations, missing evidence and dissent before adding text to a private draft. People decide what to submit.",
+      "limit": "The local benchmark measured source selection. V3 suggested sources on all three missing-evidence controls. Independent reader validation remains open. Writing assistance is self-reported.",
       "status": "documented local scope"
     },
     {
@@ -208,6 +208,14 @@
       "source": "docs/REVIEW-STATUS.md",
       "mechanism": "All 18 V3/V4 milestones reviewed; three audit findings locally fixed; unique-human research paused; guided fictional review only.",
       "limit": "Independent pilot, hosted testing and real enrollment remain on hold.",
+      "status": "documented local scope"
+    },
+    {
+      "id": "HLC-27",
+      "title": "Living Social Contracts",
+      "source": "docs/LIVING-SOCIAL-CONTRACTS.md",
+      "mechanism": "A workshop shares a finding through its consent process. Each active member can propose an independent response. Only its author can publish the reviewed revision with a fresh check. Private change requests can remain unresolved.",
+      "limit": "Publication gives readers a proposal to discuss. The affected community decides whether to adopt it. Check public wording carefully because free text can reveal personal information.",
       "status": "documented local scope"
     }
   ]
