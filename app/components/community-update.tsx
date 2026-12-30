@@ -1,4 +1,4 @@
-type Section = "Explore" | "Circles" | "Inbox" | "Projects" | "Membership" | "Profile" | "Contribute" | "World challenges";
+type Section = "Explore" | "Circles" | "Inbox" | "Projects" | "Social contracts" | "Membership" | "Profile" | "Contribute" | "World challenges";
 
 export function CommunityUpdate({section}:{section:Section}) {
   return <section className="review-box" role="alert" data-community="restart">

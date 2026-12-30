@@ -73,6 +73,7 @@ function Workspace({space}:{space:Private}){
 function Directory({space,list}:{space:Private;list:Public["list"]}){
   return <>
     <h1>Institution projects</h1>
+    <a href="/contracts">Explore Living Social Contracts →</a>
     <p>Turn a finding into a small experiment. Name who can change the rule, set a target and report what happened.</p>
     {space?.options.length?<NextAction title="Continue from a workshop" description="Choose a published finding to plan or review an experiment." href="#my-projects" label="Find my project"/>:
       <NextAction title="Try a water access experiment" description="Change the number of homes within a ten-minute walk and see whether the town meets its target." href="#refill" label="Try the example"/>}

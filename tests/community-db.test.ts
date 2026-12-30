@@ -1,3 +1,4 @@
+import {publicContracts} from "../lib/contracts";
 import {publishedProjects,projectWorkspace,projectAction} from "../lib/institution-projects";
 import {Prisma,type PrismaClient} from "@prisma/client";
 import {describe,expect,it,vi} from "vitest";
@@ -52,4 +53,11 @@ describe("community upgrade guard",()=>{
     await expect(communityTransaction(db,async()=>{throw error}).catch(updateOnly)).rejects.toBe(error);
     await expect(communityTransaction(db,async()=>42)).resolves.toBe(42);
   });
+});
+
+it("blocks proposal reads on a pre-contract Prisma client",async()=>{
+  vi.stubEnv("DEMO_MODE","true");
+  try{
+    await expect(publicContracts(client(delegates))).rejects.toBeInstanceOf(CommunityUpdateRequired);
+  }finally{vi.unstubAllEnvs()}
 });

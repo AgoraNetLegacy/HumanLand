@@ -69,6 +69,9 @@ export async function checkUpgrade({dir,run,pg,database,deploy}) {
     for(const step of ["migration","reseed"]) {
       if(step==="reseed") await run(["--experimental-strip-types","prisma/seed.ts"]);
       assert.deepEqual(await readCircle(),circle,step+" changed the existing circle, revision or link");
+      for(const table of ["LabContractRevision","LabContractReview"]) {
+        assert.equal((await client.query('SELECT 1 FROM "' + table + '" LIMIT 1')).rowCount,0,step+" created a contract record");
+      }
       const after=await snapshot();
       // New columns are expected. Every original column and row must survive.
       for (const [table,rows] of Object.entries(before)) {

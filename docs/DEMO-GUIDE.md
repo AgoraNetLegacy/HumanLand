@@ -603,3 +603,9 @@ The seven foundational Circles are permanent navigation choices. Use **Start a c
 Only a joined steward can change a community’s values in **Steward tools**. Publishing a revision requires the current version. Previous explicit choices are retained with the old purpose and rules. A change never grants workshop access. Community tags are visible to active demo members. Do not enter real personal details.
 
 **Upgrade.** Stop the previous local demo and use the normal `npm run demo` launcher from the updated checkout. It regenerates Prisma and deploys the additive migration. Preserve the local data directory. The two new array fields default to an empty list. No reseed or change to passkey or Turnstile settings is needed. If reverting, keep the added columns and stored tags. Before resuming edits on a reverted version, prevent charter revisions until the value-aware client is restored so tag history remains complete.
+
+## Living Social Contracts
+
+Open [Social contracts](http://localhost:3000/contracts) and compare the two illustrative B.C. proposals. Look for the new responsibility in the second version and the objection that remains.
+
+From a published workshop finding, open **Propose or review a social contract**. Write your own proposal and submit it privately. Have a second member request a change. Keep the request open, review the public text, confirm that it excludes private material and publish. The second member can publish an alternative without your approval. As a signed-out reader, open the finding and compare both histories. [Full walkthrough and limits](LIVING-SOCIAL-CONTRACTS.md)

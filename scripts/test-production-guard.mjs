@@ -30,7 +30,7 @@ try {
   }
   for (const path of [
     "/investigations/food","/challenges/review","/labs/reasoning","/help","/progress",
-    "/challenges/connections","/challenges/dependencies","/challenges/gambling"
+    "/challenges/connections","/challenges/dependencies","/challenges/gambling","/contracts","/contracts/example","/contracts?w=private","/contracts?record=public"
   ]) {
     const response=await request(path);
     assert.equal(response.status,404,path);
@@ -52,6 +52,7 @@ try {
     ["/api/demo/evidence-review",403,{action:"save"}],
     ["/api/demo/inbox",403,{action:"read"}],
     ["/api/demo/projects",403,{action:"approve"}],
+    ["/api/demo/projects",403,{action:"contract-publish"}],
     ["/api/contribution",401,{}]
   ]) {
     const response=await request(path,{method:"POST",headers:{

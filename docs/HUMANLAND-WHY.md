@@ -17,6 +17,10 @@ Ask who can actually change a rule, what happens when a provider is unavailable 
 
 A workshop can agree on an outcome while preserving different views on causes or policy. Compare alternatives with the current approach. Name the person or organization able to test a proposal, define success before the trial and return on a stated date. Keep missed targets and corrections visible.
 
+## Who decides?
+
+Consider two neighbours who agree on the rent calculation. One proposes more housing near transit. The other proposes a rent supplement. They should be able to show both ideas, question the costs and point to the same evidence. Neither has to endorse the other’s proposal. HumanLand makes the alternatives visible and protects private discussion. The affected community chooses its decision process and decides what to do.
+
 ## How to assess the promise
 
 Can a visitor use the example with AI off? Can a second reader reproduce the calculation and explain its limits? Can a participant decline publication or preserve an objection? Could someone else operate and recover the permitted record? These are tests we need to keep running.

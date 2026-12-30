@@ -28,6 +28,7 @@ export default async function Progress(){
         </dl>
         {!projects&&<p>Project totals unavailable.</p>}
         <a href="/projects">Compare plans and reported results →</a>
+        <p><a href="/contracts#public">Read published social contract proposals →</a></p>
       </section>
       <h2>Latest findings</h2>
       <p>{records.length?"Read the evidence and disagreements before relying on a finding.":"No published findings yet. Explore a question below to see what evidence would help."}</p>

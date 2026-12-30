@@ -22,12 +22,16 @@ try {
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Narrow screen should fit");
   await go("/");
   const mainNav=page.getByRole("navigation",{name:"Main navigation"});
+  const destinations=["/","/challenges","/circles","/contracts","/progress","/inbox","/account-workshops",
+    "/projects","/passkeys","/verify","/help"];
   for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:900});
     await fits();
     const labels=await mainNav.locator(".nav-text").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
-    assert.equal(labels.length,10);
-    assert.equal(await mainNav.locator('a[href="/help"]').count(),1);
+    assert.equal(labels.length,destinations.length);
+    const links=await mainNav.getByRole("link").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
+    assert.deepEqual(links.sort(),[...destinations].sort());
+    assert.equal(await mainNav.getByRole("link",{name:"Social contracts",exact:true}).getAttribute("href"),"/contracts");
     assert.ok(labels.every(w=>w>10),"Navigation labels must stay readable");
     assert.equal(await mainNav.locator('[aria-current="page"]').count(),1);
   }
@@ -67,7 +71,7 @@ try {
   await page.getByRole("link",{name:/Skip for now/}).click();
   await page.waitForURL(origin+"/circles?c=water");
   await page.getByRole("button",{name:"Join circle"}).waitFor();
-  for(const path of ["/help","/progress"]){
+  for(const path of ["/help","/progress","/contracts"]){
     await go(path);
     assert.equal(await page.locator(".account-chip").getAttribute("href"),"/profile");
     await fits();

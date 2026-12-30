@@ -1,3 +1,5 @@
+import {isContractAction} from "./contract-actions";
+import {changeContract} from "./contracts";
 import {requireDecision} from "./decision-check";
 import {deadline,disputeForecast,myForecast,recordForecast} from "./project-forecast";
 import {introductions,collaborate} from "./project-collaboration";
@@ -179,6 +181,9 @@ export async function projectAction(db:PrismaClient,secret:unknown,input:Input){
     const w=memberId&&await workshopFor(tx,workshopId,memberId);
     if(!w||!memberId)throw new WorkshopError("This project is unavailable.",403);
     await requireDecision(tx,secret,"project",workshopId,memberId,action,input);
+    if(isContractAction(action)){
+      return changeContract(tx,workshopId,memberId,w.members,w.findings[0],action,input);
+    }
     const volunteer={workshopId,membershipId:member.id};
     if(action==="withdraw"){
       await stopIntroductions(tx,volunteer);

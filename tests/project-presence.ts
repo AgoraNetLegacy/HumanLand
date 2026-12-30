@@ -10,7 +10,7 @@ export function projectCredential(secret:string){
  signers.set(secret,assertion);
  return credential;
 }
-export async function checkedProjectAction(db:PrismaClient,secret:string,decision:Record<string,unknown>){
+export async function confirmProjectAction(db:PrismaClient,secret:string,decision:Record<string,unknown>){
  if(protectedDecision("project",decision.action)){
   const check=(action:string,extra={})=>decisionCheck(db,secret,String(decision.workshopId),{action,area:"project",decision,...extra});
   const start=await check("checkpoint-decision-start");
@@ -18,5 +18,8 @@ export async function checkedProjectAction(db:PrismaClient,secret:string,decisio
   const {nonce}=start;
   await check("checkpoint-decision-verify",{nonce,assertion:signers.get(secret)!(nonce,{counter:0})});
  }
+}
+export async function checkedProjectAction(db:PrismaClient,secret:string,decision:Record<string,unknown>){
+ await confirmProjectAction(db,secret,decision);
  return projectAction(db,secret,decision);
 }
