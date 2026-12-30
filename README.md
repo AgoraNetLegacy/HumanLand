@@ -6,7 +6,7 @@ HumanLand is a free, open-source platform for human-led problem solving. People 
 
 [Why HumanLand](docs/HUMANLAND-WHY.md) · [Draft founding charter](docs/FOUNDING-CHARTER.md) · [Development plan](docs/PUBLIC-PROBLEM-SOLVING.md)
 
-[Run locally](#quick-start) · [Human-only by design](#human-only-by-design) · [Roadmap](docs/HumanLand-Master-Roadmap.md) · [Contribute](CONTRIBUTING.md) · [V3/V4 readiness audit](docs/V3-V4-READINESS.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
+[Run locally](#quick-start) · [Human-only by design](#human-only-by-design) · [Roadmap](docs/HumanLand-Master-Roadmap.md) · [Current work and test evidence](docs/DELIVERY.md) · [Contribute](CONTRIBUTING.md) · [V3/V4 readiness audit](docs/V3-V4-READINESS.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
 
 **Local prototype · Fictional workshops and dated public statistics · [AGPL-3.0-only](LICENSE)**
 

@@ -2,6 +2,10 @@
 
 A participant asks, “Did anyone check the gate on Sunday?” The question identifies missing evidence. It gives no support to the route count, the water board or an earlier reply. An author can also say they walked the route themselves. Readers can then ask what they observed and what they inferred.
 
+## Voting in an account workshop
+
+A poll records a preference separately from the discussion. Choose an answer, select **Review vote** and check the question and choice. **Change answer** returns to the poll. Select **Confirm and cast with passkey** only when ready. Approving the device prompt casts the reviewed vote immediately. See the [voting walkthrough](PASSKEY-PRESENCE.md) for eligibility and recovery.
+
 ## In a private workshop
 
 1. During an initial or response turn, choose **Question** or **Firsthand account** under **Contribution type**. The existing evidence, counterargument, proposal and other labels remain available. An author may leave the contribution unclassified. The label describes their statement and cannot establish whether it is true.

@@ -42,9 +42,9 @@ Avoid claiming: No live issuer; undelivered objection can permit duplicate.
 
 ### HLC-07 — Participation checks
 
-Explain: Stable selection for around quarter of enabled member-rounds; major polls require scoped fresh receipt consumed with action; extension paths.
+Explain: In account workshops, the first contribution in a session and every vote require fresh passkey approval. Further contribution checks occur unpredictably across workshops. Inactivity or elevated activity can bring a check forward. A scheduled check can offer Turnstile when configured.
 
-Avoid claiming: Software credentials can pass; no personhood guarantee.
+Avoid claiming: A passkey demonstrates credential control. It cannot establish unique humanity or authorship.
 
 ### HLC-08 — Workshop lifecycle
 
@@ -60,9 +60,9 @@ Avoid claiming: Repetition is not independent evidence.
 
 ### HLC-10 — Intent and polls
 
-Explain: Separate author intent from citation role; frozen electorate and hidden interim totals express preferences.
+Explain: A citation describes how a source relates to a claim. It carries no vote. Eligible members review the question and answer before voting. Approving the passkey casts that exact vote immediately. The electorate is fixed when the poll opens and totals stay hidden until it closes.
 
-Avoid claiming: Polls do not approve findings; operator can see ballots.
+Avoid claiming: Polls express preferences. They cannot approve findings. The local operator can see individual choices.
 
 ### HLC-11 — Evidence library
 
@@ -84,9 +84,9 @@ Avoid claiming: Background citation is not dependency; no automatic conclusion r
 
 ### HLC-14 — Research and writing
 
-Explain: Manual selection and optional local Qwen suggestions from bundled editions; explicit review and append to private draft; check size and preserve dissent.
+Explain: Review the bundled sources manually or ask local Qwen V3 for suggestions. Check citations, missing evidence and dissent before adding text to a private draft. People decide what to submit.
 
-Avoid claiming: AI off by default; live quality unmeasured; authorship self-reported.
+Avoid claiming: The local benchmark measured source selection. V3 suggested sources on all three missing-evidence controls. Independent reader validation remains open. Writing assistance is self-reported.
 
 ### HLC-15 — Simulations
 
@@ -159,6 +159,14 @@ Avoid claiming: Not field-level audit; preserve local .data.
 Explain: All 18 V3/V4 milestones reviewed; three audit findings locally fixed; unique-human research paused; guided fictional review only.
 
 Avoid claiming: Independent pilot, hosted testing and real enrollment remain on hold.
+
+### HLC-27 — Living Social Contracts
+
+A workshop shares a finding through its consent process. Each active member can propose an independent response. Only its author can publish the reviewed revision with a fresh check. Private change requests can remain unresolved.
+
+Publication gives readers a proposal to discuss. The affected community decides whether to adopt it. Check public wording carefully because free text can reveal personal information.
+
+Try the [two-member walkthrough](../LIVING-SOCIAL-CONTRACTS.md). Explain why a guest can read the published terms without seeing the private review.
 
 ## Practical exercise
 

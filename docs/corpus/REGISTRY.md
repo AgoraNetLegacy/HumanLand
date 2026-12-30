@@ -1,6 +1,6 @@
-# HumanLand Knowledge Corpus v1.0
+# HumanLand Knowledge Corpus v1.1
 
-25 December 2026 · baseline `880fe3a2a7a725a1be1559e144df3fb9aee0fce2`. Documentation synthesis, not a new code or test audit. Fictional local prototype only. HLC identifiers are distinct from implementation milestones.
+30 December 2026 · [Development baseline](https://github.com/AgoraNetLegacy/HumanLand/commit/562c04efd999aa0839f4daa076818637474f6703). This update reviews participation, voting, research and independent proposals. Fictional local prototype only. HLC identifiers are distinct from implementation milestones.
 
 ## HLC-01 — Mission
 
@@ -66,11 +66,11 @@
 
 **Scope:** documented local scope.
 
-**Mechanism:** Stable selection for around quarter of enabled member-rounds; major polls require scoped fresh receipt consumed with action; extension paths.
+**Mechanism:** In account workshops, the first contribution in a session and every vote require fresh passkey approval. Further contribution checks occur unpredictably across workshops. Inactivity or elevated activity can bring a check forward. A scheduled check can offer Turnstile when configured.
 
-**Limits and validation boundary:** Software credentials can pass; no personhood guarantee.
+**Limits and validation boundary:** A passkey demonstrates credential control. It cannot establish unique humanity or authorship.
 
-**Source and implementation guide:** [docs/PASSKEY-PRESENCE.md](../PASSKEY-PRESENCE.md).
+**Source and implementation guide:** [docs/PARTICIPATION-CHECKPOINTS.md](../PARTICIPATION-CHECKPOINTS.md).
 
 ## HLC-08 — Workshop lifecycle
 
@@ -96,9 +96,9 @@
 
 **Scope:** documented local scope.
 
-**Mechanism:** Separate author intent from citation role; frozen electorate and hidden interim totals express preferences.
+**Mechanism:** A citation describes how a source relates to a claim. It carries no vote. Eligible members review the question and answer before voting. Approving the passkey casts that exact vote immediately. The electorate is fixed when the poll opens and totals stay hidden until it closes.
 
-**Limits and validation boundary:** Polls do not approve findings; operator can see ballots.
+**Limits and validation boundary:** Polls express preferences. They cannot approve findings. The local operator can see individual choices.
 
 **Source and implementation guide:** [docs/INTENT.md](../INTENT.md).
 
@@ -136,9 +136,9 @@
 
 **Scope:** documented local scope.
 
-**Mechanism:** Manual selection and optional local Qwen suggestions from bundled editions; explicit review and append to private draft; check size and preserve dissent.
+**Mechanism:** Review the bundled sources manually or ask local Qwen V3 for suggestions. Check citations, missing evidence and dissent before adding text to a private draft. People decide what to submit.
 
-**Limits and validation boundary:** AI off by default; live quality unmeasured; authorship self-reported.
+**Limits and validation boundary:** The local benchmark measured source selection. V3 suggested sources on all three missing-evidence controls. Independent reader validation remains open. Writing assistance is self-reported.
 
 **Source and implementation guide:** [docs/RESEARCH-NOTES.md](../RESEARCH-NOTES.md).
 
@@ -261,6 +261,16 @@
 **Limits and validation boundary:** Independent pilot, hosted testing and real enrollment remain on hold.
 
 **Source and implementation guide:** [docs/REVIEW-STATUS.md](../REVIEW-STATUS.md).
+
+## HLC-27 — Living Social Contracts
+
+**Scope:** documented local scope.
+
+**Mechanism:** A workshop shares a finding through its consent process. Each active member can propose an independent response. Only its author can publish the reviewed revision with a fresh check. Private change requests can remain unresolved.
+
+**Limits and validation boundary:** Publication gives readers a proposal to discuss. The affected community decides whether to adopt it. Check public wording carefully because free text can reveal personal information.
+
+**Source and implementation guide:** [docs/LIVING-SOCIAL-CONTRACTS.md](../LIVING-SOCIAL-CONTRACTS.md).
 
 ## Maintenance
 

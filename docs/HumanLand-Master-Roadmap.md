@@ -1,5 +1,15 @@
 # HumanLand — Master Future Roadmap
-Version 1.1 · 25 December 2026 · Development branch: work/passkey-lab
+Version 1.2 · 30 December 2026 · Local development on `work/passkey-lab`
+
+## Where to start
+
+[Delivery plan and test evidence](DELIVERY.md) connects the 64 original MR records below to 21 follow-up tasks and decisions. The 44 results with local test evidence cover parts of those records. The status beside each MR describes the remaining work. Some features already have working local versions.
+
+1. **Protect the working version.** Rehearse the upgrade on a restored copy, test with independent readers and verify the release candidate before any merge into `main`.
+2. **Connect a discussion to an exact proposal edition.** Today the link opens the broader topic. T-12 describes how to preserve the original terms and keep private feedback out of the discussion.
+3. **Evaluate one complete case.** Follow the [B.C. example](LIVING-SOCIAL-CONTRACTS.md) from evidence to competing proposals, objections and a scheduled review.
+
+To contribute, pick an open check in the [delivery plan](DELIVERY.md), cite its ID and follow the [contributor guide](../CONTRIBUTING.md). Use fictional examples. Keep private data out of issues and test reports.
 
 ## Purpose and baseline
 Companion to [Knowledge Corpus](corpus/REGISTRY.md). This is a consolidated backlog, not a claim of completion or authorization to deploy. Existing milestone IDs remain authoritative; MR IDs below are stable tracking identifiers. The current [review register](REVIEW-STATUS.md) reports local fixes for all three V3/V4 audit findings. Local fictional demonstrations are available; independent validation, hosted testing and real enrollment remain open. No dates are promised.
@@ -23,7 +33,7 @@ Status: VALIDATE = local capability needs evidence; BUILD = proposed extension; 
 | MR-002 | VALIDATE | V3-05/06: second operator with separate key/checkpoint and storage; recover permitted issue editions and dissent after losing original host; detect rollback/conflicts and apply current holds; measure time and storage. |
 | MR-003 | VALIDATE | V3-07/V4-01/02: first-time readers on phone, keyboard and assistive technology explain 81→72, target 90, dissent, inquiry versus endorsement and return to original claim. |
 | MR-004 | VALIDATE | Regress all three recent audit fixes: new-edition citations, direct correction dependencies, exact 4,000/4,001-character note boundary; preserve drafts and dissent. |
-| MR-005 | VALIDATE | Live local Qwen evaluation against manual baseline; measure citation accuracy, omitted minority evidence, latency, refusal and model-off operation. Keep private drafts and Sentinel separate. |
+| MR-005 | VALIDATE | [Local Qwen V3](RESEARCH-NOTES.md) has a recorded source-selection benchmark. Compare citation accuracy, minority evidence omissions, latency, abstentions and model-off use with independent readers. Keep private drafts and Sentinel separate. Keep the manual route available. Further tuning and cloud comparisons are paused. |
 | MR-006 | VALIDATE | Real-device passkeys, accessible alternatives, shared devices, lost-device recovery, revocation, retry and outage extensions using fictional accounts. |
 | MR-007 | VALIDATE | Privacy inventory, retention/deletion, backup lifetime, session isolation, stale links, blocks, consent refusal and withdrawal; test cross-account and export leakage. |
 | MR-008 | VALIDATE | Independent moderation/appeals, conflicts of interest, deadline fairness and unavailable reviewer behavior; preserve pending state rather than bypassing. |
@@ -34,19 +44,19 @@ Status: VALIDATE = local capability needs evidence; BUILD = proposed extension; 
 | ID | Status | Work and acceptance evidence |
 |---|---|---|
 | MR-011 | BUILD | Refine seven-phase workshop: neutral framing, root causes, competing hypotheses, testable solutions, review and dissent; improve progress and resume guidance without weakening equal turns. |
-| MR-012 | BUILD | V4-01 durable revision-scoped endorsements/vouching only after reader validation; inquiry never counts as support; withdrawal and editing never transfer backing. |
+| MR-012 | VALIDATE | [Private endorsements](INTENT.md#private-workshop-endorsements) stay on the reviewed wording. Test whether readers can distinguish inquiry from support and find withdrawal after a correction. Public endorsements remain outside the demo. |
 | MR-013 | BUILD | V4-02 epistemic funnel: examine origin, incentives, assumptions, uncertainty, counterevidence and falsifiers; retain exact context and accessible list view. |
 | MR-014 | BUILD | V4-03 permission-aware durable source disputes and underlying observation/dataset provenance; record reasons and appeals; distinct URLs do not prove independence. |
 | MR-015 | BUILD | V4-04 correction propagation beyond direct local links only after privacy review; idempotent Inbox notices, cycles, multiple paths, revocation and fresh consent; never auto-rewrite conclusions. |
 | MR-016 | BUILD | V4-05 richer forecast resolution, confidence, calibration and inconclusive outcomes; preserve original misses; no betting, prizes or voting advantage. |
 | MR-017 | BUILD | V4-06 private credibility history refinement; optional consented public contribution history only after linkability/appeal review; no global score. |
 | MR-018 | BUILD | V4-07 authorship disclosures and revision-level AI attribution; distinguish human statements from assistance without claiming reliable AI detection. |
-| MR-019 | BUILD | V4-08 research assistant: edition-aware source selection, comparison, missing evidence, objections and uncertainty; manual fallback, no fabricated citations or autonomous publication. |
+| MR-019 | VALIDATE | Manual review and optional local source suggestions exist. Check missing evidence, objections and uncertainty with readers before expanding research assistance. Use only available edition sources. People choose the sources and approve the text. |
 | MR-020 | BUILD | V4-10 institutional accountability: responsible body, actual authority, safeguards, owner, review date, retain/revise/repeat/stop; preserve missed targets and reopen with consent. |
 | MR-021 | BUILD | Extend simulations beyond Last Bus and Seven Days with transparent assumptions, sensitivity tests, replayable results and workshop handoff; distinguish scenarios from predictions. |
 | MR-022 | BUILD | Improve Explore, chronological Following, private bookmarks, interests, broad voluntary regions, actionable prompts, accessibility and explanation of why items appear. |
-| MR-023 | BUILD | Circles stewardship, invitation consent, mute/block/report/appeal, private Inbox and correction reminders; no unsolicited contact or inferred location. |
-| MR-024 | BUILD | Opt-in volunteer collaboration and project notes; evaluate retention, revocation, reporting and workload before expanding private conversations. |
+| MR-023 | VALIDATE | Test Circle membership, invitations, blocking, moderation and private reminders with independent participants. Check mute, report, appeal and Inbox behavior. Prevent unsolicited contact and inferred location. |
+| MR-024 | VALIDATE | Rehearse opt-in collaboration on a published project edition. Check project notes, withdrawal, retention, reporting, blocking and operator workload before expanding private conversations. |
 | MR-025 | RESEARCH | Seven Pillars as optional reasoning lenses; Neural Pollinator-style questions, revisions and source cards; evaluate against existing workshop rather than importing legacy complexity. |
 
 ## P1/P2 — Living library and resilient records
@@ -128,8 +138,8 @@ Proposed 25 December 2026. Recognition for meaningful accepted contributions, no
 The prior discussion of [Bots Bots Bots, AI Slop, and the Death of the Internet](https://www.youtube.com/watch?v=89_sG1ZQW2E) inspired the following HumanLand adaptations, not a claim of endorsement or a verbatim video transcript: human-only aspiration (MR-040/043), privacy-preserving credentials (MR-038–042), human/AI distinction (MR-018), epistemic funnel (MR-013), inquiry versus vouching (MR-012), provenance (MR-014), AI evidence research (MR-019), credibility history (MR-017), forecasts (MR-016), self-correcting governance (MR-015/020), durable records (MR-028–030/037), anonymous communities/private communications (MR-041/042). Keep these visible even where paused.
 
 ## Delivery order and change control
-1. P0 independent reader and recovery exercises in parallel; local Qwen and regression validation where equipment is available.
-2. Address failures before expanding; prioritize evidence, accessibility and workshop usefulness over unique-human research.
+1. Follow [Stage 1](DELIVERY.md#stage-1) for recovery, reader checks and regression testing. Keep optional model experiments paused.
+2. Resolve failures, then link discussions to specific public editions and check accessibility, privacy and correction handling.
 3. Extend library preservation, institutional accountability and simulations; harden operations in parallel.
 4. Evaluate Midnight only after independent offline baseline; no public transactions without approval.
 5. Pilot only after independent gates and explicit approval; outreach separately approved.

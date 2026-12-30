@@ -1,5 +1,13 @@
 # HumanLand — review checkpoint
 
+## 30 December 2026 · Account workshops and proposals
+
+[PR #42](https://github.com/AgoraNetLegacy/HumanLand/pull/42) merged into `work/passkey-lab` at [562c04e](https://github.com/AgoraNetLegacy/HumanLand/commit/562c04efd999aa0839f4daa076818637474f6703). The [development run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/52809201182) and [integration run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/52809215048) passed all five jobs each. The candidate passed 511 tests in 77 files, three Water checks and 26 research checks.
+
+The [standard browser walkthrough](../scripts/test-contracts-assurance.mjs) verified cancellation, simulated dismissal, a single approved public edition, all 16 reviewed fields and private feedback. The signed-in author retained the account header on proposal history. The [poll walkthrough](../scripts/test-assurance-browser.mjs) checked immediate vote submission at passkey approval. Both used virtual authenticators.
+
+See [current work](DELIVERY.md) for outstanding device, accessibility, recovery and independent review checks. The earlier sections below describe their respective revisions. The demo remains local.
+
 [26 December participation trial](ASSURANCE-TRIAL-2026-12-26.md) · [Independent review scope](INDEPENDENT-ASSURANCE-REVIEW.md)
 
 HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.

@@ -1,4 +1,5 @@
-// The proposal is public only after the workshop consents to share this text.
+// The workshop consents to the source finding. Only the author can publish
+// a proposal from it, even when reviewers have outstanding requests.
 // Prompts, section labels and review reasons are fixed by the application.
 export const sections=[
   {title:"The promise",keys:["title","principle","scope","affected"]},
