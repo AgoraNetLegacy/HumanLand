@@ -28,12 +28,15 @@ async function member(width){
 try{
   const members=[await member(1200),await member(1200)];
   const guest=await browser.newPage({viewport:{width:390,height:844}});
-  // Seed only the prerequisite finding. All contract writes go through
+  // Seed workshop membership and a finding. All contract writes go through
   // the browser, with separate registered virtual devices and sessions.
   const roster=[];
   for(const {handle} of members){
-    const {memberId}=await db.passkeyLabMembership.findFirstOrThrow({where:{account:{handle},revokedAt:null}});
-    assert.ok(memberId);
+    const membership=await db.passkeyLabMembership.findFirstOrThrow({where:{account:{handle},revokedAt:null}});
+    // New accounts get their discussion identity on first workshop use.
+    const {memberId}=membership.memberId?membership:await db.passkeyLabMembership.update({
+      where:{id:membership.id},data:{member:{create:{handle:"lab_"+membership.accountId,displayName:handle}}}
+    });
     roster.push({memberId,role:roster.length?"participant":"facilitator"});
   }
   const id="contracts-"+randomBytes(8).toString("hex");
