@@ -6,12 +6,14 @@ import {promptValues} from "@/lib/prompt-values";
 import {ValueLinks} from "@/app/components/value-links";
 import {WorkspaceFrame} from "@/app/components/navigation";
 import {readerAccount} from "@/app/components/reader-account";
+import {Figure} from "@/app/components/figure";
+import {figure} from "@/lib/figures";
 import Comparison from "./comparison";
 import s from "./gambling.module.css";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Gambling revenue and public services · HumanLand"};
-const cash=(thousands:number)=>"$"+(thousands*1000).toLocaleString("en-CA");
+const cash=(thousands:number)=>figure(thousands*1000,"CAD");
 const rows=[
   ["BCLC revenue",fiscal.revenue],
   ["Expenses",fiscal.expenses],
@@ -39,14 +41,14 @@ export default async function Gambling(){
         <div>
           <small>Recorded figures · 2024/25</small>
           <h2 id="ledger-title">What reached the province?</h2>
-          <p>The British Columbia Lottery Corporation (BCLC) reported {cash(fiscal.revenue)} in revenue across its products. Expenses and indirect tax reduce that to net income. Subtract the federal payment to find the provincial distribution.</p>
-          <p>The distribution includes revenue sharing with First Nations. The accounts also record {cash(fiscal.cashPaid)} in cash payments to B.C. Timing differences explain why the two measures differ.</p>
+          <p>The British Columbia Lottery Corporation (BCLC) reported about <b>{cash(fiscal.revenue).short}</b> in revenue across its products. Expenses and indirect tax reduce that to net income. Subtract the federal payment to find the provincial distribution.</p>
+          <p>The distribution includes revenue sharing with First Nations. The accounts also record about <b>{cash(fiscal.cashPaid).short}</b> in cash payments to B.C. ({cash(fiscal.cashPaid).exact}). Timing differences explain why the two measures differ.</p>
           <a href={statements+"#page=76"} target="_blank" rel="noopener noreferrer">BCLC audited accounts · note 20 ↗</a>
         </div>
         <div className={s.ledger}>
           <small>Year ended 31 March 2025 · CAD</small>
           <dl>{rows.map(([label,n],i)=><div key={label}>
-            <dt>{label}</dt><dd>{[1,2,4].includes(i)?"− ":""}{cash(n)}</dd>
+            <dt>{label}</dt><dd><Figure value={n*1000*([1,2,4].includes(i)?-1:1)} unit="CAD"/></dd>
           </div>)}</dl>
           <a href={statements} rel="noopener noreferrer" target="_blank">Income and equity statements · pp. 5–6 ↗</a>
         </div>
