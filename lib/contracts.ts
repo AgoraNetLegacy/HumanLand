@@ -1,3 +1,4 @@
+import {randomUUID} from "node:crypto";
 import {Prisma,type PrismaClient} from "@prisma/client";
 import {getLabSession,passkeyLabConfig} from "./passkey-lab";
 import {communityTransaction,CommunityUpdateRequired} from "./community-db";
@@ -13,7 +14,7 @@ type People={memberId:string;role:string}[];
 const snapshot={isolationLevel:Prisma.TransactionIsolationLevel.RepeatableRead};
 const sourceFields={version:true,summary:true,dissent:true,nextStep:true,invalidatedAt:true} as const;
 const currentFinding={orderBy:{version:"desc"},take:1,select:sourceFields} as const;
-const revisions={id:true,revision:true,roster:true,topic:true,terms:true,sourceVersion:true,
+const revisions={authorId:true,series:true,id:true,revision:true,roster:true,topic:true,terms:true,sourceVersion:true,
   withdrawnAt:true,edition:true,publishedAt:true,
   reviews:{orderBy:{sequence:"asc"},select:{memberId:true,action:true,field:true,reason:true}}
 } as const;
@@ -30,16 +31,13 @@ function matches(ids:string[],members:People){
   const current=rosterOf(members);
   return ids.length>=2&&ids.length===current.length&&ids.every((id,i)=>id===current[i]);
 }
-function votes(roster:string[],events:Event[],memberId:string){
+function feedback(roster:string[],events:Event[],memberId:string){
   const latest=new Map(events.map(e=>[e.memberId,e]));
   const responses=roster.map(id=>latest.get(id));
   const requests=responses.flatMap(e=>e?.action==="contract-request"?[
     {field:fields[e.field as Term],reason:reasons[e.reason as keyof typeof reasons]}
   ]:[]);
-  const consented=responses.filter(e=>e?.action==="contract-consent").length;
-  const mine=latest.get(memberId);
-  return {requests,consented,total:roster.length,unanimous:roster.length>=2&&consented===roster.length,
-    mine:mine?.action==="contract-consent"?"consent":mine?.action==="contract-request"?"request":"pending"};
+  return {requests,mine:latest.get(memberId)?.action==="contract-request"?"request":"pending"};
 }
 
 // Anonymous projections deliberately omit roster, internal sequence, draft IDs,
@@ -51,9 +49,9 @@ export async function publicContracts(db:PrismaClient,workshopId?:string){
     const rows=await tx.labContractRevision.findMany({
       where:{workshopId,edition:{not:null},publishedAt:{not:null},withdrawnAt:null,
         source:{workshop:{passkeyLabWorkshop:{isNot:null}}}},
-      ...(workshopId?{}:{distinct:["workshopId" as const]}),
+      ...(workshopId?{}:{distinct:["workshopId" as const,"series" as const]}),
       orderBy:workshopId?[{edition:"desc"}]:[{publishedAt:"desc"},{edition:"desc"},{workshopId:"asc"}],
-      select:{workshopId:true,edition:true,topic:true,terms:true,sourceVersion:true,publishedAt:true,
+      select:{workshopId:true,series:true,edition:true,topic:true,terms:true,sourceVersion:true,publishedAt:true,
         source:{select:{...sourceFields,workshop:{select:{title:true,findings:{orderBy:{version:"desc"},take:1,
           select:{version:true,invalidatedAt:true}}}}}}}
     });
@@ -66,7 +64,7 @@ export async function publicContracts(db:PrismaClient,workshopId?:string){
   },snapshot);
 }
 
-export async function contractWorkspace(db:PrismaClient,secret:unknown,workshopId?:string){
+export async function contractWorkspace(db:PrismaClient,secret:unknown,workshopId?:string,selected?:string){
   passkeyLabConfig();
   if(!secret)return null;
   return communityTransaction(db,async tx=>{
@@ -86,28 +84,35 @@ export async function contractWorkspace(db:PrismaClient,secret:unknown,workshopI
       title:true,findings:currentFinding,members:{select:{memberId:true,role:true}}
     }});
     if(!workshop)return null;
-    const [last,prior]=await Promise.all([
-      tx.labContractRevision.findFirst({where:{workshopId},orderBy:{revision:"desc"},select:revisions}),
-      tx.labContractRevision.findFirst({where:{workshopId,edition:{not:null}},orderBy:{edition:"desc"},
-        select:{edition:true,sourceVersion:true,topic:true,terms:true}})
-    ]);
-    // A participant added later cannot inspect an earlier private draft.
-    if(last&&!last.publishedAt&&!last.roster.includes(memberId))return null;
+    const seriesList=await tx.labContractRevision.findMany({
+      where:{workshopId,roster:{has:memberId}},distinct:["series"],orderBy:{revision:"desc"},
+      select:{series:true,authorId:true,terms:true}
+    });
+    const choices=seriesList.map(r=>({series:r.series,own:r.authorId===memberId,title:termsOf(r.terms).title}));
+    const own=choices.find(c=>c.own);
+    const series=selected??own?.series;
+    if(series&&!choices.some(c=>c.series===series))return null;
+    const last=series?await tx.labContractRevision.findFirst({
+      where:{workshopId,series},orderBy:{revision:"desc"},select:revisions
+    }):null;
+    if(last&&!last.roster.includes(memberId))return null;
+    const prior=series?await tx.labContractRevision.findFirst({where:{workshopId,series,edition:{not:null}},
+      orderBy:{edition:"desc"},select:{edition:true,sourceVersion:true,topic:true,terms:true}}):null;
     const latest=last&&{
       id:last.id,revision:last.revision,topic:last.topic,terms:termsOf(last.terms),sourceVersion:last.sourceVersion,
       state:last.publishedAt?"published":last.withdrawnAt?"withdrawn":"review",
       sequence:last.reviews.length,sameRoster:matches(last.roster,workshop.members),
-      ...votes(last.roster,last.reviews,memberId)
+      ...feedback(last.roster,last.reviews,memberId)
     };
     const previous=latest&&latest.revision>1?await tx.labContractRevision.findFirst({
-      where:{workshopId,revision:latest.revision-1,roster:{has:memberId}},
+      where:{workshopId,series,revision:latest.revision-1,roster:{has:memberId}},
       select:{terms:true,topic:true,sourceVersion:true,roster:true,reviews:revisions.reviews}
     }):null;
     return {handle,options:[],current:{workshopId,title:workshop.title,source:workshop.findings[0],
-      facilitator:workshop.members.some(m=>m.memberId===memberId&&m.role==="facilitator"),
+      choices,series,author:!last||last.authorId===memberId,legacy:series==="legacy",
       count:workshop.members.length,latest,
       previous:previous&&{topic:previous.topic,sourceVersion:previous.sourceVersion,terms:termsOf(previous.terms),
-        requests:votes(previous.roster,previous.reviews,memberId).requests},
+        requests:feedback(previous.roster,previous.reviews,memberId).requests},
       published:prior&&{...prior,terms:termsOf(prior.terms)}
     }};
   },snapshot);
@@ -116,66 +121,67 @@ export type ContractWorkspace=NonNullable<NonNullable<Awaited<ReturnType<typeof 
 
 function stale():never{throw new WorkshopError("The finding, proposal or review changed. Reload and check the latest text.",409)}
 function denied():never{throw new WorkshopError("This action is unavailable for your workshop role.",403)}
-async function activeRoster(tx:Tx,ids:string[]){
-  if(ids.length<2)throw new WorkshopError("A workshop needs at least two members to review a proposal.",409);
-  const rows=await tx.$queryRaw<{memberId:string}[]>`SELECT "memberId" FROM "PasskeyLabMembership"
-    WHERE "memberId" IN (${Prisma.join(ids)}) AND "revokedAt" IS NULL FOR SHARE`;
-  if(rows.length!==ids.length)throw new WorkshopError("All workshop memberships must still be active.",409);
-}
-
 // Called ONLY from projectAction after the account, workshop and session
 // locks, exact-payload decision proof and participant checks in that transaction.
 export async function changeContract(tx:Tx,workshopId:string,memberId:string,members:People,
   source:{version:number;invalidatedAt:Date|null},action:typeof contractActions[number],input:Record<string,unknown>){
   check(tx);
-  const last=await tx.labContractRevision.findFirst({where:{workshopId},orderBy:{revision:"desc"},select:revisions});
+  // A null target always means the caller's own series. An explicit target
+  // selects the series, never an older revision or someone else's authority.
+  const target=typeof input.revisionId==="string"?await tx.labContractRevision.findFirst({
+    where:{id:input.revisionId,workshopId,roster:{has:memberId}},select:{series:true,authorId:true}
+  }):null;
+  if(input.revisionId!==null&&!target)stale();
+  if(target&&!target.authorId)throw new WorkshopError("Earlier workshop drafts are archived and cannot be released.",409);
+  const where=target?{workshopId,series:target.series}:{workshopId,authorId:memberId};
+  const last=await tx.labContractRevision.findFirst({where,orderBy:{revision:"desc"},select:revisions});
   const state=!last?"empty":last.publishedAt?"published":last.withdrawnAt?"withdrawn":"review";
-  if(input.sourceVersion!==source.version||input.revisionId!==(last?.id??null)||
-    input.sequence!==(last?.reviews.length??0)||input.state!==state)stale();
-  const facilitator=members.some(m=>m.memberId===memberId&&m.role==="facilitator");
+  if(input.sourceVersion!==source.version||input.revisionId!==(last?.id??null)||input.state!==state)stale();
+  // Responses do not edit the author's public text or veto publication.
+  if((action==="contract-request"||action==="contract-retract")&&input.sequence!==(last?.reviews.length??0))stale();
+  const author=!last||last.authorId===memberId;
   const ids=rosterOf(members);
   const today=new Date().toISOString().slice(0,10);
   if(action==="contract-propose"){
-    if(!facilitator)denied();
+    if(!author)denied();
     if(source.invalidatedAt||last&&!last.roster.includes(memberId))stale();
     const terms=termsOf(input.terms);
     const prompt=promptTemplate(input.topic);
     if(!prompt||terms.reviewOn<=today)throw new WorkshopError("Choose a World Challenge and a future reconsideration date (UTC).");
     if(last){
       if(last.topic!==prompt.prompt&&await tx.labContractRevision.findFirst({
-        where:{workshopId,edition:{not:null}},select:{edition:true}
+        where:{...where,edition:{not:null}},select:{edition:true}
       }))throw new WorkshopError("Keep the same challenge as the public edition.");
       if(state!=="withdrawn"&&last.topic===prompt.prompt&&source.version===last.sourceVersion&&matches(last.roster,members)&&
         !differences(termsOf(last.terms),terms).some(k=>k!=="change"))
         throw new WorkshopError("Revise a term before requesting a new review.");
     }
-    await activeRoster(tx,ids);
-    await tx.labContractRevision.create({data:{workshopId,sourceVersion:source.version,topic:prompt.prompt,
+    if(ids.length<2)stale();
+    await tx.labContractRevision.create({data:{workshopId,series:last?.series??randomUUID(),authorId:memberId,sourceVersion:source.version,topic:prompt.prompt,
       terms,revision:(last?.revision??0)+1,roster:ids}});
     return;
   }
-  if(!last||state!=="review"||!last.roster.includes(memberId))stale();
+  if(!last||state==="withdrawn"||!last.roster.includes(memberId))stale();
+  if(state==="published"&&(action==="contract-publish"||action==="contract-withdraw"))stale();
   if(action==="contract-withdraw"){
-    if(!facilitator)denied();
+    if(!author)denied();
     await tx.labContractRevision.update({where:{id:last.id},data:{withdrawnAt:new Date()}});
     return;
   }
-  const result=votes(last.roster,last.reviews,memberId);
+  const result=feedback(last.roster,last.reviews,memberId);
   if(action==="contract-retract"){
     if(result.mine==="pending")stale();
   }else{
     if(source.invalidatedAt||last.sourceVersion!==source.version||!matches(last.roster,members))stale();
     if(termsOf(last.terms).reviewOn<=today)throw new WorkshopError("The review date passed. Revise the proposal.",409);
     if(action==="contract-publish"){
-      if(!facilitator)denied();
-      if(!result.unanimous)throw new WorkshopError("Every member must consent to sharing this revision.",409);
-      await activeRoster(tx,ids);
-      const prior=await tx.labContractRevision.findFirst({where:{workshopId,edition:{not:null}},
+      if(!author)denied();
+      if(input.publicTextConfirmed!==true)throw new WorkshopError("Confirm that you can publish these exact terms without private material.");
+      const prior=await tx.labContractRevision.findFirst({where:{...where,edition:{not:null}},
         orderBy:{edition:"desc"},select:{edition:true}});
       await tx.labContractRevision.update({where:{id:last.id},data:{publishedAt:new Date(),edition:(prior?.edition??0)+1}});
       return;
     }
-    if(action==="contract-consent"&&result.mine==="consent")stale();
     if(action==="contract-request"&&(typeof input.field!=="string"||!Object.hasOwn(fields,input.field)||
       typeof input.reason!=="string"||!Object.hasOwn(reasons,input.reason)))throw new WorkshopError("Choose a term and a reason.");
   }

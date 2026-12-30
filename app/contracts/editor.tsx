@@ -22,8 +22,8 @@ function Write({state,send}:{state:ContractWorkspace;send:Send}){
   const {latest,published}=state;
   return <details className={s.card}>
     <summary>{latest?"Prepare a revised proposal":"Draft a social contract"}</summary>
-    <p>Use fictional details. Everyone in this workshop can read a submitted revision. The local operator can access it. Leave out personal details, private contributions and poll choices.</p>
-    <p>Edits stay on this page until you submit. A new revision replaces the one under review and resets all permissions to share. Earlier public editions remain visible.</p>
+    <p>Write in your own words using fictional details and public sources. Workshop members and the local operator can read the submission. Leave out private contributions, names and poll choices.</p>
+    <p>Edits stay on this page until you submit. A new revision starts a separate review. Only you can release your text. Earlier public editions remain visible.</p>
     <form method="post" onSubmit={e=>composer(e,send,published?.topic)}>
       {published?<p>World Challenge · {promptTemplate(published.topic)?.title}</p>:
         <label>World Challenge<select required name="topic" defaultValue={latest?.topic??""}>
@@ -46,22 +46,23 @@ function Write({state,send}:{state:ContractWorkspace;send:Send}){
   </details>;
 }
 
-function Review({latest,send,facilitator,paused}:{latest:NonNullable<ContractWorkspace["latest"]>;send:Send;facilitator:boolean;paused:boolean}){
+function Review({latest,send,author,paused}:{latest:NonNullable<ContractWorkspace["latest"]>;send:Send;author:boolean;paused:boolean}){
   const expired=latest.terms.reviewOn<=new Date().toISOString().slice(0,10);
-  return <section className={s.card} aria-label="Permission to share">
-    <h2>May we share this revision?</h2>
-    <p>Consent lets the facilitator publish the exact text and its finding link in this demo. You can change your answer until publication. It records no vote on adopting the proposal.</p>
-    <p aria-live="polite"><strong>{latest.consented} of {latest.total} consented</strong> · Your response · {latest.mine==="consent"?"Consented":latest.mine==="request"?"Change requested":"Pending"}</p>
+  const [confirmed,setConfirmed]=useState(false);
+  const draft=latest.state==="review";
+  return <section className={s.card} aria-label="Workshop feedback">
+    <h2>Discuss this proposal</h2>
+    <p>Requests stay inside the workshop. You can disagree, suggest a change or write your own alternative. No response is required for publication.</p>
+    <p aria-live="polite">Your response · {latest.mine==="request"?"Change requested":"No request"}</p>
     {latest.requests.length>0&&<>
       <h3>Open requests</h3>
       <ul>{latest.requests.map((r,i)=><li key={i}>{r.field} · {r.reason}</li>)}</ul>
     </>}
-    {expired&&<p className={s.warning}>Choose a new review date in a revised proposal before publishing.</p>}
+    {expired&&author&&draft&&<p className={s.warning}>Choose a new review date in a revised proposal before publishing.</p>}
     {!paused&&!expired&&<>
-      <button className={s.primary} type="button" disabled={latest.mine==="consent"} onClick={()=>send("contract-consent")}>Consent to share revision {latest.revision}</button>
       <details className={s.compare}>
         <summary>Request a change</summary>
-        <p>Members see the term and reason. This replaces any consent you gave for this revision.</p>
+        <p>Members see the term and reason. A new request replaces your previous one.</p>
         <form method="post" onSubmit={event=>{
           event.preventDefault();
           const data=new FormData(event.currentTarget);
@@ -76,9 +77,13 @@ function Review({latest,send,facilitator,paused}:{latest:NonNullable<ContractWor
       </details>
     </>}
     {latest.mine!=="pending"&&<button type="button" onClick={()=>send("contract-retract")}>Retract my response</button>}
-    {facilitator&&<>
-      <p>Every member must consent to this revision before it can be shared. Public editions stay in the history.</p>
-      <button className={s.primary} type="button" disabled={paused||expired||!latest.unanimous} onClick={()=>send("contract-publish")}>Publish proposal</button>
+    {author&&draft&&<>
+      <h2>Publish for discussion</h2>
+      <p>Anyone who can access this demo will see all the terms above, including the reason for revision, the challenge and public finding. Your handle and private review history stay out of the public record. Published editions remain visible.</p>
+      <p>You speak for yourself. The affected community decides whether and how to adopt a proposal.</p>
+      <label className={s.confirm}><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
+        I can publish these exact terms and have left out private material.</label>
+      <button className={s.primary} type="button" disabled={paused||expired||!confirmed} onClick={()=>send("contract-publish",{publicTextConfirmed:confirmed})}>Publish proposal</button>
       <button type="button" onClick={()=>send("contract-withdraw")}>Withdraw draft from review</button>
     </>}
   </section>;
@@ -92,7 +97,7 @@ export function Editor({state,handle}:{state:ContractWorkspace;handle:string}){
   const alert=useRef<HTMLParagraphElement>(null);
   useEffect(()=>setReady(true),[]);
   useEffect(()=>{if(error)alert.current?.focus()},[error]);
-  const {latest,source,facilitator,workshopId,previous,published}=state;
+  const {latest,source,author,workshopId,previous,published}=state;
   const paused=!!source.invalidatedAt||state.count<2;
   const stale=!!latest&&(source.version!==latest.sourceVersion||!latest.sameRoster);
   const send:Send=(action,extra={})=>{
@@ -114,10 +119,16 @@ export function Editor({state,handle}:{state:ContractWorkspace;handle:string}){
   };
 
   return <>
-    <small>Workshop members · {facilitator?"Facilitator":"Participant"}</small>
+    <small>Workshop members · {author?"Your proposal":state.legacy?"Archive":"Member proposal"}</small>
     <h1>{state.title}</h1>
     <a href={"/account-workshops?w="+encodeURIComponent(workshopId)}>Return to the workshop →</a>
-    {published&&<a href={"/contracts?record="+encodeURIComponent(workshopId)}>Read public edition {published.edition} →</a>}
+    <nav className={s.tabs} aria-label="Workshop proposals">
+      <a href={"/contracts?w="+encodeURIComponent(workshopId)} aria-current={author?"page":undefined}>My proposal</a>
+      {state.choices.filter(c=>!c.own).map(c=><a key={c.series} href={"/contracts?w="+encodeURIComponent(workshopId)+"&series="+c.series}
+        aria-current={state.series===c.series?"page":undefined}>{c.series==="legacy"?"Archive":"Review"} · {c.title}</a>)}
+    </nav>
+    {state.legacy&&<p>Earlier workshop submissions are archived. Private drafts remain private. Start an independent proposal in your own words under My proposal.</p>}
+    {published&&<a href={"/contracts?record="+encodeURIComponent(workshopId)+"&series="+state.series}>Read public edition {published.edition} →</a>}
     <Source workshopId={workshopId} {...source}/>
     {paused?<p className={s.warning}>{source.invalidatedAt?"The finding is under review. Wait for a revised publication.":"At least two active workshop members are needed."}</p>:
       stale&&<p className={s.warning}>The source or workshop membership changed. A new revision needs fresh review.</p>}
@@ -136,14 +147,14 @@ export function Editor({state,handle}:{state:ContractWorkspace;handle:string}){
       {previous&&<Compare before={previous.terms} after={latest.terms} label="Compare with the previous revision"/>}
       {published&&latest.state!=="published"&&<Compare before={published.terms} after={latest.terms} label="Compare with the public edition"/>}
       <TermsView terms={latest.terms}/>
-    </section>:<p>{facilitator?"Turn this finding into a proposal for the workshop.":"The facilitator can draft a proposal from this finding. You can review it here."}</p>}
+    </section>:<p>{"Use the public finding to write your own proposal. Select another member’s proposal above to give feedback."}</p>}
     <p>Each action requires a fresh check in the standard demo. Refresh to see responses from other members.</p>
     <p role="status">{busy?"Checking the proposal…":""}</p>
     {error&&<p className={s.warning} role="alert" ref={alert} tabIndex={-1}>{error}</p>}
     <fieldset className={s.controls} disabled={!ready||busy}>
       <legend>Workshop actions</legend>
-      {latest?.state==="review"&&<Review latest={latest} send={send} facilitator={facilitator} paused={paused||stale}/>}
-      {facilitator&&!paused&&<Write state={state} send={send}/>}
+      {latest&&!state.legacy&&latest.state!=="withdrawn"&&<Review latest={latest} send={send} author={author} paused={paused||stale}/>}
+      {author&&!paused&&<Write state={state} send={send}/>}
     </fieldset>
   </>;
 }

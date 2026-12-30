@@ -1007,7 +1007,7 @@ try {
 
   const accounts=[alice,ben,casey],originalRecord=publicPage.url();
   let currentReviewer=alice;
-  await checkContracts({origin,id,guest:publicPage,count:accounts.length,asMember:async i=>{
+  await checkContracts({origin,id,guest:publicPage,asMember:async i=>{
     if(accounts[i]!==currentReviewer){
       await signOut();await signIn(accounts[i]);currentReviewer=accounts[i];
     }

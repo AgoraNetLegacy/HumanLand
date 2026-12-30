@@ -2,7 +2,7 @@
 
 **Investigate an everyday problem. Check the evidence. Test a practical fix.**
 
-HumanLand is a free, open-source platform for human-led problem solving. People can question a claim, compare explanations and keep a record of what changed. Our goal is a **human-only space for participation and decisions**. AI can assist research. People retain authority.
+HumanLand is a free, open-source platform for human-led problem solving. People can question a claim, compare explanations and keep a record of what changed. Our goal is a **human-only space for participation and decisions**. AI can assist research. People retain authority. **HumanLand makes proposals visible for discussion. Affected communities decide whether and how to adopt them.**
 
 [Why HumanLand](docs/HUMANLAND-WHY.md) · [Draft founding charter](docs/FOUNDING-CHARTER.md) · [Development plan](docs/PUBLIC-PROBLEM-SOLVING.md)
 
@@ -74,7 +74,7 @@ Under **Practice investigations**, choose one of twelve fictional investigations
 
 ### Living Social Contracts
 
-[Compare two proposed promises](http://localhost:3000/contracts/example) about protecting services if gambling income falls. These are editorial examples. Open [Social contracts](http://localhost:3000/contracts) to read published proposals or start from a workshop finding. Members can request changes, compare revisions and give permission to share the exact text. Every member must consent before the facilitator can publish. Sharing a proposal does not adopt it. [Walkthrough and privacy limits](docs/LIVING-SOCIAL-CONTRACTS.md)
+[Compare two proposed promises](http://localhost:3000/contracts/example) about protecting services if gambling income falls. These are editorial examples. Open [Social contracts](http://localhost:3000/contracts) to read published proposals or start from a workshop finding. Each workshop member can publish an independent proposal even if others disagree. Compare proposals from the same finding and follow each one’s revisions. Requests for changes stay inside the workshop. Public editions carry no collective endorsement. [Walkthrough and privacy limits](docs/LIVING-SOCIAL-CONTRACTS.md)
 
 ### Housing example
 

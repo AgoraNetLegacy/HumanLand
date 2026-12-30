@@ -882,13 +882,15 @@ model LabEndorsement {
   @@index([contributionId])
 }
 
-// One series per workshop. Internal review numbers stay private. Public
+// One independent series per workshop member. Internal review numbers stay private. Public
 // editions have a separate sequence so withdrawn drafts leave no visible gap.
 model LabContractRevision {
   id            String @id @default(cuid())
   workshopId    String
   sourceVersion Int
   source        Finding @relation(fields:[workshopId,sourceVersion],references:[workshopId,version],onDelete:Cascade)
+  series        String @default("legacy")
+  authorId      String?
   revision      Int
   topic         String
   terms         Json
@@ -898,12 +900,13 @@ model LabContractRevision {
   edition       Int?
   publishedAt   DateTime?
   reviews       LabContractReview[]
-  @@unique([workshopId, revision])
-  @@unique([workshopId, edition])
+  @@unique([workshopId, series, revision])
+  @@unique([workshopId, authorId, revision])
+  @@unique([workshopId, series, edition])
   @@index([publishedAt])
 }
 
-// Append-only decisions on permission to share an exact proposal.
+// Private feedback and historical permission records.
 // Draft text, objections and member identifiers never enter a public export.
 model LabContractReview {
   revisionId String

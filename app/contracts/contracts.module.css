@@ -40,3 +40,5 @@
   .feature>div+div{border:0;border-top:1px solid #65937e;padding:12px 0 0}
   .main a {margin-right:8px}
 }
+.controls .confirm {display:flex;align-items:flex-start;gap:10px}
+.controls .confirm input {width:20px;min-width:20px;min-height:20px;height:20px;margin:2px 0;accent-color:#174e3c}

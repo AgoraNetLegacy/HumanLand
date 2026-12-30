@@ -37,10 +37,9 @@ export async function confirmDecision(area:DecisionArea,decision:Record<string,u
  const label=area==="project"&&isContractAction(decision.action)?({
   "contract-propose":"submitting this proposal for private review",
   "contract-request":"requesting a change to this revision",
-  "contract-consent":"permission to share this revision publicly in the demo",
   "contract-retract":"retracting your response to this revision",
   "contract-withdraw":"withdrawing this proposal from review",
-  "contract-publish":"publishing this exact proposal in the demo history"
+  "contract-publish":"publishing your own proposal for public discussion"
  })[decision.action]:area==="workshop"&&decision.action==="endorse"?(decision.replaceId?"switching your endorsement to the corrected version":"private endorsement of the reviewed version"):
   area==="workshop"&&decision.action==="finish-demo"?"ending the objection period early":
   area==="workshop"&&decision.action==="resolve"?(decision.preserve===true?"preserving the objection":"marking the objection answered"):

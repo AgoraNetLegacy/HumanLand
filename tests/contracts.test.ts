@@ -24,7 +24,7 @@ async function payload(action:string,i=0,extra:Record<string,unknown>={}){
 const act=async(action:string,i=0,extra:Record<string,unknown>={})=>
   checkedProjectAction(db,secrets[i],await payload(action,i,extra));
 const propose=(proposal=terms)=>act("propose",0,{terms:proposal,topic});
-async function consent(){await act("consent");await act("consent",1)}
+const publish=()=>act("publish",0,{publicTextConfirmed:true});
 let safe=false;
 beforeAll(async()=>{
   if(process.env.NODE_ENV==="production"||new URL(process.env.DATABASE_URL!).pathname!=="/humanland_test")throw Error("Isolated database only");
@@ -63,7 +63,7 @@ it("protects every contract action with an independent, scoped decision check",a
   expect(await contractWorkspace(db,undefined,workshopId)).toBeNull();
   const outsider=await payload("propose",2,{topic,terms});
   await expect(checkedProjectAction(db,secrets[2],outsider)).rejects.toMatchObject({status:403});
-  await expect(act("propose",1,{topic,terms})).rejects.toMatchObject({status:403});
+
   await expect(act("propose",0,{topic:"question-invented",terms})).rejects.toThrow();
   await expect(propose({...terms,reviewOn:"2000-02-01"})).rejects.toThrow();
   expect((await read())?.latest).toBeNull();
@@ -86,28 +86,30 @@ it("keeps objections private, rejects stale reviews and starts a new round on re
   const finding=await readPublicRecord(db,workshopId);
   await propose();
   expect(await publicRead()).toEqual([]);
-  const stale=await payload("consent",1);
-  await act("consent");
-  await expect(checkedProjectAction(db,secrets[1],stale)).rejects.toMatchObject({status:409});
+  const stale=await payload("request",1,{field:"scope",reason:"clarify"});
   await act("request",1,{field:"evidence",reason:"missing"});
+  await expect(checkedProjectAction(db,secrets[1],stale)).rejects.toMatchObject({status:409});
   expect((await read())?.latest?.requests).toHaveLength(1);
-  await expect(act("publish")).rejects.toMatchObject({status:409});
+  await expect(act("publish")).rejects.toThrow("Confirm");
   await expect(propose({...terms,change:"Only a new reason"})).rejects.toThrow();
   await propose(updated);
-  const current=(await read(1))!;
-  expect(current.latest).toMatchObject({revision:2,consented:0,requests:[],sequence:0});
+  const current=(await read())!;
+  expect(current.latest).toMatchObject({revision:2,requests:[],sequence:0});
   expect(current.previous!.requests).toEqual([{field:"Evidence, sources and limits",reason:"Include an affected group"}]);
   expect(differences(current.previous!.terms,current.latest!.terms)).toContain("duties");
-  await consent();
-  await expect(act("publish",1)).rejects.toMatchObject({status:403});
+  await expect(act("publish",1,{publicTextConfirmed:true})).rejects.toMatchObject({status:403});
+  await expect(act("withdraw",1)).rejects.toMatchObject({status:403});
+  await expect(act("propose",1,{topic,terms})).rejects.toMatchObject({status:403});
+  const release=await payload("publish",0,{publicTextConfirmed:true});
+  await act("request",1,{field:"duties",reason:"harm"});
   await act("retract",1);
-  await expect(act("publish")).rejects.toMatchObject({status:409});
-  await act("consent",1);
-  await act("publish");
+  await act("request",1,{field:"trial",reason:"dissent"});
+  await checkedProjectAction(db,secrets[0],release);
+  expect((await read())?.latest?.requests).toHaveLength(1);
   const rows=await publicRead();
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({edition:1,sourceVersion:1,topic,terms:updated,finding:{dissent:"Check the cost"}});
-  for(const privateText of ["roster","requests","revision","memberId",...handles,terms.principle])
+  for(const privateText of ["authorId","Preserve a disagreement","roster","requests","revision","memberId",...handles,terms.principle])
     expect(JSON.stringify(rows)).not.toContain(privateText);
   expect(await readPublicRecord(db,workshopId)).toEqual(finding);
   await expect(act("withdraw")).rejects.toThrow();
@@ -115,18 +117,18 @@ it("keeps objections private, rejects stale reviews and starts a new round on re
 });
 
 it("preserves published terms, hides withdrawn work and pauses on changed findings",async()=>{
-  await propose();await consent();await act("publish");
+  await propose();await publish();
   const original=await publicRead();
   await propose(updated);await act("withdraw");
   expect(await publicRead()).toEqual(original);
-  await expect(act("consent",1)).rejects.toThrow();
-  await propose(updated);await consent();
+  await expect(act("request",1,{field:"trial",reason:"harm"})).rejects.toThrow();
+  await propose(updated);
   await db.finding.updateMany({where:{workshopId},data:{invalidatedAt:new Date()}});
   expect((await publicRead())[0].historical).toBe(true);
-  await expect(act("publish")).rejects.toMatchObject({status:409});
+  await expect(publish()).rejects.toMatchObject({status:409});
   await db.finding.create({data:{workshopId,version:2,summary:"Revision",dissent:"Cost",nextStep:"Review"}});
-  await expect(act("publish")).rejects.toMatchObject({status:409});
-  await propose(updated);await consent();await act("publish");
+  await expect(publish()).rejects.toMatchObject({status:409});
+  await propose(updated);await publish();
   const rows=await publicRead();
   expect(rows.map(x=>[x.edition,x.sourceVersion,x.historical])).toEqual([[2,2,false],[1,1,true]]);
   expect(rows[1].terms).toEqual(terms);
@@ -138,21 +140,60 @@ it("allows correcting the topic during private review, then preserves the publis
   await propose();
   await act("propose",0,{terms,topic:corrected});
   expect((await read())?.previous?.topic).toBe(topic);
-  await consent();
-  await act("publish");
+
+  await publish();
   await act("propose",0,{terms:updated,topic:corrected});
   await expect(propose()).rejects.toThrow("same challenge");
   expect((await publicRead())[0].topic).toBe(corrected);
 });
 
-it("checks active reviewers and serializes concurrent decisions",async()=>{
+it("gives participants independent public histories without facilitator permission",async()=>{
+  const alternative={...terms,title:"Independent alternative"};
   await propose();
-  const inputs=await Promise.all([payload("consent"),payload("consent",1)]);
-  const results=await Promise.allSettled(inputs.map((input,i)=>checkedProjectAction(db,secrets[i],input)));
+  const own=async(action:string,extra:Record<string,unknown>)=>{
+    const current=(await read(1))!;
+    await checkedProjectAction(db,secrets[1],{...await payload(action,1,extra),
+      revisionId:current.latest?.id??null,state:current.latest?.state??"empty",sequence:0});
+  };
+  await own("propose",{topic,terms:alternative});
+  await own("publish",{publicTextConfirmed:true});
+  expect((await publicRead()).map(r=>r.terms.title)).toEqual([alternative.title]);
+  const publicVersion=(await publicRead())[0];
+  await act("request",1,{field:"scope",reason:"clarify"});
+  await publish();
+  const listed=(await publicContracts(db)).filter(r=>r.workshopId===workshopId);
+  expect(new Set(listed.map(r=>r.series)).size).toBe(2);
+  expect(listed.map(r=>r.edition)).toEqual([1,1]);
+  const view=await contractWorkspace(db,secrets[0],workshopId,publicVersion.series);
+  expect(view?.current?.author).toBe(false);
+  expect(view?.current?.latest?.terms.title).toBe(alternative.title);
+  expect(await contractWorkspace(db,secrets[2],workshopId,publicVersion.series)).toBeNull();
+});
+
+it("keeps earlier private workshop submissions sealed and public editions readable",async()=>{
+  const data={workshopId,sourceVersion:1,topic,roster:handles.slice(0,2)};
+  await db.labContractRevision.create({data:{...data,revision:1,terms,edition:1,publishedAt:new Date()}});
+  const legacy=await db.labContractRevision.create({data:{...data,revision:2,terms:updated}});
+  await expect(act("publish",0,{revisionId:legacy.id,state:"review",publicTextConfirmed:true})).rejects.toMatchObject({status:409});
+  expect((await read())?.latest).toBeNull();
+  expect((await publicRead()).map(r=>r.terms)).toEqual([terms]);
+  await propose();
+  await publish();
+  expect((await publicRead()).map(r=>r.edition)).toEqual([1,1]);
+});
+
+it("checks the author account and serializes concurrent publication",async()=>{
+  await propose();
+  const stale=await payload("publish",0,{publicTextConfirmed:true});
+  await propose(updated);
+  await expect(checkedProjectAction(db,secrets[0],stale)).rejects.toMatchObject({status:409});
+  await db.passkeyLabMembership.update({where:{id:handles[0]},data:{revokedAt:new Date()}});
+  expect(await read()).toBeUndefined();
+  await expect(projectAction(db,secrets[0],stale)).rejects.toMatchObject({status:403});
+  await db.passkeyLabMembership.update({where:{id:handles[0]},data:{revokedAt:null}});
+  const release=await payload("publish",0,{publicTextConfirmed:true});
+  await confirmProjectAction(db,secrets[0],release);
+  const results=await Promise.allSettled([0,1].map(()=>projectAction(db,secrets[0],release)));
   expect(results.filter(r=>r.status==="fulfilled")).toHaveLength(1);
-  await act("consent",results[0].status==="fulfilled"?1:0);
-  await db.passkeyLabMembership.update({where:{id:handles[1]},data:{revokedAt:new Date()}});
-  expect(await read(1)).toBeUndefined();
-  await expect(act("publish")).rejects.toMatchObject({status:409});
-  expect(await publicRead()).toEqual([]);
+  expect(await publicRead()).toHaveLength(1);
 });

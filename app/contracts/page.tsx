@@ -19,11 +19,23 @@ export const metadata={title:"Living Social Contracts · HumanLand"};
 type Public=Awaited<ReturnType<typeof publicContracts>>;
 type Private=Awaited<ReturnType<typeof contractWorkspace>>;
 
-function History({rows}:{rows:Public}){
+function History({rows,series}:{rows:Public;series?:string}){
+  const versions=[...new Set(rows.map(r=>r.series))];
+  if(!series&&versions.length>1)return <>
+    <h1>Proposals from this finding</h1>
+    <p>Each proposal has its own history. The affected community decides whether and how to adopt any of them.</p>
+    {versions.map(key=>{
+      const r=rows.find(row=>row.series===key)!;
+      return <p key={key}><a href={"/contracts?record="+encodeURIComponent(r.workshopId)+"&series="+key}>{r.terms.title} →</a></p>;
+    })}
+  </>;
+  if(series)rows=rows.filter(r=>r.series===series);
   if(!rows.length)return <><h1>Proposal history</h1><p>No public proposal is available for this finding.</p></>;
   return <>
     <h1>{rows[0].terms.title}</h1>
-    <p>Each edition has permission to be shared in the local demo. Publication records a proposal. It grants no authority over other people.</p>
+    <p>Open for discussion. Publication implies no workshop endorsement or community decision. The affected community decides whether and how to adopt these terms.</p>
+    {versions.length>1&&<a href={"/contracts?record="+encodeURIComponent(rows[0].workshopId)}>Compare proposals from this finding →</a>}
+    <a href={"/account-workshops?topic="+rows[0].topic}>Start a discussion about this question →</a>
     <nav className={s.tabs} aria-label="Public editions">
       {rows.map(r=><a key={r.edition} href={"#edition-"+r.edition}>Edition {r.edition}</a>)}
     </nav>
@@ -46,7 +58,7 @@ function History({rows}:{rows:Public}){
 function Directory({rows,space}:{rows:Public;space:Private}){
   return <>
     <header className={s.hero}>
-      <small>From a finding to a shared promise</small>
+      <small>Public discussion · Community decisions</small>
       <h1>Living Social Contracts</h1>
       <p className={s.lead}>What can people expect from each other? Start with a finding, name who is responsible and decide when to revisit the promise.</p>
       <a className={s.primary} href="#workshops">Start with a workshop ↓</a>
@@ -70,10 +82,10 @@ function Directory({rows,space}:{rows:Public;space:Private}){
       <section className={s.card} id="public">
         <small>Local public history</small>
         <h2>Published proposals</h2>
-        <p>Every workshop member must agree to share an edition. Consent to share does not mean agreement with its terms. No binding vote takes place here.</p>
+        <p>People can publish proposals even when others disagree. Publication implies no collective endorsement. The affected community decides whether and how to adopt a proposal.</p>
         {!rows.length&&<p>No workshop has published a proposal yet.</p>}
-        {rows.map(r=><div className={s.listing} key={r.workshopId}>
-          <a href={"/contracts?record="+encodeURIComponent(r.workshopId)}>{r.terms.title} →</a>
+        {rows.map(r=><div className={s.listing} key={r.workshopId+r.series}>
+          <a href={"/contracts?record="+encodeURIComponent(r.workshopId)+"&series="+r.series}>{r.terms.title} →</a>
           <p>{r.workshopTitle} · Edition {r.edition} · {r.historical?"Historical source":"Review "+r.terms.reviewOn}</p>
           <ValueLinks entry={promptValues.get(r.topic)}/>
         </div>)}
@@ -81,7 +93,7 @@ function Directory({rows,space}:{rows:Public;space:Private}){
       <section className={s.card} id="workshops">
         <small>Private workshop review</small>
         <h2>From your findings</h2>
-        <p>A facilitator proposes terms after a workshop publishes a finding. Members can challenge a clause, request changes or consent to sharing that exact revision.</p>
+        <p>After a workshop publishes a finding, each member can propose an alternative and choose whether to publish their own words. Change requests stay private.</p>
         {space?.options.map(w=><div className={s.listing} key={w.id}><a href={"/contracts?w="+encodeURIComponent(w.id)}>{w.title} →</a></div>)}
         {!space?.options.length&&(space?<a href="/account-workshops">Find my workshops →</a>:<a href="/passkeys?start=1">Sign in to find a workshop →</a>)}
       </section>
@@ -89,19 +101,19 @@ function Directory({rows,space}:{rows:Public;space:Private}){
   </>;
 }
 
-export default async function Page({searchParams}:{searchParams:Promise<{w?:string;record?:string}>}){
+export default async function Page({searchParams}:{searchParams:Promise<{w?:string;record?:string;series?:string}>}){
   if(!demoEnabled())notFound();
-  const {w,record}=await searchParams;
-  if([w,record].some(k=>k!==undefined&&(typeof k!=="string"||!k||k.length>128))||(w&&record))notFound();
+  const {w,record,series}=await searchParams;
+  if((series!==undefined&&!w&&!record)||[w,record,series].some(k=>k!==undefined&&(typeof k!=="string"||!k||k.length>128))||(w&&record))notFound();
   const local=(await headers()).get("host")===new URL(passkeyLabConfig().origin).host;
   const secret=local&&!record?(await cookies()).get("humanland-passkey-lab-session")?.value:undefined;
-  const space=await contractWorkspace(db,secret,w).catch(updateOnly);
+  const space=await contractWorkspace(db,secret,w,series).catch(updateOnly);
   const rows=w?[]:await publicContracts(db,record).catch(updateOnly);
   return <WorkspaceFrame active="contracts" title="LIVING SOCIAL CONTRACTS" account={space?.handle}>
     <main className={"content product-content "+s.main}>
       {(w||record)&&<a href="/contracts">← Living Social Contracts</a>}
       {space===undefined||rows===undefined?<CommunityUpdate section="Social contracts"/>:
-        record?<History rows={rows}/>:
+        record?<History rows={rows} series={series}/>:
         w?space?.current?<Editor key={[space.handle,w,space.current.latest?.id,space.current.source.version].join("/")}
           state={space.current} handle={space.handle}/>:<><h1>Workshop unavailable</h1><p>Sign in as a participant in a workshop with a published finding.</p></>:
         <Directory rows={rows} space={space}/>}

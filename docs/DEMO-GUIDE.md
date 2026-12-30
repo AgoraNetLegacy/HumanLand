@@ -608,4 +608,4 @@ Only a joined steward can change a community’s values in **Steward tools**. Pu
 
 Open [Social contracts](http://localhost:3000/contracts) and compare the two illustrative B.C. proposals. Look for the new responsibility in the second version and the objection that remains.
 
-For the member walkthrough, start with a published workshop finding. Ask another participant to request a change, revise the promise and check that permission to share resets to zero. After each member consents to the new wording, the facilitator can publish the proposal. A signed-out reader can compare public editions and inspect the source finding. [Full walkthrough, checks and limitations](LIVING-SOCIAL-CONTRACTS.md)
+From a published workshop finding, open **Propose or review a social contract**. Write your own proposal and submit it privately. Have a second member request a change. Keep the request open, review the public text, confirm that it excludes private material and publish. The second member can publish an alternative without your approval. As a signed-out reader, open the finding and compare both histories. [Full walkthrough and limits](LIVING-SOCIAL-CONTRACTS.md)
