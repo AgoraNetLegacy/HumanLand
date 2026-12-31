@@ -1,6 +1,8 @@
 # ![HumanLand — Seed of Life](docs/images/humanland-wordmark.svg)
 
-**Investigate an everyday problem. Check the evidence. Test a practical fix.**
+**[Explore HumanLand](https://humanland.org/) · [Run the full platform locally](#quick-start) · [Contribute](CONTRIBUTING.md)**
+
+How much notice should workers get before a shift changes? What would that mean for someone arranging childcare or getting to a medical appointment? HumanLand helps people investigate questions like these together, compare evidence and test possible solutions.
 
 HumanLand is a free, open-source platform for human-led problem solving. People can question a claim, compare explanations and keep a record of what changed. Our goal is a **human-only space for participation and decisions**. AI can assist research. People retain authority. **HumanLand makes proposals visible for discussion. Affected communities decide whether and how to adopt them.**
 
@@ -8,9 +10,15 @@ HumanLand is a free, open-source platform for human-led problem solving. People 
 
 [Run locally](#quick-start) · [Human-only by design](#human-only-by-design) · [Roadmap](docs/HumanLand-Master-Roadmap.md) · [Current work and test evidence](docs/DELIVERY.md) · [Contribute](CONTRIBUTING.md) · [V3/V4 readiness audit](docs/V3-V4-READINESS.md) · [See what works](docs/REVIEW-STATUS.md) · [Pilot plan](docs/PILOT.md)
 
-**Local prototype · Fictional workshops and dated public statistics · [AGPL-3.0-only](LICENSE)**
+## Public preview
 
-Use [work/passkey-lab](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) for the current demo. Public code review is open. Real enrollment is closed.
+On 30 December 2026 we opened [HumanLand Explore](https://humanland.org/) to the public. Choose a question or take the quick tour. The 12 practice investigations use fictional examples. You can change assumptions and see how the results change. Refreshing clears your inputs. Registration, posting and voting are closed.
+
+[![HumanLand welcome page with practice questions about work schedules, information sources and food prices](docs/images/welcome.png)](https://humanland.org/)
+
+**Want to go deeper?** The [local demo](#quick-start) includes the full World Challenges directory, dated official statistics, workshops and proposal reviews. Use fictional identities and keep the demo on localhost.
+
+[Preview build and deployment](docs/EXPLORE-PREVIEW.md) · [AGPL-3.0-only](LICENSE)
 
 ## Why HumanLand matters
 
@@ -103,9 +111,7 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 
 </details>
 
-![Explore showing the one-minute Water case, three questions a visitor can investigate and a link to compare editions 5 and 6](docs/images/explore.webp)
-
-**Draft a first question.** On [Explore](http://localhost:3000), open the one-minute case and choose **Draft a question for the water board**. Test how much opening the gate could change. Preview and download a plain-text draft with both editions, the unresolved objection and your question. Use fictional text only. No sign-in, posting or account storage.
+**Try it locally.** After [setup](#quick-start), [compare Water editions 5 and 6](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Find the missing route evidence and identify a question the correction still leaves open.
 
 **Take a turn.** [Choose solo practice or a group workshop](docs/USABILITY-JOURNEY.md). For independent review, invite a second participant and wait for them to join before anyone submits. Sign in and open [My workshops](http://localhost:3000/account-workshops). Choose a workshop and follow **Your next step**. Select **Write now** on an open turn, then **Submit contribution**. If your session ends, sign in again from the same tab to keep your draft.
 
@@ -150,17 +156,17 @@ Opening the gate alone still leaves nine homes short. The audit covered one week
 Use Git, Node.js 24 and npm as a regular user. The demo includes PostgreSQL on supported platforms. No separate database, wallet, AI model, service keys or account required.
 
 ```sh
-git clone --branch work/passkey-lab https://github.com/AgoraNetLegacy/HumanLand.git
+git clone --branch main https://github.com/AgoraNetLegacy/HumanLand.git
 cd HumanLand
 npm ci
 npm run demo
 ```
 
-Wait for **HumanLand is ready**, then open [Explore](http://localhost:3000/) in a signed-out browser. Open **Can 81 homes really reach a tap? → Walk the routes → Compare editions 5 and 6**. Find the source, what it missed and the disagreement that survived the correction.
+Wait for **HumanLand is ready**, then open [Explore](http://localhost:3000/) signed out. Take the quick tour or [compare Water editions 5 and 6](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison).
 
 Want to participate? [Try the guided workshop](http://localhost:3000/workshop) with fictional roles. Work through seven phases, from defining a problem to publishing a finding with consent. Keep the demo on localhost.
 
-**Already running it?** Save any unsent text. Stop the original terminal with Ctrl+C. In your `work/passkey-lab` checkout run `git pull --ff-only && npm ci && npm run demo`. Keep `.data` intact.
+**Already running it?** Save any unsent text. Stop the original terminal with Ctrl+C. In your `main` checkout run `git pull --ff-only && npm ci && npm run demo`. Keep `.data` intact.
 
 **Startup trouble?** Run `npm run doctor` with the demo stopped. It checks Node, dependencies, database binaries and ports 3000 and 55432. See [setup help and Docker](docs/DEMO-GUIDE.md#start-the-local-demonstration).
 

@@ -53,7 +53,7 @@ Read-only baseline at `a724100`. Adapt the interaction and test boundaries in Hu
 
 ### Try it on a local clone
 
-Stop the old demo, run `git pull --ff-only` on `work/passkey-lab`, then `npm run demo`. The demo regenerates Prisma, applies migrations and seeds examples. Preserve the existing local database.
+Stop the old demo, run `git pull --ff-only` on `main`, then `npm run demo`. The demo regenerates Prisma, applies migrations and seeds examples. Preserve the existing local database.
 
 1. Open [Explore](http://localhost:3000/) and [Circles](http://localhost:3000/circles). Search “water” or use Surprise me.
 2. Sign in through Membership with a fictional passkey account and activate a demo membership. Return to Water commons. Save it privately, then join.

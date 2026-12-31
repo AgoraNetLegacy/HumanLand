@@ -2,7 +2,7 @@
 
 [Start here](../README.md#quick-start) · [Contribute](../CONTRIBUTING.md) · [Pilot criteria](PILOT.md) · [Review status](REVIEW-STATUS.md)
 
-Run commands from the repository root on `work/passkey-lab`. Use fictional data on localhost only.
+Run commands from the repository root on `main`. Use fictional data on localhost only.
 
 | I want to… | Where to start |
 | --- | --- |
@@ -14,7 +14,7 @@ Run commands from the repository root on `work/passkey-lab`. Use fictional data 
 
 ## V3-07 · Explore and participate
 
-Stop an older local demo with Control + C. In HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. Keep your existing `.data` folder. The launcher updates the database and generated client.
+Stop an older local demo with Control + C. In HumanLand on `main`, run `git pull --ff-only && npm ci && npm run demo`. Keep your existing `.data` folder. The launcher updates the database and generated client.
 
 Open [Explore](http://localhost:3000/). Try **Housing** and **Challenge an assumption**, then open the card to see the claim and competing causes. Switch to **What we’ve learned** for the edition comparison, **Needs your perspective** for the next question or **Help build a solution** for the proposed experiment. Try **Energy** to see a circle for a topic without an issue yet.
 
@@ -33,7 +33,7 @@ Guests can browse without signing in. An active demo member can choose **Prepare
 
 ### V3-02 · Review a correction
 
-Stop the previous demo with Control + C. On `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo` from the HumanLand folder. Keep your existing `.data`. The launcher regenerates the client, migrates the local database and checks the Water page.
+Stop the previous demo with Control + C. On `main`, run `git pull --ff-only && npm ci && npm run demo` from the HumanLand folder. Keep your existing `.data`. The launcher regenerates the client, migrates the local database and checks the Water page.
 
 1. Sign in with an active demo membership. Open [Water review](http://localhost:3000/challenges/HL-WATER-0001/review) or choose **Propose or review a correction** on any case.
 2. Try a fictional recount. For example, suppose one route was counted twice. Change the count to 71, explain that 29 homes are outside the measured area, describe the evidence and its limits, and select **Preview correction**. Inspect the JSON. A solo preview needs no other accounts. Closing it discards unsent text.
@@ -114,7 +114,7 @@ A hold covers the whole case because later editions repeat earlier text. Preserv
 
 ## HumanLand v2 · Volunteer introductions
 
-Stop your old local demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. The launcher regenerates Prisma, applies the migration and removes expired collaboration records. Keep your `.data` folder.
+Stop your old local demo with Control + C. From HumanLand on `main`, run `git pull --ff-only && npm ci && npm run demo`. The launcher regenerates Prisma, applies the migration and removes expired collaboration records. Keep your `.data` folder.
 
 - **Try it immediately.** Open [Projects](http://localhost:3000/projects) and choose **Try a volunteer introduction**. Practice accepting, declining quietly or reporting a fictional request. This exercise stores nothing.
 - **With two fictional workshop accounts**, open the same approved project from **From your workshops**. Each participant chooses **Volunteer to help**, then **Allow introductions**. Check **Inbox** for requests or replies. Notices omit handles and message previews.
@@ -169,7 +169,7 @@ Station Lane time starts when handover ends. Other times start at bus departure 
 
 ## HumanLand v2 · Institution projects
 
-Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.
+Stop the previous demo with Control + C. From HumanLand on `main`, run `git pull --ff-only && npm ci && npm run demo`. Wait for “Projects check passed” and “HumanLand is ready”. The launcher regenerates Prisma and applies the migration. Keep your existing `.data` folder.
 
 1. Open **[Projects](http://localhost:3000/projects)** in the sidebar. Try the water access slider with the arrow keys. A locked gate changed the fictional result from 81 homes to 72. The target stays at 90.
 2. In **My workshops**, open an account-backed workshop with a published finding. Choose **Open institution project**. The facilitator proposes a rule change, evidence, safeguards, an experiment, a numeric target and a review date. Use fictional text suitable for public reading.
@@ -180,7 +180,7 @@ See the [project rules and limitations](HumanLand-Implementation-Plan-v2.md#v2-0
 
 ## HumanLand v2 · Find a useful contribution
 
-Stop the previous demo with Control + C. From HumanLand on `work/passkey-lab`, run `git pull --ff-only && npm ci && npm run demo`. Wait for “Contribution discovery check passed” and “HumanLand is ready”. Keep your existing `.data` folder.
+Stop the previous demo with Control + C. From HumanLand on `main`, run `git pull --ff-only && npm ci && npm run demo`. Wait for “Contribution discovery check passed” and “HumanLand is ready”. Keep your existing `.data` folder.
 
 1. Open [Explore](http://localhost:3000/) and choose **Needs evidence**, **Question an assumption** or **Ready for a test**. Each path has two fictional exercises. You can try all six without an account.
 2. In the [water exercise](http://localhost:3000/contribute?view=evidence), open **Compare the two arguments**. Does a ten-minute walk on a map still count if the bridge is closed? Compare the arguments side by side or switch to **List view**. To bring a question to the group, open Water commons.
@@ -307,13 +307,13 @@ HumanLand distinguishes **account control, bounded admission, one-use authorizat
 | [Witnessed admission](WITNESSED-ADMISSION.md) | Two assigned accounts must each report the sealed attendance count before any codes can be released | Independent operators, honest counts or distinct human participants |
 | [Fresh passkey confirmation](PASSKEY-PRESENCE.md) | Session-bound WebAuthn checks for selected turns and all workshop polls. Approval is consumed with the action. | A software credential can also pass. Physical presence and individual uniqueness remain unverified. |
 | Optional Cloudflare Turnstile | Server-side validation adapter with binding to hostname, action, nonce and timestamp; timeout, no silent puzzle fallback | Live provider not tested with real keys; traffic challenges cannot establish unique human identity |
-| Unique-human admission | [No-KYC admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md): independent witnessed sessions, evaluated issuers and private scope credentials | No real independent personhood issuer or verified unique-human cohort yet |
+| Unique-human admission | [No-KYC admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/ADMISSION-RESEARCH.md): independent witnessed sessions, evaluated issuers and private scope credentials | No real independent personhood issuer or verified unique-human cohort yet |
 
 **Can one operator get two turns?** Yes. In the [no-KYC comparison](ADMISSION-TRIAL.md), two valid codes and two accounts produced two turns for one fictional operator even when the witness reports and invitation counts matched. A missing witness blocked the entire batch. Try [Demo & research → Compare admission methods](http://localhost:3000/labs/admission) or run `npm run db:generate` followed by `npm --silent run admission:trial`. The trial reproduces 13 paired scenarios and six peer-review cases in temporary PostgreSQL. Controller assignments exist only in the fictional trial. Human uniqueness remains unproven.
 
 The longer-term research track is **scoped human-participation credentials**: independently governed admission, periodic proof of fresh participation, and private one-use authorization for specific rounds or consequential decisions. Synchronized human-attention windows and existing non-KYC personhood mechanisms (including BrightID and Idena) are candidates for independent accessibility and adversarial evaluation, not selected production dependencies.
 
-See [Participation checkpoint design](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PARTICIPATION-CHECKPOINTS.md), [Passkey Lab](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-LAB.md), and [Admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md).
+See [Participation checkpoint design](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/PARTICIPATION-CHECKPOINTS.md), [Passkey Lab](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/PASSKEY-LAB.md), and [Admission research](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/ADMISSION-RESEARCH.md).
 
 ## Sentinel: in-house security intelligence
 
@@ -324,11 +324,11 @@ Sentinel reads fixed-window budgets and five minutes of aggregate outcomes. The 
 - **Adversarial testing lab:** the fixed, isolated application-function trial refused all 1,000 uninvited registration starts (300 invitation denials, 700 rate denials), created zero accounts/challenges, limited 40 fixture accounts to 300/320 admission-budget checks, and limited a legitimate workshop surge to 120/150 budget checks. Two concurrent identical valid major-vote requests recorded one vote; a mocked provider outage consumed none. Shared ingress admitted 900/925 budget calls. These are not HTTP load tests, and the identical legitimate/distributed aggregate cannot support bot attribution.
 - **Model comparison:** 13 synthetic advisory cases, including 10 actual-model-call cases when a local model is configured. The deterministic baseline passes 13/13; mocked model responses test the harness. Real inference for this separate priority-ordering benchmark remains untested. The benchmark scores disposition, severity ordering, validation and cold-call latency, not bot detection precision. Candidate models are listed in the testing guide. The separate outcome benchmark supports local inference with an already running Qwen 35B model.
 - **Outcome triage and safeguards.** The 19 deterministic outcome scenarios passed. Across 900 synthetic inputs, the rules recognized all 100 simulated provider incidents. Identical scripted and ordinary completions received the same assessment. Repeated invalid invitations and broken invitation links also looked alike. These signals help an operator diagnose service problems. No automatic account penalties follow. Three failed local puzzle answers pause just that challenge for ten seconds, with a server retry header and a status message.
-- **Local Qwen.** Run `npm run sentinel:qwen` to compare a loaded Qwen 35B through Ollama, LM Studio or llama.cpp with the rules on fictional inputs. For a short llama.cpp report run `npm run sentinel:llama` with `llama-server` running. Use `npm run sentinel:lab -- scan --qwen` for a single opt-in local assessment with the demo running. One host-reported run returned 19 valid answers, matched 12 of 19 decisions and missed both outages. Qwen remains advisory. [Reproduction, thresholds, privacy limits and results](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-PATTERNS.md).
+- **Local Qwen.** Run `npm run sentinel:qwen` to compare a loaded Qwen 35B through Ollama, LM Studio or llama.cpp with the rules on fictional inputs. For a short llama.cpp report run `npm run sentinel:llama` with `llama-server` running. Use `npm run sentinel:lab -- scan --qwen` for a single opt-in local assessment with the demo running. One host-reported run returned 19 valid answers, matched 12 of 19 decisions and missed both outages. Qwen remains advisory. [Reproduction, thresholds, privacy limits and results](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL-PATTERNS.md).
 
 ### Sentinel training and evaluation
 
-The [training plan, methods and results](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md) cover 100,000 fictional minute observations across 100 scenarios and 10,000 simulated profiles. The offline study trains a small logistic regression model to forecast two minutes of sustained service trouble. Qwen is evaluated separately for instruction following. Its weights stay unchanged.
+The [training plan, methods and results](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL-TRAINING.md) cover 100,000 fictional minute observations across 100 scenarios and 10,000 simulated profiles. The offline study trains a small logistic regression model to forecast two minutes of sustained service trouble. Qwen is evaluated separately for instruction following. Its weights stay unchanged.
 
 On 15,228 usable test windows the trained forecast caught 1,973 of 2,477 disruptions. Compared with assuming the latest condition would continue, it raised 251 fewer false alarms and missed 102 more disruptions. It missed 189 of 207 positives in slow-connection scenarios. **Keep the predictor offline.** The scanner provides fixed operator guidance for availability, access and deadline issues. No forecast or language model can limit a member or identify a unique human.
 
@@ -336,11 +336,11 @@ On 15,228 usable test windows the trained forecast caught 1,973 of 2,477 disrupt
 
 Run `npm run sentinel:study` and open the printed file address. The optional `--qwen` mode compares three prompts on 42 cases using the local llama.cpp adapter. The first host-reported comparison returned 126 valid answers. The original instructions matched 19 of 42 decisions, explicit rules matched 21, and rules with examples matched 30. Examples missed two of seven outages. Explicit rules missed one outage and eight of nine required reviews. The written rules remain authoritative. These scores measure policy agreement on fictional traffic.
 
-The [case-by-case replay](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md#what-the-mistakes-reveal) found that worked examples recognized just 3 of 10 ambiguous cases. Four of the 14 unanimous answers were wrong. Run `npm run sentinel:replay` offline to reproduce the comparison. In a separate [15-case comparison](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md#test-interpretation-after-the-arithmetic-is-done), Qwen matched 14 decisions with computed evidence and 8 with raw windows. Median response time fell from 804 to 392 ms. Both prompts missed a warning at exactly eight retries. These are fictional service classifications.
+The [case-by-case replay](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL-TRAINING.md#what-the-mistakes-reveal) found that worked examples recognized just 3 of 10 ambiguous cases. Four of the 14 unanimous answers were wrong. Run `npm run sentinel:replay` offline to reproduce the comparison. In a separate [15-case comparison](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL-TRAINING.md#test-interpretation-after-the-arithmetic-is-done), Qwen matched 14 decisions with computed evidence and 8 with raw windows. Median response time fell from 804 to 392 ms. Both prompts missed a warning at exactly eight retries. These are fictional service classifications.
 
 The opt-in local `scan --qwen` now uses computed evidence. It reports the model answer alongside the rule decision and highlights disagreement. The rules still select operator guidance. To repeat the paired comparison use `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:llama -- --brief`.
 
-The [400-case blinded evaluation](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TRAINING.md#blinded-comparison-on-400-scenarios) has 320 distinct inputs and 80 intentionally indistinguishable pairs. Rules matched 400/400 written expectations. In the [reported local Qwen run](SENTINEL-TRAINING.md#host-result-and-decision), the model matched 383/400 overall and 303/320 distinct inputs. Sixteen of its 17 errors occurred at exactly eight retries or eight expirations. Qwen remains advisory. These scores measure agreement with service policy and cannot establish human uniqueness.
+The [400-case blinded evaluation](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL-TRAINING.md#blinded-comparison-on-400-scenarios) has 320 distinct inputs and 80 intentionally indistinguishable pairs. Rules matched 400/400 written expectations. In the [reported local Qwen run](SENTINEL-TRAINING.md#host-result-and-decision), the model matched 383/400 overall and 303/320 distinct inputs. Sixteen of its 17 errors occurred at exactly eight retries or eight expirations. Qwen remains advisory. These scores measure agreement with service policy and cannot establish human uniqueness.
 
 All 20 simulated overloads still showed healthy completions, even when other participants were turned away. The independent budget indicator flagged all 20 and none of the 20 exact-cap controls. The guide shows confirmed refusals before a healthy surge message. To include local Qwen in the comparison, run `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:blind -- --qwen`.
 
@@ -350,7 +350,7 @@ Use `npm run sentinel:review -- ABC123` with the six-character suffix from a sav
 
 **Try a timed exercise.** Run `npm run sentinel:pressure` for guide-only practice or `HUMANLAND_LLAMA_PORT=8085 npm run sentinel:pressure -- --qwen` for a paired comparison. Open the printed local file and make 16 decisions. Eight of the paired tasks get a local suggestion. This measures the operator’s first check, missed refusals and decision time. Real Qwen assistance and recovery time remain unmeasured until tested.
 
-[Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/tests/sentinel.test.ts)
+[Sentinel testing lab, measured outcomes and model selection](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL-TESTING.md) · [Sentinel technical design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL.md) · [Source: aggregate scanner](https://github.com/AgoraNetLegacy/HumanLand/blob/main/lib/sentinel.mjs) · [Safety tests](https://github.com/AgoraNetLegacy/HumanLand/blob/main/tests/sentinel.test.ts)
 
 ## Post-quantum security and cryptographic agility
 
@@ -368,7 +368,7 @@ HumanLand is preparing for long-term confidentiality and record integrity threat
 
 **Production migration**: inventory cryptographic dependencies and key lifetimes; stage hybrid TLS on all sensitive hops (browser, CDN/edge, origin, internal links); test actual negotiated groups and fallback; implement independently reviewed storage encryption/key custody, recovery and rotation; adopt interoperable PQ signing and credential standards when ready. If Cloudflare terminates TLS, it can access plaintext at that boundary; its post-quantum settings do not automatically protect every other hop. Sentinel may report crypto-health and downgrade evidence, but cannot select primitives or rotate/revoke keys.
 
-[Full crypto inventory, threat model and migration gates](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/POST-QUANTUM.md) · [PQ lab source](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/pq-demo/run.mjs) · [Regression tests](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/pq-demo/tests/lab.test.mjs)
+[Full crypto inventory, threat model and migration gates](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/POST-QUANTUM.md) · [PQ lab source](https://github.com/AgoraNetLegacy/HumanLand/blob/main/pq-demo/run.mjs) · [Regression tests](https://github.com/AgoraNetLegacy/HumanLand/blob/main/pq-demo/tests/lab.test.mjs)
 
 Standards and primary references: [NIST FIPS 203–205](https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved), [NIST IR 8547 PQ transition roadmap](https://csrc.nist.gov/pubs/ir/8547/final), [NIST crypto agility](https://csrc.nist.gov/news/2025/considerations-for-achieving-crypto-agility), [Node crypto](https://nodejs.org/api/crypto.html), [Cloudflare PQ origin TLS](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-to-origin/).
 
@@ -380,7 +380,7 @@ The Compact contract uses a Merkle tree of fictional membership commitments, a p
 
 Public Preview testnet wallet synchronization remains unresolved; no public testnet deployment or app-to-ledger binding is confirmed. Before actual admission, review issuer trust, credential binding, recovery, revocation, cross-scope linkability and Midnight's cryptographic assumptions with independent reviewers. Do not put personal information, private discussion content or secrets on-chain.
 
-[Contract and reproduction guide](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/README.md) · [Compact contract](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/contracts/fictional-turn.compact) · [Recorded scope evidence](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/evidence/devnet-scoped-2026-12-21.json) · [Isolated devnet workflow](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50932614708)
+[Contract and reproduction guide](https://github.com/AgoraNetLegacy/HumanLand/blob/main/midnight-demo/README.md) · [Compact contract](https://github.com/AgoraNetLegacy/HumanLand/blob/main/midnight-demo/contracts/fictional-turn.compact) · [Recorded scope evidence](https://github.com/AgoraNetLegacy/HumanLand/blob/main/midnight-demo/evidence/devnet-scoped-2026-12-21.json) · [Isolated devnet workflow](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/50932614708)
 
 ## Evidence, review and open work
 
@@ -389,9 +389,9 @@ Public Preview testnet wallet synchronization remains unresolved; no public test
 - [Sentinel v2 code checks and Chrome review](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51126291335)
 - [Full Sentinel baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51112877451) — app, Chrome workflow, fictional sealed cohort, container and restore.
 - [Native post-quantum baseline CI](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/51118609219) — full app, container, Chrome/restore and dedicated Node 24 PQ baseline passed.
-- [Milestone review and local walkthrough](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md)
-- [Comprehensive implementation plan](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/HumanLand-Implementation-Plan-v1.1.md)
-- [Decisions](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [provenance](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md)
+- [Milestone review and local walkthrough](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/REVIEW-STATUS.md)
+- [Comprehensive implementation plan](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/HumanLand-Implementation-Plan-v1.1.md)
+- [Decisions](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/DECISIONS.md) and [provenance](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/PROVENANCE.md)
 
 **Priorities:** independent validation of Sentinel thresholds, accessibility and local-model performance; validated accessible checks and issuer research; staged hybrid transport and real storage key management; independently governed credential/release verification; Midnight public-testnet proof and application receipt integration; independent privacy, inclusion and security reviews before any pilot.
 
@@ -399,7 +399,7 @@ Public Preview testnet wallet synchronization remains unresolved; no public test
 
 The entry point at [http://localhost:3000](http://localhost:3000) is the Explore directory. It shows the seeded guided workshop and searchable, separately consented public findings. Unpublished account-backed workshops are not listed. Use **My workshops** for authenticated fictional memberships, **Membership** for the passkey and invitation flow, **Verify a record** for the rules and public-record integrity checker, and **Demo & research** for the original three-person selector and Humanity Lab. The original guided workshop is available at [/workshop](http://localhost:3000/workshop); old links to `/?w=...` still redirect there. No data migration or reset is needed.
 
-For a milestone-by-milestone status and review walkthrough, see [Review checkpoint](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/REVIEW-STATUS.md).
+For a milestone-by-milestone status and review walkthrough, see [Review checkpoint](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/REVIEW-STATUS.md).
 
 ## Local demo walkthrough
 
@@ -418,7 +418,7 @@ npm run cohort:lab -- cancel 2
 npm run cohort:lab -- close
 ```
 
-The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. At Passkey Lab, supply a code when registering a passkey; successful registration consumes the slot and creates its demo membership in one transaction. Accounts created before sealing can still sign in and redeem unused slots. Self-issued invitations and unauthorised new registrations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PASSKEY-LAB.md).
+The first command permanently seals this demo database to three numbered, single-use slots and displays their codes once. Give codes only to imaginary test accounts. The optional cancel and close commands invalidate unused slots; they cannot be replaced. At Passkey Lab, supply a code when registering a passkey; successful registration consumes the slot and creates its demo membership in one transaction. Accounts created before sealing can still sign in and redeem unused slots. Self-issued invitations and unauthorised new registrations are refused by the server, including direct API calls. The organizer still chooses who receives each code, codes can be transferred, and one person could consume multiple slots. This limits the number of memberships, not the number of people; no real proof of humanity is claimed. See [Passkey Lab](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/PASSKEY-LAB.md).
 
 #### Two-witness rehearsal
 
@@ -446,11 +446,11 @@ Further contribution checks follow you across workshops. If a scheduled check of
 
 ### Internal security Sentinel (local experiment)
 
-Run `npm run sentinel:lab -- scan` in a second terminal with the fictional demo running, `watch` for periodic read-only scans, or `simulate` for synthetic patterns without the database. The monitor aggregates current request-budget pressure without reading discussions or exporting account/workshop identifiers. Optional local-model prioritization is advisory only; no cloud model is required. The Sentinel does not identify unique humans, ban accounts or provide live DDoS defense. See [Sentinel design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/SENTINEL.md).
+Run `npm run sentinel:lab -- scan` in a second terminal with the fictional demo running, `watch` for periodic read-only scans, or `simulate` for synthetic patterns without the database. The monitor aggregates current request-budget pressure without reading discussions or exporting account/workshop identifiers. Optional local-model prioritization is advisory only; no cloud model is required. The Sentinel does not identify unique humans, ban accounts or provide live DDoS defense. See [Sentinel design and usage](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/SENTINEL.md).
 
 ### Post-quantum readiness lab
 
-Run `npm run pq:lab` and `npm run test:pq` using Node 24.8+ and an available OpenSSL command. The isolated fictional lab exercises native ML-KEM-768, paired Ed25519/ML-DSA-65 record signatures, a real loopback TLS 1.3 X25519MLKEM768 handshake that refuses a classical-only client, standalone SLH-DSA-SHA2-192s signatures and an in-memory AES-256-GCM authentication exercise. It does not change the existing app transport, passkeys, voting or Midnight, nor certify the platform as quantum-resistant. See [Post-quantum readiness and migration](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/POST-QUANTUM.md) for the cryptographic inventory and production gates.
+Run `npm run pq:lab` and `npm run test:pq` using Node 24.8+ and an available OpenSSL command. The isolated fictional lab exercises native ML-KEM-768, paired Ed25519/ML-DSA-65 record signatures, a real loopback TLS 1.3 X25519MLKEM768 handshake that refuses a classical-only client, standalone SLH-DSA-SHA2-192s signatures and an in-memory AES-256-GCM authentication exercise. It does not change the existing app transport, passkeys, voting or Midnight, nor certify the platform as quantum-resistant. See [Post-quantum readiness and migration](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/POST-QUANTUM.md) for the cryptographic inventory and production gates.
 
 ### Independent record verification
 
@@ -458,13 +458,13 @@ Open [the local Verify page](http://localhost:3000/verify) with a downloaded pub
 
 ### Humanity Lab: fictional admission simulation
 
-See [the no-KYC admission research and evaluation protocol](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/ADMISSION-RESEARCH.md) for the differences between bounded admission, account control, credential uniqueness and real human verification.
+See [the no-KYC admission research and evaluation protocol](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/ADMISSION-RESEARCH.md) for the differences between bounded admission, account control, credential uniqueness and real human verification.
 
 From **Demo & research**, open **Humanity Lab**. Choose Alice, start a fictional application, then switch to Ben and Casey to record independent demo approvals. An objection puts an application on hold. The fictional applicant can appeal, and a participant who was not involved in the original reviews can decide the appeal. If no independent participant is available, the appeal stays pending. A participant cannot review their own application or review twice. This prototype accepts only the three fictional demo members and is disabled in production. It is a workflow experiment: it does not verify a person, issue a credential, grant workshop access, implement real-world appeals, protect privacy against users of the local machine, or connect to Midnight. Do not enter real personal information.
 
 ### Midnight experiment
 
-Open the **Midnight** evidence page from Demo & research or at http://localhost:3000/midnight to inspect the selected recorded outcomes and scope mapping, run the internal consistency check automatically, and download the same fictional JSON. A separate fictional-cohort Compact contract has local circuit tests and has been exercised on an isolated local Midnight devnet with a proof server, including versioned fictional scope mapping, ledger scope comparison and an offline evidence checker. It has not been deployed to a public testnet and does not verify that participants are human. See [midnight-demo/README.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
+Open the **Midnight** evidence page from Demo & research or at http://localhost:3000/midnight to inspect the selected recorded outcomes and scope mapping, run the internal consistency check automatically, and download the same fictional JSON. A separate fictional-cohort Compact contract has local circuit tests and has been exercised on an isolated local Midnight devnet with a proof server, including versioned fictional scope mapping, ledger scope comparison and an offline evidence checker. It has not been deployed to a public testnet and does not verify that participants are human. See [midnight-demo/README.md](https://github.com/AgoraNetLegacy/HumanLand/blob/main/midnight-demo/README.md) for the results, limitations, and steps to repeat the tests.
 
 ## Requirements
 
@@ -598,7 +598,7 @@ Keep the checksum somewhere separate from the downloaded file. A successful comp
 
 ## Project records
 
-See [docs/DECISIONS.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/DECISIONS.md) and [docs/PROVENANCE.md](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/docs/PROVENANCE.md). The project is licensed under AGPL-3.0-only. See [LICENSE](https://github.com/AgoraNetLegacy/HumanLand/blob/work/passkey-lab/LICENSE).
+See [docs/DECISIONS.md](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/DECISIONS.md) and [docs/PROVENANCE.md](https://github.com/AgoraNetLegacy/HumanLand/blob/main/docs/PROVENANCE.md). The project is licensed under AGPL-3.0-only. See [LICENSE](https://github.com/AgoraNetLegacy/HumanLand/blob/main/LICENSE).
 
 ### Community value stewardship
 

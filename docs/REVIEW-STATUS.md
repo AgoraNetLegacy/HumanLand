@@ -1,5 +1,11 @@
 # HumanLand — review checkpoint
 
+## 30 December 2026 · Public Explore release
+
+[PR #46](https://github.com/AgoraNetLegacy/HumanLand/pull/46) merged into `main` at [0f5d600](https://github.com/AgoraNetLegacy/HumanLand/commit/0f5d6009601d4fe3d7ce95c6414e4fe8cf98b5e3). The [public reader](https://humanland.org/) offers a tour and 12 fictional investigations. See [deployment and rollback](EXPLORE-PREVIEW.md) for the release boundary.
+
+The local workshop tests below do not establish readiness for public accounts or voting. Production authentication, independent security review and human participation testing remain open. Earlier branch names identify historical checkpoints.
+
 ## 30 December 2026 · Account workshops and proposals
 
 [PR #42](https://github.com/AgoraNetLegacy/HumanLand/pull/42) merged into `work/passkey-lab` at [562c04e](https://github.com/AgoraNetLegacy/HumanLand/commit/562c04efd999aa0839f4daa076818637474f6703). The [development run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/52809201182) and [integration run](https://github.com/AgoraNetLegacy/HumanLand/actions/runs/52809215048) passed all five jobs each. The candidate passed 511 tests in 77 files, three Water checks and 26 research checks.
@@ -10,7 +16,7 @@ See [current work](DELIVERY.md) for outstanding device, accessibility, recovery 
 
 [26 December participation trial](ASSURANCE-TRIAL-2026-12-26.md) · [Independent review scope](INDEPENDENT-ASSURANCE-REVIEW.md)
 
-HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) supports local review with fictional data only. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, a hosted public service and public Midnight deployment remain outside this demo.
+HumanLand is a public AGPL-3.0 repository. The [active branch](https://github.com/AgoraNetLegacy/HumanLand/tree/main) contains the static reader and the local application. See the [implementation baseline](HumanLand-Implementation-Plan-v1.1.md) and [contributor guide](../CONTRIBUTING.md). Public code review is welcome. Real enrollment, hosted workshops and public Midnight deployment remain outside this demo.
 
 **Current readiness audit.** The [V3/V4 readiness review](V3-V4-READINESS.md) covers all 18 milestones. Proceed with guided fictional walkthroughs. Keep hosted testing on hold. The [workshop note check](WRITING-ASSISTANCE.md#newly-published-editions) now covers locally published editions. The [measurement preview](CORRECTION-IMPACT.md#after-a-new-library-correction) follows direct corrections in the loaded public history. The [workshop space check](RESEARCH-NOTES.md#workshop-space) measures the note before offering a link and checks the combined draft again at append. All three audit findings have local fixes. Pilot reviews remain open. The [earlier implementation audit](V3-V4-AUDIT.md) records the starting point. Unique-human research remains paused.
 

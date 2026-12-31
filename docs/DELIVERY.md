@@ -2,6 +2,8 @@
 
 30 December 2026 · [Tested development baseline](REVIEW-STATUS.md) · [Master roadmap](HumanLand-Master-Roadmap.md)
 
+**Released on 30 December 2026.** [Explore](https://humanland.org/) is public and read-only. The [deployment guide](EXPLORE-PREVIEW.md) covers verification and rollback. The tasks below still apply to the full application.
+
 **Current priority — protect the local demo.** Start with T-01. Use a disposable copy for testing. Report the revision, steps, expected and observed results, and any retries. A successful software check cannot establish that a person understood a choice.
 
 Each T identifier tracks a task or decision. MR identifiers retain the original backlog. The [evidence table](#local-evidence) records 44 tested parts across both lists. Some share tests. Independent review, live services and public enrollment require separate decisions.
@@ -13,7 +15,7 @@ Each T identifier tracks a task or decision. MR identifiers retain the original 
 | ID | Work | Next check or decision |
 |---|---|---|
 | T-01 | Protect the last good state | Verify a private backup by restoring it separately. Upgrade a fresh duplicate and compare accounts, workshops and contributions. Never upload the database or settings. |
-| T-02 | Simplify branches | Refresh the branch comparison and review the prospective merge. Preserve security reporting and require explicit release approval. Keep recovery branches until their unique work is accounted for. |
+| T-02 | Simplify branches | PR #46 merged into `main`. Use `main` for contributions and review remaining branches for unique changes. Preserve security reporting and require explicit release approval. Keep recovery branches until their unique work is accounted for. |
 | T-03 | Phase 0 baseline | Open an earlier archive, check aliases and saved filters, and repeat draft recovery after reload. Record intermittent failures and retries. |
 | T-04 | Seven foundational Circles | Navigate the seven value Circles by phone and keyboard. Verify that choosing a value neither joins a group nor edits a profile. |
 | T-11 | Independent proposals | Rehearse two authors publishing different proposals from one finding. Keep an objection open, withdraw a draft and reopen the source to check that publication pauses. |

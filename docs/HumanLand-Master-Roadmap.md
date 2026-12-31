@@ -1,18 +1,24 @@
 # HumanLand — Master Future Roadmap
-Version 1.2 · 30 December 2026 · Local development on `work/passkey-lab`
+Version 1.3 · 30 December 2026 · Development on `main`
+
+## Public Explore milestone
+
+**Released on 30 December 2026.** [PR #46](https://github.com/AgoraNetLegacy/HumanLand/pull/46) brought the [read-only preview](https://humanland.org/) to `main`. Visitors can try 12 fictional investigations. [Deployment notes](EXPLORE-PREVIEW.md) cover the production domain, HTTPS, DNSSEC, protected previews and rollback.
+
+**Still open.** The full World Challenges directory and participatory workshops run locally. Public enrollment and voting remain closed. Production authentication, independent security testing, accessible recovery and evaluation of human participation safeguards remain prerequisites for a participatory pilot.
 
 ## Where to start
 
 [Delivery plan and test evidence](DELIVERY.md) connects the 64 original MR records below to 21 follow-up tasks and decisions. The 44 results with local test evidence cover parts of those records. The status beside each MR describes the remaining work. Some features already have working local versions.
 
-1. **Protect the working version.** Rehearse the upgrade on a restored copy, test with independent readers and verify the release candidate before any merge into `main`.
+1. **Protect the working version.** Rehearse the upgrade on a restored copy, test with independent readers and verify the release candidate before each subsequent release.
 2. **Connect a discussion to an exact proposal edition.** Today the link opens the broader topic. T-12 describes how to preserve the original terms and keep private feedback out of the discussion.
 3. **Evaluate one complete case.** Follow the [B.C. example](LIVING-SOCIAL-CONTRACTS.md) from evidence to competing proposals, objections and a scheduled review.
 
 To contribute, pick an open check in the [delivery plan](DELIVERY.md), cite its ID and follow the [contributor guide](../CONTRIBUTING.md). Use fictional examples. Keep private data out of issues and test reports.
 
 ## Purpose and baseline
-Companion to [Knowledge Corpus](corpus/REGISTRY.md). This is a consolidated backlog, not a claim of completion or authorization to deploy. Existing milestone IDs remain authoritative; MR IDs below are stable tracking identifiers. The current [review register](REVIEW-STATUS.md) reports local fixes for all three V3/V4 audit findings. Local fictional demonstrations are available; independent validation, hosted testing and real enrollment remain open. No dates are promised.
+Companion to [Knowledge Corpus](corpus/REGISTRY.md). This is a consolidated backlog, not a claim of completion or authorization to deploy. Existing milestone IDs remain authoritative; MR IDs below are stable tracking identifiers. The current [review register](REVIEW-STATUS.md) reports local fixes for all three V3/V4 audit findings. Local fictional demonstrations are available; independent validation, hosted testing of the full application and real enrollment remain open. No dates are promised.
 
 Status: VALIDATE = local capability needs evidence; BUILD = proposed extension; RESEARCH = investigate before selecting; PAUSED = explicit hold; DEFERRED = outside current scope, not a commitment. Priority P0 = readiness gates; P1 = next product work; P2 = subsequent work; P3 = longer-term research. Ordering is a proposed synthesis, not a replacement for founder decisions.
 
@@ -37,7 +43,7 @@ Status: VALIDATE = local capability needs evidence; BUILD = proposed extension; 
 | MR-006 | VALIDATE | Real-device passkeys, accessible alternatives, shared devices, lost-device recovery, revocation, retry and outage extensions using fictional accounts. |
 | MR-007 | VALIDATE | Privacy inventory, retention/deletion, backup lifetime, session isolation, stale links, blocks, consent refusal and withdrawal; test cross-account and export leakage. |
 | MR-008 | VALIDATE | Independent moderation/appeals, conflicts of interest, deadline fairness and unavailable reviewer behavior; preserve pending state rather than bypassing. |
-| MR-009 | BUILD | Harden separate deployment: disable demo selector and fixture writes, least privilege, TLS, dependency scanning, secrets, ingress, incident response, rollback and restore. Never expose demo ports. |
+| MR-009 | BUILD | Static Explore released. Harden a separate deployment for participation before opening accounts. Disable the demo selector and fixture writes. Review least privilege, TLS, dependency scanning, secrets, ingress, incident response, rollback and restore. Never expose demo ports. |
 | MR-010 | VALIDATE | Founder and contributor review of corpus, README, exact source references and tests; verify seven-circle Seed of Life and green Land on mobile/desktop. |
 
 ## P1 — Deliberation, evidence and participation
