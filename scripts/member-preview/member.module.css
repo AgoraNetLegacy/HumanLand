@@ -1,0 +1,98 @@
+.shell{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:15px;color:#1a4236;line-height:1.5}
+.shell a{text-underline-offset:4px}
+.shell :focus-visible{outline:3px solid #b37327;outline-offset:3px}
+.shell>:last-child:focus,.content:focus{outline:none}
+.shell>div{min-width:0}
+.shell header{border-bottom:1px solid #e0e9df}
+.shell header button{border:none;background:transparent;color:#30574b;font-weight:650;font-size:13px;padding:11px 4px;text-decoration:underline;text-underline-offset:4px}
+.member,.row,.heading,.post,.avatars{display:flex;align-items:center;gap:12px}
+.member{text-decoration:none;color:#23483b;font-weight:650;font-size:15px;gap:8px}
+.tag{display:inline-flex;padding:5px 11px;font-size:12px;border-radius:18px;background:#e3f1e6;color:#235843;font-weight:650}
+.shell .content{max-width:1240px;padding-top:28px;padding-bottom:64px;overflow-wrap:anywhere}
+.content h1,.content h2,.content h3,.shell dialog h2{font:600 28px/1.17 Georgia,serif;letter-spacing:-.035em;margin:8px 0 12px;color:#173e31;text-wrap:pretty}
+.content h1{font-size:clamp(32px,3vw,48px);margin-bottom:22px}
+.content h2{font-size:clamp(23px,2vw,31px)}
+.content h3{font-size:21px}
+.content p,.shell dialog p{color:#425f54;margin:8px 0 16px;line-height:1.6;font-weight:400}
+.content small{letter-spacing:.12em;color:#3e6657;font-size:11px;font-weight:700;text-transform:uppercase}
+.content a,.content button,.shell dialog button{font-weight:650;font-size:14px;color:#1d614c}
+.content button,.shell dialog button,.content .cta{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 17px;border:1px solid #225e47;border-radius:9px;background:#225e47;color:white;text-decoration:none}
+.content button:hover,.content .cta:hover{background:#154634}
+.content button.secondary,.shell dialog .secondary,.content button.choice,.avatars button{background:#f8fbf6;color:#20553f;border-color:#c7d8cd}
+.content button[aria-pressed=true],.content button.secondary:hover,.content button.choice:hover{background:#dfefe4;color:#164c33;border-color:#3b7c5a}
+.avatars{flex-wrap:wrap;margin:14px 0 20px}
+.avatars button{padding:4px;border-radius:50%}
+.content label{display:block;font-size:15px;font-weight:650;margin:18px 0}
+.content input,.content select,.content textarea{width:100%;display:block;margin:7px 0 14px;font:inherit;font-weight:400;color:#153d31;border:1px solid #a9c1b4;padding:12px;border-radius:10px;background:white;accent-color:#225e47}
+.content input[type=range]{padding:0}
+.content .choice{display:flex;width:100%;justify-content:space-between;text-align:left;gap:8px;margin:10px 0}
+.choice span{flex:none}
+.content details summary{cursor:pointer;color:#20533f;font-weight:650;padding:8px 0}
+.content details:not(.card){margin:12px 0;border-top:1px solid #e1ebe2;padding-top:8px}
+.row,.heading{flex-wrap:wrap;justify-content:space-between}
+.row h2,.row p{margin:0}
+.row span,.topic span{font-size:13px;color:#42715c}
+.heading{margin:28px 0 12px}
+.heading h2{margin:0}
+.stack,.columns,.grid,.quick{display:grid;gap:18px;align-items:start}
+.columns{grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr)}
+.grid,.quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.quick,.shell dialog{padding:clamp(19px,2vw,28px);border:1px solid #dce6dc;border-radius:17px;background:white;min-width:0;color:#183f34}
+.card>a:not(.line){display:inline-flex;margin:5px 0}
+a.card{display:block;text-decoration:none;height:100%}
+a.card:hover,.quick a:hover{background:#eef6ed;border-color:#9abbac}
+.post{align-items:flex-start;padding:14px 0;border-top:1px solid #e2ebe3}
+.post p{margin:3px 0;line-height:1.45;font-size:15px;white-space:pre-wrap}
+.line{display:block;text-decoration:none;margin-top:14px;border-top:1px solid #e1ebe2;padding-top:14px}
+.line p{margin-bottom:0}
+.line .post{padding:0;border:none}
+.line:hover,.line:hover p{text-decoration:underline}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#e2f2e8,#f1f4df 55%,#dcefe7);padding:clamp(24px,2.5vw,38px);border:1px solid #d5e6da;border-radius:20px}
+.hero h1{margin:9px 0 12px;letter-spacing:-.045em}
+.hero em{font-weight:400;color:#337659}
+.hero p{max-width:min(48%,445px);margin:10px 0 14px}
+.scene{position:absolute;bottom:0;right:0;width:min(75%,750px);z-index:-1;mask-image:linear-gradient(90deg,transparent 20%,black 56%)}
+.scene svg{display:block;width:100%}
+.quick{margin:18px 0;padding:0;gap:0;overflow:hidden;align-items:stretch}
+.quick a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;padding:17px 24px;text-decoration:none}
+.quick strong{font-size:16px}
+.quick span{font-size:13px;color:#47675a;font-weight:500}
+.quick a+a{border-left:1px solid #dbe5dd}
+.topic{background:linear-gradient(115deg,#e1f2e8,#fcfffb)}
+.topic:nth-child(2){background:linear-gradient(115deg,#f9ecd9,#fffdfa)}
+.topic:nth-child(3){background:linear-gradient(115deg,#e6eefc,#f9fffe)}
+.topic h3{margin:14px 0 22px}
+.notice{margin:20px 0;padding:16px;background:#edf6eb;border-radius:12px}
+.composer{padding-top:2px;border-top:1px solid #dbe5dc}
+.shell dialog{width:min(430px,93%);box-shadow:0 20px 80px #0c38292b}
+.shell dialog::backdrop{background:#0f302896}
+@media(max-width:1100px){
+  .columns{grid-template-columns:minmax(0,1.5fr) minmax(235px,1fr)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick a{padding:14px 18px}
+  .scene{width:80%}
+}
+@media(max-width:830px){
+  .columns{grid-template-columns:minmax(0,1fr)}
+  .shell header{padding:0 16px}
+  .hero p{max-width:58%}
+  .scene{width:83%;mask-image:linear-gradient(90deg,transparent 45%,black 72%)}
+  .quick a{padding:14px}
+  .quick strong{font-size:14px}
+}
+@media(max-width:650px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .shell header>:first-child{display:none}
+  .shell header>div:last-child{width:100%;justify-content:space-between;gap:5px}
+  .shell header .tag{font-size:11px;padding:5px 8px}
+  .hero{padding:20px 18px 39vw}
+  .hero p{max-width:none}
+  .hero h1{font-size:clamp(25px,6.7vw,37px)}
+  .scene{width:134%;mask-image:linear-gradient(transparent 21%,black 50%)}
+  .shell .content{padding:16px 13px 50px}
+  .quick a{padding:12px 8px;text-align:center;flex-direction:column;justify-content:center}
+  .quick span{font-size:11px}
+  .quick strong{font-size:13px}
+  .shell header button{font-size:12px}
+  .member{font-size:13px;gap:4px}
+}

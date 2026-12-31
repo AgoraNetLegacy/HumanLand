@@ -1,4 +1,5 @@
-import {useEffect,useState} from "react";
+import {useEffect} from "react";
+import {Demo,useHashRoute} from "./member-preview";
 import {createRoot} from "react-dom/client";
 import Landing from "../app/welcome/landing";
 import {GuestWelcome} from "../app/components/welcome";
@@ -64,21 +65,19 @@ function Tour(){
 }
 
 function Explore(){
-  const [route,setRoute]=useState(location.hash);
-  useEffect(()=>{
-    const change=()=>setRoute(location.hash);
-    window.addEventListener("hashchange",change);
-    return ()=>window.removeEventListener("hashchange",change);
-  },[]);
+  const route=useHashRoute();
+  const demo=route.startsWith("#/");
   const item=route.startsWith("#question/")?inquiry(route.slice(10)):undefined;
   const landing=!route||route==="#welcome"||route==="#vision";
   const title=landing?"A public square for humans alone":item?.question??(route==="#tour"?"Quick tour":route==="#all"?"All questions":"Explore");
   useEffect(()=>{
+    if(demo)return;
     document.title=landing?"HumanLand · "+title:title+" · HumanLand";
     const target=document.getElementById(landing?(route==="#vision"?"vision":"welcome"):route==="#topics"?"topics":"home")!;
     target.focus({preventScroll:true});
     target.scrollIntoView({block:"start",behavior:"instant"});
-  },[route,title,landing]);
+  },[route,title,landing,demo]);
+  if(demo)return <Demo hash={route}/>;
   if(landing)return <Landing preview logo={logo}/>;
   return <div className={p.frame}>
     <header className={p.bar}>

@@ -32,13 +32,22 @@ try{
   await page.waitForURL(url+"#vision");
   await page.getByText("We believe we all do.").waitFor();
   await page.getByRole("article").getByRole("button",{name:"Create an account"}).click();
-  await dialog.getByRole("link",{name:"Explore HumanLand"}).click();
-  await page.waitForURL(url+"#all");
-  await link(/HumanLand.*human commons/i).click();
-  await page.waitForURL(url+"#welcome");
-  await intro.getByRole("link",{name:"Explore HumanLand"}).press("Enter");
-  await page.waitForURL(url+"#all");
-  await link(/^Explore$/).click();
+  const enterAndExit=async entry=>{
+    await entry.press("Enter");
+    await page.waitForURL(url+"#/explore");
+    await page.getByRole("heading",{name:/Welcome back, River/}).waitFor();
+    await fits();
+    await page.getByRole("link",{name:/Exit demo/}).click();
+    await page.waitForURL(url+"#welcome");
+    await intro.waitFor();
+  };
+  await enterAndExit(dialog.getByRole("link",{name:"Explore HumanLand"}));
+  await enterAndExit(intro.getByRole("link",{name:"Explore HumanLand"}));
+  await enterAndExit(page.getByRole("article").getByRole("link",{name:"Explore HumanLand"}));
+  await page.setViewportSize({width:1440,height:900});
+  await enterAndExit(link(/^Explore$/));
+  await page.setViewportSize({width:320,height:900});
+  await page.goto(url+"#home");
   await link(/Choose a question/).press("Enter");
   await page.waitForURL(url+"#topics");
   await link(/Take a quick tour/).press("Enter");
@@ -62,5 +71,5 @@ try{
     await cards.first().waitFor();
   }
   assert.deepEqual(failures,[]);
-  console.log("Offline checks passed for the landing page, registration notice, guest tour and all 12 investigations.");
+  console.log("Offline checks passed for the landing page, registration notice, demo entry and exit, guest tour and all 12 investigations.");
 }finally{await browser.close()}

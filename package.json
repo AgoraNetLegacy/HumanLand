@@ -7,6 +7,7 @@
     "node": ">=22.12.0 <25"
   },
   "scripts": {
+    "build:member-demo": "node scripts/build-explore.mjs --member-demo",
     "build:explore": "node scripts/build-explore.mjs",
     "projects:reports": "node scripts/project-reports.mjs",
     "issues:reader": "node scripts/build-issue-reader.mjs",

@@ -11,10 +11,10 @@ HumanLand is an open-source social platform for people to investigate public pro
 
 | Build | Capabilities | Data and access |
 | --- | --- | --- |
-| [Public site](https://humanland.org/) | Landing page, guided tour and 12 interactive investigations | Self-contained HTML with fictional examples. No accounts, posting or voting. |
+| [Public site](https://humanland.org/) | [Member demo](https://humanland.org/#/explore), 142 questions, practice workshops, tour and 12 investigations | Self-contained HTML. Fictional profile, contributions and practice votes stay in memory until reset, exit or reload. |
 | [Local demo](#quick-start) | World Challenges, evidence reviews, workshops, proposals, simulations and correction history | Next.js, React and TypeScript with Prisma and PostgreSQL. Use fictional accounts and keep the server on localhost. |
 
-The demo uses passkeys and [participation checks](docs/PARTICIPATION-CHECKPOINTS.md) to help limit automation. These controls cannot establish who wrote a contribution or prove that every account represents a different human. See [current limitations](docs/REVIEW-STATUS.md) and [pilot criteria](docs/PILOT.md).
+The local demo uses passkeys and [participation checks](docs/PARTICIPATION-CHECKPOINTS.md) to help limit automation. These controls cannot establish who wrote a contribution or prove that every account represents a different human. See [current limitations](docs/REVIEW-STATUS.md) and [pilot criteria](docs/PILOT.md).
 
 ## Quick start
 
@@ -66,6 +66,7 @@ For the public site, set `HUMANLAND_BROWSER_TEST_CHROMIUM` to the absolute path 
 ```sh
 npm run build:explore
 node scripts/test-explore-preview.mjs
+node scripts/test-member-demo.mjs --public
 ```
 
 [GitHub Actions](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. The required `test` check depends on both `explore-reader` and `platform-tests`.

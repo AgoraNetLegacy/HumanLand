@@ -110,13 +110,14 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build:explore
-      - name: Verify the offline tour and all practice investigations
+      - name: Verify the offline member demo, tour and practice investigations
         env:
           HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
         run: |
           set -eu
           export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           node scripts/test-explore-preview.mjs
+          node scripts/test-member-demo.mjs --public
   platform-tests:
     runs-on: ubuntu-latest
     services:

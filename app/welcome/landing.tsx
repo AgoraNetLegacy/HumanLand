@@ -6,7 +6,7 @@ import s from "./landing.module.css";
 
 export default function Landing({preview,logo}:{preview:boolean;logo:string}){
   const dialog=useRef<HTMLDialogElement>(null);
-  const explore=preview?"#all":"/";
+  const explore=preview?"#/explore":"/";
   const tour=preview?"#tour":"/help?tour=1";
   const actions=<div className={s.actions}>
     <a className={s.primary} href={explore}>Explore HumanLand <span aria-hidden="true">→</span></a>
@@ -73,7 +73,7 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
       <div className={s.eyebrow}>Public preview</div>
       <h2 id="account-title">Registration is not yet open.</h2>
       <p>We’re still testing how to protect human participation and privacy before opening accounts. Posting and voting are closed.</p>
-      <p>You can explore all 12 fictional investigations now without sharing any personal information.</p>
+      <p>Explore as River, a fictional member. Try a workshop or cast a practice vote. Nothing you do is published.</p>
       <a href={explore} className={s.primary} onClick={()=>dialog.current?.close()}>Explore HumanLand <span aria-hidden="true">→</span></a>
     </dialog>}
   </main>;

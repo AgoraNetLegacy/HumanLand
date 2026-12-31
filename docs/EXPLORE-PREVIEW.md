@@ -1,4 +1,4 @@
-# Read-only Explore preview
+# Public Explore preview
 
 [Open HumanLand](https://humanland.org/) · [Release PR #46](https://github.com/AgoraNetLegacy/HumanLand/pull/46)
 
@@ -6,7 +6,9 @@
 
 [![HumanLand landing page with a mountain village and the invitation to explore](images/welcome.png)](https://humanland.org/)
 
-The public site opens on the mission page. **Explore HumanLand** goes straight to [all investigations](https://humanland.org/#all). **Create an account** explains the registration restriction without collecting data. The logo returns to the landing page. Existing links to `#home`, `#topics`, `#tour` and `#question/<id>` still work.
+The public site opens on the mission page. **Explore HumanLand** opens the [member demo](https://humanland.org/#/explore) as River, a fictional member. Try the water workshop, compare evidence and review a practice vote in Progress. **Reset demo** restores River’s starting state. **Exit demo** clears the session and returns to the landing page. **Create an account** explains the registration restriction without collecting data.
+
+The [member demo](../scripts/member-preview/README.md) uses `#/` routes. The [original investigations](https://humanland.org/#all) and existing links to `#home`, `#topics`, `#tour` and `#question/<id>` still work.
 
 In the [local demo](../README.md#quick-start), visit [the landing page](http://localhost:3000/welcome) to test the same layout. Explore opens the full local application at `/`. Account creation opens the local passkey lab at `/passkeys?start=1`. This route requires a local development server with demo mode enabled.
 
@@ -24,13 +26,13 @@ In the HumanLand Worker's **Settings → Builds → Build watch paths**, include
 
 Use Node 24 and a clean checkout. Run `npm ci` and `npm run build:explore`. Open `explore-dist/index.html` directly in a browser. If hosting the preview, the only publish directory is `explore-dist`. Keep the server demo, local settings and databases private.
 
-The public and local builds share the landing page, guest welcome, question cards, twelve fictional investigations, report exercise and comparison slider as the local application. The short tour uses the work schedule example. Navigation uses URL fragments. Refreshing clears exercise inputs. Public accounts, voting, workshops, live data and the full topic directory are outside this preview.
+The static build reuses the platform sidebar, challenge catalogue, discussion phases, practice investigations and comparison controls. The member demo keeps fictional changes in memory. Reloading clears them. The build has no account service, shared workshops, binding votes or connection to platform data.
 
-For the offline browser test, set `HUMANLAND_BROWSER_TEST_CHROMIUM` to a Chromium executable and run `node scripts/test-explore-preview.mjs`. Check phone and desktop widths, keyboard focus after dismissing the registration notice, both entry points to Explore, the tour and each investigation. The reader requires JavaScript. The source link intentionally leaves the preview when clicked.
+For the offline browser test, set `HUMANLAND_BROWSER_TEST_CHROMIUM` to a Chromium executable and run `node scripts/test-explore-preview.mjs` and `node scripts/test-member-demo.mjs --public`. These cover phone and desktop widths, keyboard focus, registration, demo entry and exit, the menu, workshops, reset, the tour and each investigation. The reader requires JavaScript. The source link intentionally leaves the preview when clicked.
 
 ## Verify a release and roll back
 
 1. Match the deployment revision to the approved commit on `main`. Confirm the build command is `npm run build:explore` and the publish directory is `explore-dist`. A local build leaves the hosted site and DNS unchanged.
 2. In a signed-out browser, check that HTTP redirects to HTTPS and the public domain opens without a login. Check separately that a protected preview requires authentication.
-3. Try the tour and a question on a phone and desktop. Reload to confirm inputs clear. Check that the source link goes to HumanLand on GitHub.
+3. Open Explore, try a workshop, reset, exit and check the tour on a phone and desktop. Reload to confirm inputs clear. Check that the source link goes to HumanLand on GitHub.
 4. If the release fails, restore the last known good production deployment in Cloudflare. Repeat the public checks and record the restored revision. Keep the local application and database private throughout.
