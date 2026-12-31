@@ -56,6 +56,12 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
           <p>That’s why we’re developing proof of humanity with privacy at its core. <strong>You should be able to show that you’re human without having to reveal who you are.</strong></p>
           <p>Our design rules out bot accounts. AI can help us research a question, but only people can join the debate or cast a vote.</p></div>
       </section>
+      {preview&&<section>
+        <div><div className={s.eyebrow}>Featured workshop · AI and the future of human work</div>
+          <h2>If AI saves us time, who gets it back?</h2></div>
+        <div><p>Imagine finishing a week’s work in four and a half days. Could everyone keep their job and full pay while customers get better service and the business stays profitable?</p>
+          <a className={s.primary} href="#/challenges/question-productivity-gains">Try the Shared Prosperity workshop →</a></div>
+      </section>}
       <section>
         <div><div className={s.eyebrow}>A modern agora</div>
           <h2>What could we build together?</h2></div>

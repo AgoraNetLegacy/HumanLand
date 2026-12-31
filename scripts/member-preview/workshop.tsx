@@ -1,3 +1,5 @@
+import {WorkWeek} from "./work-week";
+import {workforceSteps} from "./workforce";
 import {useState} from "react";
 import {PHASES,PHASE_OBJECTIVES} from "../../lib/discussion-steps";
 import {Avatar} from "../../app/profile/avatar";
@@ -25,11 +27,12 @@ const prompts=[
   "How would you compare the options?",
   "What should the review keep on record?"
 ];
-export function Workshop({topic,session,set,handle,avatar,example}:{topic:string;session:Session;set:(next:Session)=>void;handle:string;avatar:string;example:boolean}){
+export function Workshop({topic,session,set,handle,avatar,example,workforce=false}:{topic:string;session:Session;set:(next:Session)=>void;handle:string;avatar:string;example:boolean;workforce?:boolean}){
   const [draft,edit]=useState("");
   const {phase,notes,finished,vote}=session;
-  const options=example?["Open the park gate","Test a temporary tap","Gather more evidence"]:["Test a proposal","Gather more evidence","Keep the question open"];
-  const posts=example?observations[phase]:["Let’s write down what would change our minds before we settle on an answer.","I’d like to hear from someone directly affected by this decision."];
+  const step=workforce?workforceSteps[phase]:undefined;
+  const options=workforce?["Trial a shorter week at full pay","Keep hours and improve service","Wait for more evidence"]:example?["Open the park gate","Test a temporary tap","Gather more evidence"]:["Test a proposal","Gather more evidence","Keep the question open"];
+  const posts=step?step.posts:example?observations[phase]:["Let’s write down what would change our minds before we settle on an answer.","I’d like to hear from someone directly affected by this decision."];
   return <>
     <a href="#/account-workshops">← My workshops</a>
     <h1>{topic}</h1>
@@ -44,7 +47,7 @@ export function Workshop({topic,session,set,handle,avatar,example}:{topic:string
           {notes[phase]&&<div className={s.post}><Avatar handle={handle} name={avatar} size={38}/><div><strong>{handle} · Your turn</strong><p>{notes[phase]}</p></div></div>}
           {finished?<p role="status">Workshop complete. The result is visible only in your demo. <a href="#/progress">Review your progress →</a></p>:
             !notes[phase]&&<div className={s.composer}>
-              <label>{prompts[phase]}<textarea autoComplete="off" maxLength={500} rows={3} value={draft} placeholder="Try a fictional contribution. Leave out personal details." onChange={e=>edit(e.target.value)}/></label>
+              <label>{step?.prompt??prompts[phase]}<textarea autoComplete="off" maxLength={500} rows={3} value={draft} placeholder="Try a fictional contribution. Leave out personal details." onChange={e=>edit(e.target.value)}/></label>
               <button type="button" disabled={!draft.trim()} onClick={()=>{const next=[...notes];next[phase]=draft.trim();set({...session,notes:next});edit("")}}>Add demo contribution</button>
             </div>}
         </section>
@@ -61,6 +64,7 @@ export function Workshop({topic,session,set,handle,avatar,example}:{topic:string
       </div>
       <aside className={s.stack}>
         <PhasePath current={finished?null:PHASES[phase]} completed={PHASES.slice(0,finished?7:phase)}/>
+        {workforce&&<WorkWeek/>}
         {example&&<section className={s.card}><small>Evidence · Alder Bay</small><h3>Why the count changed</h3>
           <p>81 homes on the map, 72 on foot. What did the first survey miss?</p><a href="#/verify">Compare records →</a></section>}
       </aside>

@@ -29,7 +29,7 @@ try{
   assert.equal(paths.length,12);
   for(const width of [1440,768,390,320]){
     await page.setViewportSize({width,height:820});
-    for(const path of [...paths,"profile","account-workshops/water","projects/last-bus","investigations/housing","challenges/question-housing-affordability"]){
+    for(const path of [...paths,"profile","account-workshops/water","projects/last-bus","investigations/housing","challenges/question-productivity-gains","account-workshops/question-productivity-gains","challenges/question-housing-affordability"]){
       await visit(path);
       assert.equal(await main.locator("h1").count(),1);
     }
@@ -91,6 +91,23 @@ try{
     await page.getByRole("region",{name:"Welcome"}).getByRole("link",{name:"Explore HumanLand"}).click();
     await main.getByText("2 unread").waitFor();
   }
+  if(integrated){
+    await page.goto(url+"#welcome");
+    await page.getByText(/Try the Shared Prosperity workshop/).click();
+  }else{
+    await visit("");
+    await main.getByText(/Could AI give everyone/).click();
+  }
+  await main.getByText(/Start a demo workshop/).click();
+  await main.getByText("112.5% of original capacity").waitFor();
+  await main.getByText(/208 hours back/).waitFor();
+  await main.getByText(/80 people could cover/).waitFor();
+  await main.getByRole("slider",{name:/Productivity gain/}).press("Home");
+  await main.getByText("90% of original capacity").waitFor();
+  await button("Restore example").click();
+  for(let i=0;i<5;i++)await main.getByText(/Pass and continue/).click();
+  await main.getByText(/Trial a shorter week/).click();
+  await main.getByText(/Your demo vote · Trial a shorter week/).waitFor();
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
   assert.deepEqual(errors,[]);
   console.log("Member demo passed all 12 menu destinations, four widths, practice flows, reset and offline checks.");
