@@ -1,6 +1,6 @@
 # Reporting a security concern
 
-HumanLand is a local development pilot. Please report concerns affecting the current `main` or `work/passkey-lab` branch. Include the commit if you tested a checkpoint. There is no supported public deployment or separate maintenance stream for older snapshots.
+Please report concerns about the [public Explore preview](https://humanland.org/) or the current `main` branch. Include the affected URL and time or the local commit you tested. The public site serves a static reader. The full application and its demo accounts are for local use only. Older snapshots have no separate maintenance stream.
 
 ## Contact maintainers privately
 

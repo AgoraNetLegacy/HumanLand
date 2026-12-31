@@ -162,7 +162,7 @@ Before considering any live prompt change, inspect missed and spurious outage re
 
 ## Blinded comparison on 400 scenarios
 
-From `work/passkey-lab`, run the first command for rules only or the second for both rules and an already loaded local Qwen. No web app, database, wallet or participant data is required. Keep cloud forwarding disabled on the local model server.
+From `main`, run the first command for rules only or the second for both rules and an already loaded local Qwen. No web app, database, wallet or participant data is required. Keep cloud forwarding disabled on the local model server.
 
 ```sh
 npm run sentinel:blind

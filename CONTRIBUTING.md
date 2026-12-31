@@ -2,12 +2,16 @@
 
 Start with one question you can answer using fictional material. A walkthrough, a small regression test or a clearer explanation can each be a useful first contribution.
 
-**Review branch** [work/passkey-lab](https://github.com/AgoraNetLegacy/HumanLand/tree/work/passkey-lab) · [Install](README.md#quick-start) · [Known limits](docs/REVIEW-STATUS.md) · [Development priorities](docs/PILOT.md) · [License](LICENSE)
+**Review branch** [main](https://github.com/AgoraNetLegacy/HumanLand/tree/main) · [Install](README.md#quick-start) · [Known limits](docs/REVIEW-STATUS.md) · [Development priorities](docs/PILOT.md) · [License](LICENSE)
 
 ## Review without writing code
 
+For a review without installing anything, open [the public preview](https://humanland.org/). Take the quick tour using the keyboard. Can you tell which assumptions you changed and what the result means? Report any confusing step with the question title and your browser.
+
+For a closer look at a correction, try the following exercise.
+
 1. Try the [Water case](README.md#try-the-case) here on GitHub. Before opening the answer, write down what you would check. Could you distinguish the town's target from its measurement?
-2. If you have the demo running, open [Explore](http://localhost:3000/) signed out. Use Tab to reach the one-minute case and Enter or Space to open a question. Follow **Compare editions 5 and 6**. Repeat at phone width or with your usual assistive technology.
+2. In the local demo, [compare Water editions 5 and 6](http://localhost:3000/challenges/HL-WATER-0001?edition=6&compare=5#comparison). Try the comparison with a keyboard and at phone width.
 3. Explain in your own words why the shortfall changed. Find an objection and something the audit could not establish. Where did you expect to find them? If you got stuck, that step is useful feedback.
 
 **V4 reader test.** Try [Examine this claim](http://localhost:3000/challenges/HL-WATER-0001/examine) before reading the [review notes](docs/HumanLand-Implementation-Plan-v4.md#review-with-a-fresh-reader). What did opening the question commit you to? How many independent counts did you find in the articles? What changed when you flagged a decision? Describe any point where the interface led you to expect something else.
@@ -32,8 +36,8 @@ Fork the repository on GitHub. The following commands fetch the correct base eve
 git clone https://github.com/YOUR-USERNAME/HumanLand.git
 cd HumanLand
 git remote add upstream https://github.com/AgoraNetLegacy/HumanLand.git
-git fetch upstream work/passkey-lab
-git switch --no-track -c review-water upstream/work/passkey-lab
+git fetch upstream main
+git switch --no-track -c review-water upstream/main
 npm ci
 npm run doctor
 npm run demo
@@ -64,6 +68,6 @@ To add a fictional experiment, follow the [simulation guide](docs/SIMULATIONS.md
 
 1. Run the [isolated suite and build](README.md#tests) for code changes. The suite uses a fresh temporary database. Direct `npm test` and `npm run check` can clear test data. Use the isolated command for local development.
 2. Check `git status --short`, stage only intended files and review `git diff --cached` and `git diff --cached --check`. For documentation, check rendered links and commands. For UI work, include a keyboard and narrow-screen walkthrough.
-3. Commit on your topic branch and push to your fork. Open a pull request with **base AgoraNetLegacy/HumanLand → work/passkey-lab**. Double-check the selected branch before submitting.
+3. Commit on your topic branch and push to your fork. Open a pull request with **base AgoraNetLegacy/HumanLand → main**. Double-check the selected branch before submitting.
 
 In the pull request, describe the problem, what changed, how a reviewer can reproduce it, tests run or skipped, and privacy or accessibility implications. Flag anything unresolved. Please keep one reviewable change per request.
