@@ -67,7 +67,13 @@ try {
  const guideContext=await browser.newContext({viewport:{width:390,height:844}});
  try {
   const guidePage=await guideContext.newPage();
-  await guidePage.goto(origin,{waitUntil:"networkidle"});
+  await guidePage.goto(origin+"/welcome",{waitUntil:"networkidle"});
+  const welcome=guidePage.getByRole("region",{name:"Welcome"});
+  await welcome.getByRole("link",{name:"Create an account"}).click();
+  await guidePage.getByRole("button",{name:"Create account with a passkey"}).waitFor();
+  await guidePage.goBack({waitUntil:"networkidle"});
+  await welcome.getByRole("link",{name:"Explore HumanLand"}).click();
+  await guidePage.waitForLoadState("networkidle");
   await guidePage.getByRole("heading",{name:"Explore discussions"}).waitFor();
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
   const tour=guidePage.locator("[data-water-tour]");

@@ -37,7 +37,8 @@ const html=`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Explore · HumanLand</title>
+<title>HumanLand · A public square for humans alone</title>
+<meta name="description" content="HumanLand is a free, open-source social media platform for human-led deliberation. Explore the vision and try 12 fictional investigations without an account.">
 <link rel="icon" href="data:image/svg+xml;base64,${logo}">
 <style>${css.join("\n")}</style></head>
 <body><div id="root"></div><noscript>Enable JavaScript to explore the fictional questions.</noscript>

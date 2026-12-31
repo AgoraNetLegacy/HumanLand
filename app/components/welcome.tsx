@@ -104,6 +104,7 @@ export function GuestGuide(){
       <a href="/verify#rules">Participation rules →</a>
     </details>
     <div className={s.alternatives}>
+      <a href="/welcome">Why HumanLand?</a>
       <a href="#values">Explore by value ↓</a>
       <a href="#challenges">Explore world challenges ↓</a>
     </div>

@@ -18,6 +18,27 @@ try{
     await page.getByText("Welcome to HumanLand").waitFor();
     await fits();
   }
+  const intro=page.getByRole("region",{name:"Welcome"});
+  const create=intro.getByRole("button",{name:"Create an account"});
+  await create.press("Enter");
+  const dialog=page.getByRole("dialog",{name:/Registration is not yet open/});
+  await dialog.waitFor();
+  assert.equal(await dialog.locator("input,form").count(),0);
+  await fits();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({state:"hidden"});
+  assert.ok(await create.evaluate(el=>el===document.activeElement));
+  await link(/Our vision/).click();
+  await page.waitForURL(url+"#vision");
+  await page.getByText("We believe we all do.").waitFor();
+  await page.getByRole("article").getByRole("button",{name:"Create an account"}).click();
+  await dialog.getByRole("link",{name:"Explore HumanLand"}).click();
+  await page.waitForURL(url+"#all");
+  await link(/HumanLand.*human commons/i).click();
+  await page.waitForURL(url+"#welcome");
+  await intro.getByRole("link",{name:"Explore HumanLand"}).press("Enter");
+  await page.waitForURL(url+"#all");
+  await link(/^Explore$/).click();
   await link(/Choose a question/).press("Enter");
   await page.waitForURL(url+"#topics");
   await link(/Take a quick tour/).press("Enter");
@@ -41,5 +62,5 @@ try{
     await cards.first().waitFor();
   }
   assert.deepEqual(failures,[]);
-  console.log("Offline checks passed for the guest tour and all 12 investigations.");
+  console.log("Offline checks passed for the landing page, registration notice, guest tour and all 12 investigations.");
 }finally{await browser.close()}

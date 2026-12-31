@@ -2,6 +2,14 @@
 
 [Open HumanLand](https://humanland.org/) · [Release PR #46](https://github.com/AgoraNetLegacy/HumanLand/pull/46)
 
+## Landing page
+
+[![HumanLand landing page with a mountain village and the invitation to explore](images/welcome.png)](https://humanland.org/)
+
+The public site opens on the mission page. **Explore HumanLand** goes straight to [all investigations](https://humanland.org/#all). **Create an account** explains the registration restriction without collecting data. The logo returns to the landing page. Existing links to `#home`, `#topics`, `#tour` and `#question/<id>` still work.
+
+In the [local demo](../README.md#quick-start), visit [the landing page](http://localhost:3000/welcome) to test the same layout. Explore opens the full local application at `/`. Account creation opens the local passkey lab at `/passkeys?start=1`. This route requires a local development server with demo mode enabled.
+
 ## Public release · 30 December 2026
 
 The GitHub-connected Cloudflare deployment serves the static Explore build at `https://humanland.org/`. The launch included moving DNS to Cloudflare, activating DNSSEC, enforcing HTTPS and connecting the production domain. Development previews require access approval. Only the public reader is open to visitors.
@@ -16,9 +24,9 @@ In the HumanLand Worker's **Settings → Builds → Build watch paths**, include
 
 Use Node 24 and a clean checkout. Run `npm ci` and `npm run build:explore`. Open `explore-dist/index.html` directly in a browser. If hosting the preview, the only publish directory is `explore-dist`. Keep the server demo, local settings and databases private.
 
-Explore uses the same guest welcome, question cards, twelve fictional investigations, report exercise and comparison slider as the local application. The short tour uses the work schedule example. Navigation uses URL fragments. Refreshing clears exercise inputs. Public accounts, voting, workshops, live data and the full topic directory are outside this preview.
+The public and local builds share the landing page, guest welcome, question cards, twelve fictional investigations, report exercise and comparison slider as the local application. The short tour uses the work schedule example. Navigation uses URL fragments. Refreshing clears exercise inputs. Public accounts, voting, workshops, live data and the full topic directory are outside this preview.
 
-For the offline browser test, set `HUMANLAND_BROWSER_TEST_CHROMIUM` to a Chromium executable and run `node scripts/test-explore-preview.mjs`. Check phone and desktop widths, the tour and each investigation. The reader requires JavaScript. The source link intentionally leaves the preview when clicked.
+For the offline browser test, set `HUMANLAND_BROWSER_TEST_CHROMIUM` to a Chromium executable and run `node scripts/test-explore-preview.mjs`. Check phone and desktop widths, keyboard focus after dismissing the registration notice, both entry points to Explore, the tour and each investigation. The reader requires JavaScript. The source link intentionally leaves the preview when clicked.
 
 ## Verify a release and roll back
 

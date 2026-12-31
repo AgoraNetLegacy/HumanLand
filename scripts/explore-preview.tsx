@@ -1,5 +1,6 @@
 import {useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
+import Landing from "../app/welcome/landing";
 import {GuestWelcome} from "../app/components/welcome";
 import {QuestionCards} from "../app/investigations/question-cards";
 import {Compare,TraceReports} from "../app/investigations/[id]/compare";
@@ -70,22 +71,26 @@ function Explore(){
     return ()=>window.removeEventListener("hashchange",change);
   },[]);
   const item=route.startsWith("#question/")?inquiry(route.slice(10)):undefined;
-  const title=item?.question??(route==="#tour"?"Quick tour":route==="#all"?"All questions":"Explore");
+  const landing=!route||route==="#welcome"||route==="#vision";
+  const title=landing?"A public square for humans alone":item?.question??(route==="#tour"?"Quick tour":route==="#all"?"All questions":"Explore");
   useEffect(()=>{
-    document.title=title+" · HumanLand";
-    const target=document.getElementById(route==="#topics"?"topics":"home")!;
+    document.title=landing?"HumanLand · "+title:title+" · HumanLand";
+    const target=document.getElementById(landing?(route==="#vision"?"vision":"welcome"):route==="#topics"?"topics":"home")!;
     target.focus({preventScroll:true});
     target.scrollIntoView({block:"start",behavior:"instant"});
-  },[route,title]);
+  },[route,title,landing]);
+  if(landing)return <Landing preview logo={logo}/>;
   return <div className={p.frame}>
     <header className={p.bar}>
-      <a href="#home" className={p.brand}><img alt="" width="40" height="40" src={logo}/>
+      <a href="#welcome" className={p.brand}><img alt="" width="40" height="40" src={logo}/>
         <span>Human<b>Land</b><small>The human commons</small></span></a>
       <nav aria-label="Main"><a href="#home">Explore</a><a href="#all">All questions</a><a href="#tour">Quick tour</a></nav>
     </header>
     <main id="home" tabIndex={-1}>
       {item?<Investigation key={item.id} item={item}/>:route==="#tour"?<Tour/>:route==="#all"?
-        <><h1>All questions</h1><QuestionCards full preview/></>:
+        <><h1>All questions</h1>
+          <p>Choose a fictional investigation to compare evidence and try a change. No account needed. Posting and voting are closed.</p>
+          <QuestionCards full preview/></>:
         <><GuestWelcome logo={logo} tour="#tour"/><QuestionCards preview/>
           <section className={p.note}><h2>People make the decisions</h2>
             <p>AI can help find sources. People decide what to propose, challenge and support. In this preview you can test ideas privately. Accounts and voting are closed.</p>
