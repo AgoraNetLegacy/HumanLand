@@ -6,6 +6,12 @@
 
 The GitHub-connected Cloudflare deployment serves the static Explore build at `https://humanland.org/`. The launch included moving DNS to Cloudflare, activating DNSSEC, enforcing HTTPS and connecting the production domain. Development previews require access approval. Only the public reader is open to visitors.
 
+## From pull request to production
+
+Open a pull request to run the [Checks workflow](../.github/workflows/ci.yml). Feature branch pushes alone do not run this workflow. The required `test` check passes only when both the full platform suite and the offline Explore browser checks pass. A push to `main` runs the checks again. Cloudflare builds independently on changes to `main`, so verify the deployment separately.
+
+In the HumanLand Worker's **Settings → Builds → Build watch paths**, include `*` and exclude `*.md` and `docs/images/*`. This skips ordinary documentation-only deployments. A change that also touches application code still builds. Keep data files such as `docs/corpus/REGISTRY.json` in scope. If the reader starts importing Markdown or documentation images, update the filters first. [Cloudflare's watch path rules](https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/) describe exceptions for empty or large pushes.
+
 ## Reproduce the build
 
 Use Node 24 and a clean checkout. Run `npm ci` and `npm run build:explore`. Open `explore-dist/index.html` directly in a browser. If hosting the preview, the only publish directory is `explore-dist`. Keep the server demo, local settings and databases private.
