@@ -37,3 +37,11 @@
 .action div p{margin:0;line-height:1.5;color:#35564b;font-size:14px}
 section.action > a{padding:13px 17px;background:#215e49;color:#fff;border-radius:9px;text-decoration:none;font-size:14px;font-weight:bold}
 section.action > a:hover{background:#154633}
+.menu{display:none}
+@media(max-width:600px) and (scripting:enabled){
+ .rail .menu{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px;border:1px solid #c4ded1;background:#eff7f1;border-radius:10px;font-weight:600;color:#205440;cursor:pointer}
+ .menu span{font-size:18px}
+ .menu:focus-visible{outline:3px solid #267452;outline-offset:2px}
+ .rail:global(.product-sidebar) .menu[aria-expanded=false]~nav{display:none}
+ .rail:global(.product-sidebar) .menu~nav:last-of-type{order:3;flex-basis:100%}
+}

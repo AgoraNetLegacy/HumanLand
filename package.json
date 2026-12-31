@@ -7,6 +7,7 @@
     "node": ">=22.12.0 <25"
   },
   "scripts": {
+    "build:explore": "node scripts/build-explore.mjs",
     "projects:reports": "node scripts/project-reports.mjs",
     "issues:reader": "node scripts/build-issue-reader.mjs",
     "issues:mirror": "node --experimental-strip-types scripts/issue-mirror.mjs",
@@ -75,6 +76,7 @@
     "@types/react": "19.1.17",
     "@types/react-dom": "19.1.11",
     "embedded-postgres": "18.1.0-beta.16",
+    "lightningcss": "1.33.0",
     "playwright-core": "1.62.1",
     "prisma": "6.19.3",
     "rolldown": "1.5.1",

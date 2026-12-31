@@ -10,3 +10,4 @@ coverage/
 logs/
 *.tsbuildinfo
 midnight-demo/managed/
+/explore-dist/
