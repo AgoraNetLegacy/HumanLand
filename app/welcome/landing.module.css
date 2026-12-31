@@ -97,3 +97,15 @@
   .intro small{text-align:center}
   .header nav{font-size:13px;gap:11px}
 }
+.feature{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;width:min(100%,440px);margin-top:24px;padding:13px 16px;border:1px solid #c4d7be;border-left:4px solid #b28140;background:#fffef5f5;color:var(--forest);border-radius:4px 14px 14px 4px;text-decoration:none}
+.feature:hover{background:#fff;border-color:#729983}
+.feature span{color:#38604c;font:700 10px/1.4 sans-serif;letter-spacing:.11em;text-transform:uppercase}
+.feature strong{font:normal 22px/1.15 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.feature b{grid-area:1/2/3/3;background:#e2efdf;color:#185840;border-radius:50%;width:34px;text-align:center;font:20px/34px sans-serif}
+@media(min-width:851px){.intro:has(.feature){padding-block:clamp(40px,4vw,84px) clamp(98px,10vw,164px)}}
+@media(max-width:650px){
+  .feature{margin-top:18px;padding:12px;gap:4px 8px}
+  .feature span{font-size:9px;letter-spacing:.06em}
+  .feature strong{font-size:20px}
+  .intro:has(.feature){padding-block:30px 58vw}
+}

@@ -38,6 +38,11 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
           <p>HumanLand is a free, open-source social media platform where people can question the rules we live by and shape what comes next.</p>
           {actions}
           <small>{preview?"Free to explore. Public registration is not yet open.":"Local demo · Use fictional information only."}</small>
+          {preview&&<a className={s.feature} href="#/account-workshops/question-productivity-gains">
+            <span>Featured workshop · Shared Prosperity</span>
+            <strong>If AI saves us time, who gets it back?</strong>
+            <b aria-hidden="true">→</b>
+          </a>}
         </div>
       </div>
     </div>
@@ -56,12 +61,6 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
           <p>That’s why we’re developing proof of humanity with privacy at its core. <strong>You should be able to show that you’re human without having to reveal who you are.</strong></p>
           <p>Our design rules out bot accounts. AI can help us research a question, but only people can join the debate or cast a vote.</p></div>
       </section>
-      {preview&&<section>
-        <div><div className={s.eyebrow}>Featured workshop · AI and the future of human work</div>
-          <h2>If AI saves us time, who gets it back?</h2></div>
-        <div><p>Imagine finishing a week’s work in four and a half days. Could everyone keep their job and full pay while customers get better service and the business stays profitable?</p>
-          <a className={s.primary} href="#/challenges/question-productivity-gains">Try the Shared Prosperity workshop →</a></div>
-      </section>}
       <section>
         <div><div className={s.eyebrow}>A modern agora</div>
           <h2>What could we build together?</h2></div>
@@ -71,7 +70,7 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
       </section>
     </article>
     <footer className={s.footer}>
-      <span>HumanLand · {preview?"Read-only preview":"Local demo"}</span>
+      <span>HumanLand · {preview?"Public preview":"Local demo"}</span>
       <a href="https://github.com/AgoraNetLegacy/HumanLand" rel="noreferrer">Open source on GitHub ↗</a>
     </footer>
     {preview&&<dialog className={s.dialog} ref={dialog} aria-labelledby="account-title">

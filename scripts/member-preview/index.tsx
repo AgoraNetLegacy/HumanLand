@@ -173,6 +173,11 @@ function Member({route,standalone,resetAll}:{route:string;standalone:boolean;res
         <a href="#/inbox/saved"><strong>Reading list</strong><span>{saved.length} saved</span></a>
         <a href="#/circles"><strong>Circles</strong><span>{following.length} followed</span></a>
       </nav>
+      <a className={s.feature} href={"#/account-workshops/"+workforceId}>
+        <div><small>Featured workshop · Shared Prosperity</small>
+          <h2>Could AI give everyone a shorter week at full pay?</h2></div>
+        <span>Try the simulator →</span>
+      </a>
       <div className={s.columns}>
         <section className={s.card}>
           <div className={s.row}><small>My workshops · Alder Bay</small><span className={s.tag}>{sessions.water.finished?"Reviewed":"Phase "+(sessions.water.phase+1)+" of 7"}</span></div>
@@ -194,11 +199,6 @@ function Member({route,standalone,resetAll}:{route:string;standalone:boolean;res
           <a href="#/contracts" className={s.line}>Review a proposed social contract →</a>
         </aside>
       </div>
-      <a className={s.card} href={"#/challenges/"+workforceId}>
-        <small>Featured workshop · Shared Prosperity</small>
-        <h2>Could AI give everyone a shorter week at full pay?</h2>
-        <p>Run the numbers for 100 workers and challenge the plan →</p>
-      </a>
       <div className={s.heading}><h2>Investigate a challenge</h2><a href="#/challenges">All world challenges →</a></div>{cards}
     </>;
     }

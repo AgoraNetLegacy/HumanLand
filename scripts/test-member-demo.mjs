@@ -6,6 +6,7 @@ const browser=await chromium.launch({
   executablePath:process.env.HUMANLAND_BROWSER_TEST_CHROMIUM,
   args:JSON.parse(process.env.HUMANLAND_BROWSER_TEST_ARGS||"[]")
 });
+const researchHosts=["arxiv.org","metr.org","www.nature.com","www.nber.org","www.ilo.org"];
 const integrated=process.argv.includes("--public");
 const url=pathToFileURL(integrated?"explore-dist/index.html":"member-demo-dist/index.html").href;
 try{
@@ -20,7 +21,14 @@ try{
   const visit=async path=>{
     await page.goto(url+"#/"+path);
     await page.waitForFunction(expected=>document.querySelector("main")?.dataset.route===expected,path);
-    assert.equal(await page.locator("a:not([href^='#/'])"+(integrated?":not([href='#welcome'])":"")).count(),0);
+    const outside=page.locator("a:not([href^='#/'])"+(integrated?":not([href='#welcome'])":""));
+    if(path==="account-workshops/question-productivity-gains"){
+      assert.deepEqual(await outside.evaluateAll(links=>links.map(a=>[a.protocol,a.hostname,a.target,a.rel])),
+        researchHosts.map(host=>["https:",host,"_blank","noopener noreferrer"]));
+      assert.equal(await outside.evaluateAll(links=>links.filter(a=>!a.closest("#research")).length),0);
+      const gain=await main.getByRole("slider",{name:/Productivity change/}).boundingBox();
+      assert.ok(gain.y+gain.height<820,"Simulator must be in the first viewport");
+    }else assert.equal(await outside.count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+" overflows");
   };
   await page.goto(url+(integrated?"#/explore":""));
@@ -93,21 +101,47 @@ try{
   }
   if(integrated){
     await page.goto(url+"#welcome");
-    await page.getByText(/Try the Shared Prosperity workshop/).click();
+    const feature=page.getByRole("link",{name:/If AI saves us time/});
+    const box=await feature.boundingBox();
+    assert.ok(box.y+box.height<820,"Workshop must be visible on the welcome page");
+    await feature.click();
   }else{
     await visit("");
     await main.getByText(/Could AI give everyone/).click();
   }
-  await main.getByText(/Start a demo workshop/).click();
   await main.getByText("112.5% of original capacity").waitFor();
   await main.getByText(/208 hours back/).waitFor();
-  await main.getByText(/80 people could cover/).waitFor();
-  await main.getByRole("slider",{name:/Productivity gain/}).press("Home");
-  await main.getByText("90% of original capacity").waitFor();
+  await main.getByText(/Compare the two weeks/).click();
+  await main.getByText(/80 people working/).waitFor();
+  await button("View evidence ↓").click();
+  await main.getByText(/Customer support · Faster/).waitFor();
+  assert.ok(await page.locator("#research summary").evaluate(el=>el===document.activeElement));
+  await main.getByRole("slider",{name:/Productivity change/}).press("Home");
+  await main.getByText("72% of original capacity").waitFor();
+  await button("Fewer jobs").click();
+  await main.getByText("80 (-20)").waitFor();
+  await button("Weak demand").click();
+  await main.locator("dd").getByText("-$9,500",{exact:true}).waitFor();
+  await button("Extra review").click();
+  await main.getByText("0 hours back",{exact:true}).waitFor();
+  await main.getByText(/Jobs, pay, costs/).click();
+  await main.getByRole("slider",{name:"Household price change"}).press("End");
+  await main.locator("dd").getByText("$76,923").waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await visit("progress");
+  await visit("account-workshops/question-productivity-gains");
+  await main.locator("dd").getByText("$76,923").waitFor();
   await button("Restore example").click();
+  await main.locator("dd").getByText("$23,000").waitFor();
+  await button("Discuss this plan ↓").click();
+  assert.ok(await page.locator("#discussion").evaluate(el=>el===document.activeElement));
   for(let i=0;i<5;i++)await main.getByText(/Pass and continue/).click();
   await main.getByText(/Trial a shorter week/).click();
   await main.getByText(/Your demo vote · Trial a shorter week/).waitFor();
+  await main.getByText(/Pass and continue/).click();
+  await button("Finish demo workshop").click();
+  await main.getByText(/Review your progress/).click();
+  await main.getByText(/Your practice vote · Trial a shorter week/).waitFor();
   assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
   assert.deepEqual(errors,[]);
   console.log("Member demo passed all 12 menu destinations, four widths, practice flows, reset and offline checks.");

@@ -1,12 +1,42 @@
 export const workforceId="question-productivity-gains";
 
-export function compareWeek(gain:number,hours:number){
-  // 100 workers, 40 hours each, fixed weekly pay. Gain includes review time.
-  const rate=1+gain/100;
+export type Plan={
+  gain:number; hours:number; jobs:number; pay:number; orders:number;
+  overhead:number; tools:number; prices:number; spillover:number;
+};
+
+export const baseline:Plan={
+  gain:0,hours:40,jobs:100,pay:1000,orders:1000,
+  overhead:15000,tools:0,prices:0,spillover:0
+};
+export const trial:Plan={...baseline,gain:25,hours:36,orders:1100,tools:5000};
+export const cases=[
+  {label:"Shorter week",plan:trial},
+  {label:"Fewer jobs",plan:{...trial,hours:40,jobs:80,orders:1000}},
+  {label:"Weak demand",plan:{...trial,orders:850}},
+  {label:"Extra review",plan:{...trial,gain:5,spillover:4}}
+];
+
+export const price=150, parts=20;
+
+// Integer inputs. Keep fractional capacity until the final display or sale.
+// One standard repair takes four hours before assistance.
+export function simulate(plan:Plan){
+  const {jobs,hours,gain,pay,orders,overhead,tools,prices,spillover}=plan;
+  const effort=jobs*hours*(100+gain);
+  const capacity=Math.round(effort/40)/100;
+  const available=Math.floor(effort/400);
+  const sold=Math.min(orders,available);
+  const revenue=sold*price;
+  const payroll=jobs*pay;
+  const costs=payroll+overhead+tools+sold*parts;
   return {
-    capacity:Number((100*hours*rate/40).toFixed(2)),
-    hoursBack:(40-hours)*52,
-    fullTimeNeeded:Math.ceil(100/rate)
+    capacity,available,sold,revenue,payroll,costs,profit:revenue-costs,
+    breakEven:Math.ceil((payroll+overhead+tools)/(price-parts)),
+    hoursBack:(40-hours-spillover)*52,
+    fullTimeNeeded:Math.ceil(10000/(100+gain)),
+    realPayroll:Math.round(payroll*100/(100+prices)),
+    realPay:Math.round(pay*100/(100+prices))
   };
 }
 

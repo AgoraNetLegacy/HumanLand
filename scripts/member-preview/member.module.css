@@ -96,3 +96,6 @@ a.card:hover,.quick a:hover{background:#eef6ed;border-color:#9abbac}
   .shell header button{font-size:12px}
   .member{font-size:13px;gap:4px}
 }
+a.feature{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:18px 22px;background:linear-gradient(100deg,#fff5df,#fffdf7);border:1px solid #e5d6b3;border-radius:16px;text-decoration:none}
+.feature:hover span{text-decoration:underline}
+.feature h2{font-size:clamp(21px,2vw,27px);margin:6px 0 0}

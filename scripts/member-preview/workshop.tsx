@@ -1,12 +1,12 @@
 import {WorkWeek} from "./work-week";
-import {workforceSteps} from "./workforce";
+import {workforceSteps,trial,type Plan} from "./workforce";
 import {useState} from "react";
 import {PHASES,PHASE_OBJECTIVES} from "../../lib/discussion-steps";
 import {Avatar} from "../../app/profile/avatar";
 import {PhasePath} from "../../app/components/phase-path";
 import s from "./member.module.css";
 
-export type Session={phase:number;notes:string[];vote?:string;finished?:boolean};
+export type Session={phase:number;notes:string[];vote?:string;plan?:Plan;finished?:boolean};
 export const fresh=():Session=>({phase:0,notes:[]});
 export const water="Can everyone reach a public tap in ten minutes?";
 const observations=[
@@ -30,15 +30,26 @@ const prompts=[
 export function Workshop({topic,session,set,handle,avatar,example,workforce=false}:{topic:string;session:Session;set:(next:Session)=>void;handle:string;avatar:string;example:boolean;workforce?:boolean}){
   const [draft,edit]=useState("");
   const {phase,notes,finished,vote}=session;
+  const plan=session.plan??trial;
+  function jump(id:string){
+    const target=document.getElementById(id);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"start"});
+  }
   const step=workforce?workforceSteps[phase]:undefined;
   const options=workforce?["Trial a shorter week at full pay","Keep hours and improve service","Wait for more evidence"]:example?["Open the park gate","Test a temporary tap","Gather more evidence"]:["Test a proposal","Gather more evidence","Keep the question open"];
   const posts=step?step.posts:example?observations[phase]:["Let’s write down what would change our minds before we settle on an answer.","I’d like to hear from someone directly affected by this decision."];
   return <>
     <a href="#/account-workshops">← My workshops</a>
-    <h1>{topic}</h1>
+    <h1>{workforce?"Shared Prosperity":topic}</h1>
+    {workforce&&<WorkWeek plan={plan} change={next=>set({...session,plan:next})} discuss={()=>jump("discussion")}/>}
     <div className={s.columns}>
       <div className={s.stack}>
-        <section className={s.card}>
+        <section className={s.card} tabIndex={-1} id="discussion" style={{scrollMarginTop:130}}>
+          {workforce&&<div className={s.row}>
+            <strong>Your trial · {plan.jobs} jobs · {plan.hours} h · {plan.gain}% productivity change</strong>
+            <button className={s.secondary} onClick={()=>jump("simulator")}>↑ Simulator &amp; evidence</button>
+          </div>}
           <small>Fictional workshop · Phase {phase+1} of 7</small>
           <h2>{PHASES[phase]}</h2><p>{PHASE_OBJECTIVES[PHASES[phase]]}</p>
           {posts.map((post,i)=><div key={i} className={s.post}>
@@ -57,14 +68,13 @@ export function Workshop({topic,session,set,handle,avatar,example,workforce=fals
           <p role="status">{vote?"Your demo vote · "+vote:"Choose an option to try voting."}</p>
         </section>}
         {!finished&&<div className={s.row}>
-          {phase>0&&<button className={s.secondary} disabled={!!draft.trim()} onClick={()=>{set({...session,phase:phase-1});edit("")}}>Previous phase</button>}
-          <button disabled={!!draft.trim()} onClick={()=>{set(phase===6?{...session,finished:true}:{...session,phase:phase+1});edit("");window.scrollTo(0,0)}}>
+          {phase>0&&<button className={s.secondary} disabled={!!draft.trim()} onClick={()=>{set({...session,phase:phase-1});edit("");if(workforce)jump("discussion")}}>Previous phase</button>}
+          <button disabled={!!draft.trim()} onClick={()=>{set(phase===6?{...session,finished:true}:{...session,phase:phase+1});edit("");if(workforce)jump("discussion");else window.scrollTo(0,0)}}>
             {phase===6?"Finish demo workshop":notes[phase]?"Next phase →":"Pass and continue →"}</button>
         </div>}
       </div>
       <aside className={s.stack}>
         <PhasePath current={finished?null:PHASES[phase]} completed={PHASES.slice(0,finished?7:phase)}/>
-        {workforce&&<WorkWeek/>}
         {example&&<section className={s.card}><small>Evidence · Alder Bay</small><h3>Why the count changed</h3>
           <p>81 homes on the map, 72 on foot. What did the first survey miss?</p><a href="#/verify">Compare records →</a></section>}
       </aside>
