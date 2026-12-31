@@ -38,6 +38,11 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
           <p>HumanLand is a free, open-source social media platform where people can question the rules we live by and shape what comes next.</p>
           {actions}
           <small>{preview?"Free to explore. Public registration is not yet open.":"Local demo · Use fictional information only."}</small>
+          {preview&&<a className={s.feature} href="#/account-workshops/question-productivity-gains">
+            <span>Featured workshop · Shared Prosperity</span>
+            <strong>If AI saves us time, who gets it back?</strong>
+            <b aria-hidden="true">→</b>
+          </a>}
         </div>
       </div>
     </div>
@@ -65,7 +70,7 @@ export default function Landing({preview,logo}:{preview:boolean;logo:string}){
       </section>
     </article>
     <footer className={s.footer}>
-      <span>HumanLand · {preview?"Read-only preview":"Local demo"}</span>
+      <span>HumanLand · {preview?"Public preview":"Local demo"}</span>
       <a href="https://github.com/AgoraNetLegacy/HumanLand" rel="noreferrer">Open source on GitHub ↗</a>
     </footer>
     {preview&&<dialog className={s.dialog} ref={dialog} aria-labelledby="account-title">

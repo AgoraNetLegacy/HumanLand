@@ -1,3 +1,4 @@
+import {workforceId} from "./workforce";
 import {useEffect,useRef,useState} from "react";
 import {Sidebar,type Destination} from "../../app/components/navigation";
 import {Avatar} from "../../app/profile/avatar";
@@ -90,14 +91,23 @@ function Member({route,standalone,resetAll}:{route:string;standalone:boolean;res
   function content(){
     switch(path){
     case "challenges":return prompt?<><a href="#/challenges">← World challenges</a>
-      <h1>{prompt.title}</h1><div className={s.columns}><section className={s.card}>
+      <h1>{id===workforceId?"Shared Prosperity — AI and the Future of Work":prompt.title}</h1><div className={s.columns}><section className={s.card}>
         <small>Open question</small><h2>{prompt.question}</h2>
-        {lens&&<><p>{lens.why}</p><p>Related circles · {valueNames(lens.ids)}</p></>}
+        {id===workforceId?<><p>How much better could life become if AI worked alongside every employee? In a fictional repair shop, test whether 100 people can move from 40 to 36 hours a week without losing pay. Try other assumptions and challenge the plan.</p>
+          <details><summary>Explore the Human-AI Partnership Model</summary>
+            <p>Workers are customers too. If many employers cut jobs, could lost purchasing power outweigh lower prices? Ask workers, owners and economists where this argument breaks down.</p>
+            <p>Start with one stressful, repetitive or dangerous task. Let workers choose where assistance helps and keep people responsible for decisions. Compare using the savings for wages, shorter weeks, training, lower prices, better products or profit.</p>
+            <p>Would people actually get time for family, learning or community life? Check whether pressure falls or the same stress gets squeezed into fewer hours.</p>
+            <p>Design a small trial in healthcare, construction, manufacturing, transport, education, retail or customer service. What would success look like there?</p>
+            <h3>Human-AI Prosperity Compact · Draft for discussion</h3>
+            <p>“The purpose of technological advancement should be to increase humanity’s capacity to prosper, while reducing the amount of human life that must be exchanged for economic survival.”</p>
+            <p>Try revising this principle in the workshop. Contributions and practice votes stay in this demo.</p>
+          </details></>:lens&&<><p>{lens.why}</p><p>Related circles · {valueNames(lens.ids)}</p></>}
         <div className={s.row}><a className={s.cta} href={"#/account-workshops/"+id}
           onClick={()=>{if(!session)update({...sessions,[id]:fresh()})}}>{session?"Continue workshop":"Start a demo workshop"} →</a>
           <button className={s.secondary} aria-pressed={saved.includes(id)} onClick={()=>save(toggle(saved,id))}>{saved.includes(id)?"Remove from reading list":"Save to reading list"}</button></div>
       </section>{savedList}</div></>:<Directory query={query} search={search}/>;
-    case "account-workshops":return titleFor(id)?<Workshop key={id} topic={titleFor(id)!} example={id==="water"} session={session||fresh()}
+    case "account-workshops":return titleFor(id)?<Workshop key={id} topic={titleFor(id)!} workforce={id===workforceId} example={id==="water"} session={session||fresh()}
       set={next=>update({...sessions,[id]:next})} handle={name} avatar={avatar}/>:<>
         <h1>My workshops</h1><div className={s.stack}>{workshopList}
         <a href="#/challenges">Choose a challenge to start a workshop →</a></div></>;
@@ -163,6 +173,11 @@ function Member({route,standalone,resetAll}:{route:string;standalone:boolean;res
         <a href="#/inbox/saved"><strong>Reading list</strong><span>{saved.length} saved</span></a>
         <a href="#/circles"><strong>Circles</strong><span>{following.length} followed</span></a>
       </nav>
+      <a className={s.feature} href={"#/account-workshops/"+workforceId}>
+        <div><small>Featured workshop · Shared Prosperity</small>
+          <h2>Could AI give everyone a shorter week at full pay?</h2></div>
+        <span>Try the simulator →</span>
+      </a>
       <div className={s.columns}>
         <section className={s.card}>
           <div className={s.row}><small>My workshops · Alder Bay</small><span className={s.tag}>{sessions.water.finished?"Reviewed":"Phase "+(sessions.water.phase+1)+" of 7"}</span></div>

@@ -87,7 +87,7 @@ const catalogue: CatalogueGroup[] = [
     ["entry-level-jobs","Entry-level jobs","How are opportunities for new graduates changing in occupations using AI?"],
     ["wealth-concentration","Wealth concentration","How are gains from automation distributed among owners and workers?"],
     ["ownership-of-ai-infrastructure","Ownership of AI infrastructure","Who controls access to computing resources for small developers?"],
-    ["productivity-gains","Productivity gains","How do changes in output compare with changes in wages and hours?"],
+    ["productivity-gains","Productivity gains","Could AI help people work fewer hours at full pay while keeping jobs, improving service and sustaining profits?"],
     ["universal-basic-income","Universal basic income","How would different income guarantees affect household security and program costs?"],
     ["retraining-and-education","Retraining and education","How many participants find comparable work after retraining?"],
     ["automated-decisions","Automated decisions","Can people request human review of a consequential AI decision?"],
@@ -205,6 +205,7 @@ export const categories:Category[]=catalogue.map(({title,preview,issues})=>({
 
 // Common searches point to questions without asserting a particular outcome.
 const aliases:Record<string,string> = {
+  "Productivity gains":"AI assisted workforce shared prosperity future of human work wages output shorter week",
   "Job displacement":"job loss losses layoffs jobs replaced by artificial intelligence",
   "Immigration levels and capacity":"mass immigration migration targets",
   "Violent crime":"rising crime trends",

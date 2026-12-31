@@ -1,10 +1,12 @@
+import {WorkWeek} from "./work-week";
+import {workforceSteps,trial,type Plan} from "./workforce";
 import {useState} from "react";
 import {PHASES,PHASE_OBJECTIVES} from "../../lib/discussion-steps";
 import {Avatar} from "../../app/profile/avatar";
 import {PhasePath} from "../../app/components/phase-path";
 import s from "./member.module.css";
 
-export type Session={phase:number;notes:string[];vote?:string;finished?:boolean};
+export type Session={phase:number;notes:string[];vote?:string;plan?:Plan;finished?:boolean};
 export const fresh=():Session=>({phase:0,notes:[]});
 export const water="Can everyone reach a public tap in ten minutes?";
 const observations=[
@@ -25,17 +27,29 @@ const prompts=[
   "How would you compare the options?",
   "What should the review keep on record?"
 ];
-export function Workshop({topic,session,set,handle,avatar,example}:{topic:string;session:Session;set:(next:Session)=>void;handle:string;avatar:string;example:boolean}){
+export function Workshop({topic,session,set,handle,avatar,example,workforce=false}:{topic:string;session:Session;set:(next:Session)=>void;handle:string;avatar:string;example:boolean;workforce?:boolean}){
   const [draft,edit]=useState("");
   const {phase,notes,finished,vote}=session;
-  const options=example?["Open the park gate","Test a temporary tap","Gather more evidence"]:["Test a proposal","Gather more evidence","Keep the question open"];
-  const posts=example?observations[phase]:["Let’s write down what would change our minds before we settle on an answer.","I’d like to hear from someone directly affected by this decision."];
+  const plan=session.plan??trial;
+  function jump(id:string){
+    const target=document.getElementById(id);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"start"});
+  }
+  const step=workforce?workforceSteps[phase]:undefined;
+  const options=workforce?["Trial a shorter week at full pay","Keep hours and improve service","Wait for more evidence"]:example?["Open the park gate","Test a temporary tap","Gather more evidence"]:["Test a proposal","Gather more evidence","Keep the question open"];
+  const posts=step?step.posts:example?observations[phase]:["Let’s write down what would change our minds before we settle on an answer.","I’d like to hear from someone directly affected by this decision."];
   return <>
     <a href="#/account-workshops">← My workshops</a>
-    <h1>{topic}</h1>
+    <h1>{workforce?"Shared Prosperity":topic}</h1>
+    {workforce&&<WorkWeek plan={plan} change={next=>set({...session,plan:next})} discuss={()=>jump("discussion")}/>}
     <div className={s.columns}>
       <div className={s.stack}>
-        <section className={s.card}>
+        <section className={s.card} tabIndex={-1} id="discussion" style={{scrollMarginTop:130}}>
+          {workforce&&<div className={s.row}>
+            <strong>Your trial · {plan.jobs} jobs · {plan.hours} h · {plan.gain}% productivity change</strong>
+            <button className={s.secondary} onClick={()=>jump("simulator")}>↑ Simulator &amp; evidence</button>
+          </div>}
           <small>Fictional workshop · Phase {phase+1} of 7</small>
           <h2>{PHASES[phase]}</h2><p>{PHASE_OBJECTIVES[PHASES[phase]]}</p>
           {posts.map((post,i)=><div key={i} className={s.post}>
@@ -44,7 +58,7 @@ export function Workshop({topic,session,set,handle,avatar,example}:{topic:string
           {notes[phase]&&<div className={s.post}><Avatar handle={handle} name={avatar} size={38}/><div><strong>{handle} · Your turn</strong><p>{notes[phase]}</p></div></div>}
           {finished?<p role="status">Workshop complete. The result is visible only in your demo. <a href="#/progress">Review your progress →</a></p>:
             !notes[phase]&&<div className={s.composer}>
-              <label>{prompts[phase]}<textarea autoComplete="off" maxLength={500} rows={3} value={draft} placeholder="Try a fictional contribution. Leave out personal details." onChange={e=>edit(e.target.value)}/></label>
+              <label>{step?.prompt??prompts[phase]}<textarea autoComplete="off" maxLength={500} rows={3} value={draft} placeholder="Try a fictional contribution. Leave out personal details." onChange={e=>edit(e.target.value)}/></label>
               <button type="button" disabled={!draft.trim()} onClick={()=>{const next=[...notes];next[phase]=draft.trim();set({...session,notes:next});edit("")}}>Add demo contribution</button>
             </div>}
         </section>
@@ -54,8 +68,8 @@ export function Workshop({topic,session,set,handle,avatar,example}:{topic:string
           <p role="status">{vote?"Your demo vote · "+vote:"Choose an option to try voting."}</p>
         </section>}
         {!finished&&<div className={s.row}>
-          {phase>0&&<button className={s.secondary} disabled={!!draft.trim()} onClick={()=>{set({...session,phase:phase-1});edit("")}}>Previous phase</button>}
-          <button disabled={!!draft.trim()} onClick={()=>{set(phase===6?{...session,finished:true}:{...session,phase:phase+1});edit("");window.scrollTo(0,0)}}>
+          {phase>0&&<button className={s.secondary} disabled={!!draft.trim()} onClick={()=>{set({...session,phase:phase-1});edit("");if(workforce)jump("discussion")}}>Previous phase</button>}
+          <button disabled={!!draft.trim()} onClick={()=>{set(phase===6?{...session,finished:true}:{...session,phase:phase+1});edit("");if(workforce)jump("discussion");else window.scrollTo(0,0)}}>
             {phase===6?"Finish demo workshop":notes[phase]?"Next phase →":"Pass and continue →"}</button>
         </div>}
       </div>
