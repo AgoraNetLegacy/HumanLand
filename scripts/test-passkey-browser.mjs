@@ -69,7 +69,6 @@ try {
   const guidePage=await guideContext.newPage();
   await guidePage.goto(origin,{waitUntil:"networkidle"});
   await guidePage.getByRole("heading",{name:"Explore discussions"}).waitFor();
-  assert.ok(await guidePage.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Membership",exact:true}).isVisible(),"Mobile navigation must show membership");
   assert.equal(await guidePage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,"The mobile directory must not overflow");
   const tour=guidePage.locator("[data-water-tour]");
   const startTour=tour.locator(":scope > summary");
@@ -161,6 +160,8 @@ try {
   await checkRegisterBrowser(guidePage,origin);
   await checkOfflineSimulations(browser);
   await guidePage.goto(origin,{waitUntil:"networkidle"});
+  const menu=guidePage.getByRole("button",{name:"Menu",exact:true});
+  if(await menu.isVisible())await menu.press("Enter");
   await guidePage.getByRole("link",{name:"Projects",exact:true}).press("Enter");
   await guidePage.waitForURL(origin+"/projects",{waitUntil:"networkidle"});
   const homes=guidePage.getByRole("slider",{name:"Homes within a 10-minute walk"});

@@ -61,7 +61,7 @@ const summary:Record<Surface,string>={
   explore:"Find practice questions, cases and communities connected by a value. Your saved topics and private activity stay separate."
 };
 
-export function ValueBrowser({surface,children}:{surface:Surface;children:ReactNode}){
+export function ValueBrowser({surface,children,beforeValues}:{surface:Surface;children:ReactNode;beforeValues?:ReactNode}){
   const [selected,setSelected]=useState<ValueId[]>([]);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
@@ -91,6 +91,7 @@ export function ValueBrowser({surface,children}:{surface:Surface;children:ReactN
   const clear=()=>change([]);
   const hash=valueHash(selected);
   return <Selection.Provider value={{selected,clear}}>
+    {beforeValues}
     <section className={s.panel} id="values" data-ready={ready} aria-labelledby="value-title">
       <Seed selected={selected} toggle={toggle}/>
       <div className={s.intro}>
@@ -103,6 +104,7 @@ export function ValueBrowser({surface,children}:{surface:Surface;children:ReactN
         <p>{summary[surface]}</p>
         <p className={s.hint}>Choose one or more circles. Select again to remove. Your choices here stay off your profile.</p>
         <div className={s.actions}>
+          {beforeValues&&selected.length>0&&<a href="#topics">See matching questions ↑</a>}
           {selected.length>0&&<button type="button" onClick={clear}>Clear values</button>}
           {surface!=="challenges"&&<a href={"/challenges"+hash}>Explore challenges →</a>}
           {surface!=="circles"&&<a href={"/circles"+hash}>Find communities →</a>}

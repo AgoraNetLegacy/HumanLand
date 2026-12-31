@@ -8,7 +8,7 @@ import {indexIssue} from "@/lib/issues/search";
 import {ContributionPaths} from "./contribute/paths";
 import {CommunityUpdate} from "./components/community-update";
 import {updateOnly} from "@/lib/community-db";
-import Welcome from "./components/welcome";
+import Welcome, {GuestGuide} from "./components/welcome";
 import { memberHome } from "@/lib/member-profile";
 import PersonalHome from "./profile/home";
 import { cookies, headers } from "next/headers";
@@ -39,12 +39,15 @@ export default async function Home({searchParams}:{searchParams:Promise<{w?:stri
   const discovery=library?<Directory example={sampleCard()} items={library.map(indexIssue)} key={personal?.handle??"guest"}
     member={personal?{handle:personal.handle,preferences:personal.explore.preferences,interests:personal.profile.interests,
       circles:personal.circles,muted:personal.muted,activity:personal.feed.map(f=>({id:f.circle.id,posted:f.posted}))}:undefined}/>:<p role="alert">World challenges are unavailable. <a href="/challenges">Check the local archive</a></p>;
-  const browse=<ValueBrowser surface="explore"><Topics/>{discovery}</ValueBrowser>;
-  return <WorkspaceFrame active="explore" title="EXPLORE" account={session?.handle}>
+  const guest=!session && process.env.HUMANLAND_GUEST_EXAMPLE !== "off";
+  const browse=<ValueBrowser surface="explore" beforeValues={guest?<><Topics/>{tour&&<WaterTour editions={tour}/>}<GuestGuide/></>:null}>
+    {!guest&&<Topics/>}{discovery}
+  </ValueBrowser>;
+  return <WorkspaceFrame active="explore" title="EXPLORE" guest={guest} account={session?.handle}>
     <main className="content product-content">
       {personal?<PersonalHome me={personal}>{browse}</PersonalHome>:<>
-        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome signedIn={!!session} hasTour={!!tour}/>}
-        {tour&&<WaterTour editions={tour}/>}
+        {personal===undefined?<CommunityUpdate section="Explore"/>:<Welcome feature={guest} signedIn={!!session} hasTour={!!tour}/>}
+        {!guest&&tour&&<WaterTour editions={tour}/>}
         {browse}
       </>}
       <ContributionPaths/>
