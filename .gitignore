@@ -11,3 +11,4 @@ logs/
 *.tsbuildinfo
 midnight-demo/managed/
 /explore-dist/
+/member-demo-dist/

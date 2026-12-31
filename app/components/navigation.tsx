@@ -18,10 +18,11 @@ const links: { key: Destination; href: string; icon: string; label: string }[] =
   { key: "help", href: "/help", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M9 9a3 3 0 1 1 4 3q-1 .5-1 2 M12 17v.2", label: "Help centre" },
 ];
 
-export function Sidebar({ active, guest=false }: { active: Destination; guest?:boolean }) {
+export function Sidebar({ active, guest=false, sandboxLogo }: { active: Destination; guest?:boolean; sandboxLogo?:string }) {
+  const route=(path:string)=>sandboxLogo?"#"+path:path;
   return <aside className={"sidebar product-sidebar "+s.rail}>
-    <a className="brand" href="/" aria-label="HumanLand home">
-      <img className="brand-mark" src="/flower-of-life.svg" width={36} height={36} alt="" />
+    <a className="brand" href={route("/")} aria-label="HumanLand home">
+      <img className="brand-mark" src={sandboxLogo||"/flower-of-life.svg"} width={36} height={36} alt="" />
       <span>Human<span style={{color:"#4d896c"}}>Land</span><small>THE HUMAN COMMONS</small></span>
     </a>
     {guest&&<GuestMenu/>}
@@ -30,13 +31,13 @@ export function Sidebar({ active, guest=false }: { active: Destination; guest?:b
         {key==="explore"&&<span className={s.group}>Discover</span>}
         {key==="inbox"&&<span className={s.group}>Participate</span>}
         {key==="membership"&&<span className={s.group}>Account &amp; tools</span>}
-        <a href={href} className={"nav-item" +(active===key?" active":"")} aria-current={active===key?"page":undefined}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={icon}/></svg><span className="nav-text">{label}</span></a>
+        <a href={route(href)} className={"nav-item" +(active===key?" active":"")} aria-current={active===key?"page":undefined}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={icon}/></svg><span className="nav-text">{label}</span></a>
       </Fragment>)}
     </nav>
     <nav id="lab-links" aria-label="Development tools" className="product-nav product-labs-nav">
-      <a href="/labs" className={"nav-item"+(["labs","guided"].includes(active)?" active":"")} aria-current={active==="labs"?"page":undefined}><span aria-hidden="true">⚗︎</span><span className="nav-text">Demo &amp; research</span></a>
+      <a href={route("/labs")} className={"nav-item"+(["labs","guided"].includes(active)?" active":"")} aria-current={active==="labs"?"page":undefined}><span aria-hidden="true">⚗︎</span><span className="nav-text">Demo &amp; research</span></a>
     </nav>
-    <div className="sidebar-bottom"><p>Human-led discussion.<br/>No KYC.</p><span>LOCAL PREVIEW</span></div>
+    <div className="sidebar-bottom"><p>Human-led discussion.<br/>No KYC.</p><span>{sandboxLogo?"MEMBER DEMO":"LOCAL PREVIEW"}</span></div>
   </aside>;
 }
 

@@ -2,7 +2,7 @@
 
 [Run the local demo](../README.md#quick-start) · [Architecture](DEMO-GUIDE.md#architecture) · [Public preview](EXPLORE-PREVIEW.md)
 
-Use fictional information on localhost. The public preview only includes the landing page, tour and practice investigations.
+Use fictional information on localhost. The [public member demo](https://humanland.org/#/explore) lets visitors try the menus, challenges and workshops as River. Registration is closed. The walkthroughs below cover the full local application.
 
 ## Why HumanLand matters
 
