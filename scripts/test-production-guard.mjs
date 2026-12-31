@@ -29,7 +29,7 @@ try {
     }
   }
   for (const path of [
-    "/investigations/food","/challenges/review","/labs/reasoning","/help","/progress",
+    "/welcome","/investigations/food","/challenges/review","/labs/reasoning","/help","/progress",
     "/challenges/connections","/challenges/dependencies","/challenges/gambling","/contracts","/contracts/example","/contracts?w=private","/contracts?record=public"
   ]) {
     const response=await request(path);
