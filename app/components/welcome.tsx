@@ -42,33 +42,17 @@ export type GuestExample = {
   source: string;
 };
 
-export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boolean}){
-  const feature = !signedIn && process.env.HUMANLAND_GUEST_EXAMPLE !== "off";
+export default function Welcome({signedIn,hasTour,feature}:{signedIn:boolean;hasTour:boolean;feature:boolean}){
   if (feature) return <section className={s.welcome+" "+s.feature} aria-labelledby="welcome-title">
     <div>
-      <span className={s.kicker}>Human-led problem solving</span>
+      <span className={s.kicker}>Welcome to HumanLand</span>
       <h1 id="welcome-title">What would you <em>change?</em></h1>
-      <p>Start with a problem that affects your life. Check the evidence, explore connections and compare ideas with people who see things differently.</p>
+      <p>From food prices to work schedules, explore the issues that shape your day. Check the evidence together and compare ideas for change.</p>
       <div className="hero-actions">
         <a className="primary" href="#topics">Choose a question ↓</a>
-        <a className={s.sources} href="/challenges#topics">Browse categories</a>
+        <a className={s.sources} href="/help?tour=1">Take a quick tour →</a>
       </div>
-      <div className={s.entry}>Fictional practice · No sign-in or AI required</div>
-      <div className={s.about}>
-        <details>
-          <summary>How do participation checks work?</summary>
-          <p>In workshops, a passkey confirms account control. Periodic checks help deter automation. They cannot prove who wrote a post or whether accounts belong to different people.</p>
-          <a href="/verify#rules">Participation rules →</a>
-        </details>
-      </div>
-      <div className={s.alternatives}>
-        {hasTour && <a href="#first-case">Try the one-minute case</a>}
-        <a href="/help?tour=1">Take a quick tour</a>
-        <a href="#challenges">Explore world challenges ↓</a>
-        <a href="#values">Explore by value ↓</a>
-        <a href="/passkeys?start=1&mode=signin">Sign in with a passkey</a>
-        <a href="/passkeys?start=1">Create account</a>
-      </div>
+      <div className={s.entry}>Practice with fictional examples. No account needed.</div>
     </div>
     <RiverTown/>
   </section>;
@@ -103,5 +87,21 @@ export default function Welcome({signedIn,hasTour}:{signedIn:boolean;hasTour:boo
       </div>
     </div>
     <RiverTown/>
+  </section>;
+}
+
+export function GuestGuide(){
+  return <section className={s.guide} aria-labelledby="guide-title">
+    <h2 id="guide-title">How people stay in control</h2>
+    <p>AI can help you find sources. People decide what to propose, challenge and vote for.</p>
+    <details>
+      <summary>How do participation checks work?</summary>
+      <p>In protected workshops, a passkey confirms each vote. Periodic checks help deter bots. They cannot prove who wrote a post or whether accounts belong to different people.</p>
+      <a href="/verify#rules">Participation rules →</a>
+    </details>
+    <div className={s.alternatives}>
+      <a href="#values">Explore by value ↓</a>
+      <a href="#challenges">Explore world challenges ↓</a>
+    </div>
   </section>;
 }

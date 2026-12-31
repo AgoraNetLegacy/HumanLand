@@ -26,6 +26,11 @@ try {
     "/projects","/passkeys","/verify","/help"];
   for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:900});
+    const menu=page.getByRole("button",{name:"Menu",exact:true});
+    if(width<=600 && await menu.isVisible()){
+      assert.equal(await mainNav.isVisible(),false);
+      await menu.press("Enter");
+    }
     await fits();
     const labels=await mainNav.locator(".nav-text").evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
     assert.equal(labels.length,destinations.length);
@@ -34,6 +39,7 @@ try {
     assert.equal(await mainNav.getByRole("link",{name:"Social contracts",exact:true}).getAttribute("href"),"/contracts");
     assert.ok(labels.every(w=>w>10),"Navigation labels must stay readable");
     assert.equal(await mainNav.locator('[aria-current="page"]').count(),1);
+    if(await menu.isVisible())await menu.press("Space");
   }
   await page.getByRole("link",{name:"Skip navigation"}).press("Enter");
   assert.ok(await page.locator("#workspace").evaluate(el=>el===document.activeElement));

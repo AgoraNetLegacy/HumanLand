@@ -1,3 +1,4 @@
+import GuestMenu from "./guest-menu";
 import s from "./wayfinding.module.css";
 import { Fragment, type ReactNode } from "react";
 
@@ -17,13 +18,14 @@ const links: { key: Destination; href: string; icon: string; label: string }[] =
   { key: "help", href: "/help", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20 M9 9a3 3 0 1 1 4 3q-1 .5-1 2 M12 17v.2", label: "Help centre" },
 ];
 
-export function Sidebar({ active }: { active: Destination }) {
+export function Sidebar({ active, guest=false }: { active: Destination; guest?:boolean }) {
   return <aside className={"sidebar product-sidebar "+s.rail}>
     <a className="brand" href="/" aria-label="HumanLand home">
       <img className="brand-mark" src="/flower-of-life.svg" width={36} height={36} alt="" />
       <span>Human<span style={{color:"#4d896c"}}>Land</span><small>THE HUMAN COMMONS</small></span>
     </a>
-    <nav aria-label="Main navigation" className="product-nav">
+    {guest&&<GuestMenu/>}
+    <nav id="main-links" aria-label="Main navigation" className="product-nav">
       {links.map(({ key, href, icon, label }) => <Fragment key={key}>
         {key==="explore"&&<span className={s.group}>Discover</span>}
         {key==="inbox"&&<span className={s.group}>Participate</span>}
@@ -31,23 +33,26 @@ export function Sidebar({ active }: { active: Destination }) {
         <a href={href} className={"nav-item" +(active===key?" active":"")} aria-current={active===key?"page":undefined}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={icon}/></svg><span className="nav-text">{label}</span></a>
       </Fragment>)}
     </nav>
-    <nav aria-label="Development tools" className="product-nav product-labs-nav">
+    <nav id="lab-links" aria-label="Development tools" className="product-nav product-labs-nav">
       <a href="/labs" className={"nav-item"+(["labs","guided"].includes(active)?" active":"")} aria-current={active==="labs"?"page":undefined}><span aria-hidden="true">⚗︎</span><span className="nav-text">Demo &amp; research</span></a>
     </nav>
     <div className="sidebar-bottom"><p>Human-led discussion.<br/>No KYC.</p><span>LOCAL PREVIEW</span></div>
   </aside>;
 }
 
-export function WorkspaceFrame({ active, title, account, children }: { active:Destination; title:string; account?:string|null; children:ReactNode }) {
+export function WorkspaceFrame({ active, title, account, children, guest=false }: { active:Destination; guest?:boolean; title:string; account?:string|null; children:ReactNode }) {
   return <div className="shell product-shell">
     <a href="#workspace" className={s.skip}>Skip navigation</a>
-    <Sidebar active={active}/>
+    <Sidebar active={active} guest={guest}/>
     <div id="workspace" tabIndex={-1} className={"main "+s.main}>
       <header className="topbar product-topbar">
         <div className="breadcrumb">{title}</div>
         <div className="topright">
           <span className="demo-badge"><i/>Local preview</span>
-          {account ? <a className="account-chip" href="/profile" title="My profile"><span className="avatar">{account[0].toUpperCase()}</span><span>{account}</span></a> : <a className="text-button" href="/passkeys?start=1&mode=signin">Sign in →</a>}
+          {account ? <a className="account-chip" href="/profile" title="My profile"><span className="avatar">{account[0].toUpperCase()}</span><span>{account}</span></a> : guest ? <>
+            <a className="text-button" aria-label="Sign in with a passkey" href="/passkeys?start=1&mode=signin">Sign in</a>
+            <a className="text-button" href="/passkeys?start=1">Create account</a>
+          </> : <a className="text-button" href="/passkeys?start=1&mode=signin">Sign in →</a>}
         </div>
       </header>
       {children}
