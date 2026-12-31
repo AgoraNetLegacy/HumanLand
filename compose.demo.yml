@@ -1,0 +1,29 @@
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: humanland
+      POSTGRES_PASSWORD: humanland
+      POSTGRES_DB: humanland
+    volumes:
+      - demo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U humanland -d humanland"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  workshop:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    environment:
+      DATABASE_URL: postgresql://humanland:humanland@database:5432/humanland?schema=public
+      DEMO_MODE: "true"
+      HUMANLAND_PASSKEY_LAB_ORIGIN: http://localhost:3000
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  demo-db:

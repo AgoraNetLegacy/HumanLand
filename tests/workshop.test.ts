@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "@prisma/client";
+import { listPublicRecords } from "../lib/discovery";
 import { addDemoParticipant, advanceRound, createWorkshop, editFrame, safeSourceUrl, submitContribution, reviseContribution } from "../lib/workshop";
 import { PHASES, proposeReview, reviseReview, addChallenge, resolveChallenge, approveReview, finishChallengeDemo, reopenPhase, preparePublication, decidePublication, publishFinding } from "../lib/phases";
 const db=new PrismaClient();
@@ -49,6 +50,10 @@ describe("a real PostgreSQL workshop",()=>{
  });
  it("requires all framing fields and permits only http(s) sources",async()=>{
   await expect(createWorkshop(db,alice,{...frame,solving:"  "})).rejects.toThrow("what you are solving");
+  const extra={...frame,id:"caller-chosen-workshop-id",unexpected:{private:"ignored"}};
+  const allowlisted=await createWorkshop(db,alice,extra);
+  expect(allowlisted.id).not.toBe(extra.id);
+  expect(allowlisted.title).toBe(frame.title);
   expect(safeSourceUrl("https://example.com/report")).toBe("https://example.com/report");
   expect(()=>safeSourceUrl("javascript:alert(1)")).toThrow();
  });
@@ -147,8 +152,10 @@ describe("a real PostgreSQL workshop",()=>{
    const next=await approveReview(db,{reviewId:review.id,memberId:casey});
    if("roundId" in next && next.roundId)current=next.roundId;
   }
+  expect(await listPublicRecords(db)).toEqual([]);
   const preview=await preparePublication(db,{workshopId:workshop,memberId:alice,summary:"Approved public text",dissent:"Some uncertainty",nextStep:"Check next month"});
   await expect(publishFinding(db,{draftId:preview.id,memberId:alice})).rejects.toThrow("consent");
+  expect(await listPublicRecords(db)).toEqual([]);
   await decidePublication(db,{draftId:preview.id,memberId:alice,agree:true});
   await decidePublication(db,{draftId:preview.id,memberId:ben,agree:false});
   await decidePublication(db,{draftId:preview.id,memberId:casey,agree:true});
@@ -158,6 +165,9 @@ describe("a real PostgreSQL workshop",()=>{
   const finding=await publishFinding(db,{draftId:preview.id,memberId:alice});
   expect(finding.summary).toBe("Approved public text");
   expect(JSON.stringify(finding)).not.toContain("Private material");
+  expect(await listPublicRecords(db)).toEqual([{id:workshop,title:frame.title,question:frame.question,version:1,publishedAt:finding.publishedAt.toISOString(),underReview:false}]);
+  await createWorkshop(db,alice,{...frame,title:"Private workshop must not appear"});
+  expect(await listPublicRecords(db)).toHaveLength(1);
   const nextDraft=await preparePublication(db,{workshopId:workshop,memberId:alice,summary:"New version",dissent:"None",nextStep:"Check again"});
   await decidePublication(db,{draftId:nextDraft.id,memberId:alice,agree:true});
   const revised=await preparePublication(db,{workshopId:workshop,memberId:alice,summary:"Revised public text",dissent:"None",nextStep:"Check again"});
@@ -165,6 +175,7 @@ describe("a real PostgreSQL workshop",()=>{
   await expect(decidePublication(db,{draftId:nextDraft.id,memberId:ben,agree:true})).rejects.toThrow("no longer open");
   await expect(reopenPhase(db,{workshopId:workshop,memberId:ben,phase:"Trace causes",reason:"New evidence"})).rejects.toThrow("facilitator");
   const reopened=await reopenPhase(db,{workshopId:workshop,memberId:alice,phase:"Trace causes",reason:"New evidence"});
+  expect((await listPublicRecords(db))[0].underReview).toBe(true);
   expect(reopened.phase).toBe("Trace causes");
   expect(await db.phaseReview.count({where:{workshopId:workshop,status:"APPROVED"}})).toBe(2);
   expect(await db.phaseReview.count({where:{workshopId:workshop,status:"SUPERSEDED"}})).toBe(5);
@@ -193,4 +204,27 @@ describe("a real PostgreSQL workshop",()=>{
   expect((await db.round.findUniqueOrThrow({where:{id:next.roundId}})).state).toBe("SUPERSEDED");
  });
 
+});
+
+it("binds retries, edits and corrections to the author's disclosure for each version",async()=>{
+  const input={workshopId:workshop,roundId:round,memberId:ben,body:"Initial",assistance:"AI_EDIT",requestId:"disclosure-1111"};
+  await expect(submitContribution(db,{...input,assistance:"VERIFIED"})).rejects.toThrow("disclosure");
+  const post=await submitContribution(db,input);
+  const patch={workshopId:workshop,memberId:ben,contributionId:post.contribution.id,body:input.body};
+  await expect(reviseContribution(db,{...patch,assistance:"UNKNOWN"})).rejects.toThrow("disclosure");
+  expect((await reviseContribution(db,{...patch,assistance:"AI_BOTH"})).kind).toBe("EDIT");
+  expect((await submitContribution(db,input)).replayed).toBe(true);
+  await expect(submitContribution(db,{...input,assistance:"OWN"})).rejects.toThrow("already used");
+  await reviseContribution(db,{...patch,body:"New wording"});
+  await advanceRound(db,workshop,alice,round);
+  await reviseContribution(db,{...patch,body:"Additional detail",assistance:"OWN"});
+  await reviseContribution(db,{...patch,body:"Another detail"});
+  const row=await db.contribution.findUniqueOrThrow({where:{id:patch.contributionId},include:{revisions:true}});
+  expect(row.assistance).toBe("AI_BOTH");
+  expect(row.revisions).toEqual(expect.arrayContaining([
+    expect.objectContaining({kind:"EDIT",assistance:"AI_EDIT"}),
+    expect.objectContaining({kind:"EDIT",assistance:"AI_BOTH"}),
+    expect.objectContaining({kind:"CORRECTION",body:"Additional detail",assistance:"OWN"}),
+    expect.objectContaining({kind:"CORRECTION",body:"Another detail",assistance:"UNDECLARED"})
+  ]));
 });

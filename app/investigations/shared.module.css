@@ -1,0 +1,41 @@
+.index,.reader{color:#1b4136;overflow-wrap:anywhere}
+.index{margin:30px 0}
+.reader{max-width:1230px}
+.reader header{margin:22px 0;padding:clamp(18px,3vw,38px);background:linear-gradient(110deg,#deefe6,#eff4df);border:1px solid #c9dfd3;border-radius:18px}
+.index small,.reader small{font-weight:700;font-size:11px;color:#406453;letter-spacing:.12em;text-transform:uppercase;line-height:1.6}
+.reader h1,.index h2,.reader h2{font:600 clamp(23px,2.1vw,32px)/1.13 Georgia,serif;letter-spacing:-.035em;margin:8px 0}
+.reader h1{font-size:clamp(32px,3.4vw,50px);text-wrap:balance}
+.reader p,.reader li,.index p{line-height:1.55;color:#38564a;font-size:15px}
+.reader li{margin-bottom:10px}
+.reader ol{padding-left:22px}
+.reader a,.index a{font-weight:650;text-underline-offset:4px;line-height:1.5}
+.line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.grid,.split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));margin-top:16px}
+.grid>a,.box,.tool{border:1px solid #cdded1;border-radius:16px;background:#fff;padding:clamp(16px,1.6vw,24px);min-width:0}
+.grid>a{display:flex;flex-direction:column;text-decoration:none;background:linear-gradient(128deg,#e2f1eb,#fff);min-height:178px}
+.grid>a:nth-child(3n+2){background:linear-gradient(128deg,#fdf0de,#fff);color:#734322;border-color:#e9dbc4}
+.grid>a:nth-child(3n){background:linear-gradient(128deg,#e8eefa,#fff);color:#32496a;border-color:#d8dfee}
+.grid>a:hover{border-color:currentColor}
+.grid>a:hover strong{text-decoration:underline}
+.grid span{display:flex;justify-content:space-between;align-items:center;font-size:12px;text-transform:uppercase;letter-spacing:.09em}
+.grid b{font-size:20px}
+.grid>a strong{font:600 22px/1.2 Georgia,serif;margin:12px 0 22px;letter-spacing:-.02em}
+.grid em{margin-top:auto;font-size:13px;font-style:normal;font-weight:500}
+.split{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+.box+.box{margin-top:16px}
+.grid>.box{margin:0}
+.reader summary{padding:13px 0;cursor:pointer;font-weight:650}
+.reader details{border-top:1px solid #c9dacf;margin:14px 0}
+.reader a:global(.primary){display:inline-block;text-decoration:none;font-size:14px}
+.tool{background:#e8f3ea}
+.track{height:12px;border-radius:7px;background:white;margin:8px 0 16px;overflow:hidden}
+.track div{height:100%;background:#2b7057;border-radius:inherit}
+.tool label{font-weight:650}
+.tool input{display:block;accent-color:#215940;min-height:42px;padding:0;margin:4px 0}
+.tool button{padding:11px 15px;background:white;color:#185038;font-weight:650;border:1px solid #adc7b9;border-radius:8px}
+.tool p[role=status]{font-weight:bold;color:#184c39}
+@media(min-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:770px){.split{grid-template-columns:1fr}.grid>a{min-height:0}.grid>a strong{margin:6px 0 12px}}
+.box select{display:block;margin:10px 0;padding:10px;background:white;color:#204438;border:1px solid #9ab6a6;border-radius:6px;max-width:100%}
+
+.grid em+em,.grid span+em{margin-top:10px}

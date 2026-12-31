@@ -8,6 +8,8 @@
 
 The first community release should demonstrate this with **one working discussion hosted by someone other than Shawn**. A visitor can read the outcome without an account. A participant can see why they have a turn, challenge an unfair decision and verify that their objection survived publication. An independent host can install the same release and run the exercise with its own members.
 
+**Roadmap update · 24 December 2026.** This document preserves the original baseline. Follow the [V2 community plan](HumanLand-Implementation-Plan-v2.md), [V3 living library and Living Ledger roadmap](HumanLand-Implementation-Plan-v3.md), [V4 evidence and accountability proposal](HumanLand-Implementation-Plan-v4.md) and [current implementation evidence](REVIEW-STATUS.md) for subsequent work. V3 extends HL-06 publication and HL-10 independent operation. A possible directory checkpoint on Midnight is separate from the HL-13 and HL-14 private speaking-turn experiment.
+
 **Start coding with [HL-01 through HL-04](#build).** They deliver a local workshop with a real turn limit using fictional members. No verification vendor, wallet, token or public deployment is needed to test that interaction. This document proposes the work. It does not record a completed implementation.
 
 **What changed in 1.1** — Midnight has a dedicated testnet milestone. [HL-13 through HL-15](#midnight) take the equal-turn rule from the first local workshop to an independently repeatable demonstration. The [outreach plan](#outreach) aims to earn technical feedback from Charles Hoskinson and Midnight builders. Production adoption depends on the evidence. No outreach, deployment or partnership is assumed.
@@ -30,11 +32,13 @@ The first community release should demonstrate this with **one working discussio
 
 ## 1. Mission, decisions and release boundaries
 
-HumanLand is an open-source civic discussion platform for people who want to understand why institutions fail and design better ones. It gives each admitted person a limited, equal opportunity to contribute. Participants build an evidence record, examine rival explanations, propose changes and return to see what happened.
+HumanLand is an open-source civic discussion platform for people who want to understand why institutions fail and design better ones. It gives each admitted membership a limited, equal opportunity to contribute. Participants build an evidence record, examine rival explanations, propose changes and return to see what happened.
 
 The first adoption problem is trust. Someone with no connection to the founder should be able to assess the rules, inspect the software, run a workshop and keep the resulting public record. Every promise should have a visible check or an explicit limit.
 
 ### Decisions and proposals
+
+**Discussion and decision rights.** Useful discussion can proceed before a universal uniqueness solution exists. Evaluate each claim by its reasoning, sources, counterexamples and uncertainty. Preserve individual observations and dissent even when the wording matches. Repetition and agreement add no automatic authority. Keep the current membership limits to manage attention and workload. Do not infer independent review, popular consent or one-person-one-vote from a count of accounts. [Implementation and limits](IDEAS-AND-INFLUENCE.md).
 
 | Standing | What it means for the build |
 |---|---|

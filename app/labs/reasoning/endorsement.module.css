@@ -1,0 +1,9 @@
+.lab{margin:24px 0;padding:clamp(12px,3vw,24px);background:#eff7f3;color:#173f35;border:1px solid #c7dfd5;border-radius:16px;line-height:1.5;overflow-wrap:anywhere}
+.lab h2,.lab h3{margin:6px 0;line-height:1.25}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:14px 0}
+.pair article{background:white;min-width:0;border-radius:12px;padding:16px}
+.lab button{min-height:44px;padding:9px 12px;margin:4px 6px 4px 0;max-width:100%;white-space:normal;border-radius:9px;font:inherit;font-weight:600;background:white;color:#215d4b;cursor:pointer;border:1px solid #215d4b}
+.lab button:focus-visible{outline:3px solid #9e5c0a;outline-offset:2px}
+.lab button:hover{background:#e1f4ec}
+.lab [role=status]{font-weight:600}
+.check{padding:10px;background:#fff3db;border-radius:8px}

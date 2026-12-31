@@ -1,0 +1,13 @@
+.card { margin: 18px 0; border: 1px solid #d0e2d8; border-radius: 14px; padding: 16px; color: #234b3d; overflow-wrap: anywhere; }
+.card h3 { margin: 0; font: bold 21px Georgia,serif; }
+.card p,.card dd,.card li { font-size: 14px; line-height: 1.5; margin: 5px 0; white-space: pre-wrap; }
+.card dl { display: grid; gap: 6px; margin: 12px 0; }
+.card dl div { border-left: 3px solid #458666; padding: 9px 12px; background: #f1f8f3; border-radius: 0 8px 8px 0; min-width: 0; }
+.card dl div:nth-child(2) { border-color: #bc8031; background: #fff8ec; color: #754617; }
+.card dl div:nth-child(3) { border-color: #6186a8; background: #f1f6fb; color: #294f6a; }
+.card dt { font-weight: 700; font-size: 13px; }
+.card dd,.card .pending { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
+.card summary { cursor: pointer; font-weight: 650; padding: 10px 0 2px; font-size: 14px; }
+.phase { padding: 14px 0; margin-top: 10px; border-top: 1px solid #d0e2d8; font-size: 14px; }
+.phase ul { padding-left: 18px; color: #294f6a; }
+.card a { text-decoration: underline; font-weight: 600; }

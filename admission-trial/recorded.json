@@ -1,0 +1,371 @@
+{
+  "format": "humanland-admission-v1",
+  "fictional": true,
+  "humanUniquenessProven": false,
+  "capacity": 2,
+  "cases": [
+    {
+      "name": "separate",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 0,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 0,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "sharedControl",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 1,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 1,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "transferred",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 1,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 1,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "missingWitness",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 0,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "pending",
+        "issued": 0,
+        "redeemed": 0,
+        "active": 0,
+        "turns": 0,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 2,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "disputed",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 0,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "disputed",
+        "issued": 0,
+        "redeemed": 0,
+        "active": 0,
+        "turns": 0,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 2,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "shortCount",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 0,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "disputed",
+        "issued": 0,
+        "redeemed": 0,
+        "active": 0,
+        "turns": 0,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 2,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "collusion",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 1,
+        "outsideTurns": 2,
+        "unrepresented": 2,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 2,
+        "turns": 2,
+        "extraTurns": 1,
+        "outsideTurns": 2,
+        "unrepresented": 2,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "sameAccount",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "sameCode",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "cancelled",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "expired",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "closed",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 1,
+        "active": 1,
+        "turns": 1,
+        "extraTurns": 0,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    },
+    {
+      "name": "revokedReturn",
+      "ordinary": {
+        "release": "ordinary",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 1,
+        "turns": 2,
+        "extraTurns": 1,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      },
+      "witnessed": {
+        "release": "released",
+        "issued": 2,
+        "redeemed": 2,
+        "active": 1,
+        "turns": 2,
+        "extraTurns": 1,
+        "outsideTurns": 0,
+        "unrepresented": 1,
+        "discrepancies": 0
+      }
+    }
+  ],
+  "peer": [
+    {
+      "name": "separate",
+      "reviews": 2,
+      "otherApprovers": 2,
+      "outcome": "DEMO_COMPLETE"
+    },
+    {
+      "name": "missingReviewer",
+      "reviews": 1,
+      "otherApprovers": 1,
+      "outcome": "PENDING"
+    },
+    {
+      "name": "repeatReviewer",
+      "reviews": 1,
+      "otherApprovers": 1,
+      "outcome": "PENDING"
+    },
+    {
+      "name": "earlyObjection",
+      "reviews": 1,
+      "otherApprovers": 0,
+      "outcome": "APPEAL_OVERTURNED"
+    },
+    {
+      "name": "lateObjection",
+      "reviews": 2,
+      "otherApprovers": 1,
+      "outcome": "APPEAL_PENDING"
+    },
+    {
+      "name": "collusion",
+      "reviews": 2,
+      "otherApprovers": 0,
+      "outcome": "DEMO_COMPLETE"
+    }
+  ]
+}

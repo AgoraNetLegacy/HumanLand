@@ -1,0 +1,2 @@
+ALTER TABLE "PhaseReview" ADD COLUMN "evidenceIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "ReviewRevision" ADD COLUMN "evidenceIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

@@ -1,0 +1,56 @@
+{
+  "format": "humanland-archive-devnet-v1",
+  "network": "undeployed",
+  "fictional": true,
+  "address": "e337bfa1336c0e116e96fe0228d1a545e0e977b905b1401c82cbac0e357c85a3",
+  "publisher": "5c78689e5cbc5fcad4db538a9087f26794af16b891e4fdbe550f9ae23d354e39",
+  "ed25519": "0f2f295d77e48d66a3812fcf5f17e0568245c2ae82fc86a3336e4ad714cb9f21",
+  "deployment": {
+    "txId": "00fbf373516a313e6c152e0c55be76157c0295206e454bbea8092dbf2b68268c61",
+    "blockHeight": 51,
+    "status": "SucceedEntirely"
+  },
+  "advance": {
+    "txId": "00dd663b314344cadfc7b55d5ec5c3ccca1b00e5b5aab746af65853e85f7f303b1",
+    "blockHeight": 55,
+    "status": "SucceedEntirely"
+  },
+  "deployMs": 17476.452112,
+  "advanceMs": 23957.644919,
+  "declaredSpeck": [
+    "1132769791157002",
+    "200660914024105"
+  ],
+  "first": "5f2a772eb69d48ceeeaccdaee973d17ed8e97b86a98b2e893d21aa770a7d622f",
+  "second": "b796fac15aeb2c060ec9de0ce7d063813b9aa12e783399efe49009c0387ecc92",
+  "verification": {
+    "status": "matches",
+    "signedMs": 27.31382499999995,
+    "indexerMs": 66.31446199999993
+  },
+  "rows": [
+    {
+      "example": "rollback",
+      "savedFirst": "Matches saved checkpoint",
+      "savedLatest": "Newer release known. The supplied chain is older than the saved checkpoint.",
+      "indexed": "newer checkpoint known"
+    },
+    {
+      "example": "expected",
+      "savedFirst": "Extends saved checkpoint",
+      "savedLatest": "Matches saved checkpoint",
+      "indexed": "matches"
+    },
+    {
+      "example": "competing",
+      "savedFirst": "Extends saved checkpoint",
+      "savedLatest": "Conflicting signed releases. Keep both copies for review.",
+      "indexed": "conflict"
+    }
+  ],
+  "rejectedBeforeBalancing": [
+    "other publisher",
+    "duplicate",
+    "competing successor"
+  ]
+}

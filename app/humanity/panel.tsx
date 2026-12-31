@@ -11,8 +11,8 @@ export default function HumanityLab({actor,applications}:{actor:Person|null;appl
  async function select(handle:string){setBusy(true);setNotice("");try{await post("/api/demo/session",{handle});router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  async function act(body:object){setBusy(true);setNotice("");try{await post("/api/demo/humanity",body);setNotice("Fictional action recorded.");router.refresh()}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
  const mine=applications.find(a=>a.applicantId===actor?.id);
- return <main className="disabled" style={{maxWidth:850,margin:"0 auto",padding:"2rem"}}>
-  <a href="/">← Return to the workshop</a>
+ return <main className="content product-content membership-content">
+  <a href="/labs">← Return to demo &amp; research</a>
   <h1>Humanity Lab</h1>
   <p><strong>Fictional simulation only.</strong> The participants are characters you control. No session or real human verification takes place, and completion does not grant access or issue a credential.</p>
   <p>Explore a possible no-KYC review process without entering a name, ID, photo, video, or other real personal information. Do not use real people’s data here.</p>

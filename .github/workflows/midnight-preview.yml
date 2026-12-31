@@ -1,0 +1,64 @@
+name: Midnight Preview fictional exercise
+on:
+  push:
+    branches: [work/passkey-lab]
+    paths: ['.github/workflows/midnight-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: humanland-preview-faucet
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HUMANLAND_MIDNIGHT_NETWORK: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned SDK dependencies
+        run: npm ci --prefix midnight-demo
+      - name: Check Preview RPC before creating a test wallet
+        run: node midnight-demo/network/check-preview-rpc.mjs
+      - name: Check SDK initialization before creating a test wallet
+        run: node midnight-demo/network/check-preview-sdk.mjs
+      - name: Create an ephemeral test wallet
+        id: wallet
+        run: |
+          set -eu
+          address="$(node --input-type=module -e "import {createTestWallet} from './midnight-demo/network/test-wallet.mjs';process.stdout.write(createTestWallet('preview').address)")"
+          [[ "$address" =~ ^mn_addr_preview1[a-z0-9]+$ ]]
+          printf 'address=%s\n' "$address" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/public-faucet-address"
+          printf '%s\n' "$address" > "$RUNNER_TEMP/public-faucet-address/address.txt"
+      - name: Share only the public faucet address
+        uses: actions/upload-artifact@v4
+        with:
+          name: humanland-preview-${{ steps.wallet.outputs.address }}
+          path: ${{ runner.temp }}/public-faucet-address/address.txt
+          retention-days: 1
+      - name: Compile fictional contract
+        run: |
+          set -eu
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/compactc.zip" https://github.com/midnightntwrk/compact/releases/download/compactc-v0.37.0/compactc_v0.37.0_x86_64-unknown-linux-musl.zip
+          printf '%s  %s\n' 883166d4f9aff4eca22173728335d6697dc5ff00ca447892905b57d903391f27 "$RUNNER_TEMP/compactc.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/compactc"
+          unzip -oq "$RUNNER_TEMP/compactc.zip" -d "$RUNNER_TEMP/compactc"
+          chmod +x "$RUNNER_TEMP/compactc/compactc" "$RUNNER_TEMP/compactc/compactc.bin" "$RUNNER_TEMP/compactc/zkir-v3"
+          cd midnight-demo
+          "$RUNNER_TEMP/compactc/compactc" contracts/fictional-turn.compact managed/fictional-turn
+          node scripts/copy-compiled.mjs
+          npm run network:check-artifacts
+      - name: Start local proof server
+        run: docker compose -f midnight-demo/compose.yml up -d --wait proof-server
+      - name: Wait for faucet funding
+        run: npm run network:wait-preview --prefix midnight-demo
+      - name: Deploy and exercise fictional contract on Preview
+        run: npm run network:exercise --prefix midnight-demo
+      - name: Stop proof server
+        if: always()
+        run: docker compose -f midnight-demo/compose.yml down -v

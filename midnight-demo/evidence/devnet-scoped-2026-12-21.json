@@ -1,0 +1,85 @@
+{
+  "network": "undeployed",
+  "fictionalCohort": true,
+  "proofOfHumanity": false,
+  "scopeManifest": {
+    "format": "humanland-fictional-scope-map-v1",
+    "entries": [
+      {
+        "address": "7d1eee5137e9a1a59515ce46cfa3f68865890f336262137c1cb22fe11ae17d8e",
+        "descriptor": {
+          "network": "undeployed",
+          "instance": "46dac7b1-7193-4469-b005-793ae31bef38",
+          "workshop": "fictional-workshop",
+          "phase": 1,
+          "round": "round-1",
+          "kind": "PRIMARY",
+          "cohort": "fictional-cohort-v1",
+          "ruleVersion": 1
+        },
+        "scope": "e0f598cc293dd0a45b58a5109e0ed2d0f272c9083a4e53ae16402af07961c977"
+      },
+      {
+        "address": "f586baf5390de25d11c72d5982f003dc483eddec0102266fac3da0f426bb063c",
+        "descriptor": {
+          "network": "undeployed",
+          "instance": "46dac7b1-7193-4469-b005-793ae31bef38",
+          "workshop": "fictional-workshop",
+          "phase": 1,
+          "round": "round-2",
+          "kind": "RESPONSE",
+          "cohort": "fictional-cohort-v1",
+          "ruleVersion": 1
+        },
+        "scope": "9c0d96739425fde6f2131ad55fb23f8b0ed09e1b32326c432d1f720b56397fd1"
+      }
+    ]
+  },
+  "events": [
+    {
+      "step": "deploy-round-1",
+      "address": "7d1eee5137e9a1a59515ce46cfa3f68865890f336262137c1cb22fe11ae17d8e",
+      "scope": "e0f598cc293dd0a45b58a5109e0ed2d0f272c9083a4e53ae16402af07961c977",
+      "txId": "0039a2220a6180b99d5a4865a703db7c4037f88f9f3bc0d163ad0a7ad2aa0140d3",
+      "blockHeight": 18,
+      "status": "SucceedEntirely"
+    },
+    {
+      "step": "alice-first",
+      "address": "7d1eee5137e9a1a59515ce46cfa3f68865890f336262137c1cb22fe11ae17d8e",
+      "txId": "008534f8b335f40584affaa1ca66679a9332d79235c5863345bc7a2a6aad01bcb3",
+      "blockHeight": 23,
+      "status": "SucceedEntirely"
+    },
+    {
+      "step": "alice-repeat",
+      "outcome": "rejected-before-confirmation"
+    },
+    {
+      "step": "outsider",
+      "outcome": "rejected-before-confirmation"
+    },
+    {
+      "step": "ben-first",
+      "address": "7d1eee5137e9a1a59515ce46cfa3f68865890f336262137c1cb22fe11ae17d8e",
+      "txId": "00c6048194a59568532f31fea907d9ed368e99989504158404e0cb9b166d33a9de",
+      "blockHeight": 28,
+      "status": "SucceedEntirely"
+    },
+    {
+      "step": "deploy-round-2",
+      "address": "f586baf5390de25d11c72d5982f003dc483eddec0102266fac3da0f426bb063c",
+      "scope": "9c0d96739425fde6f2131ad55fb23f8b0ed09e1b32326c432d1f720b56397fd1",
+      "txId": "007b99fc534f5b560cfe01d99a50b93757b2b64da3badbb73a867ee9a307034ff0",
+      "blockHeight": 31,
+      "status": "SucceedEntirely"
+    },
+    {
+      "step": "alice-next-round",
+      "address": "f586baf5390de25d11c72d5982f003dc483eddec0102266fac3da0f426bb063c",
+      "txId": "00130a7f8d53db7cded4472ece70d9f3638b4a421b00b1dacbc7417c554ed329be",
+      "blockHeight": 36,
+      "status": "SucceedEntirely"
+    }
+  ]
+}

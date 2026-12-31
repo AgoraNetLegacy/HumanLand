@@ -1,0 +1,11 @@
+.panel { min-width: 0; overflow-wrap: anywhere; }
+.panel select { display: block; width: 100%; max-width: 100%; margin: .5rem 0; padding: .65rem; color: var(--ink); background: white; border: 1px solid #708f81; border-radius: .35rem; }
+.panel table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .875rem; }
+.panel caption { text-align: left; padding: .5rem 0; font-weight: bold; }
+.panel td, .panel th { text-align: center; border-bottom: 1px solid var(--border); padding: .6rem .2rem; font-variant-numeric: tabular-nums; }
+.panel th:first-child { width: 44%; text-align: left; }
+.panel tbody th { font-weight: normal; }
+.panel tbody tr:nth-last-child(-n+3) { background: #eef7f1; }
+.panel dl div { padding: .75rem 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.panel dt { font-weight: bold; }
+.panel dd { margin: .25rem 0 0; }

@@ -1,3 +1,4 @@
+import {examples} from "../lib/circle-topics.mjs";
 import { PrismaClient } from "@prisma/client";
 const db = new PrismaClient();
 async function main() {
@@ -14,6 +15,9 @@ async function main() {
     frames:{create:{solving:"Residents should be able to understand what was promised, what has happened and what remains outside the council's control.",needToKnow:"The original commitment, council decisions, funding conditions and perspectives of the people affected.",success:"A resident can identify the next decision, who is responsible and when progress will be reviewed."}},
     rounds:{create:{id:"demo-round-one",phase:"Define the problem",kind:"PRIMARY",closesAt:new Date("2099-01-01T00:00:00Z")}}
   }});
+  for(const circle of examples){
+    await db.labCircle.upsert({where:{id:circle.id},update:{},create:{...circle,nameKey:circle.name.toLowerCase()}});
+  }
   console.log("Fictional workshop ready. Select Alice, Ben or Casey in the local demo.");
 }
 main().finally(()=>db.$disconnect());

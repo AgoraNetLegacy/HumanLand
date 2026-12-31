@@ -1,0 +1,50 @@
+.main {max-width:1100px;color:#183f33;line-height:1.55;overflow-wrap:anywhere;padding-bottom:68px}
+.main h1,.main h2,.main h3 {margin:10px 0;line-height:1.14;letter-spacing:-.025em;font:600 clamp(24px,3vw,32px)/1.15 Georgia,serif;text-wrap:balance}
+.main h1 {font-size:clamp(32px,4vw,52px)}
+.main h3 {font-size:22px}
+.main small {font-size:12px;color:#476555;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.main p {margin:10px 0}
+.main a {display:inline-block;margin:5px 16px 5px 0;color:#175940;font-weight:650;text-underline-offset:4px}
+.main button,.main a.primary,.tabs a {display:inline-flex;align-items:center;min-height:44px;font:inherit;font-weight:650;text-align:left;padding:10px 16px;border:1px solid #abc8b9;border-radius:10px;background:white;color:#174e3c;cursor:pointer;text-decoration:none;margin:5px 10px 5px 0;max-width:100%}
+.main button.primary,.main a.primary,.tabs a[aria-current=page] {color:white;background:#1b543f;border-color:#1b543f}
+.main button:disabled {opacity:.58;cursor:default}
+.main button:enabled:hover,.main a.primary:hover,.tabs a:hover {background:#133e30;color:white}
+.hero,.feature,.card,.compare,.source,.warning {border-radius:16px;border:1px solid #ccded4;background:#fff;padding:clamp(16px,2.6vw,28px);margin:16px 0}
+.hero {background:linear-gradient(120deg,#dcefdf,#faf7e4);padding:clamp(18px,3vw,40px)}
+.lead {font-size:clamp(17px,2vw,20px);max-width:61ch}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
+.feature {background:#eff8f2;padding:clamp(20px,3vw,36px);margin:20px 0}
+.feature h2 {font-size:clamp(23px,2.3vw,28px);margin:8px 0 12px}
+.feature p {font-size:16px;line-height:1.55;max-width:68ch;margin:0 0 22px}
+.feature .actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:24px}
+.feature .actions a {display:inline-flex;align-items:center;min-height:44px;margin:0}
+.feature a[href^="/circles"] {background:white;border:1px solid #c7dfd1}
+.feature a[href^="/circles"]:hover {background:#d9eee1}
+.main div a[href^="/circles"] {margin:0;color:#174e3c}
+.source {background:#eaf3ed}
+.grid>.card {margin:0}
+.main dt {font-weight:680;margin:15px 0 3px}
+.main dd,.main dl {margin:0;white-space:pre-line}
+.compare {background:#f5f8f4}
+.main summary {font-weight:680;cursor:pointer;padding:8px 0}
+.before,.after {padding:14px 18px;border-radius:12px;background:#fff0d8;white-space:pre-line}
+.after {background:#dfeee3}
+.listing,.edition {padding:16px 0;border-top:1px solid #c5dbcf}
+.warning {background:#fff4e5;color:#743f19;border-color:#e6c89f}
+.main .controls {margin:0;padding:0;border:0;min-width:0}
+.controls legend {font-weight:700}
+.controls label {display:block;font-weight:650;margin:15px 0;min-width:0}
+.controls textarea,.controls select,.controls input {display:block;min-width:0;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid #99b8a6;border-radius:9px;color:#153d31;background:white;font:inherit;font-weight:400;font-size:16px;min-height:44px}
+.controls textarea {resize:vertical;line-height:1.5}
+.controls form section {margin-top:24px;padding-top:12px;border-top:1px solid #c5dbcf}
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr;gap:14px}
+  .main a {margin-right:8px}
+}
+.controls .confirm {display:flex;align-items:flex-start;gap:10px}
+.controls .confirm input {width:20px;min-width:20px;min-height:20px;height:20px;margin:2px 0;accent-color:#174e3c}
+@media(max-width:600px){
+  .feature span {flex-basis:100%}
+  .feature .actions {flex-direction:column;align-items:stretch;gap:4px}
+  .feature .actions a {justify-content:center;text-align:center}
+}
