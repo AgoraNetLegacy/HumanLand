@@ -6,26 +6,34 @@
 .welcome p{font-size:15px;line-height:1.55;color:#385a4d;max-width:495px;margin:0 0 20px}
 .town{position:absolute;z-index:-1;bottom:0;right:0;width:42%;height:auto}
 @media(max-width:730px){.welcome>div{width:100%;padding-bottom:112px}.town{width:236px;max-width:100%}.welcome h1 em{white-space:normal}.welcome>div>div:first-of-type{gap:8px 16px}}
-.welcome .alternatives{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:10px;font-weight:600;font-size:13px;color:#245340}
+.welcome .alternatives,.guide .alternatives{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:10px;font-weight:600;font-size:13px;color:#245340}
 .alternatives a{padding:6px 0;text-underline-offset:3px}
 .free{font-size:13px;color:#345b4c}
 .welcome .trust{margin-top:14px;padding-top:15px;border-top:1px solid #b5d4c4;max-width:490px;color:#224c3c}
 .welcome .trust p{font-size:14px;margin:5px 0}
 .trust summary,.trust a{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
 .welcome a:focus-visible,.trust summary:focus-visible{outline:3px solid #22604b;outline-offset:3px}
-@media(max-width:730px){.welcome .alternatives{gap:4px 14px}}
+@media(max-width:730px){.welcome .alternatives,.guide .alternatives{gap:4px 14px}}
 .feature{background:linear-gradient(115deg,#e7f5ec 10%,#e1f1e7 65%)}
-.feature>div{width:65%;position:relative}
+.feature>div{width:59%;position:relative}
 .feature h1{max-width:16em;text-wrap:balance}
 .feature :global(.hero-actions) a{font-size:14px;font-weight:700;padding:13px 18px;border-radius:9px}
 .feature :global(.hero-actions) a:hover{background:#184a39;color:#fff}
 .feature .sources{color:#214e3d;text-underline-offset:4px}
 .feature .entry{margin-top:12px;font-size:13px;color:#395e51}
-.feature .about{margin-top:14px;display:flex;flex-wrap:wrap;gap:0 18px;max-width:530px;color:#294f40;font-size:13px}
-.about details[open]{width:100%}
-.about summary{cursor:pointer;font-weight:600;padding:9px 0}
-.about details p{font-size:14px;margin:0 0 5px}
-.about a{display:inline-block;padding:4px 0 8px}
-.feature .alternatives{border-top:1px solid #bbd9c9;max-width:530px;padding-top:10px;display:grid;grid-template-columns:max-content max-content;gap:0 24px}
-@media(max-width:425px),(min-width:731px) and (max-width:865px){.feature .alternatives{display:flex;gap:0 14px}}
-@media(max-width:730px){.feature>div{width:100%}.feature h1{font-size:32px}.feature :global(.hero-actions) a{padding:12px}.feature .sources{padding-left:0}}
+.feature .town{width:47%}
+.feature p{font-size:16px;text-wrap:pretty}
+.guide{margin:24px 0;padding:4px 0 0;color:#234e40}
+.guide h2{font:600 23px/1.2 Georgia,serif;letter-spacing:-.03em;margin:0}
+.guide p{margin:6px 0;font-size:15px}
+.guide summary,.guide a{cursor:pointer;font-size:14px;font-weight:600;padding:9px 0}
+.guide :focus-visible{outline:3px solid #22604b;outline-offset:3px}
+@media(max-width:1050px){.feature>div{width:66%}.feature .town{width:39%}}
+@media(max-width:730px){
+  .feature>div{width:100%;padding:20px 18px 108px}
+  .feature .town{width:228px}
+  .feature h1{font-size:32px}
+  .feature p{font-size:15px;margin-bottom:14px}
+  .feature :global(.hero-actions) a{padding:12px 10px;font-size:13px}
+  .feature :global(.hero-actions) .sources{padding-inline:0}
+}
