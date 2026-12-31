@@ -1,6 +1,7 @@
 name: Checks
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -98,7 +99,25 @@ jobs:
       - name: Stop demo and erase its fictional data
         if: always()
         run: docker compose -f compose.demo.yml down -v
-  test:
+  explore-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:explore
+      - name: Verify the offline tour and all practice investigations
+        env:
+          HUMANLAND_BROWSER_TEST_ARGS: '["--no-sandbox","--disable-dev-shm-usage"]'
+        run: |
+          set -eu
+          export HUMANLAND_BROWSER_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node scripts/test-explore-preview.mjs
+  platform-tests:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -212,3 +231,12 @@ jobs:
           docker exec "$service" createdb -U humanland humanland_restore_test
           docker exec "$service" pg_dump -U humanland -Fc humanland_cohort_browser | docker exec -i "$service" pg_restore -U humanland --exit-on-error -d humanland_restore_test
           node scripts/check-restore.mjs
+  test:
+    needs: [explore-reader, platform-tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both the public reader and full platform
+        run: |
+          test "${{ needs.explore-reader.result }}" = success
+          test "${{ needs.platform-tests.result }}" = success

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CLAIM_TYPES, SOURCE_ROLES, isClaimType, isSourceRole } from "@/lib/claim-types";
 import { available, groupIdeas, type Idea, type IdeaInput } from "@/lib/idea-map";
 import {SourceTrace} from "./source-trace";
@@ -221,11 +221,15 @@ function Reader({entries,lab,nodes,initialMode,question}:{nodes:Node[];initialMo
   const editions=useNoteLibrary();
   const claim=examining?examineClaim(entries,examining,lab,editions):undefined;
   useEffect(()=>{if(examining&&!claim)setExamining(undefined)},[examining,claim]);
-  function close(){
+  // Restore focus in the commit that removes the dialog. A later animation
+  // frame can steal focus from the reader's next keyboard action.
+  useLayoutEffect(()=>{
+    if(examining || !opener.current)return;
     const target=opener.current;
-    setExamining(undefined);
-    requestAnimationFrame(()=>target?.focus());
-  }
+    opener.current=null;
+    if(target.isConnected)target.focus();
+  },[examining]);
+  function close(){setExamining(undefined)}
   const [mode,setMode]=useState<Mode>(initialMode);
   const [ids,setIds]=useState(["",""]);
   const left=entries.find(c=>c.id===ids[0])??entries[0];

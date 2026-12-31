@@ -149,11 +149,36 @@ export async function checkAmplification(page,map){
     await result.waitFor();
     await panel.getByText(/Repeated cards account for 39 of these 51/).waitFor();
     await noOverflow(map);
-    const dialog=await openExamination(page,button(panel,"Inspect disputing citation"));
+    const opener=button(panel,"Inspect disputing citation");
+    const dialog=await openExamination(page,opener);
     await dialog.getByText("One source, opposing readings.",{exact:true}).waitFor();
+    // Move on as soon as the dialog unmounts, even on a slow CI runner.
+    // Restoring focus a frame late used to redirect Enter to the opener.
+    const summary=panel.locator("summary").filter({hasText:"Trace a citation"});
+    const focus=await summary.evaluateHandle(next=>{
+      const modal=document.querySelector("dialog[open]");
+      const state={};
+      const observer=new MutationObserver(()=>{
+        if(modal.isConnected)return;
+        observer.disconnect();
+        state.restored=document.activeElement.textContent.trim();
+        next.focus();
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          state.retained=document.activeElement===next;
+        }));
+      });
+      observer.observe(document.body,{childList:true});
+      return state;
+    });
     await page.keyboard.press("Escape");
     await dialog.waitFor({state:"detached"});
-    await panel.locator("summary").filter({hasText:"Trace a citation"}).press("Enter");
+    await page.waitForFunction(state=>state.retained!==undefined,focus);
+    assert.deepEqual(await focus.jsonValue(),{
+      restored:"Inspect disputing citation",retained:true
+    });
+    await focus.dispose();
+    await page.keyboard.press("Enter");
+    assert.equal(await summary.evaluate(el=>el.parentElement.open),true);
     await panel.getByLabel("Visible citation").selectOption({index:1});
     await panel.getByLabel("Why might this link be wrong?").fill("A different sample could have been used.");
     await button(panel,"Dispute this link").press("Enter");
